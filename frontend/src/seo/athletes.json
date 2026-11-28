@@ -10508,10 +10508,87 @@
    }
   },
   {
-   "slug": "maycee-barber-vs-carli-judice",
+   "slug": "roque-conceicao-vs-nilson-rojas",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
    "position": 8,
+   "titleFight": false,
+   "weightClass": "Flyweight",
+   "a": {
+    "name": "Roque Conceicao",
+    "slug": "roque-conceicao",
+    "nickname": null,
+    "division": "Flyweight",
+    "wins": 10,
+    "losses": 3,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "roque-conceicao.webp?v=5ed6e52a"
+   },
+   "b": {
+    "name": "Nilson Rojas",
+    "slug": "nilson-rojas",
+    "nickname": "El Rayo",
+    "division": "Flyweight",
+    "wins": 9,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Chile",
+    "countryCode": "cl",
+    "photo": "nilson-rojas.webp"
+   },
+   "pick": {
+    "winner": "Roque Conceicao",
+    "probability": 0.5803,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "jacqueline-cavalcanti-vs-michelle-montague",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 9,
+   "titleFight": false,
+   "weightClass": "Women's Bantamweight",
+   "a": {
+    "name": "Jacqueline Cavalcanti",
+    "slug": "jacqueline-cavalcanti",
+    "nickname": null,
+    "division": "Women's Bantamweight",
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Portugal",
+    "countryCode": "pt",
+    "photo": "jacqueline-cavalcanti.webp"
+   },
+   "b": {
+    "name": "Michelle Montague",
+    "slug": "michelle-montague",
+    "nickname": "The Wild One",
+    "division": "Women's Bantamweight",
+    "wins": 8,
+    "losses": 0,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "New Zealand",
+    "countryCode": "nz",
+    "photo": "michelle-montague.webp"
+   }
+  },
+  {
+   "slug": "maycee-barber-vs-carli-judice",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 10,
    "titleFight": false,
    "weightClass": "Women's Flyweight",
    "a": {
@@ -10552,7 +10629,7 @@
    "slug": "chase-hooper-vs-chris-padilla",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 9,
+   "position": 11,
    "titleFight": false,
    "weightClass": "Lightweight",
    "a": {
@@ -10593,7 +10670,7 @@
    "slug": "ronald-humphrey-vs-nikolay-veretennikov",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 10,
+   "position": 12,
    "titleFight": false,
    "weightClass": "Welterweight",
    "a": {
@@ -10627,47 +10704,6 @@
    "pick": {
     "winner": "Ronald Humphrey",
     "probability": 0.5595,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "roque-conceicao-vs-nilson-rojas",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 11,
-   "titleFight": false,
-   "weightClass": "Flyweight",
-   "a": {
-    "name": "Roque Conceicao",
-    "slug": "roque-conceicao",
-    "nickname": null,
-    "division": "Flyweight",
-    "wins": 10,
-    "losses": 3,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Brazil",
-    "countryCode": "br",
-    "photo": "roque-conceicao.webp?v=5ed6e52a"
-   },
-   "b": {
-    "name": "Nilson Rojas",
-    "slug": "nilson-rojas",
-    "nickname": "El Rayo",
-    "division": "Flyweight",
-    "wins": 9,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Chile",
-    "countryCode": "cl",
-    "photo": "nilson-rojas.webp"
-   },
-   "pick": {
-    "winner": "Roque Conceicao",
-    "probability": 0.5803,
     "winnerIsA": true
    }
   },

@@ -13,8 +13,8 @@ elevation-fight-team,Elevation Fight Team,https://fighthub-app.com/br/gyms/eleva
 jackson-wink-mma,Jackson-Wink MMA,https://fighthub-app.com/br/gyms/jackson-wink-mma/,16,2026-11-24
 next-generation-mma-liverpool,Next Generation MMA Liverpool,https://fighthub-app.com/en/gyms/next-generation-mma-liverpool/,15,2026-11-24
 factory-x,Factory X,https://fighthub-app.com/br/gyms/factory-x/,14,2026-11-24
+mma-factory,MMA Factory,https://fighthub-app.com/en/gyms/mma-factory/,13,2026-11-28
 city-kickboxing,City Kickboxing,https://fighthub-app.com/br/gyms/city-kickboxing/,12,2026-10-26
-mma-factory,MMA Factory,https://fighthub-app.com/en/gyms/mma-factory/,12,2026-11-24
 manchester-top-team,Manchester Top Team,https://fighthub-app.com/en/gyms/manchester-top-team/,11,2026-11-24
 mma-masters,MMA Masters,https://fighthub-app.com/br/gyms/mma-masters/,11,2026-10-26
 ufd-gym,UFD Gym,https://fighthub-app.com/en/gyms/ufd-gym/,11,2026-11-24
@@ -63,6 +63,7 @@ cm-system,CM System,https://fighthub-app.com/en/gyms/cm-system/,4,2026-10-21
 fight-move-academy,Fight Move Academy,https://fighthub-app.com/en/gyms/fight-move-academy/,4,2026-10-21
 fightschool-hannover,Fightschool Hannover,https://fighthub-app.com/en/gyms/fightschool-hannover/,4,2026-11-24
 fit-nhb,Fit NHB,https://fighthub-app.com/en/gyms/fit-nhb/,4,2026-10-21
+free-fight-academy,Free Fight Academy,https://fighthub-app.com/en/gyms/free-fight-academy/,4,2026-11-28
 gladiator-mma,Gladiator MMA,https://fighthub-app.com/en/gyms/gladiator-mma/,4,2026-10-21
 independent,Independent,https://fighthub-app.com/en/gyms/independent/,4,2026-10-21
 lobo-gym-mma,Lobo Gym MMA,https://fighthub-app.com/en/gyms/lobo-gym-mma/,4,2026-10-21
@@ -98,7 +99,6 @@ enbo-fight-club,Enbo Fight Club,https://fighthub-app.com/en/gyms/enbo-fight-club
 fight-club-akhmat,Fight Club Akhmat,https://fighthub-app.com/en/gyms/fight-club-akhmat/,3,2026-10-21
 fight-ready-mma,Fight Ready MMA,https://fighthub-app.com/en/gyms/fight-ready-mma/,3,2026-10-21
 fight-science,Fight Science,https://fighthub-app.com/en/gyms/fight-science/,3,2026-10-21
-free-fight-academy,Free Fight Academy,https://fighthub-app.com/en/gyms/free-fight-academy/,3,2026-11-24
 gaea-project,GAEA Project,https://fighthub-app.com/en/gyms/gaea-project/,3,2026-10-21
 galpao-da-luta,Galpão da Luta,https://fighthub-app.com/en/gyms/galpao-da-luta/,3,2026-11-24
 gile-ribeiro-team,Gile Ribeiro Team,https://fighthub-app.com/en/gyms/gile-ribeiro-team/,3,2026-10-21
@@ -153,6 +153,7 @@ blackzilians,Blackzilians,https://fighthub-app.com/en/gyms/blackzilians/,2,2026-
 bmf-ranch,BMF Ranch,https://fighthub-app.com/en/gyms/bmf-ranch/,2,2026-10-21
 bonfim-brothers,Bonfim Brothers,https://fighthub-app.com/en/gyms/bonfim-brothers/,2,2026-10-21
 buddy-gym,Buddy Gym,https://fighthub-app.com/en/gyms/buddy-gym/,2,2026-10-21
+bushido-academie,Bushido Academie,https://fighthub-app.com/en/gyms/bushido-academie/,2,2026-11-28
 cesar-gracie-fight-team,Cesar Gracie Fight Team,https://fighthub-app.com/en/gyms/cesar-gracie-fight-team/,2,2026-10-21
 china-top-team,China Top Team,https://fighthub-app.com/en/gyms/china-top-team/,2,2026-10-21
 chute-boxe-monstro,Chute Boxe Monstro,https://fighthub-app.com/en/gyms/chute-boxe-monstro/,2,2026-10-21
@@ -389,7 +390,6 @@ bulgarian-top-team,Bulgarian Top Team,https://fighthub-app.com/en/gyms/bulgarian
 bulldog-boxing,Bulldog Boxing,https://fighthub-app.com/en/gyms/bulldog-boxing/,1,2026-10-21
 burke-camp,Burke Camp,https://fighthub-app.com/en/gyms/burke-camp/,1,2026-10-21
 burlington-training-centre,Burlington Training Centre,https://fighthub-app.com/en/gyms/burlington-training-centre/,1,2026-11-24
-bushido-academie,Bushido Academie,https://fighthub-app.com/en/gyms/bushido-academie/,1,2026-10-21
 c-quence-jiu-jitsu,C-Quence Jiu-Jitsu,https://fighthub-app.com/en/gyms/c-quence-jiu-jitsu/,1,2026-10-21
 cage-combat-academy,Cage Combat Academy,https://fighthub-app.com/en/gyms/cage-combat-academy/,1,2026-10-21
 calmecac-team,Calmecac Team,https://fighthub-app.com/en/gyms/calmecac-team/,1,2026-10-21
@@ -398,6 +398,7 @@ capital-da-luta,Capital da Luta,https://fighthub-app.com/en/gyms/capital-da-luta
 cardio-flex-mma-gym,Cardio-Flex MMA Gym,https://fighthub-app.com/en/gyms/cardio-flex-mma-gym/,1,2026-10-21
 carioca-academy,Carioca Academy,https://fighthub-app.com/en/gyms/carioca-academy/,1,2026-10-21
 carlos-neto-bjj,Carlos Neto BJJ,https://fighthub-app.com/en/gyms/carlos-neto-bjj/,1,2026-10-21
+carlson-gracie-orange-county,Carlson Gracie Orange County,https://fighthub-app.com/en/gyms/carlson-gracie-orange-county/,1,2026-11-28
 carmen-casca-grossa-chute-boxe-home-fight,Carmen Casca Grossa / Chute Boxe / Home Fight,https://fighthub-app.com/en/gyms/carmen-casca-grossa-chute-boxe-home-fight/,1,2026-10-21
 carolina-combat-sports-and-fitness,Carolina Combat Sports and Fitness,https://fighthub-app.com/en/gyms/carolina-combat-sports-and-fitness/,1,2026-10-21
 casa-da-luta,Casa da Luta,https://fighthub-app.com/en/gyms/casa-da-luta/,1,2026-10-21
@@ -428,6 +429,7 @@ cobra-kai-perpignan,Cobra Kaï Perpignan,https://fighthub-app.com/en/gyms/cobra-
 combat-1-mma,Combat 1 MMA,https://fighthub-app.com/en/gyms/combat-1-mma/,1,2026-11-24
 combat-company,Combat Company,https://fighthub-app.com/en/gyms/combat-company/,1,2026-11-24
 combat-dobro,Combat Dobro,https://fighthub-app.com/en/gyms/combat-dobro/,1,2026-10-21
+constrictor-team,Constrictor Team,https://fighthub-app.com/en/gyms/constrictor-team/,1,2026-11-28
 contacto-livre,Contacto Livre,https://fighthub-app.com/en/gyms/contacto-livre/,1,2026-10-21
 contato-imortal,Contato Imortal,https://fighthub-app.com/en/gyms/contato-imortal/,1,2026-10-21
 corinthians-mma,Corinthians MMA,https://fighthub-app.com/en/gyms/corinthians-mma/,1,2026-10-21
@@ -817,6 +819,7 @@ revolution-mixed-martial-arts,Revolution Mixed Martial Arts,https://fighthub-app
 ring-demon-jiu-jitsu,Ring Demon Jiu-Jitsu,https://fighthub-app.com/en/gyms/ring-demon-jiu-jitsu/,1,2026-10-21
 ringer-sportplaza,Ringer Sportplaza,https://fighthub-app.com/en/gyms/ringer-sportplaza/,1,2026-10-21
 rings-gym,RINGS Gym,https://fighthub-app.com/en/gyms/rings-gym/,1,2026-10-21
+ringside-lyon-mtk-global-mma,RINGSIDE LYON & MTK GLOBAL MMA,https://fighthub-app.com/en/gyms/ringside-lyon-mtk-global-mma/,1,2026-11-28
 riverside-submission,Riverside Submission,https://fighthub-app.com/en/gyms/riverside-submission/,1,2026-10-21
 riyadh-combat-club,Riyadh Combat Club,https://fighthub-app.com/en/gyms/riyadh-combat-club/,1,2026-10-21
 rizzo-rvt,Rizzo RVT,https://fighthub-app.com/en/gyms/rizzo-rvt/,1,2026-10-21

@@ -347,6 +347,19 @@ factory-x,Luigi Vendramini,luigi-vendramini,The Italian Stallion,Lightweight,br,
 factory-x,Luis Gurule,luis-gurule,Grim,Bantamweight,us,12-4-0
 factory-x,Vanessa Demopoulos,vanessa-demopoulos,Lil Monster,Women's Flyweight,us,11-9-0
 factory-x,Vinc Pichel,vinc-pichel,From Hell,Lightweight,us,14-5-0
+mma-factory,Xavier Lessou,xavier-lessou,Le chasseur,Heavyweight,cm,6-2-0
+mma-factory,Abdoul Abdouraguimov,abdoul-abdouraguimov,LAZY KING,Welterweight,ru,20-1-0
+mma-factory,Alan Baudot,alan-baudot,The Black Samourai,Heavyweight,fr,7-5-0
+mma-factory,Ale Joseph,ale-joseph,Donatello,Middleweight,,2-1-0
+mma-factory,Bafode Gassama,bafode-gassama,Baidoneus,Light Heavyweight,,4-0-0
+mma-factory,Benjamin Šehić,benjamin-sehic,Benho,Heavyweight,ba,7-8-0
+mma-factory,Ciryl Gane,ciryl-gane,Bon Gamin,Heavyweight,fr,15-2-0
+mma-factory,Jacky Jeanne,jacky-jeanne,,Light Heavyweight,fr,5-2-0
+mma-factory,Jordan Zebo,jordan-zebo,Le Fauve,Welterweight,fr,11-2-0
+mma-factory,Kenzo Soares,kenzo-soares,The Head Hunter,Heavyweight,fr,3-2-0
+mma-factory,Paulin Begai,paulin-begai,Le Chaat,Light Heavyweight,fr,8-5-1
+mma-factory,Samir Faiddine,samir-faiddine,Silverback,Flyweight,fr,14-9-0
+mma-factory,Turpal Younousov,turpal-younousov,Flawless,Lightweight,fr,5-1-0
 city-kickboxing,BJ Bland,bj-bland,QUICKSAND,Lightweight,nz,16-11-0
 city-kickboxing,Brad Riddell,brad-riddell,Quake,Lightweight,nz,10-4-0
 city-kickboxing,Cam Rowston,cam-rowston,Battle Giraffe,Middleweight,au,15-4-0
@@ -359,18 +372,6 @@ city-kickboxing,Kevin Jousset,kevin-jousset,Air,Welterweight,fr,10-5-0
 city-kickboxing,Lawrence Lui,lawrence-lui,Lok Yin,Bantamweight,hk,8-2-0
 city-kickboxing,Navajo Stirling,navajo-stirling,,Light Heavyweight,nz,11-0-0
 city-kickboxing,Ollie Schmid,ollie-schmid,The Hungarian Stallion,Featherweight,hu,4-3-0
-mma-factory,Xavier Lessou,xavier-lessou,Le chasseur,Heavyweight,cm,6-2-0
-mma-factory,Abdoul Abdouraguimov,abdoul-abdouraguimov,LAZY KING,Welterweight,ru,20-1-0
-mma-factory,Alan Baudot,alan-baudot,The Black Samourai,Heavyweight,fr,7-5-0
-mma-factory,Bafode Gassama,bafode-gassama,Baidoneus,Light Heavyweight,,4-0-0
-mma-factory,Benjamin Šehić,benjamin-sehic,Benho,Heavyweight,ba,7-8-0
-mma-factory,Ciryl Gane,ciryl-gane,Bon Gamin,Heavyweight,fr,15-2-0
-mma-factory,Jacky Jeanne,jacky-jeanne,,Light Heavyweight,fr,5-2-0
-mma-factory,Jordan Zebo,jordan-zebo,Le Fauve,Welterweight,fr,11-2-0
-mma-factory,Kenzo Soares,kenzo-soares,The Head Hunter,Heavyweight,fr,3-2-0
-mma-factory,Paulin Begai,paulin-begai,Le Chaat,Light Heavyweight,fr,8-5-1
-mma-factory,Samir Faiddine,samir-faiddine,Silverback,Flyweight,fr,14-9-0
-mma-factory,Turpal Younousov,turpal-younousov,Flawless,Lightweight,fr,5-1-0
 manchester-top-team,Abraham Bably,abraham-bably,THE ONE AND ONLY,Heavyweight,,8-3-0
 manchester-top-team,Ateba Gautier,ateba-gautier,The Storm,Middleweight,cm,11-2-0
 manchester-top-team,Darius Mafi,darius-mafi,,Bantamweight,gb,4-2-0
@@ -674,6 +675,10 @@ fit-nhb,Bobby Nash,bobby-nash,Nashty,Welterweight,us,12-5-0
 fit-nhb,Nicco Montano,nicco-montano,,Women's Bantamweight,us,5-3-0
 fit-nhb,Tim Means,tim-means,The Dirty Bird,Welterweight,us,33-17-1
 fit-nhb,Ty Miller,ty-miller,Thriller,Welterweight,,8-0-0
+free-fight-academy,Bourama Camara,bourama-camara,,Welterweight,fr,8-6-0
+free-fight-academy,Hordy Tandala,hordy-tandala,N/A Amateur MMA Record: 4-5-0 (Win-Loss-Draw),Lightweight,,
+free-fight-academy,Magomed Umalov,magomed-umalov,,Welterweight,fr,2-1-0
+free-fight-academy,Prince Aounallah,prince-aounallah,,Heavyweight,fr,20-14-0
 gladiator-mma,Abdelrahman Alhyasat,abdelrahman-alhyasat,COBRA,Lightweight,jo,5-0-0
 gladiator-mma,Ali AlQaisi,ali-alqaisi,The Royal Fighter,Featherweight,jo,16-10-0
 gladiator-mma,Izzeddine Al Derbani,izzeddine-al-derbani,THE PALESTINIAN SAMURAI,Featherweight,jo,15-6-0
@@ -797,9 +802,6 @@ fight-ready-mma,Bryce Logan,bryce-logan,,Lightweight,us,13-10-0
 fight-science,Erick Gonzalez,erick-gonzalez,The Ghost Pepper,Lightweight,us,14-8-0
 fight-science,Terrion Ware,terrion-ware,Flash,Featherweight,us,18-12-0
 fight-science,Vince Cachero,vince-cachero,The Anomaly,Bantamweight,us,7-4-0
-free-fight-academy,Bourama Camara,bourama-camara,,Welterweight,fr,8-6-0
-free-fight-academy,Magomed Umalov,magomed-umalov,,Welterweight,fr,2-1-0
-free-fight-academy,Prince Aounallah,prince-aounallah,,Heavyweight,fr,20-14-0
 gaea-project,Denise Gomes,denise-gomes,Dee,Women's Strawweight,br,13-3-0
 gaea-project,Jessica Andrade,jessica-andrade,Bate Estaca,Women's Strawweight,br,26-15-0
 gaea-project,Karol Rosa,karol-rosa,,Women's Bantamweight,br,19-8-0
@@ -943,6 +945,8 @@ bonfim-brothers,Gabriel Bonfim,gabriel-bonfim,Marretinha,Welterweight,br,20-1-0
 bonfim-brothers,Ismael Bonfim,ismael-bonfim,Marreta,Lightweight,br,20-8-0
 buddy-gym,Kenji Bortoluzzi,kenji-bortoluzzi,,Bantamweight,ch,12-7-1
 buddy-gym,Stephanie Egger,stephanie-egger,,Women's Flyweight,ch,8-6-0
+bushido-academie,Abdoulaye Dione,abdoulaye-dione,Diambar,Featherweight,sn,2-2-0
+bushido-academie,Cyril Asker,cyril-asker,Silverback,Heavyweight,fr,9-4-0
 cesar-gracie-fight-team,Chris Avila,chris-avila,,Welterweight,us,8-10-0
 cesar-gracie-fight-team,Leslie Smith,leslie-smith,The Peacemaker,Women's Bantamweight,us,10-7-1
 china-top-team,Li Jingliang,li-jingliang,The Leech,Welterweight,cn,19-9-0
@@ -1282,7 +1286,6 @@ bulgarian-top-team,Oumar Sy,oumar-sy,,Light Heavyweight,fr,12-3-0
 bulldog-boxing,Ramon Taveras,ramon-taveras,The Savage,Featherweight,us,10-4-0
 burke-camp,Ben Egli,ben-egli,Brutal,Welterweight,us,14-5-0
 burlington-training-centre,Serhiy Sidey,serhiy-sidey,,Bantamweight,ca,12-2-0
-bushido-academie,Cyril Asker,cyril-asker,Silverback,Heavyweight,fr,9-4-0
 c-quence-jiu-jitsu,Johnny Munoz,johnny-munoz,Kid Kvenbo,Featherweight,us,12-4-0
 cage-combat-academy,Alex Reyes,alex-reyes,The Executioner,Lightweight,us,13-5-0
 calmecac-team,Gianni Vazquez,gianni-vazquez,Kriptonita,Bantamweight,mx,14-6-1
@@ -1291,6 +1294,7 @@ capital-da-luta,Luana Carolina,luana-carolina,Dread,Women's Bantamweight,br,11-5
 cardio-flex-mma-gym,Shane Mitchell,shane-mitchell,AAA,Welterweight,au,13-6-0
 carioca-academy,Ketlen Souza,ketlen-souza,Esquentadinha,Women's Strawweight,br,17-7-0
 carlos-neto-bjj,Calvin Kattar,calvin-kattar,The Boston Finisher,Featherweight,us,23-10-0
+carlson-gracie-orange-county,Bryce De Camargo,bryce-de-camargo,,Middleweight,,2-1-0
 carmen-casca-grossa-chute-boxe-home-fight,Romero Dos reis,romero-dos-reis,,Flyweight,br,23-10-0
 carolina-combat-sports-and-fitness,Jonathan Martin,jonathan-martin,The Phenom,Catchweight,us,9-3-0
 casa-da-luta,Jose Torres,jose-torres,Shorty,Bantamweight,us,13-7-1
@@ -1321,6 +1325,7 @@ cobra-kai-perpignan,Laetitia Gallardo,laetitia-gallardo,,Women's Strawweight,fr,
 combat-1-mma,Jonathan Micallef,jonathan-micallef,The Captain,Welterweight,au,10-1-0
 combat-company,Nathan Jones,nathan-jones,Mr. Bag & Tag,Welterweight,,17-13-0
 combat-dobro,Pavlo Kusch,pavlo-kusch,,Welterweight,ua,23-7-0
+constrictor-team,Eduardo Santiago,eduardo-santiago,Tubarão,Lightweight,,6-3-0
 contacto-livre,Luis Pajuelo,luis-pajuelo,Corazón de León,Featherweight,pe,8-2-0
 contato-imortal,Jacare Souza,jacare-souza,Kareka Jacare,Middleweight,br,26-10-0
 corinthians-mma,Estabili Amato,estabili-amato,,Lightweight,pt,13-10-0
@@ -1711,6 +1716,7 @@ revolution-mixed-martial-arts,Justin Scoggins,justin-scoggins,Tank,Bantamweight,
 ring-demon-jiu-jitsu,Trevor Smith,trevor-smith,Hot Sauce,Middleweight,us,15-10-0
 ringer-sportplaza,Gerardo Fanny,gerardo-fanny,,Bantamweight,nl,14-6-0
 rings-gym,Osvald Fedorovic,osvald-fedorovic,,Lightweight,lt,8-5-0
+ringside-lyon-mtk-global-mma,Clara Ricignuolo,clara-ricignuolo,Rici,Catchweight,,3-4-0
 riverside-submission,Cody Goodale,cody-goodale,The Moose,Heavyweight,us,8-6-0
 riyadh-combat-club,Abdullah Al-Qahtani,abdullah-al-qahtani,THE REAPER,Featherweight,,10-2-0
 rizzo-rvt,Lucas Fernando,lucas-fernando,,Middleweight,br,14-3-0
