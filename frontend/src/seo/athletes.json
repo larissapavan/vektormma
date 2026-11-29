@@ -10582,6 +10582,11 @@
     "country": "New Zealand",
     "countryCode": "nz",
     "photo": "michelle-montague.webp"
+   },
+   "pick": {
+    "winner": "Jacqueline Cavalcanti",
+    "probability": 0.6721,
+    "winnerIsA": true
    }
   },
   {
