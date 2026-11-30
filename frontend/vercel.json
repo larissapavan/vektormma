@@ -95,6 +95,10 @@
       "destination": "/:lang/index.html"
     },
     {
+      "source": "/:lang(en|fr|es)/events/:slug",
+      "destination": "/:lang/index.html"
+    },
+    {
       "source": "/:lang(en|fr|es)/gyms/:slug",
       "destination": "/:lang/index.html"
     },
@@ -112,6 +116,10 @@
     },
     {
       "source": "/fight/:pair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/events/:slug",
       "destination": "/index.html"
     },
     {

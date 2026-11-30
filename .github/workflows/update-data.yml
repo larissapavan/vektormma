@@ -49,7 +49,7 @@ jobs:
 
       - name: Commit and push changes
         run: |
-          git add data/raw frontend/public/fighter-photos frontend/public/og frontend/src/seo/athletes.json frontend/src/seo/athleteDetails.json frontend/src/seo/pages.json
+          git add data/raw frontend/public/fighter-photos frontend/public/og frontend/src/seo/athletes.json frontend/src/seo/athleteDetails.json frontend/src/seo/pages.json frontend/src/seo/events.json frontend/src/seo/eventDetails.json
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

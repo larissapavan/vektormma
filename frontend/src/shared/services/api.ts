@@ -9,6 +9,7 @@ import type {
   DataInfo,
   FighterModelRecord,
   Surprises,
+  EventPage,
   EventSummary,
   FighterPerformance,
   FighterProfile,
@@ -77,6 +78,17 @@ export const getEvents = async () => {
 export const getUpcomingEvents = async () => {
   const response = await api.get<EventSummary[]>('/events/upcoming')
   return response.data
+}
+
+/** One UFC event; null when the address names none. */
+export const getEventPage = async (slug: string): Promise<EventPage | null> => {
+  try {
+    const response = await api.get<EventPage>(`/events/${encodeURIComponent(slug)}`)
+    return response.data
+  } catch (error) {
+    if ((error as { response?: { status?: number } })?.response?.status === 404) return null
+    throw error
+  }
 }
 
 export const getRankings = async () => {

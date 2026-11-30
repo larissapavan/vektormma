@@ -30,7 +30,7 @@ from backend.app.services.catalog_service import get_fighter_profile, list_fight
 from backend.app.services.events_service import get_upcoming_events
 from backend.app.services.fight_history_service import get_fights_for_fighter
 from backend.app.services.track_record_service import load_log
-from scripts.build_seo_pages import write_pages
+from scripts.build_seo_pages import write_events, write_pages
 
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "frontend" / "src" / "seo" / "athletes.json"
 # Stats and UFC fight history of each athlete, by slug. Only the build reads it (the static text of each athlete page);
@@ -184,6 +184,7 @@ def main() -> bool:
     print(f"Wrote {len(athletes)} athletes and {len(fights)} fights to {OUTPUT_PATH}")
     print(f"Wrote the stats and fight history of {len(details)} athletes to {DETAILS_PATH}")
     print(f"Wrote the data of the list pages to {write_pages(fights)}")
+    print(f"Wrote the UFC event pages to {write_events()}")
     return True
 
 

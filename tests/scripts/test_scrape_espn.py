@@ -407,3 +407,35 @@ def test_an_espn_athlete_pinned_by_id_is_not_taken_for_a_namesake():
     assert catalog.canonical(espn.EspnFighter("4333158", "Bruno Silva", (23, 13, 0))) == "Bruno Silva"
     # A pin to a fighter the catalog does not have is ignored.
     assert espn.Catalog([middleweight], pinned={"1": "http://ufcstats.com/fighter-details/gone"}).pinned == {}
+
+
+def test_the_part_of_the_card_comes_from_the_start_time_of_each_block():
+    starts = ["2026-11-14T22:00Z", "2026-11-14T22:00Z", "2026-11-15T00:00Z", "2026-11-15T00:00Z", "2026-11-15T02:00Z", "2026-11-15T02:00Z", ""]
+    assert espn.card_segments(starts) == ["early_prelims", "early_prelims", "prelims", "prelims", "main", "main", ""]
+    assert espn.card_segments(["2026-11-14T22:00Z", "2026-11-15T02:00Z"]) == ["prelims", "main"]
+
+
+def test_a_card_with_one_start_time_or_a_main_card_too_long_to_be_one_says_nothing():
+    assert espn.card_segments(["2015-07-11T19:00Z"] * 11) == [""] * 11
+    one_apart = ["2012-04-14T23:00Z"] + ["2012-04-15T01:00Z"] * 11  # one bout streamed apart, the rest on one time
+    assert espn.card_segments(one_apart) == [""] * 12
+
+
+def test_segments_are_saved_under_the_names_the_card_rows_use():
+    meta = {"event_name": "UFC 999: Alpha vs. Beta", "event_date": "November 07, 2026", "location": "", "event_url": ""}
+    rows = [
+        {**meta, "fight_url": "", "fighter_1": "Alpha One", "fighter_2": "Beta Two", "weight_class": "Lightweight"},
+        {**meta, "fight_url": "", "fighter_1": "Gamma Three", "fighter_2": "Delta Four", "weight_class": "Welterweight"},
+    ]
+    tables = empty_tables(upcoming=rows)
+    prelim = competition(10, "Welterweight", (3, "Gamma Thre"), (4, "Delta Four"), completed=False)  # ESPN spells one name apart
+    main = competition(11, "Lightweight", (1, "Alpha One"), (2, "Beta Two"), completed=False)
+    prelim["startDate"], main["startDate"] = "2026-11-08T00:00Z", "2026-11-08T02:00Z"
+    event = espn.parse_scoreboard(payload(comps=[prelim, main]))[0]
+
+    assert espn.record_segments([event], tables, espn.Catalog([])) == 2
+    assert [(r["event_date"], r["fighter_1"], r["card_segment"]) for r in tables.segments] == [
+        ("November 07, 2026", "Gamma Three", "prelims"),
+        ("November 07, 2026", "Alpha One", "main"),
+    ]
+    assert espn.record_segments([event], tables, espn.Catalog([])) == 0  # nothing new the second time

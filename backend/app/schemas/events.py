@@ -18,6 +18,7 @@ class FightResult(BaseModel):
     interim_title: bool = False
     result: str | None = None
     result_details: str | None = None
+    card_segment: str | None = None  # "main" | "prelims" | "early_prelims"; None when the source does not say
 
 
 class EventSummary(BaseModel):
@@ -27,3 +28,4 @@ class EventSummary(BaseModel):
     fight_count: int
     fights: list[FightResult]
     event_url: str | None = None
+    slug: str | None = None  # the address of the event's page, /events/<slug>

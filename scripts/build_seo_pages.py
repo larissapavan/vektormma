@@ -18,14 +18,19 @@ from pathlib import Path
 from backend.app.services.cancelled_fights_service import get_cancelled_fights
 from backend.app.services.champions_service import get_champions_data
 from backend.app.services.data_info_service import get_data_info
+from backend.app.services.event_page_service import event_slugs, get_event_page
 from backend.app.services.events_service import get_events, get_upcoming_events
 from backend.app.services.gyms_service import list_gyms
 from backend.app.services.org_service import get_org_events, get_org_fighters, get_org_rankings, get_org_upcoming_events, list_orgs
 from backend.app.services.rankings_service import get_rankings
+from backend.app.services.results_service import _picks_by_fight
 from backend.app.services.record_book_service import get_record_book
 from backend.app.services.track_record_service import get_track_record, load_log
 
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "frontend" / "src" / "seo" / "pages.json"
+# Every UFC event page (/events/<slug>): a small index the app reads for the tab title, and the fights, read by the build only.
+EVENTS_PATH = OUTPUT_PATH.parent / "events.json"
+EVENT_DETAILS_PATH = OUTPUT_PATH.parent / "eventDetails.json"
 
 UPCOMING_EVENTS = 6
 RESULT_EVENTS = 5
@@ -264,3 +269,42 @@ def build_pages(fights: list[dict], today: str | None = None) -> dict:
 def write_pages(fights: list[dict]) -> Path:
     OUTPUT_PATH.write_text(json.dumps(build_pages(fights), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return OUTPUT_PATH
+
+
+def build_events() -> tuple[list[dict], dict[str, list[dict]]]:
+    """The UFC events with a page, oldest first, and the fights of each one (names, result and the saved pick)."""
+    index, details = [], {}
+    picks = _picks_by_fight(load_log())
+    pages = [page for page in (get_event_page(slug, picks) for slug in event_slugs().values()) if page is not None]
+    for page in sorted(pages, key=lambda found: found["date"] or "9999"):
+        slug = page["slug"]
+        fights = [f for f in page["fights"] if _fight(f) is not None]
+        main = fights[0] if fights else None
+        index.append(
+            {
+                "slug": slug,
+                "name": page["name"],
+                "date": page["date"],
+                "location": page["location"],
+                "status": page["status"],
+                "fights": len(fights),
+                "main": [main["fighter_1"], main["fighter_2"]] if main else None,
+                "picks": [page["picks_correct"], page["picks_resolved"]] if page["picks_resolved"] else None,
+            }
+        )
+        details[slug] = [
+            {
+                **_fight(f),
+                "segment": f.get("card_segment"),
+                "pick": {"winner": f["pick"]["predicted_winner"], "probability": round(f["pick"]["confidence"], 4), "correct": f["pick"]["correct"]} if f["pick"] else None,
+            }
+            for f in fights
+        ]
+    return index, details
+
+
+def write_events() -> Path:
+    index, details = build_events()
+    EVENTS_PATH.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    EVENT_DETAILS_PATH.write_text(json.dumps(details, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return EVENTS_PATH

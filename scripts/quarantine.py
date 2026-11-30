@@ -23,7 +23,7 @@ GROUPS: dict[str, list[str]] = {
     ESPN: [
         f"{RAW}/{name}"
         for name in (
-            "events.csv", "fights.csv", "event_cards.csv", "upcoming_events.csv", "fighters.csv", "fight_details.csv",
+            "events.csv", "fights.csv", "event_cards.csv", "upcoming_events.csv", "fighters.csv", "fight_details.csv", "card_segments.csv",
             "espn_athletes.csv", "fighter_career_stats.csv", "prediction_log.csv",
         )
     ],

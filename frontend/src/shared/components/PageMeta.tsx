@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { L, langPath, localeTag, UI_LANGS, uiLang, type UiLang } from '../../i18n/lang'
 import { athleteSlug, athleteText, fightText, type SeoData } from '../../seo/athletes'
+import { eventText, type EventSeo } from '../../seo/events'
 import { absoluteUrl, HREFLANG } from '../../seo/htmlMeta'
 import pageMeta from '../data/pageMeta.json'
 
@@ -25,6 +26,7 @@ const HOME_TITLES = pageMeta.homeTitle as Record<UiLang, string>
 const GYM_PAGE = /^(\/pfl|\/bellator|\/one|\/rizin|\/ksw|\/lfa|\/cage-warriors|\/oktagon|\/jungle-fight|\/invicta)?\/gyms\/[^/]+$/
 const ATHLETE_PAGE = /^\/athlete\/([^/]+)$/
 const FIGHT_PAGE = /^\/fight\/([^/]+)$/
+const EVENT_PAGE = /^\/events\/([^/]+)$/
 
 /** The athlete in the address (/athlete/Jon%20Jones), or null for any other page. */
 function athleteName(path: string): string | null {
@@ -51,6 +53,19 @@ function plainAthleteText(language: string, name: string): PageText {
       `${name}: record, fight history, stats and similar fighters.`,
       `${name} : palmarès, historique des combats, statistiques et combattants similaires.`,
       `${name}: récord, historial de peleas, estadísticas y peleadores similares.`,
+    ),
+  }
+}
+
+function plainEventText(language: string, name: string): PageText {
+  return {
+    title: name,
+    description: L(
+      language,
+      `${name}: card completo, resultados e o palpite do modelo para cada luta.`,
+      `${name}: full card, results and the model’s pick for every fight.`,
+      `${name} : carte complète, résultats et le pronostic du modèle pour chaque combat.`,
+      `${name}: cartelera completa, resultados y el pronóstico del modelo para cada pelea.`,
     ),
   }
 }
@@ -101,6 +116,7 @@ export function PageMeta() {
   const { i18n } = useTranslation()
   const lang = uiLang(i18n.language)
   const [seo, setSeo] = useState<SeoData | null>(null)
+  const [events, setEvents] = useState<EventSeo[] | null>(null)
 
   // The athletes and fights the static pages cover (a separate chunk: only the athlete and fight pages need it).
   const needsSeo = ATHLETE_PAGE.test(pathname) || FIGHT_PAGE.test(pathname)
@@ -115,12 +131,28 @@ export function PageMeta() {
     }
   }, [needsSeo, seo])
 
+  // The UFC events with a page (a separate chunk too: only the event pages need it).
+  const needsEvents = EVENT_PAGE.test(pathname)
+  useEffect(() => {
+    if (!needsEvents || events) return
+    let cancelled = false
+    void import('../../seo/events.json').then((module) => {
+      if (!cancelled) setEvents(module.default as EventSeo[])
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [needsEvents, events])
+
   useEffect(() => {
     const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname
     const athlete = athleteName(path)
     const fightSlug = FIGHT_PAGE.exec(path)?.[1] ?? null
     // The static page already carries the right tags: leave them until the data to write the same ones has loaded.
     if ((athlete || fightSlug) && !seo) return
+    const eventSlug = EVENT_PAGE.exec(path)?.[1] ?? null
+    if (eventSlug && !events) return
+    const seoEvent = eventSlug && events ? events.find((entry) => entry.slug === eventSlug) : undefined
     const seoAthlete = athlete && seo ? seo.athletes.find((entry) => entry.slug === athleteSlug(athlete)) : undefined
     const seoFight = fightSlug && seo ? seo.fights.find((entry) => entry.slug === fightSlug) : undefined
     // /athlete with no name is the fighter search: it reads like the Fighters page.
@@ -130,7 +162,10 @@ export function PageMeta() {
       (athlete ? plainAthleteText(i18n.language, prettyName(athlete)) : undefined) ??
       (seoFight ? fightText(i18n.language, seoFight) : undefined) ??
       (fightSlug ? plainAthleteText(i18n.language, prettyName(fightSlug.replace('-vs-', ' vs. '))) : undefined) ??
-      (GYM_PAGE.test(path) ? GYM_DETAILS[lang] : undefined)
+      (GYM_PAGE.test(path) ? GYM_DETAILS[lang] : undefined) ??
+      (seoEvent ? eventText(i18n.language, seoEvent) : undefined) ??
+      // An event announced after the build: its name from the address until the next build lists it.
+      (eventSlug ? plainEventText(i18n.language, prettyName(eventSlug).replace(/^Ufc\b/, 'UFC').replace(/ Vs /g, ' vs. ')) : undefined)
     const known = path === '/' || page !== undefined
     const image = seoAthlete ? `/og/athletes/${seoAthlete.slug}.jpg` : seoFight ? `/og/fights/${seoFight.slug}.jpg` : null
 
@@ -172,7 +207,7 @@ export function PageMeta() {
       setCanonical(null)
       setAlternates(null)
     }
-  }, [pathname, i18n.language, lang, seo])
+  }, [pathname, i18n.language, lang, seo, events])
 
   return null
 }

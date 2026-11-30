@@ -11,6 +11,7 @@ import { athleteBody, athleteText, fightBody, fightText, fightersListBody, homeB
 import { bodyHtml, routeHtml, sitemapXml, type BodyLink, type RouteText, type SiteInfo } from './src/seo/htmlMeta'
 import { aboutBody, dataBody, listPageBody, modelBody, type PagesData } from './src/seo/pages'
 import { athleteJsonLd, fightJsonLd, type Trail } from './src/seo/structuredData'
+import { eventBody, eventJsonLd, eventPath, eventText, type EventFightSeo, type EventSeo } from './src/seo/events'
 import { CONTACT_EMAIL, infoPage, INFO_PATHS, type InfoPageId } from './src/shared/data/legal'
 
 interface PageMetaFile {
@@ -53,6 +54,9 @@ function seoPages(): Plugin {
       // Rankings, champions, cards, results and rosters for the list pages (scripts/build_seo_pages.py).
       const pages = JSON.parse(readFileSync(resolve(root, 'src/seo/pages.json'), 'utf8')) as PagesData
       const pageContext = { athleteSlugs, fights: seo.fights }
+      // Every UFC event page: the index and the fights of each (scripts/build_seo_pages.py).
+      const events = JSON.parse(readFileSync(resolve(root, 'src/seo/events.json'), 'utf8')) as EventSeo[]
+      const eventFights = JSON.parse(readFileSync(resolve(root, 'src/seo/eventDetails.json'), 'utf8')) as Record<string, EventFightSeo[]>
       const email = process.env.VITE_CONTACT_EMAIL?.trim() || CONTACT_EMAIL
       const paths = Object.keys(data.pages.pt)
 
@@ -114,6 +118,13 @@ function seoPages(): Plugin {
           const jsonLd = fightJsonLd(data.site.url, lang, fight, fightTrail, image)
           write(lang, path, routeHtml(template, data.site, path, fightText(lang, fight), bodyHtml(fightBody(lang, fight, { a: details[fight.a.slug], b: details[fight.b.slug], ...pages.fights?.[fight.slug] }), nav), { lang, siteDescription, image, jsonLd }))
         }
+        events.forEach((event, index) => {
+          const path = eventPath(event.slug)
+          const fights = eventFights[event.slug] ?? []
+          const jsonLd = eventJsonLd(data.site.url, lang, event, fights, fightTrail)
+          const body = eventBody(lang, event, fights, athleteSlugs, { previous: events[index - 1], next: events[index + 1] })
+          write(lang, path, routeHtml(template, data.site, path, eventText(lang, event), bodyHtml(body, nav), { lang, siteDescription, jsonLd }))
+        })
       }
 
       // Vercel answers an address with no file and no rewrite (vercel.json) with this page and a real 404 status. The app
@@ -127,7 +138,7 @@ function seoPages(): Plugin {
       if (!notFound.includes('noindex') || notFound.includes('<div id="root"></div>')) throw new Error('seo: could not write 404.html')
       writeFileSync(join(distDir, '404.html'), notFound)
 
-      const sitemapPaths =['/', ...paths, ...seo.athletes.map((athlete) => `/athlete/${athlete.slug}`), ...seo.fights.map((fight) => `/fight/${fight.slug}`)]
+      const sitemapPaths =['/', ...paths, ...seo.athletes.map((athlete) => `/athlete/${athlete.slug}`), ...seo.fights.map((fight) => `/fight/${fight.slug}`), ...events.map((event) => eventPath(event.slug))]
       writeFileSync(join(distDir, 'sitemap.xml'), sitemapXml(data.site.url, sitemapPaths, UI_LANGS))
     },
   }

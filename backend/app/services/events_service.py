@@ -16,6 +16,8 @@ EVENT_CARDS_SOURCE_PATH = RAW_DATA_DIR / "event_cards.csv"
 UPCOMING_EVENTS_SOURCE_PATH = RAW_DATA_DIR / "upcoming_events.csv"
 MANUAL_FIGHTS_SOURCE_PATH = RAW_DATA_DIR / "manual_fights.csv"
 FIGHT_DETAILS_SOURCE_PATH = RAW_DATA_DIR / "fight_details.csv"
+# The part of the card of each bout (scripts/scrape_espn.py): "main", "prelims" or "early_prelims", by day and pair.
+CARD_SEGMENTS_SOURCE_PATH = RAW_DATA_DIR / "card_segments.csv"
 DETAIL_COLUMNS = ["referee", "num_rounds", "title_fight", "result", "result_details"]
 
 
@@ -50,7 +52,16 @@ def _source_signature(source_path) -> tuple | None:
     details = FIGHT_DETAILS_SOURCE_PATH.stat().st_mtime_ns if FIGHT_DETAILS_SOURCE_PATH.exists() else None
     bmf = BMF_FIGHTS_SOURCE_PATH.stat().st_mtime_ns if BMF_FIGHTS_SOURCE_PATH.exists() else None
     aliases = NAME_ALIASES_PATH.stat().st_mtime_ns if NAME_ALIASES_PATH.exists() else None
-    return (source_path.stat().st_mtime_ns, details, bmf, aliases)
+    segments = CARD_SEGMENTS_SOURCE_PATH.stat().st_mtime_ns if CARD_SEGMENTS_SOURCE_PATH.exists() else None
+    return (source_path.stat().st_mtime_ns, details, bmf, aliases, segments)
+
+
+def _load_card_segments() -> dict[tuple[str, tuple[str, str]], str]:
+    """(event_date as the cards write it, pair) -> part of the card. Cards whose bouts ESPN gives one start time are not in it."""
+    if not CARD_SEGMENTS_SOURCE_PATH.exists():
+        return {}
+    rows = pd.read_csv(CARD_SEGMENTS_SOURCE_PATH, keep_default_na=False, dtype=str)
+    return {(row.event_date, _pair_key(row.fighter_1, row.fighter_2)): row.card_segment for row in rows.itertuples() if row.card_segment}
 
 
 def _current_champions() -> dict[str, set[str]]:
@@ -72,6 +83,7 @@ def _build_events(source_path, *, ascending: bool, infer_title_fights: bool = Fa
     if df.empty:
         return []
     champions = _current_champions() if infer_title_fights else {}
+    segments = _load_card_segments()
 
     # Events added without a ufcstats URL (announced cards taken from other sources) are grouped by name.
     df["_group_key"] = df["event_url"].fillna(df["event_name"])
@@ -88,7 +100,9 @@ def _build_events(source_path, *, ascending: bool, infer_title_fights: bool = Fa
                 "location": _nullable_string(first.get("location")),
                 "fight_count": int(group["fighter_1"].notna().sum()),
                 "fights": [
-                    _format_fight(row, champions) for _, row in group.iterrows() if pd.notna(row.get("fighter_1"))
+                    {**_format_fight(row, champions), "card_segment": segments.get((first["event_date"], _pair_key(row["fighter_1"], row["fighter_2"])))}
+                    for _, row in group.iterrows()
+                    if pd.notna(row.get("fighter_1"))
                 ],
                 "event_url": _nullable_string(first.get("event_url")),
             }

@@ -55,6 +55,7 @@ def _fight(fight: dict, day: str, picks: dict) -> dict:
         "time": fight.get("time"),
         "title_fight": fight.get("title_fight"),
         "discipline": fight.get("discipline"),
+        "card_segment": fight.get("card_segment"),
         "pick": None,
     }
     row = picks.get((day, _pair(fight["fighter_1"], fight["fighter_2"])))

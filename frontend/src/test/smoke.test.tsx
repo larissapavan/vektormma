@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
-import { respond } from './fixtures'
+import { respond, routes } from './fixtures'
 
 // Every request goes to a tiny fake API, so the real hooks and the real api.ts run, and no network is needed.
 vi.mock('axios', () => {
@@ -103,6 +103,51 @@ describe('the pages that depend on the API', () => {
     expect(screen.getByText('Pre-fight model')).toBeInTheDocument()
     expect(screen.getByText('1 picks saved, none settled yet.')).toBeInTheDocument()
     expect(screen.getByText(/saved by the pre-fight model, in use since 2026-11-10/)).toBeInTheDocument()
+  })
+
+  it('the track record scores the percentages of each model apart, so an older model is not blamed on the one in use', async () => {
+    const saved = routes['/track-record']
+    const band = (label: string, fights: number, average_confidence: number, accuracy: number) => ({ label, fights, average_confidence, accuracy })
+    routes['/track-record'] = {
+      ...(saved as object),
+      resolved: 4, correct: 2, accuracy: 0.5, accuracy_low: 0.15, accuracy_high: 0.85, average_confidence: 0.7, brier: 0.27, bands: [band('70-80%', 4, 0.7, 0.5)],
+      models: [
+        { model: 'current', label: 'First model', since: '2026-10-15', logged: 2, resolved: 2, correct: 0, accuracy: 0, average_confidence: 0.75, brier: 0.36, accuracy_low: 0, accuracy_high: 0.66, bands: [band('70-80%', 2, 0.75, 0)] },
+        { model: 'prefight', label: 'Pre-fight model', since: '2026-11-10', logged: 2, resolved: 2, correct: 2, accuracy: 1, average_confidence: 0.62, brier: 0.15, accuracy_low: 0.34, accuracy_high: 1, bands: [band('60-70%', 2, 0.62, 1)] },
+      ],
+    }
+    try {
+      renderAt('/track-record')
+      expect(await screen.findByText(/75% average confidence over 2 fights, 0% right\. .*did worse than a coin flip/, undefined, { timeout: 10000 })).toBeInTheDocument()
+      expect(screen.getByText(/62% average confidence over 2 fights, 100% right\. .*lower is better/)).toBeInTheDocument()
+      expect(screen.queryByText(/the live percentages have done worse than a coin flip/)).not.toBeInTheDocument()
+      expect(screen.getByText('Live picks: when the model says X%, how often is it right? (pre-fight model)')).toBeInTheDocument()
+      expect(screen.getByText('Live picks: when the model says X%, how often is it right? (first model)')).toBeInTheDocument()
+      expect(screen.getByText('This model is no longer in use; its picks stay as they were shown.')).toBeInTheDocument()
+    } finally {
+      routes['/track-record'] = saved
+    }
+  })
+
+  it('an event page shows the results next to the saved picks, how many were right, and the events around it', async () => {
+    renderAt('/events/ufc-900-alpha-vs-beta')
+    expect(await screen.findByRole('heading', { level: 1, name: 'UFC 900: Alpha vs. Beta' }, { timeout: 10000 })).toBeInTheDocument()
+    expect(screen.getByText('The model got 1 of 2 picks right, saved before the card.')).toBeInTheDocument()
+    expect(screen.getByText('Card completed')).toBeInTheDocument()
+    expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Main card', 'Prelims', 'Other fights'])
+    expect(screen.getAllByRole('link', { name: 'See the model’s factors' })[0]).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two')
+    expect(screen.getByRole('link', { name: /Previous event.*UFC 899: Older/ })).toHaveAttribute('href', '/events/ufc-899-older')
+    expect(screen.getByRole('link', { name: /Next event.*UFC 901: Next/ })).toHaveAttribute('href', '/events/ufc-901-next')
+  })
+
+  it('an event address that names no event is a page not found', async () => {
+    renderAt('/events/ufc-0-nothing')
+    expect(await screen.findByText(/page not found|doesn’t exist|does not exist/i, undefined, { timeout: 10000 })).toBeInTheDocument()
+  })
+
+  it('a UFC result links to the page of its event', async () => {
+    renderAt('/results')
+    expect(await screen.findByRole('link', { name: 'UFC 900: Alpha vs. Beta' }, { timeout: 10000 })).toHaveAttribute('href', '/events/ufc-900-alpha-vs-beta')
   })
 
   it('the track record says how many saved picks do not count, and offers no way to change it', async () => {

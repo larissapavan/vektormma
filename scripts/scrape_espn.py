@@ -63,6 +63,8 @@ FIGHTERS_PATH = RAW_DATA_DIR / "fighters.csv"
 ESPN_ATHLETES_PATH = RAW_DATA_DIR / "espn_athletes.csv"
 CAREER_STATS_PATH = RAW_DATA_DIR / "fighter_career_stats.csv"
 FIGHT_DETAILS_PATH = RAW_DATA_DIR / "fight_details.csv"
+# Which part of the card each bout is on (main card, prelims, early prelims), by day and pair of names.
+CARD_SEGMENTS_PATH = RAW_DATA_DIR / "card_segments.csv"
 WEIGHT_OVERRIDES_PATH = RAW_DATA_DIR / "weight_overrides.csv"
 
 EVENT_CARD_FIELDS = [
@@ -80,6 +82,8 @@ CAREER_FIELDS = [
     "sub_avg", "wins", "losses", "draws",
 ]
 FIGHT_DETAIL_FIELDS = ["fight_url", "referee", "num_rounds", "title_fight", "result", "result_details"]
+CARD_SEGMENT_FIELDS = ["event_date", "fighter_1", "fighter_2", "card_segment"]
+MAX_MAIN_CARD_BOUTS = 8
 RESULT_LABELS = {
     "U-DEC": "Decision - Unanimous",
     "S-DEC": "Decision - Split",
@@ -302,6 +306,7 @@ class EspnBout:
     period: int | None = None
     clock: str = ""
     scheduled_rounds: str = ""
+    start: str = ""  # when the bout's part of the card starts (ISO, UTC): the parts of a card start at different times
 
 
 @dataclass
@@ -368,6 +373,7 @@ def parse_scoreboard(payload: dict) -> list[EspnEvent]:
                     period=status.get("period"),
                     clock=status.get("displayClock") or "",
                     scheduled_rounds=scheduled_rounds(comp),
+                    start=str(comp.get("startDate") or ""),
                 )
             )
         if event.bouts:
@@ -426,6 +432,7 @@ class Tables:
     fighters: list[dict]
     career: list[dict]
     details: list[dict] = field(default_factory=list)
+    segments: list[dict] = field(default_factory=list)
 
 
 def parse_day(text: str) -> date | None:
@@ -791,6 +798,45 @@ def sync_completed_event(
             ]
 
 
+def card_segments(starts: list[str]) -> list[str]:
+    """The part of the card of each bout, from its start time: the latest block is the main card, the one before it the
+    prelims, any earlier one the early prelims. A card whose bouts all share one time says nothing ('' for each)."""
+    blocks = sorted({start for start in starts if start})
+    # Around 2011-2012 ESPN gives one bout (streamed apart) its own time and the rest of the card one time: no main card
+    # has nine bouts, so such a card says nothing either.
+    if len(blocks) < 2 or starts.count(blocks[-1]) > MAX_MAIN_CARD_BOUTS:
+        return ["" for _ in starts]
+    names = {blocks[-1]: "main", blocks[-2]: "prelims"}
+    return [names.get(start, "early_prelims") if start else "" for start in starts]
+
+
+def record_segments(events: list[EspnEvent], tables: Tables, catalog: Catalog) -> int:
+    """Saves the part of the card of every bout ESPN lists, under the names the card rows use. Returns how many changed."""
+    changed = 0
+    stored = {(row["event_date"], *sorted((row["fighter_1"], row["fighter_2"]))): row for row in tables.segments}
+    for event in events:
+        rows = [row for table in (tables.cards, tables.upcoming) for row in table if row.get("fighter_1")]
+        key = find_event_key(event, group_events(rows))
+        listed = [row for row in rows if key and (row["event_name"], row["event_date"]) == key]
+        day = key[1] if key else format_day(event.day)
+        for bout, segment in zip(event.bouts, card_segments([bout.start for bout in event.bouts])):
+            if not segment or len(bout.fighters) != 2:
+                continue
+            names = [fighter.name for fighter in bout.fighters]
+            row = next((r for r in listed if same_pair(r["fighter_1"], r["fighter_2"], names[0], names[1])), None)
+            pair = (row["fighter_1"], row["fighter_2"]) if row else tuple(catalog.canonical(f) for f in bout.fighters)
+            entry_key = (day, *sorted(pair))
+            entry = stored.get(entry_key)
+            if entry is None:
+                entry = {"event_date": day, "fighter_1": pair[0], "fighter_2": pair[1], "card_segment": ""}
+                stored[entry_key] = entry
+                tables.segments.append(entry)
+            if entry["card_segment"] != segment:
+                entry["card_segment"] = segment
+                changed += 1
+    return changed
+
+
 def apply_weight_overrides(rows: list[dict], overrides: list[dict] | None = None) -> None:
     """Fix bouts ESPN books in the wrong division (data/raw/weight_overrides.csv: fighter_1, fighter_2, weight_class)."""
     if overrides is None:
@@ -998,6 +1044,7 @@ def sync(
         else:
             sync_upcoming_event(event, tables, catalog, report)
     drop_moved_bouts(tables, report)
+    record_segments(events, tables, catalog)
     if prune:
         prune_upcoming(events, tables, since, until, report)
     if update_fighters:
@@ -1083,7 +1130,7 @@ def load_tables() -> tuple[Tables, dict[str, list[str]]]:
         ("cards", EVENT_CARDS_PATH, EVENT_CARD_FIELDS), ("fights", FIGHTS_PATH, FIGHT_FIELDS),
         ("events", EVENTS_PATH, EVENT_FIELDS), ("upcoming", UPCOMING_PATH, EVENT_CARD_FIELDS),
         ("fighters", FIGHTERS_PATH, FIGHTER_FIELDS), ("career", CAREER_STATS_PATH, CAREER_FIELDS),
-        ("details", FIGHT_DETAILS_PATH, FIGHT_DETAIL_FIELDS),
+        ("details", FIGHT_DETAILS_PATH, FIGHT_DETAIL_FIELDS), ("segments", CARD_SEGMENTS_PATH, CARD_SEGMENT_FIELDS),
     ):
         if path.exists():
             headers[name], data[name] = load_csv(path)
@@ -1113,7 +1160,7 @@ def save_tables(tables: Tables, headers: dict[str, list[str]], before: Tables) -
     for name, path in (
         ("cards", EVENT_CARDS_PATH), ("fights", FIGHTS_PATH), ("events", EVENTS_PATH),
         ("upcoming", UPCOMING_PATH), ("fighters", FIGHTERS_PATH), ("career", CAREER_STATS_PATH),
-        ("details", FIGHT_DETAILS_PATH),
+        ("details", FIGHT_DETAILS_PATH), ("segments", CARD_SEGMENTS_PATH),
     ):
         if getattr(tables, name) != getattr(before, name):
             save_csv(path, headers[name], getattr(tables, name))

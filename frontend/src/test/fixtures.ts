@@ -449,9 +449,10 @@ export const routes: Record<string, unknown> = {
         location: 'Las Vegas, Nevada, USA',
         decided: 2,
         total: 3,
+        slug: 'ufc-900-alpha-vs-beta',
         fights: [
-          { fighter_1: 'Alpha One', fighter_2: 'Beta Two', winner: 'Alpha One', outcome: 'win', weight_class: 'Lightweight', stage: null, method: 'KO/TKO', method_detail: 'Punches', round: 1, time: '2:10', title_fight: true, discipline: null, pick: { predicted_winner: 'Alpha One', confidence: 0.71, correct: true } },
-          { fighter_1: 'Gamma Three', fighter_2: 'Delta Four', winner: 'Delta Four', outcome: 'win', weight_class: 'Welterweight', stage: null, method: 'U-DEC', method_detail: null, round: 3, time: '5:00', title_fight: null, discipline: null, pick: { predicted_winner: 'Gamma Three', confidence: 0.6, correct: false } },
+          { fighter_1: 'Alpha One', fighter_2: 'Beta Two', winner: 'Alpha One', outcome: 'win', weight_class: 'Lightweight', stage: null, method: 'KO/TKO', method_detail: 'Punches', round: 1, time: '2:10', title_fight: true, discipline: null, card_segment: 'main', pick: { predicted_winner: 'Alpha One', confidence: 0.71, correct: true } },
+          { fighter_1: 'Gamma Three', fighter_2: 'Delta Four', winner: 'Delta Four', outcome: 'win', weight_class: 'Welterweight', stage: null, method: 'U-DEC', method_detail: null, round: 3, time: '5:00', title_fight: null, discipline: null, card_segment: 'prelims', pick: { predicted_winner: 'Gamma Three', confidence: 0.6, correct: false } },
           { fighter_1: 'Eps Five', fighter_2: 'Zeta Six', winner: null, outcome: 'pending', weight_class: null, stage: null, method: null, method_detail: null, round: null, time: null, title_fight: null, discipline: null, pick: null },
         ],
       },
@@ -535,6 +536,17 @@ export const routes: Record<string, unknown> = {
 /** Look a URL up in the fake API; unknown fighters reuse the shapes above. */
 routes['/photo-credits'] = { credits: { ESPN: ['/fighter-photos/alpha-one.webp'], UFC: ['/fighter-photos/beta-two-champion.webp'] } }
 
+// The page of one UFC event: the UFC result above, as /events/<slug> answers it.
+const ufcResult = (routes['/results/recent'] as { events: Record<string, unknown>[] }).events[0]
+routes['/events/ufc-900-alpha-vs-beta'] = {
+  ...ufcResult,
+  status: 'past',
+  picks_resolved: 2,
+  picks_correct: 1,
+  previous: { slug: 'ufc-899-older', name: 'UFC 899: Older', date: '2026-10-31' },
+  next: { slug: 'ufc-901-next', name: 'UFC 901: Next', date: '2026-11-14' },
+}
+
 export function respond(rawUrl: string): unknown {
   const url = decodeURIComponent(rawUrl).replace(/^https?:\/\/[^/]+/, '').split('?')[0]
   if (url in routes) return routes[url]
@@ -547,5 +559,7 @@ export function respond(rawUrl: string): unknown {
   if (url.endsWith('/similar')) return []
   if (url.endsWith('/other-organizations')) return []
   if (url.endsWith('/model-record')) return { fighter: url.split('/')[2], start: null, end: null, backtest: null, live: null }
+  // Any other event address names no event: the API answers 404.
+  if (/^\/events\/[^/]+$/.test(url)) throw Object.assign(new Error('Not found'), { response: { status: 404 } })
   throw new Error(`The fake API has no answer for ${url}`)
 }

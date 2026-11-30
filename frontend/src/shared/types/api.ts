@@ -216,6 +216,8 @@ export interface FightResult {
   result_details?: string | null
   bmf_title?: boolean
   interim_title?: boolean
+  /** The part of the card: main card, prelims or early prelims; null when the source does not say. */
+  card_segment?: 'main' | 'prelims' | 'early_prelims' | null
 }
 
 export interface EventSummary {
@@ -225,6 +227,8 @@ export interface EventSummary {
   fight_count: number
   fights: FightResult[]
   event_url: string | null
+  /** The address of the event's page, /events/<slug>. */
+  slug?: string | null
 }
 
 export interface RankingEntry {
@@ -569,6 +573,8 @@ export interface ModelRecord extends Scores {
   /** Saved picks still without a result. */
   pending?: number
   correct: number
+  /** This model's own picks by confidence. */
+  bands?: ConfidenceBand[]
 }
 
 export interface TrackRecord extends Scores {
@@ -822,6 +828,8 @@ export interface ResultFight {
   title_fight: boolean | null
   discipline: string | null
   pick: ResultPick | null
+  /** The part of the card: main card, prelims or early prelims; null when the source does not say. */
+  card_segment?: 'main' | 'prelims' | 'early_prelims' | null
 }
 
 export interface ResultEvent {
@@ -833,6 +841,32 @@ export interface ResultEvent {
   fights: ResultFight[]
   decided: number
   total: number
+  /** The address of the event's page (UFC events only). */
+  slug?: string | null
+}
+
+export interface EventLink {
+  slug: string
+  name: string
+  date: string | null
+}
+
+/** One UFC event on its own page: the card, official results and the model's saved picks. */
+export interface EventPage {
+  slug: string
+  org_id: string
+  org_name: string
+  name: string
+  date: string | null
+  location: string | null
+  status: 'upcoming' | 'past'
+  fights: ResultFight[]
+  decided: number
+  total: number
+  picks_resolved: number
+  picks_correct: number
+  previous: EventLink | null
+  next: EventLink | null
 }
 
 export interface RecentResults {

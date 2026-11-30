@@ -183,3 +183,17 @@ def test_past_cards_put_the_main_event_first_whatever_the_source_order():
 
     main_first = event("UFC 300: Pereira vs. Hill", "2024-04-13", ("Alex Pereira", "Jamahal Hill"), ("Opener One", "Opener Two"))
     assert service._past_card_order(main_first) is main_first
+
+
+def test_recent_fights_say_which_part_of_the_card_they_were_on(client):
+    events = client.get("/events").json()
+    card = next(event for event in events if event["name"] == "UFC 334: Gane vs. Hokit")
+    segments = [fight["card_segment"] for fight in card["fights"]]
+    assert segments[0] == "main"  # the main event leads the card, on the main card
+    assert set(segments) == {"main", "prelims", "early_prelims"}
+
+
+def test_old_cards_have_no_part_of_the_card(client):
+    events = client.get("/events").json()
+    card = next(event for event in events if event["name"].startswith("UFC 189"))
+    assert {fight["card_segment"] for fight in card["fights"]} == {None}

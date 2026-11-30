@@ -22,6 +22,7 @@ class ResultFight(BaseModel):
     time: str | None = None
     title_fight: bool | None = None
     discipline: str | None = None
+    card_segment: str | None = None  # "main" | "prelims" | "early_prelims"; None when the source does not say
     pick: ResultPick | None = None
 
 
@@ -34,6 +35,7 @@ class ResultEvent(BaseModel):
     fights: list[ResultFight]
     decided: int  # bouts with a result
     total: int
+    slug: str | None = None  # the address of the event's page (UFC events only)
 
 
 class RecentResultsResponse(BaseModel):
@@ -42,3 +44,28 @@ class RecentResultsResponse(BaseModel):
     events: list[ResultEvent]
     picks_resolved: int  # fights shown that have both a pick and a winner
     picks_correct: int
+
+
+class EventLink(BaseModel):
+    slug: str
+    name: str
+    date: str | None = None
+
+
+class EventPage(BaseModel):
+    """One UFC event on its own page: the card, official results and the model's saved picks."""
+
+    slug: str
+    org_id: str
+    org_name: str
+    name: str
+    date: str | None = None
+    location: str | None = None
+    status: str  # "upcoming" | "past"
+    fights: list[ResultFight]
+    decided: int
+    total: int
+    picks_resolved: int
+    picks_correct: int
+    previous: EventLink | None = None  # the UFC event before this one
+    next: EventLink | None = None

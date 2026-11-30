@@ -8,6 +8,8 @@ import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { EventsTabs } from '../shared/components/EventsTabs'
 import { PageHeader } from '../shared/components/ui/PageHeader'
 import { sectionActionClass } from '../shared/components/ui/Section'
+import { fightPath } from '../seo/athletes'
+import { cardSegmentLabel, groupByCardSegment } from '../shared/data/cardSegments'
 import { getDivisionName } from '../shared/data/divisions'
 import { eventRecap } from '../shared/data/eventText'
 import { formatProbability } from '../shared/data/probability'
@@ -153,7 +155,15 @@ function EventBlock({ event }: { event: ResultEvent }) {
     <article>
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pb-3">
         <div className="min-w-0">
-          <h3 className="font-display text-[28px] font-extrabold leading-none sm:text-[32px]">{event.name}</h3>
+          <h3 className="font-display text-[28px] font-extrabold leading-none sm:text-[32px]">
+            {event.slug ? (
+              <Link to={`/events/${event.slug}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">
+                {event.name}
+              </Link>
+            ) : (
+              event.name
+            )}
+          </h3>
           {event.location ? <p className="mt-1 text-[15px] text-[var(--muted)]">{event.location}</p> : null}
         </div>
         <p className="text-[15px] text-[var(--muted)]">
@@ -163,25 +173,43 @@ function EventBlock({ event }: { event: ResultEvent }) {
         </p>
       </header>
       {recap.length ? <p className="max-w-[70ch] pb-4 text-base leading-7">{recap.join(' ')}</p> : null}
-      <table className="w-full border-t-[3px] border-[var(--ink)] text-left">
-        <thead className="max-md:sr-only">
-          <tr className="border-b border-[var(--rule)] text-[15px]">
-            <th className="py-3 pr-4 font-bold">{L(lang, 'Luta', 'Fight', 'Combat', 'Pelea')}</th>
-            <th className="py-3 pr-4 font-bold">{L(lang, 'Resultado oficial', 'Official result', 'Résultat officiel', 'Resultado oficial')}</th>
-            <th className="py-3 font-bold">{L(lang, 'Palpite do modelo', 'Model’s pick', 'Pronostic du modèle', 'Pronóstico del modelo')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {event.fights.map((fight) => (
-            <FightRow key={`${fight.fighter_1}-${fight.fighter_2}`} fight={fight} />
-          ))}
-        </tbody>
-      </table>
+      <ResultsTable fights={event.fights} />
     </article>
   )
 }
 
-function FightRow({ fight }: { fight: ResultFight }) {
+/** The fights of one card as rows: the official result beside the model's saved pick. `linkFights` links each pair to its fight page. */
+export function ResultsTable({ fights, linkFights = false }: { fights: ResultFight[]; linkFights?: boolean }) {
+  const { i18n } = useTranslation()
+  const lang = i18n.language
+  return (
+    <table className="w-full border-t-[3px] border-[var(--ink)] text-left">
+      <thead className="max-md:sr-only">
+        <tr className="border-b border-[var(--rule)] text-[15px]">
+          <th className="py-3 pr-4 font-bold">{L(lang, 'Luta', 'Fight', 'Combat', 'Pelea')}</th>
+          <th className="py-3 pr-4 font-bold">{L(lang, 'Resultado oficial', 'Official result', 'Résultat officiel', 'Resultado oficial')}</th>
+          <th className="py-3 font-bold">{L(lang, 'Palpite do modelo', 'Model’s pick', 'Pronostic du modèle', 'Pronóstico del modelo')}</th>
+        </tr>
+      </thead>
+      {(groupByCardSegment(fights) ?? [{ segment: undefined, fights }]).map((group) => (
+        <tbody key={group.segment ?? 'all'}>
+          {group.segment !== undefined ? (
+            <tr>
+              <th colSpan={3} scope="rowgroup" className="pb-1 pt-6 font-display text-xl font-extrabold max-md:block">
+                {cardSegmentLabel(group.segment, lang)}
+              </th>
+            </tr>
+          ) : null}
+          {group.fights.map((fight) => (
+            <FightRow key={`${fight.fighter_1}-${fight.fighter_2}`} fight={fight} linked={linkFights} />
+          ))}
+        </tbody>
+      ))}
+    </table>
+  )
+}
+
+function FightRow({ fight, linked }: { fight: ResultFight; linked: boolean }) {
   const { i18n } = useTranslation()
   const lang = i18n.language
   const name = (value: string) => (fight.winner === value ? <strong className="font-bold">{value}</strong> : <span className="text-[var(--muted)]">{value}</span>)
@@ -193,6 +221,13 @@ function FightRow({ fight }: { fight: ResultFight }) {
         <p className="text-base">
           {name(fight.fighter_1)} <span className="text-[var(--muted)]">vs</span> {name(fight.fighter_2)}
         </p>
+        {linked ? (
+          <Link to={fightPath(fight.fighter_1, fight.fighter_2)} className="text-[15px] font-semibold underline decoration-2 underline-offset-4">
+            {fight.outcome === 'pending'
+              ? L(lang, 'Ver a análise da luta', 'See the fight analysis', 'Voir l’analyse du combat', 'Ver el análisis de la pelea')
+              : L(lang, 'Ver os fatores do modelo', 'See the model’s factors', 'Voir les facteurs du modèle', 'Ver los factores del modelo')}
+          </Link>
+        ) : null}
         {facts ? <p className="text-[15px] text-[var(--muted)]">{facts}</p> : null}
       </td>
       <td className="py-3.5 pr-4 text-base max-md:py-0">

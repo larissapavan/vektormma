@@ -39,6 +39,7 @@ const DataIntelligence = lazy(() =>
 const AthleteDossier = lazy(() =>
   import('./pages/AthleteDossier').then((module) => ({ default: module.AthleteDossier })),
 )
+const EventPage = lazy(() => import('./pages/EventPage').then((module) => ({ default: module.EventPage })))
 const FightPage = lazy(() => import('./pages/FightPage').then((module) => ({ default: module.FightPage })))
 
 const Gyms = lazy(() => import('./pages/Gyms').then((module) => ({ default: module.Gyms })))
@@ -85,6 +86,7 @@ function App() {
               <Route path="/athlete/:name" element={<AthleteDossier />} />
               <Route path="/fight/:pair" element={<FightPage />} />
               <Route path="/events" element={<Events />} />
+              <Route path="/events/:slug" element={<EventPage />} />
               <Route path="/results" element={<Results />} />
               <Route path="/rankings" element={<Rankings />} />
               <Route path="/gyms" element={<Gyms />} />

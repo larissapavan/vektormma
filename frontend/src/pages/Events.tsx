@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { CalendarClock, CalendarDays, ChevronDown, ClipboardPen, Hash, MapPin, Search, Swords } from 'lucide-react'
+import { ArrowRight, CalendarClock, CalendarDays, ChevronDown, ClipboardPen, Hash, MapPin, Search, Swords } from 'lucide-react'
 
 import { L, localeTag } from '../i18n/lang'
+import { cardSegmentLabel, groupByCardSegment } from '../shared/data/cardSegments'
 import { eventPreview } from '../shared/data/eventText'
 import { translateHometown } from '../shared/data/fightLabels'
 import { formatMethod as formatMethodLabel } from '../shared/data/orgFormat'
@@ -493,20 +494,35 @@ function EventCard({
               </p>
             ) : <span />}
 
-            {pickFor && event.date && event.fights.length ? (
-              <Link to={`/my-card?card=${event.date}`} className="ghost-action inline-flex items-center gap-2 px-4">
-                <ClipboardPen className="h-4 w-4" aria-hidden="true" />
-                {L(i18n.language, 'Dar seus palpites para o card', 'Make your picks for the card', 'Faire vos pronostics sur la carte', 'Haz tus pronósticos de la cartelera')}
-              </Link>
-            ) : null}
+            <div className="flex flex-wrap gap-2">
+              {event.slug ? (
+                <Link to={`/events/${event.slug}`} className="ghost-action inline-flex items-center gap-2 px-4">
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {L(i18n.language, 'Página do evento', 'Event page', 'Page de l’événement', 'Página del evento')}
+                </Link>
+              ) : null}
+              {pickFor && event.date && event.fights.length ? (
+                <Link to={`/my-card?card=${event.date}`} className="ghost-action inline-flex items-center gap-2 px-4">
+                  <ClipboardPen className="h-4 w-4" aria-hidden="true" />
+                  {L(i18n.language, 'Dar seus palpites para o card', 'Make your picks for the card', 'Faire vos pronostics sur la carte', 'Haz tus pronósticos de la cartelera')}
+                </Link>
+              ) : null}
+            </div>
           </div>
 
           {preview.length ? <p className="mb-4 max-w-[70ch] text-base leading-7">{preview.join(' ')}</p> : null}
 
           {event.fights.length ? (
-            <div className="grid gap-3">
-              {event.fights.map((fight, index) => (
-                <FightRow key={fight.fight_url ?? index} eventName={event.name} fight={fight} pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)} />
+            <div className="grid gap-6">
+              {(groupByCardSegment(event.fights) ?? [{ segment: undefined, fights: event.fights }]).map((group) => (
+                <section key={group.segment ?? 'all'} aria-label={group.segment !== undefined ? cardSegmentLabel(group.segment, i18n.language) : undefined}>
+                  {group.segment !== undefined ? <h4 className="mb-2 font-display text-xl font-extrabold">{cardSegmentLabel(group.segment, i18n.language)}</h4> : null}
+                  <div className="grid gap-3">
+                    {group.fights.map((fight, index) => (
+                      <FightRow key={fight.fight_url ?? `${fight.fighter_1}-${fight.fighter_2}-${index}`} eventName={event.name} fight={fight} pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)} />
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           ) : (
