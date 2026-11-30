@@ -92,7 +92,16 @@ export function TrackRecord() {
 
           {data.resolved === 0 ? <WaitingCard data={data} /> : null}
 
-          {data.bands.length ? (
+          {data.models && data.models.length > 1 ? (
+            [...data.models].reverse().filter((model) => model.bands?.length).map((model) => (
+              <CalibrationCard
+                key={model.model}
+                title={`${L(i18n.language, 'Palpites ao vivo: quando o modelo diz X%, quantas vezes acerta?', 'Live picks: when the model says X%, how often is it right?', 'Pronostics en direct : quand le modèle dit X %, à quelle fréquence a-t-il raison ?', 'Pronósticos en vivo: cuando el modelo dice X %, ¿con qué frecuencia acierta?')} (${modelName(model, i18n.language).toLowerCase()})`}
+                note={isLatest(model, data.models) ? undefined : L(i18n.language, 'Este modelo não está mais em uso; os palpites dele ficam como foram mostrados.', 'This model is no longer in use; its picks stay as they were shown.', 'Ce modèle n’est plus utilisé ; ses pronostics restent tels qu’ils ont été affichés.', 'Este modelo ya no se usa; sus pronósticos quedan como se mostraron.')}
+                bands={model.bands ?? []}
+              />
+            ))
+          ) : data.bands.length ? (
             <CalibrationCard title={L(i18n.language, 'Palpites ao vivo: quando o modelo diz X%, quantas vezes acerta?', 'Live picks: when the model says X%, how often is it right?', 'Pronostics en direct : quand le modèle dit X %, à quelle fréquence a-t-il raison ?', 'Pronósticos en vivo: cuando el modelo dice X %, ¿con qué frecuencia acierta?')} bands={data.bands} />
           ) : null}
 
@@ -250,8 +259,6 @@ function LiveScores({ data }: { data: TrackRecordData }) {
   const lang = i18n.language
   const range = rangeText(data, lang)
   if (!range || data.brier == null || data.average_confidence == null || data.accuracy == null) return null
-  const brier = formatDecimal(data.brier, 3, lang)
-  const coin = formatDecimal(0.25, 3, lang)
   return (
     <ul className="mt-4 max-w-[70ch] list-disc space-y-2 pl-5 text-base leading-7">
       <li>
@@ -263,21 +270,82 @@ function LiveScores({ data }: { data: TrackRecordData }) {
           `Con ${data.resolved} peleas, el acierto real puede estar ${range} (intervalo del 95 %).`,
         )}
       </li>
-      <li>
-        {L(
-          lang,
-          `A confiança média dos palpites foi de ${percent(data.average_confidence)}, e eles acertaram ${percent(data.accuracy)}.`,
-          `The picks said ${percent(data.average_confidence)} on average, and ${percent(data.accuracy)} of them were right.`,
-          `La confiance moyenne des pronostics était de ${percent(data.average_confidence)}, et ${percent(data.accuracy)} étaient justes.`,
-          `La confianza media de los pronósticos fue de ${percent(data.average_confidence)}, y acertaron el ${percent(data.accuracy)}.`,
-        )}
-      </li>
-      <li>
-        {data.brier < 0.25
-          ? L(lang, `Erro das probabilidades (Brier): ${brier}. Dizer sempre 50% daria ${coin}; quanto menor, melhor.`, `Error of the percentages (Brier): ${brier}. Saying 50% every time would score ${coin}; lower is better.`, `Erreur des probabilités (Brier) : ${brier}. Dire toujours 50 % donnerait ${coin} ; plus c’est bas, mieux c’est.`, `Error de las probabilidades (Brier): ${brier}. Decir siempre 50 % daría ${coin}; cuanto más bajo, mejor.`)
-          : L(lang, `Erro das probabilidades (Brier): ${brier}. Dizer sempre 50% daria ${coin}, então até aqui as porcentagens ao vivo saíram piores que o cara ou coroa.`, `Error of the percentages (Brier): ${brier}. Saying 50% every time would score ${coin}, so the live percentages have done worse than a coin flip so far.`, `Erreur des probabilités (Brier) : ${brier}. Dire toujours 50 % donnerait ${coin} : jusqu’ici, les pourcentages en direct ont fait moins bien que pile ou face.`, `Error de las probabilidades (Brier): ${brier}. Decir siempre 50 % daría ${coin}, así que hasta ahora los porcentajes en vivo han sido peores que cara o cruz.`)}
-      </li>
+      {data.models && data.models.length > 1 ? (
+        data.models.map((model) => <ModelScores key={model.model} model={model} current={isLatest(model, data.models)} />)
+      ) : (
+        <>
+          <li>
+            {L(
+              lang,
+              `A confiança média dos palpites foi de ${percent(data.average_confidence)}, e eles acertaram ${percent(data.accuracy)}.`,
+              `The picks said ${percent(data.average_confidence)} on average, and ${percent(data.accuracy)} of them were right.`,
+              `La confiance moyenne des pronostics était de ${percent(data.average_confidence)}, et ${percent(data.accuracy)} étaient justes.`,
+              `La confianza media de los pronósticos fue de ${percent(data.average_confidence)}, y acertaron el ${percent(data.accuracy)}.`,
+            )}
+          </li>
+          <li>{brierText(data.brier, lang, true)}</li>
+        </>
+      )}
     </ul>
+  )
+}
+
+/** The Brier score in words. `live` when it is every live pick together, from a single model. */
+function brierText(value: number, lang: string, live = false): string {
+  const brier = formatDecimal(value, 3, lang)
+  const coin = formatDecimal(0.25, 3, lang)
+  if (value < 0.25) {
+    return L(lang, `Erro das probabilidades (Brier): ${brier}. Dizer sempre 50% daria ${coin}; quanto menor, melhor.`, `Error of the percentages (Brier): ${brier}. Saying 50% every time would score ${coin}; lower is better.`, `Erreur des probabilités (Brier) : ${brier}. Dire toujours 50 % donnerait ${coin} ; plus c’est bas, mieux c’est.`, `Error de las probabilidades (Brier): ${brier}. Decir siempre 50 % daría ${coin}; cuanto más bajo, mejor.`)
+  }
+  return live
+    ? L(lang, `Erro das probabilidades (Brier): ${brier}. Dizer sempre 50% daria ${coin}, então até aqui as porcentagens ao vivo saíram piores que o cara ou coroa.`, `Error of the percentages (Brier): ${brier}. Saying 50% every time would score ${coin}, so the live percentages have done worse than a coin flip so far.`, `Erreur des probabilités (Brier) : ${brier}. Dire toujours 50 % donnerait ${coin} : jusqu’ici, les pourcentages en direct ont fait moins bien que pile ou face.`, `Error de las probabilidades (Brier): ${brier}. Decir siempre 50 % daría ${coin}, así que hasta ahora los porcentajes en vivo han sido peores que cara o cruz.`)
+    : L(lang, `Erro das probabilidades (Brier): ${brier}. Dizer sempre 50% daria ${coin}, então as porcentagens dele saíram piores que o cara ou coroa.`, `Error of the percentages (Brier): ${brier}. Saying 50% every time would score ${coin}, so its percentages did worse than a coin flip.`, `Erreur des probabilités (Brier) : ${brier}. Dire toujours 50 % donnerait ${coin} : ses pourcentages ont fait moins bien que pile ou face.`, `Error de las probabilidades (Brier): ${brier}. Decir siempre 50 % daría ${coin}, así que sus porcentajes fueron peores que cara o cruz.`)
+}
+
+/** The newest model is the one in use: the list comes oldest first. */
+function isLatest(model: ModelRecord, models: ModelRecord[] | undefined): boolean {
+  return model.model === models?.[models.length - 1]?.model
+}
+
+function modelName(model: Pick<ModelRecord, 'model'>, language: string): string {
+  const lang = uiLang(language)
+  return model.model === 'prefight2'
+    ? L(lang, 'Modelo pré-luta combinado', 'Combined pre-fight model', 'Modèle pré-combat combiné', 'Modelo combinado previo a la pelea')
+    : model.model === 'prefight'
+      ? L(lang, 'Modelo pré-luta', 'Pre-fight model', 'Modèle pré-combat', 'Modelo previo a la pelea')
+      : L(lang, 'Primeiro modelo', 'First model', 'Premier modèle', 'Primer modelo')
+}
+
+/** One model's confidence against its hits, and its Brier: added together, an older model's misses would be blamed on today's. */
+function ModelScores({ model, current }: { model: ModelRecord; current: boolean }) {
+  const { i18n } = useTranslation()
+  const lang = i18n.language
+  const status = current ? L(lang, 'em uso', 'in use', 'en service', 'en uso') : L(lang, 'fora de uso', 'no longer used', 'plus utilisé', 'ya no se usa')
+  const head = (
+    <>
+      <span className="font-semibold">{modelName(model, lang)}</span> ({status}):{' '}
+    </>
+  )
+  if (!model.resolved || model.brier == null || model.average_confidence == null) {
+    return (
+      <li>
+        {head}
+        {L(lang, 'nenhum palpite com resultado ainda.', 'no settled picks yet.', 'aucun pronostic réglé pour l’instant.', 'ningún pronóstico con resultado aún.')}
+      </li>
+    )
+  }
+  return (
+    <li>
+      {head}
+      {L(
+        lang,
+        `confiança média de ${percent(model.average_confidence)} em ${model.resolved} lutas, com ${percent(model.accuracy)} de acerto.`,
+        `${percent(model.average_confidence)} average confidence over ${model.resolved} fights, ${percent(model.accuracy)} right.`,
+        `confiance moyenne de ${percent(model.average_confidence)} sur ${model.resolved} combats, ${percent(model.accuracy)} de réussite.`,
+        `confianza media del ${percent(model.average_confidence)} en ${model.resolved} peleas, con un ${percent(model.accuracy)} de acierto.`,
+      )}{' '}
+      {brierText(model.brier, lang)}
+    </li>
   )
 }
 
@@ -374,12 +442,7 @@ function ModelsCard({ models }: { models: ModelRecord[] }) {
   const { i18n } = useTranslation()
   const lang = uiLang(i18n.language)
   const since = (model: ModelRecord) => formatDate(model.since, i18n.language)
-  const name = (model: ModelRecord) =>
-    model.model === 'prefight2'
-      ? L(lang, 'Modelo pré-luta combinado', 'Combined pre-fight model', 'Modèle pré-combat combiné', 'Modelo combinado previo a la pelea')
-      : model.model === 'prefight'
-        ? L(lang, 'Modelo pré-luta', 'Pre-fight model', 'Modèle pré-combat', 'Modelo previo a la pelea')
-        : L(lang, 'Primeiro modelo', 'First model', 'Premier modèle', 'Primer modelo')
+  const name = (model: ModelRecord) => modelName(model, lang)
 
   return (
     <section className="border-t-[3px] border-[var(--ink)] pt-4">

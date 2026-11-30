@@ -100,6 +100,25 @@ def _scores(settled: pd.DataFrame) -> dict:
     }
 
 
+def _bands(settled: pd.DataFrame) -> list[dict]:
+    """How often the picks in each confidence band were right, next to what they said."""
+    bands = []
+    for low, high, label in CONFIDENCE_BANDS:
+        in_band = settled[(settled["confidence"] >= low) & (settled["confidence"] < high)]
+        if in_band.empty:
+            continue
+        bands.append(
+            {
+                "label": label,
+                "fights": int(len(in_band)),
+                "average_confidence": float(in_band["confidence"].mean()),
+                "accuracy": float(in_band["correct_flag"].mean()),
+                **{key: value for key, value in _scores(in_band).items() if key in ("accuracy_low", "accuracy_high")},
+            }
+        )
+    return bands
+
+
 def _by_event(settled: pd.DataFrame) -> list[dict]:
     """Each card with a result, newest first."""
     rows = []
@@ -147,20 +166,7 @@ def _build(log: pd.DataFrame, today: str) -> dict:
         soonest = pending.loc[dates.idxmin()] if dates.notna().any() else pending.iloc[0]
         next_event = {"name": soonest["event_name"], "date": soonest["event_date"]}
 
-    bands = []
-    for low, high, label in CONFIDENCE_BANDS:
-        in_band = resolved[(resolved["confidence"] >= low) & (resolved["confidence"] < high)]
-        if in_band.empty:
-            continue
-        bands.append(
-            {
-                "label": label,
-                "fights": int(len(in_band)),
-                "average_confidence": float(in_band["confidence"].mean()),
-                "accuracy": float(in_band["correct_flag"].mean()),
-                **{key: value for key, value in _scores(in_band).items() if key in ("accuracy_low", "accuracy_high")},
-            }
-        )
+    bands = _bands(resolved)
 
     ordered = resolved.sort_values(["event_date", "resolved_at"], ascending=False)
     recent = [_row(row) for _, row in ordered.head(RECENT_LIMIT).iterrows()]
@@ -221,6 +227,7 @@ def _by_model(log: pd.DataFrame) -> list[dict]:
                 "correct": correct,
                 "pending": int((own & (log["correct"] == "")).sum()),
                 **_scores(settled_rows),
+                "bands": _bands(settled_rows),
             }
         )
     return rows

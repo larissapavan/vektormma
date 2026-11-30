@@ -115,6 +115,8 @@ def test_picks_of_the_prefight_model_are_counted_apart_from_the_earlier_ones(cli
         "The record of each model is counted separately below."
     )
     assert body["logged"] == 4  # the overall numbers still count every pick
+    assert [(b["label"], b["fights"], b["accuracy"]) for b in current["bands"]] == [("80%+", 2, 0.5)]
+    assert [(b["label"], b["fights"], b["accuracy"]) for b in prefight["bands"]] == [("60-70%", 1, 1.0)]
 
 
 def test_the_scores_say_how_little_a_few_fights_prove(client, fake_log):

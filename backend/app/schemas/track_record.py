@@ -46,6 +46,7 @@ class ModelRecord(Scores):
     resolved: int
     correct: int
     pending: int = 0  # saved picks still without a result
+    bands: list[ConfidenceBand] = []  # this model's own picks by confidence
 
 
 class NextEvent(BaseModel):
