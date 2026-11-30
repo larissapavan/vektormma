@@ -27,8 +27,8 @@ Want a different matchup? Pick any two fighters on the [predictor](https://www.v
 
 | | |
 |---|---|
-| 🗓️ [**Events**](https://www.vektormma.com/en/events) | Upcoming cards with a pick for every bout, and past results |
-| 🥊 [**Fighters**](https://www.vektormma.com/en/fighters) | Full records, fight history and stats for about 18,000 fighters |
+| 🗓️ [**Events**](https://www.vektormma.com/en/events) | Upcoming cards with a pick for every bout, and past results. Every UFC event has its own page, split into main card and prelims, with the official result next to the pick the model saved before the fight ([UFC 334](https://www.vektormma.com/en/events/ufc-334-gane-vs-hokit), for example) |
+| 🥊 [**Fighters**](https://www.vektormma.com/en/fighters) | Full records, fight history and stats for about 20,000 fighters |
 | 🏆 [**Rankings**](https://www.vektormma.com/en/rankings) · [**Champions**](https://www.vektormma.com/en/champions) | Divisional rankings, pound-for-pound and every title reign |
 | 🎮 [**Career game**](https://www.vektormma.com/en/career) | Build a fighter and take on real UFC opponents, round by round. There's a daily challenge too |
 | ❌ [**Fights that never happened**](https://www.vektormma.com/en/cancelled-fights) | Khabib vs. Ferguson and other bouts that were called off: who would have won? |
@@ -52,7 +52,7 @@ On 1,770 UFC fights (July 2023 to November 2026), each predicted by a version tr
 
 A gap of two points can be chance on this many fights, so by accuracy alone the average is not better than its parts. It is kept because its percentages were closer to what happened on earlier fights, where that choice was made ([training report](docs/prefight-model-report.md)).
 
-Better than guessing, far from certain: one punch can change a fight. Every live pick is saved before the event and checked after it, wrong ones included, on the [track record page](https://www.vektormma.com/en/track-record). The details are on [how the model works](https://www.vektormma.com/en/model).
+Better than guessing, far from certain: one punch can change a fight. Every live pick is saved before the event and checked after it, wrong ones included, on the [track record page](https://www.vektormma.com/en/track-record). Each version of the model is scored on its own there, so the misses of an earlier version are not counted against the one in use. The details are on [how the model works](https://www.vektormma.com/en/model).
 
 </details>
 
@@ -73,7 +73,7 @@ Better than guessing, far from certain: one punch can change a fight. Every live
 
 <br>
 
-Data refreshed every day by GitHub Actions (Python, pandas), a scikit-learn model with SHAP, a FastAPI API on Railway and a React + TypeScript site on Vercel, with over 1,200 automated tests. The historical UFC data is also a [public dataset on Kaggle](https://www.kaggle.com/datasets/larissapavan/ufc-historical-fight-dataset-19942026), and the sources are listed on the [about page](https://www.vektormma.com/en/about).
+Data refreshed every day by GitHub Actions (Python, pandas), a scikit-learn model with SHAP, a FastAPI API on Railway and a React + TypeScript site on Vercel, with over 1,900 automated tests. The historical UFC data is also a [public dataset on Kaggle](https://www.kaggle.com/datasets/larissapavan/ufc-historical-fight-dataset-19942026), and the sources are listed on the [about page](https://www.vektormma.com/en/about).
 
 </details>
 
