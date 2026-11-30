@@ -19,6 +19,7 @@ from backend.app.services.org_service import (
     get_org_upcoming_predictions,
     list_orgs,
 )
+from backend.app.services.upcoming_picks_service import upcoming_picks
 from backend.app.utils.columns import columns_response, events_to_columns, to_columns
 
 router = APIRouter(prefix="/orgs", tags=["organisations"])
@@ -106,7 +107,9 @@ def org_upcoming_predictions(request: Request, response: Response, org_id: str) 
     org = _known_org(org_id)
     response.headers["Cache-Control"] = "public, max-age=600"
     service = get_prediction_service()
-    picks = get_org_upcoming_predictions(org, service)
+    if service is None:
+        return []
+    picks = upcoming_picks(org, get_org_upcoming_events(org), lambda: get_org_upcoming_predictions(org, service))
     return [UpcomingPick(**pick) for pick in picks]
 
 

@@ -23,6 +23,7 @@ def generated_pages(monkeypatch, statuses):
     monkeypatch.setattr(update_all.refresh_status, "update_status", lambda results: statuses.append(results) or results)
     monkeypatch.setattr(update_all.build_seo_athletes, "main", lambda: log.append("seo") or True)
     monkeypatch.setattr(update_all.build_og_images, "main", lambda: log.append("og") or True)
+    monkeypatch.setattr(update_all.build_upcoming_picks, "main", lambda: log.append("picks") or True)
     return log
 
 
@@ -189,7 +190,7 @@ def test_the_static_pages_are_built_after_the_scrapers_and_before_the_data_is_va
     assert update_all.main([]) == 0
     assert calls[-1] == ("gyms", [])  # the gym scraper comes last of the scrapers
     # The share images are drawn from the data the first one writes, and the validation looks at what both produced.
-    assert generated_pages == ["seo", "og", "validate"]
+    assert generated_pages == ["seo", "og", "picks", "validate"]
 
 
 def test_a_dry_run_builds_no_pages(calls, generated_pages):
@@ -204,7 +205,7 @@ def test_a_failing_page_generator_does_not_stop_the_next_step_and_sets_exit_stat
     monkeypatch.setattr(update_all, "require_valid", lambda: generated_pages.append("validate"))
     monkeypatch.setattr(update_all.build_seo_athletes, "main", boom)
     assert update_all.main([]) == 1
-    assert generated_pages == ["og", "validate"]
+    assert generated_pages == ["og", "picks", "validate"]
     assert "SEO pages data" in capsys.readouterr().out
 
 
@@ -241,7 +242,7 @@ def test_a_source_that_came_out_broken_is_put_back_and_the_run_goes_on_but_fails
     assert update_all.main([]) == 1
     [status] = statuses
     assert status["gyms"] is False and status["sherdog_orgs"] is False and status["espn"] is True
-    assert generated_pages == ["seo", "og"]
+    assert generated_pages == ["seo", "og", "picks"]
     assert [name for name, _ in calls].count("log") == 1
 
 

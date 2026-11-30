@@ -22,6 +22,7 @@ ufc.com page as the rankings, and fighters created from ESPN need their headshot
    13. Gyms      scripts.scrape_gyms                 the gyms and the fighters who train in them (fighthub-app.com)
    14. SEO       scripts.build_seo_athletes          the data of the static athlete and fight pages (frontend/src/seo/athletes.json)
        OG images scripts.build_og_images             the share image of each of those pages (frontend/public/og/), only new or changed ones
+       Picks     scripts.build_upcoming_picks        the model's pick for every announced fight, read by the API on its first request
 
 Before 14, and only inside GitHub Actions, a source whose files fail validation is put back as it was (scripts.quarantine), and
 what was refreshed when is written to data/raw/refresh_status.json (scripts.refresh_status).
@@ -49,7 +50,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts import (
-    build_og_images, build_seo_athletes, download_fighter_photos, log_predictions, quarantine, refresh_status, scrape_espn, scrape_espn_org, scrape_fight_stats, scrape_fighter_origins, scrape_gyms, scrape_oktagon,
+    build_og_images, build_seo_athletes, build_upcoming_picks, download_fighter_photos, log_predictions, quarantine, refresh_status, scrape_espn, scrape_espn_org, scrape_fight_stats, scrape_fighter_origins, scrape_gyms, scrape_oktagon,
     scrape_one, scrape_pfl, scrape_rankings, scrape_roster_watch, scrape_sherdog_careers, scrape_sherdog_org, scrape_stat_leaders,
     scrape_ufc_career_stats, validate_data,
 )
@@ -314,6 +315,7 @@ def main(argv: list[str] | None = None) -> int:
         # The static pages and their share images: the roster, the records and the announced fights as of this refresh.
         results["SEO pages data"] = run_step("SEO pages data (athletes and fights)", build_seo_athletes.main)
         results["OG images"] = run_step("OG images (athletes and fights)", build_og_images.main)
+        results["Upcoming picks"] = run_step("Upcoming picks (for the API's first request)", build_upcoming_picks.main)
         results["Validate"] = run_step("Validate refreshed data", require_valid)
 
     print("\n=== Summary ===")

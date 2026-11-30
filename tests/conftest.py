@@ -30,6 +30,16 @@ def fresh_rate_limits():
     limiter.reset()
 
 
+@pytest.fixture(autouse=True)
+def picks_worked_out_by_the_test(monkeypatch, tmp_path):
+    """The upcoming picks are kept in memory and read from data/raw/upcoming_picks.json, written for the real model today.
+    A test that brings its own model must get that model's picks: nothing remembered from another test, no daily file."""
+    from backend.app.services import upcoming_picks_service
+
+    upcoming_picks_service.clear_memory()
+    monkeypatch.setattr(upcoming_picks_service, "SNAPSHOT_PATH", tmp_path / "upcoming_picks.json")
+
+
 def pytest_runtest_logreport(report):
     """On GitHub, name a failing test on the run's page, so that the cause can be read without opening the log."""
     if report.failed and os.environ.get("GITHUB_ACTIONS") == "true":

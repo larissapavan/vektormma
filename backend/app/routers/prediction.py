@@ -18,6 +18,7 @@ from backend.app.services.data_confidence import assess as assess_data
 from backend.app.services.events_service import get_upcoming_events
 from backend.app.services.prediction_service import PredictionService
 from backend.app.services.rankings_service import get_rankings
+from backend.app.services.upcoming_picks_service import UFC_KEY, upcoming_picks
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,6 @@ UPCOMING_CACHE_SECONDS: float = 600.0
 
 DivisionCacheKey = tuple[str, tuple[str, ...]]
 _division_cache: dict[DivisionCacheKey, tuple[float, dict[str, Any]]] = {}
-_upcoming_cache: dict[str, Any] = {"signature": None, "at": 0.0, "picks": []}
 
 
 def _predict_all_upcoming(service: PredictionService) -> list[UpcomingPick]:
@@ -110,16 +110,8 @@ def build_prediction_router(
             raise HTTPException(status_code=503, detail="Prediction service not initialized")
 
         response.headers["Cache-Control"] = "public, max-age=600"
-        now = time.monotonic()
-        events = get_upcoming_events()
-        signature = tuple((event["name"], len(event.get("fights", []))) for event in events)
-        if _upcoming_cache["signature"] != signature or now - _upcoming_cache["at"] > UPCOMING_CACHE_SECONDS:
-            _upcoming_cache.update(
-                signature=signature,
-                at=now,
-                picks=_predict_all_upcoming(service),
-            )
-        return _upcoming_cache["picks"]
+        picks = upcoming_picks(UFC_KEY, get_upcoming_events(), lambda: [pick.model_dump() for pick in _predict_all_upcoming(service)])
+        return [UpcomingPick(**pick) for pick in picks]
 
     @router.get("/predict/division", response_model=DivisionMatrix)
     @limiter.limit("20/minute")
