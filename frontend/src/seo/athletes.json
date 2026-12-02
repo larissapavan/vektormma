@@ -1743,6 +1743,20 @@
    "photo": "chris-duncan.webp"
   },
   {
+   "name": "Chris Ewert",
+   "slug": "chris-ewert",
+   "nickname": "El Tanke",
+   "division": "Light Heavyweight",
+   "wins": 7,
+   "losses": 1,
+   "draws": 0,
+   "belt": false,
+   "titles": [],
+   "country": "Chile",
+   "countryCode": "cl",
+   "photo": null
+  },
+  {
    "name": "Chris Gutierrez",
    "slug": "chris-gutierrez",
    "nickname": "El Guapo",
@@ -10206,10 +10220,46 @@
    }
   },
   {
-   "slug": "serghei-spivac-vs-mario-pinto",
+   "slug": "anvarbek-daniyalbekov-vs-robert-bryczek",
    "event": "UFC Fight Night: Adesanya vs Magomedov",
    "date": "2026-12-05",
    "position": 14,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Anvarbek Daniyalbekov",
+    "slug": "anvarbek-daniyalbekov",
+    "nickname": null,
+    "division": "Middleweight",
+    "wins": 8,
+    "losses": 0,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Russia",
+    "countryCode": "ru",
+    "photo": null
+   },
+   "b": {
+    "name": "Robert Bryczek",
+    "slug": "robert-bryczek",
+    "nickname": null,
+    "division": "Middleweight",
+    "wins": 18,
+    "losses": 8,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Poland",
+    "countryCode": "pl",
+    "photo": "robert-bryczek.webp"
+   }
+  },
+  {
+   "slug": "serghei-spivac-vs-mario-pinto",
+   "event": "UFC Fight Night: Adesanya vs Magomedov",
+   "date": "2026-12-05",
+   "position": 15,
    "titleFight": false,
    "weightClass": "Heavyweight",
    "a": {
@@ -10618,51 +10668,10 @@
    }
   },
   {
-   "slug": "maycee-barber-vs-carli-judice",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 10,
-   "titleFight": false,
-   "weightClass": "Women's Flyweight",
-   "a": {
-    "name": "Maycee Barber",
-    "slug": "maycee-barber",
-    "nickname": "The Future",
-    "division": "Women's Flyweight",
-    "wins": 15,
-    "losses": 3,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "maycee-barber.webp"
-   },
-   "b": {
-    "name": "Carli Judice",
-    "slug": "carli-judice",
-    "nickname": "Crispy",
-    "division": "Women's Flyweight",
-    "wins": 7,
-    "losses": 2,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "carli-judice.webp"
-   },
-   "pick": {
-    "winner": "Maycee Barber",
-    "probability": 0.5423,
-    "winnerIsA": true
-   }
-  },
-  {
    "slug": "chase-hooper-vs-chris-padilla",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 11,
+   "position": 10,
    "titleFight": false,
    "weightClass": "Lightweight",
    "a": {
@@ -10700,10 +10709,87 @@
    }
   },
   {
-   "slug": "ronald-humphrey-vs-nikolay-veretennikov",
+   "slug": "chris-gutierrez-vs-cody-haddon",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 11,
+   "titleFight": false,
+   "weightClass": "Bantamweight",
+   "a": {
+    "name": "Chris Gutierrez",
+    "slug": "chris-gutierrez",
+    "nickname": "El Guapo",
+    "division": "Bantamweight",
+    "wins": 22,
+    "losses": 7,
+    "draws": 2,
+    "belt": false,
+    "titles": [],
+    "country": "Colombia",
+    "countryCode": "co",
+    "photo": "chris-gutierrez.webp"
+   },
+   "b": {
+    "name": "Cody Haddon",
+    "slug": "cody-haddon",
+    "nickname": null,
+    "division": "Bantamweight",
+    "wins": 9,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Australia",
+    "countryCode": "au",
+    "photo": "cody-haddon.webp"
+   }
+  },
+  {
+   "slug": "maycee-barber-vs-carli-judice",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
    "position": 12,
+   "titleFight": false,
+   "weightClass": "Women's Flyweight",
+   "a": {
+    "name": "Maycee Barber",
+    "slug": "maycee-barber",
+    "nickname": "The Future",
+    "division": "Women's Flyweight",
+    "wins": 15,
+    "losses": 3,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "maycee-barber.webp"
+   },
+   "b": {
+    "name": "Carli Judice",
+    "slug": "carli-judice",
+    "nickname": "Crispy",
+    "division": "Women's Flyweight",
+    "wins": 7,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "carli-judice.webp"
+   },
+   "pick": {
+    "winner": "Maycee Barber",
+    "probability": 0.5423,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "ronald-humphrey-vs-nikolay-veretennikov",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 13,
    "titleFight": false,
    "weightClass": "Welterweight",
    "a": {
@@ -11348,6 +11434,11 @@
     "country": "Brazil",
     "countryCode": "br",
     "photo": "vinicius-oliveira.webp"
+   },
+   "pick": {
+    "winner": "Pat Sabatini",
+    "probability": 0.5056,
+    "winnerIsA": true
    }
   },
   {
@@ -11384,6 +11475,11 @@
     "country": "Ukraine",
     "countryCode": "ua",
     "photo": "daniil-donchenko.webp"
+   },
+   "pick": {
+    "winner": "Daniil Donchenko",
+    "probability": 0.7576,
+    "winnerIsA": false
    }
   },
   {
@@ -11420,6 +11516,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "eric-mcconico.webp"
+   },
+   "pick": {
+    "winner": "Azamat Bekoev",
+    "probability": 0.5553,
+    "winnerIsA": true
    }
   },
   {
@@ -11456,6 +11557,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "ezra-elliott.webp"
+   },
+   "pick": {
+    "winner": "Ezra Elliott",
+    "probability": 0.6111,
+    "winnerIsA": false
    }
   },
   {
@@ -11492,6 +11598,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "nick-klein.webp"
+   },
+   "pick": {
+    "winner": "Trent Miller",
+    "probability": 0.5722,
+    "winnerIsA": true
    }
   },
   {
@@ -11528,6 +11639,11 @@
     "country": "Mexico",
     "countryCode": "mx",
     "photo": "roman-puga.webp?v=b32d5bcd"
+   },
+   "pick": {
+    "winner": "Roman Puga",
+    "probability": 0.5669,
+    "winnerIsA": false
    }
   },
   {
@@ -11564,6 +11680,11 @@
     "country": "Mexico",
     "countryCode": "mx",
     "photo": "ramiro-jimenez.webp?v=deb95c6d"
+   },
+   "pick": {
+    "winner": "Ramiro Jimenez",
+    "probability": 0.5336,
+    "winnerIsA": false
    }
   },
   {
@@ -11600,6 +11721,11 @@
     "country": "Serbia",
     "countryCode": "rs",
     "photo": "marina-spasic.webp"
+   },
+   "pick": {
+    "winner": "Anna Melisano",
+    "probability": 0.5486,
+    "winnerIsA": true
    }
   },
   {
@@ -11636,6 +11762,11 @@
     "country": "Mexico",
     "countryCode": "mx",
     "photo": "christopher-alvidrez.webp?v=317685ce"
+   },
+   "pick": {
+    "winner": "Ty Miller",
+    "probability": 0.6748,
+    "winnerIsA": true
    }
   },
   {
@@ -11672,6 +11803,11 @@
     "country": "United Kingdom",
     "countryCode": "gb",
     "photo": "melissa-mullins.webp"
+   },
+   "pick": {
+    "winner": "Smilla Sundell",
+    "probability": 0.7146,
+    "winnerIsA": true
    }
   },
   {
@@ -11882,10 +12018,51 @@
    }
   },
   {
-   "slug": "tresean-gore-vs-marc-andre-barriault",
+   "slug": "tanner-boser-vs-jose-montanha",
    "event": "UFC 336: Van vs. Kape",
    "date": "2027-01-30",
    "position": 6,
+   "titleFight": false,
+   "weightClass": "Heavyweight",
+   "a": {
+    "name": "Tanner Boser",
+    "slug": "tanner-boser",
+    "nickname": "The Bulldozer",
+    "division": "Heavyweight",
+    "wins": 23,
+    "losses": 11,
+    "draws": 1,
+    "belt": false,
+    "titles": [],
+    "country": "Canada",
+    "countryCode": "ca",
+    "photo": "tanner-boser.webp"
+   },
+   "b": {
+    "name": "Jose Montanha",
+    "slug": "jose-montanha",
+    "nickname": "Montanha",
+    "division": "Heavyweight",
+    "wins": 7,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "jose-montanha.webp"
+   },
+   "pick": {
+    "winner": "Jose Montanha",
+    "probability": 0.5778,
+    "winnerIsA": false
+   }
+  },
+  {
+   "slug": "tresean-gore-vs-marc-andre-barriault",
+   "event": "UFC 336: Van vs. Kape",
+   "date": "2027-01-30",
+   "position": 7,
    "titleFight": false,
    "weightClass": "Middleweight",
    "a": {
@@ -11926,9 +12103,9 @@
    "slug": "gable-steveson-vs-terrance-chatman",
    "event": "UFC 336: Van vs. Kape",
    "date": "2027-01-30",
-   "position": 7,
+   "position": 8,
    "titleFight": false,
-   "weightClass": null,
+   "weightClass": "Heavyweight",
    "a": {
     "name": "Gable Steveson",
     "slug": "gable-steveson",
@@ -11961,47 +12138,6 @@
     "winner": "Gable Steveson",
     "probability": 0.6065,
     "winnerIsA": true
-   }
-  },
-  {
-   "slug": "tanner-boser-vs-jose-montanha",
-   "event": "UFC 336: Van vs. Kape",
-   "date": "2027-01-30",
-   "position": 8,
-   "titleFight": false,
-   "weightClass": null,
-   "a": {
-    "name": "Tanner Boser",
-    "slug": "tanner-boser",
-    "nickname": "The Bulldozer",
-    "division": "Heavyweight",
-    "wins": 23,
-    "losses": 11,
-    "draws": 1,
-    "belt": false,
-    "titles": [],
-    "country": "Canada",
-    "countryCode": "ca",
-    "photo": "tanner-boser.webp"
-   },
-   "b": {
-    "name": "Jose Montanha",
-    "slug": "jose-montanha",
-    "nickname": "Montanha",
-    "division": "Heavyweight",
-    "wins": 7,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Brazil",
-    "countryCode": "br",
-    "photo": "jose-montanha.webp"
-   },
-   "pick": {
-    "winner": "Jose Montanha",
-    "probability": 0.5778,
-    "winnerIsA": false
    }
   },
   {

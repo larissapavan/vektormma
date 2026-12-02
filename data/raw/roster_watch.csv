@@ -248,7 +248,7 @@ Sean Woodson,https://www.roster.watch/fighters/seanwoodson.html,active,male,1992
 Tresean Gore,https://www.roster.watch/fighters/treseangore.html,active,male,1994-06-21,2022-02-05,2026-08-15,2027-01-30,8,4,4,middleweight,United States,us,tuf,http://ufcstats.com/fighter-details/147e70aa6cc48cfc,name
 Charles Johnson,https://www.roster.watch/fighters/charlesjohnson.html,active,male,1991-01-10,2022-07-23,2026-08-15,2026-12-12,16,9,7,flyweight,United States,us,,http://ufcstats.com/fighter-details/814e5233e2acf2ee,name
 Iasmin Lucindo,https://www.roster.watch/fighters/iasminlucindo.html,active,female,2002-01-08,2022-08-13,2026-10-24,,8,6,2,women's strawweight,Brazil,br,,http://ufcstats.com/fighter-details/abcf2cc6efc42031,name
-Damian Pinas,https://www.roster.watch/fighters/damianpinas.html,active,male,2002-03-12,2026-02-28,2026-10-03,,3,3,0,middleweight,Aruba|Suriname,aw|sr,dwcs,http://ufcstats.com/fighter-details/fdd22e895a70e4a8,name
+Damian Pinas,https://www.roster.watch/fighters/damianpinas.html,active,male,2002-03-12,2026-02-28,2026-10-03,2026-12-12,3,3,0,"light heavyweight, middleweight",Aruba|Suriname,aw|sr,dwcs,http://ufcstats.com/fighter-details/fdd22e895a70e4a8,name
 Cristian Perez Gonzalez,https://www.roster.watch/fighters/cristianperezgonzalez.html,active,male,1999-08-17,2026-10-17,2026-10-17,,1,1,0,lightweight,Mexico,mx,dwcs,http://ufcstats.com/fighter-details/d84033157714ee94,dob+last fight
 Lucas Fernando,https://www.roster.watch/fighters/lucasfernando.html,active,male,1997-01-10,2026-08-15,2026-11-07,,2,2,0,light heavyweight,Brazil,br,dwcs,http://ufcstats.com/fighter-details/3df223aeaacecf3f,name
 Mitch Raposo,https://www.roster.watch/fighters/mitchraposo.html,active,male,1998-10-16,2024-06-01,2026-11-07,,5,3,2,flyweight,United States,us,dwcs|tuf,http://ufcstats.com/fighter-details/0be6776db31d98ec,name
@@ -491,10 +491,10 @@ Jessica Andrade,https://www.roster.watch/fighters/jessicaandrade.html,active,fem
 Mark Choinski,https://www.roster.watch/fighters/markchoinski.html,active,male,1995-10-22,2025-06-07,2025-06-07,,1,0,1,lightweight,United States,us,,http://ufcstats.com/fighter-details/001eb2ab0f30e7ea,name
 JooSang Yoo,https://www.roster.watch/fighters/joosangyoo.html,active,male,1994-01-21,2025-06-07,2026-09-19,2027-02-07,3,1,2,featherweight,South Korea,kr,,http://ufcstats.com/fighter-details/a44020ea2e8cd026,name
 Farman Hasanov,https://www.roster.watch/fighters/farmanhasanov.html,active,male,1995-08-01,2026-06-27,2026-10-31,,2,1,1,welterweight,Azerbaijan,az,,http://ufcstats.com/fighter-details/c88f8a9c1ea7165d,name
-Billy Quarantillo,https://www.roster.watch/fighters/billyquarantillo.html,active,male,1988-12-08,2019-12-07,2026-08-08,,12,6,6,"lightweight, featherweight",United States,us,dwcs|tuf,http://ufcstats.com/fighter-details/aa171d55d4b5208f,name
+Billy Quarantillo,https://www.roster.watch/fighters/billyquarantillo.html,active,male,1988-12-08,2019-12-07,2026-08-08,2027-02-20,12,6,6,"lightweight, featherweight",United States,us,dwcs|tuf,http://ufcstats.com/fighter-details/aa171d55d4b5208f,name
+Chris Alvidrez,https://www.roster.watch/fighters/chrisalvidrez.html,active,male,1996-12-27,,,2027-01-23,0,,,welterweight,Mexico|United States,mx|us,dwcs,http://ufcstats.com/fighter-details/f4abf9aeda861283,dob+name
 Hector Santiago,https://www.roster.watch/fighters/hectorsantiago.html,active,male,1993-03-23,2026-08-29,2026-08-29,,1,1,0,bantamweight,Brazil,br,,http://ufcstats.com/fighter-details/8e4902b4a8045070,name
 Sal Everett,https://www.roster.watch/fighters/saleverett.html,active,male,1997-06-07,,,,0,,,welterweight,United States,us,dwcs,,
-Chris Alvidrez,https://www.roster.watch/fighters/chrisalvidrez.html,active,male,1996-12-27,,,2027-01-23,0,,,welterweight,Mexico|United States,mx|us,dwcs,http://ufcstats.com/fighter-details/f4abf9aeda861283,dob+name
 Yazmin Jauregui,https://www.roster.watch/fighters/yazminjauregui.html,active,female,1999-02-28,2022-08-13,2026-09-26,,6,4,2,women's strawweight,Mexico,mx,,http://ufcstats.com/fighter-details/40cb680ae1cd331f,name
 Mateus Soares,https://www.roster.watch/fighters/mateussoares.html,active,,2004-05-24,,,,0,,,,Brazil,br,dwcs,,
 John Yannis,https://www.roster.watch/fighters/johnyannis.html,active,male,1994-07-07,2025-08-02,2026-06-06,,3,1,2,"bantamweight, featherweight",United States,us,,http://ufcstats.com/fighter-details/450bcab0968562c4,name
@@ -589,7 +589,7 @@ Lawrence Lui,https://www.roster.watch/fighters/lawrencelui.html,active,male,1996
 Alberto Montes,https://www.roster.watch/fighters/albertomontes.html,active,male,1994-05-31,2026-03-07,2026-07-18,,2,1,1,featherweight,Venezuela,ve,dwcs,http://ufcstats.com/fighter-details/a112097ad877a48f,name
 Otari Tanzilovi,https://www.roster.watch/fighters/otaritanzilovi.html,active,male,1998-04-09,2026-06-20,2026-10-10,,2,1,1,"bantamweight, featherweight",Georgia,ge,dwcs,http://ufcstats.com/fighter-details/b9124c308671e303,name
 Steven Koslow,https://www.roster.watch/fighters/stevenkoslow.html,active,male,1997-01-22,2022-12-10,2026-10-17,,2,1,1,bantamweight,United States,us,,http://ufcstats.com/fighter-details/84512339473dd300,name
-Adam Livingston,https://www.roster.watch/fighters/adamlivingston.html,active,male,2001-08-15,,,,0,,,lightweight,United States,us,dwcs,http://ufcstats.com/fighter-details/515890922fe9ce96,name
+Adam Livingston,https://www.roster.watch/fighters/adamlivingston.html,active,male,2001-08-15,,,2027-02-20,0,,,lightweight,United States,us,dwcs,http://ufcstats.com/fighter-details/515890922fe9ce96,name
 Shoaib Yousaf,https://www.roster.watch/fighters/shoaibyousaf.html,active,male,1995-08-07,2026-11-21,2026-11-21,,1,0,1,lightweight,United Kingdom|England|Pakistan,gb|gb-eng|pk,,https://www.espn.com.br/mma/fighter/_/id/4712356/shoaib-yousaf,name
 Nilson Rojas,https://www.roster.watch/fighters/nilsonrojas.html,active,male,1999-04-21,2026-08-29,2026-08-29,2026-12-12,1,0,1,flyweight,Chile,cl,,http://ufcstats.com/fighter-details/bf60dd3256801649,name
 Jaden Ortega,https://www.roster.watch/fighters/jadenortega.html,active,male,2002-09-18,,,,0,,,welterweight,United States,us,dwcs,,
@@ -666,6 +666,7 @@ Melissa Mullins,https://www.roster.watch/fighters/melissamullins.html,active,fem
 Javad Mahjoub,https://www.roster.watch/fighters/javadmahjoub.html,active,male,1992-05-26,2026-10-17,2026-10-17,2027-01-30,1,0,1,heavyweight,Canada|Iran,ca|ir,,https://www.espn.com.br/mma/fighter/_/id/5405986/javad-mahjoub,name
 Ben Johnston,https://www.roster.watch/fighters/benjohnston.html,active,male,1990-10-11,2026-05-02,2026-05-02,,1,0,1,middleweight,Australia,au,,http://ufcstats.com/fighter-details/3261aa79bf6caa64,name
 Josiane Nunes,https://www.roster.watch/fighters/josianenunes.html,active,female,1993-12-23,2021-08-21,2025-03-15,,6,3,3,"women's bantamweight, women's featherweight",Brazil,br,,http://ufcstats.com/fighter-details/68d35296f566792b,name
+Chris Ewert,https://www.roster.watch/fighters/chrisewert.html,active,male,1993-09-06,,,2026-12-12,0,,,light heavyweight,Chile,cl,dwcs,http://ufcstats.com/fighter-details/54c2576b7f2f1f57,name
 Elise Reed,https://www.roster.watch/fighters/elisereed.html,active,female,1992-12-05,2021-07-24,2026-08-22,,10,4,6,women's strawweight,United States,us,,http://ufcstats.com/fighter-details/ac7c765882f2c68c,name
 Yi Sak Lee,https://www.roster.watch/fighters/yisaklee.html,active,male,2000-01-11,2026-05-30,2026-05-30,,1,0,1,middleweight,South Korea,kr,,http://ufcstats.com/fighter-details/e6666480a830f764,last fight+name
 Karolina Kowalkiewicz,https://www.roster.watch/fighters/karolinakowalkiewicz.html,active,female,1985-10-15,2015-12-19,2025-10-11,2027-01-16,19,9,10,women's strawweight,Poland,pl,,http://ufcstats.com/fighter-details/d7c3816669784109,name
