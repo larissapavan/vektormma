@@ -22,7 +22,7 @@ interface PageMetaFile {
 }
 
 // Where the static copies of the pages link to, so a crawler that stops at the HTML can still walk the site.
-const NAV_PATHS = ['/predictor', '/head-to-head', '/cancelled-fights', '/career', '/fighters', '/events', '/results', '/my-card', '/rankings', '/champions', '/record-book', '/gyms', '/track-record', '/pfl', '/one', '/bellator', '/rizin', '/ksw', '/lfa', '/cage-warriors', '/oktagon', '/jungle-fight', '/invicta', '/guide', '/about', '/contact', '/privacy', '/terms']
+const NAV_PATHS = ['/predictor', '/head-to-head', '/cancelled-fights', '/career', '/fighters', '/events', '/results', '/rankings', '/champions', '/record-book', '/gyms', '/track-record', '/pfl', '/one', '/bellator', '/rizin', '/ksw', '/lfa', '/cage-warriors', '/oktagon', '/jungle-fight', '/invicta', '/guide', '/about', '/contact', '/privacy', '/terms']
 
 const INFO_BY_PATH = Object.fromEntries(Object.entries(INFO_PATHS).map(([id, path]) => [path, id as InfoPageId]))
 
@@ -138,7 +138,7 @@ function seoPages(): Plugin {
       if (!notFound.includes('noindex') || notFound.includes('<div id="root"></div>')) throw new Error('seo: could not write 404.html')
       writeFileSync(join(distDir, '404.html'), notFound)
 
-      const sitemapPaths =['/', ...paths, ...seo.athletes.map((athlete) => `/athlete/${athlete.slug}`), ...seo.fights.map((fight) => `/fight/${fight.slug}`), ...events.map((event) => eventPath(event.slug))]
+      const sitemapPaths =['/', ...paths.filter((path) => path !== '/my-card'), ...seo.athletes.map((athlete) => `/athlete/${athlete.slug}`), ...seo.fights.map((fight) => `/fight/${fight.slug}`), ...events.map((event) => eventPath(event.slug))]
       writeFileSync(join(distDir, 'sitemap.xml'), sitemapXml(data.site.url, sitemapPaths, UI_LANGS))
     },
   }

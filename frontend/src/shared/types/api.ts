@@ -102,11 +102,14 @@ export interface MainFactor {
   /** What the model read for each fighter; null when it had nothing and used a typical value. */
   value_a?: number | null
   value_b?: number | null
+  sample_fights_a?: number | null
+  sample_fights_b?: number | null
   results_a?: UfcResults | null
   results_b?: UfcResults | null
 }
 
 export interface PredictionResponse {
+  scheduled_rounds?: 3 | 5 | null
   predicted_winner: string
   probability: number
   fighter_a_probability: number

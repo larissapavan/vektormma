@@ -1,8 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+import { track } from '@vercel/analytics'
 
 import { L } from '../../i18n/lang'
+import { eventDay } from '../../seo/athletes'
+import { eventPath } from '../../seo/events'
 import { DIRECTORY_HASH, DIRECTORY_ORDER } from '../../shared/data/orgs'
+import { useUpcomingEvents } from '../../shared/hooks/useUpcomingEvents'
 
 /** The anchor of the predictions preview, further down the home page. */
 const PREDICTIONS_HASH = '#predictions'
@@ -79,6 +84,9 @@ function ArenaIllustration() {
 export function LandingHero() {
   const { i18n } = useTranslation()
   const lang = i18n.language
+  const { nextEvent } = useUpcomingEvents()
+  const mainEvent = nextEvent?.fights[0]
+  const slug = nextEvent?.slug
   const action = 'inline-flex min-h-[52px] items-center justify-center px-7 !text-[17px] max-xs:w-full'
 
   return (
@@ -96,6 +104,30 @@ export function LandingHero() {
             `Sigue los eventos y resultados de ${DIRECTORY_ORDER.length} organizaciones. Mira las estimaciones de victoria del modelo para las peleas de la UFC, la PFL y ONE.`,
           )}
         </p>
+        {nextEvent && slug ? (
+          <section aria-labelledby="next-ufc-card" className="mt-6 border-l-[3px] border-[var(--red)] bg-[var(--panel)] px-4 py-4 sm:px-5">
+            <p className="text-sm font-bold text-[var(--muted)]">
+              {L(lang, 'Próximo card do UFC', 'Next UFC card', 'Prochaine carte de l’UFC', 'Próxima cartelera de la UFC')}
+            </p>
+            <h2 id="next-ufc-card" className="mt-1 text-2xl leading-tight">{nextEvent.name}</h2>
+            <p className="mt-1 text-base text-[var(--muted)]">
+              {nextEvent.date
+                ? <time dateTime={nextEvent.date}>{eventDay(nextEvent.date, lang)}</time>
+                : L(lang, 'Data a confirmar', 'Date TBA', 'Date à confirmer', 'Fecha por confirmar')}
+              {mainEvent ? (
+                <> · {L(lang, 'Luta principal', 'Main event', 'Combat principal', 'Pelea estelar')}: {mainEvent.fighter_1} vs. {mainEvent.fighter_2}</>
+              ) : null}
+            </p>
+            <Link
+              to={eventPath(slug)}
+              onClick={() => { if (import.meta.env.PROD) track('Next UFC card opened', { event: slug, source: 'landing' }) }}
+              className={`primary-action mt-3 gap-2 ${action}`}
+            >
+              {L(lang, 'Ver palpites do card', 'See card predictions', 'Voir les pronostics de la carte', 'Ver pronósticos de la cartelera')}
+              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </Link>
+          </section>
+        ) : null}
         <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
           <Link to={{ hash: DIRECTORY_HASH }} className={`primary-action ${action}`}>
             {L(lang, 'Explorar organizações', 'Explore organizations', 'Explorer les organisations', 'Explorar organizaciones')}

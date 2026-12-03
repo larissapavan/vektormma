@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Check, X } from 'lucide-react'
+import { track } from '@vercel/analytics'
 
 import { L, localeTag } from '../i18n/lang'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
@@ -178,8 +179,8 @@ function EventBlock({ event }: { event: ResultEvent }) {
   )
 }
 
-/** The fights of one card as rows: the official result beside the model's saved pick. `linkFights` links each pair to its fight page. */
-export function ResultsTable({ fights, linkFights = false }: { fights: ResultFight[]; linkFights?: boolean }) {
+/** The official result beside the saved pick. On an event page, each pair links to its fight analysis. */
+export function ResultsTable({ fights, eventSlug }: { fights: ResultFight[]; eventSlug?: string }) {
   const { i18n } = useTranslation()
   const lang = i18n.language
   return (
@@ -201,7 +202,7 @@ export function ResultsTable({ fights, linkFights = false }: { fights: ResultFig
             </tr>
           ) : null}
           {group.fights.map((fight) => (
-            <FightRow key={`${fight.fighter_1}-${fight.fighter_2}`} fight={fight} linked={linkFights} />
+            <FightRow key={`${fight.fighter_1}-${fight.fighter_2}`} fight={fight} eventSlug={eventSlug} />
           ))}
         </tbody>
       ))}
@@ -209,7 +210,7 @@ export function ResultsTable({ fights, linkFights = false }: { fights: ResultFig
   )
 }
 
-function FightRow({ fight, linked }: { fight: ResultFight; linked: boolean }) {
+function FightRow({ fight, eventSlug }: { fight: ResultFight; eventSlug?: string }) {
   const { i18n } = useTranslation()
   const lang = i18n.language
   const name = (value: string) => (fight.winner === value ? <strong className="font-bold">{value}</strong> : <span className="text-[var(--muted)]">{value}</span>)
@@ -221,8 +222,12 @@ function FightRow({ fight, linked }: { fight: ResultFight; linked: boolean }) {
         <p className="text-base">
           {name(fight.fighter_1)} <span className="text-[var(--muted)]">vs</span> {name(fight.fighter_2)}
         </p>
-        {linked ? (
-          <Link to={fightPath(fight.fighter_1, fight.fighter_2)} className="text-[15px] font-semibold underline decoration-2 underline-offset-4">
+        {eventSlug ? (
+          <Link
+            to={fightPath(fight.fighter_1, fight.fighter_2)}
+            onClick={() => { if (import.meta.env.PROD) track('UFC fight analysis opened', { event: eventSlug }) }}
+            className="text-[15px] font-semibold underline decoration-2 underline-offset-4"
+          >
             {fight.outcome === 'pending'
               ? L(lang, 'Ver a análise da luta', 'See the fight analysis', 'Voir l’analyse du combat', 'Ver el análisis de la pelea')
               : L(lang, 'Ver os fatores do modelo', 'See the model’s factors', 'Voir les facteurs du modèle', 'Ver los factores del modelo')}

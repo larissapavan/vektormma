@@ -277,11 +277,11 @@ class PredictionService:
             "skipped": skipped,
         }
 
-    def predict_matchup(self, fighter_a_name: str, fighter_b_name: str) -> dict:
+    def predict_matchup(self, fighter_a_name: str, fighter_b_name: str, context: dict | None = None) -> dict:
         fighter_a = get_fighter_profile(fighter_a_name)
         fighter_b = get_fighter_profile(fighter_b_name)
 
-        x_ab, x_ba = self._both_orders(fighter_a, fighter_b)
+        x_ab, x_ba = self._both_orders(fighter_a, fighter_b, context)
         fighter_a_probability = _eased(self._symmetric_probability(x_ab, x_ba), fighter_a, fighter_b)
         fighter_b_probability = 1.0 - fighter_a_probability
         predicted_winner = (

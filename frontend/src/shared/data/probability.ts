@@ -12,9 +12,19 @@ const EPSILON = 1e-9 // 1 - 0.9 is 0.09999999999999998 in floating point
 
 /** "63%", or "90%+" / "<10%" at the extremes. */
 export function formatProbability(value: number): string {
+  return probabilityLabel(value, Math.round(value * 100))
+}
+
+/** Round the favorite once, then give the other fighter the remaining percentage points. */
+export function formatProbabilityPair(a: number, b: number): [string, string] {
+  const aPercent = a >= b ? Math.round(a * 100) : 100 - Math.round(b * 100)
+  return [probabilityLabel(a, aPercent), probabilityLabel(b, 100 - aPercent)]
+}
+
+function probabilityLabel(value: number, roundedPercent: number): string {
   if (value >= CAP - EPSILON) return '90%+'
   if (value <= 1 - CAP + EPSILON) return '<10%'
-  return `${Math.round(value * 100)}%`
+  return `${roundedPercent}%`
 }
 
 /** How big the favorite's edge is, in words. `favorite` is the favorite's probability (0.5 to 1). */

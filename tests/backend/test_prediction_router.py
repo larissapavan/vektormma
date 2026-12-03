@@ -1,3 +1,6 @@
+from backend.app.services.prefight_service import PrefightPredictionService
+
+
 def test_predict_returns_a_winner_with_valid_probabilities(client, two_fighter_names):
     fighter_a, fighter_b = two_fighter_names
     response = client.post("/predict", json={"fighter_a": fighter_a, "fighter_b": fighter_b})
@@ -32,6 +35,28 @@ def test_predict_unknown_fighter_returns_404(client, two_fighter_names):
 def test_predict_missing_field_returns_422(client):
     response = client.post("/predict", json={"fighter_a": "Someone"})
     assert response.status_code == 422
+
+
+def test_predict_supports_explicit_three_and_five_round_scenarios(client, monkeypatch):
+    payload = {"fighter_a": "Alex Pereira", "fighter_b": "Israel Adesanya"}
+    original = PrefightPredictionService._both_orders
+    model_rows = []
+
+    def record_rounds(self, fighter_a, fighter_b, context=None):
+        rows = original(self, fighter_a, fighter_b, context)
+        model_rows.extend(row.iloc[0]["scheduled_rounds"] for row in rows)
+        return rows
+
+    monkeypatch.setattr(PrefightPredictionService, "_both_orders", record_rounds)
+    for rounds in (3, 5):
+        response = client.post("/predict", json={**payload, "scheduled_rounds": rounds})
+        assert response.status_code == 200
+        body = response.json()
+        assert body["scheduled_rounds"] == rounds
+        assert abs(body["fighter_a_probability"] + body["fighter_b_probability"] - 1) < 1e-9
+
+    assert model_rows == [3, 3, 5, 5]
+    assert client.post("/predict", json={**payload, "scheduled_rounds": 4}).status_code == 422
 
 
 def test_predict_same_fighter_twice_still_resolves(client, two_fighter_names):

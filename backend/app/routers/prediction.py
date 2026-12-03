@@ -88,10 +88,14 @@ def build_prediction_router(
         if service is None:
             raise HTTPException(status_code=503, detail="Prediction service not initialized")
 
+        rounds = payload.scheduled_rounds
+        if rounds is not None and "scheduled_rounds" not in service.feature_columns:
+            raise HTTPException(status_code=422, detail="The active model does not support scheduled rounds.")
         try:
             result = service.predict_matchup(
                 fighter_a_name=payload.fighter_a,
                 fighter_b_name=payload.fighter_b,
+                context={"num_rounds": rounds} if rounds is not None else None,
             )
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -99,7 +103,7 @@ def build_prediction_router(
             logger.exception("Unexpected error predicting %s vs %s", payload.fighter_a, payload.fighter_b)
             raise HTTPException(status_code=500, detail="Prediction failed unexpectedly.") from None
 
-        return PredictionResponse(**result)
+        return PredictionResponse(**result, scheduled_rounds=rounds)
 
     @router.get("/predict/upcoming", response_model=list[UpcomingPick])
     @limiter.limit("30/minute")

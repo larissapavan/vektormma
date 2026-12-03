@@ -206,10 +206,11 @@ export const getDataInfo = () =>
     return response.data
   })
 
-export const predictFight = async (fighter_a_name: string, fighter_b_name: string) => {
+export const predictFight = async (fighter_a_name: string, fighter_b_name: string, scheduledRounds?: 3 | 5) => {
   const response = await api.post<PredictionResponse>('/predict', {
     fighter_a: fighter_a_name,
     fighter_b: fighter_b_name,
+    ...(scheduledRounds == null ? {} : { scheduled_rounds: scheduledRounds }),
   })
   return response.data
 }

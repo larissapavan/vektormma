@@ -62,13 +62,12 @@ for (const theme of ['dark', 'light'] as const) {
       expect(await violations(page)).toEqual([])
     })
 
-    test('my card, with picks made and a card already checked', async ({ page }) => {
+    test('personal history with a past result', async ({ page }) => {
       await prepare(page, theme)
       const past = { event: 'UFC 900: Alpha vs. Beta', date: '2026-11-07', a: 'Alpha One', b: 'Beta Two', winner: 'Beta Two', model: { winner: 'Alpha One', probability: 0.71 }, result: { outcome: 'win', winner: 'Alpha One' } }
       await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [MY_CARD_KEY, JSON.stringify([past])])
       await page.goto('/en/my-card')
-      for (const name of ['Alpha One', 'Delta Four']) await page.getByRole('button', { name, exact: true }).click()
-      await expect(page.getByText(/2 of 2 picks made/)).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Personal history' })).toBeVisible()
       await expect(page.getByText(/the model got it right/)).toBeVisible()
       expect(await violations(page)).toEqual([])
       await page.setViewportSize({ width: 375, height: 800 })

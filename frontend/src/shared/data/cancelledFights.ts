@@ -1,6 +1,6 @@
 import { pick, type ByLang } from '../../i18n/lang'
 import type { CancelledReason } from '../types/api'
-import type { PickMethod } from '../hooks/useCancelledPicks'
+import type { Method } from '../game/career'
 
 /**
  * The words around the cancelled fights. The API sends the facts (who, which card, why in a code); what happened is told here,
@@ -15,7 +15,7 @@ export const REASON_LABELS: Record<CancelledReason, ByLang> = {
   other: { pt: 'Outro motivo', en: 'Other reason', fr: 'Autre raison', es: 'Otro motivo' },
 }
 
-export const METHOD_LABELS: Record<PickMethod, ByLang> = {
+export const METHOD_LABELS: Record<Method, ByLang> = {
   ko: { pt: 'KO/TKO', en: 'KO/TKO', fr: 'KO/TKO', es: 'KO/TKO' },
   sub: { pt: 'Finalização', en: 'Submission', fr: 'Soumission', es: 'Sumisión' },
   dec: { pt: 'Decisão', en: 'Decision', fr: 'Décision', es: 'Decisión' },

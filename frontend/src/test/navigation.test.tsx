@@ -29,7 +29,7 @@ describe('the main destinations', () => {
   it('are Events, Fighters and Predictions everywhere there are predictions, the rest under More', () => {
     for (const org of [ORGS.ufc, ORGS.pfl, ORGS.one]) expect(orgNav(org).primary.map((item) => item.label)).toEqual(['Events', 'Fighters', 'Predict'])
     expect(orgNav(ORGS.rizin).primary.map((item) => item.label)).toEqual(['Events', 'Fighters'])
-    expect(orgNav(ORGS.ufc).more.map((item) => item.label)).toEqual(['Rankings', 'Champions', 'Gyms', 'RecordBook', 'Compare', 'MyCard', 'Cancelled', 'Game'])
+    expect(orgNav(ORGS.ufc).more.map((item) => item.label)).toEqual(['Rankings', 'Champions', 'Gyms', 'RecordBook', 'Compare', 'Cancelled', 'Game'])
     expect(orgNav(ORGS.bellator).more.map((item) => item.label)).toEqual(['Champions', 'Gyms'])
   })
 

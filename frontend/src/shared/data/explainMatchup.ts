@@ -144,6 +144,19 @@ function sharedSentence(factor: MainFactor, lang: string): string {
   )
 }
 
+export function factorValues(factor: MainFactor, lang: string): [string | null, string | null] | null {
+  const metric = factor.key ? METRICS[factor.key] : undefined
+  if (!metric) return null
+  const a = factor.value_a
+  const b = factor.value_b
+  const extra = a != null && b != null && a !== b && metric.format(a, lang, 0) === metric.format(b, lang, 0) ? 1 : 0
+  const unit = factor.key === 'height_diff' || factor.key === 'reach_diff' ? ' cm' : ''
+  return [
+    a == null ? null : metric.format(a, lang, extra) + unit,
+    b == null ? null : metric.format(b, lang, extra) + unit,
+  ]
+}
+
 /** One factor in words, or the plain "weighed in favour of" when the API does not say what the model read. */
 export function factorSentence(factor: MainFactor, names: { a: string; b: string }, lang: string): string {
   const towardA = factor.impact === names.a

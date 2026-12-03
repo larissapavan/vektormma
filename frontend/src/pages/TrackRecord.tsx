@@ -417,21 +417,27 @@ function CalibrationCard({ title, note, bands }: { title: string; note?: string;
       </div>
       {note ? <p className="mt-1 max-w-[70ch] text-[15px] text-[var(--muted)]">{note}</p> : null}
       <ul className="mt-3 grid gap-3">
-        {bands.map((band) => (
-          <li key={band.label}>
-            <div className="flex items-baseline justify-between gap-2 text-base">
-              <span className="font-bold">{L(i18n.language, 'Quando o modelo diz', 'When the model says', 'Quand le modèle dit', 'Cuando el modelo dice')} {band.label}</span>
-              <span className="text-[15px] text-[var(--muted)]">{band.fights} {L(lang, 'lutas', band.fights === 1 ? 'fight' : 'fights', band.fights === 1 ? 'combat' : 'combats', band.fights === 1 ? 'pelea' : 'peleas')}</span>
-            </div>
-            <Bar label={L(i18n.language, 'O modelo disse', 'Model said', 'Le modèle disait', 'El modelo decía')} value={band.average_confidence} tone="muted" />
-            <Bar label={L(i18n.language, 'Acertou de fato', 'Actually right', 'Réellement juste', 'Acierto real')} value={band.accuracy} tone="strong" />
-            {rangeText(band, i18n.language) ? (
-              <p className="mt-1 text-[15px] text-[var(--muted)]">
-                {L(i18n.language, 'Com tão poucas lutas, o acerto real pode estar', 'With so few fights, the true hit rate could be', 'Avec si peu de combats, la vraie précision peut se situer', 'Con tan pocas peleas, el acierto real puede estar')} {rangeText(band, i18n.language)}.
-              </p>
-            ) : null}
-          </li>
-        ))}
+        {bands.map((band) => {
+          const fights = band.fights.toLocaleString(localeTag(i18n.language))
+          const correct = Math.round(band.accuracy * band.fights).toLocaleString(localeTag(i18n.language))
+          return (
+            <li key={band.label}>
+              <div className="flex items-baseline justify-between gap-2 text-base">
+                <span className="font-bold">{L(i18n.language, 'Quando o modelo diz', 'When the model says', 'Quand le modèle dit', 'Cuando el modelo dice')} {band.label}</span>
+                <span className="text-right text-[15px] text-[var(--muted)]">
+                  {L(lang, `${correct} de ${fights} lutas certas`, `${correct} of ${fights} fights correct`, `${correct} combats justes sur ${fights}`, `${correct} de ${fights} peleas acertadas`)}
+                </span>
+              </div>
+              <Bar label={L(i18n.language, 'O modelo disse', 'Model said', 'Le modèle disait', 'El modelo decía')} value={band.average_confidence} tone="muted" />
+              <Bar label={L(i18n.language, 'Acertou de fato', 'Actually right', 'Réellement juste', 'Acierto real')} value={band.accuracy} tone="strong" />
+              {rangeText(band, i18n.language) ? (
+                <p className="mt-1 text-[15px] text-[var(--muted)]">
+                  {L(i18n.language, 'Com tão poucas lutas, o acerto real pode estar', 'With so few fights, the true hit rate could be', 'Avec si peu de combats, la vraie précision peut se situer', 'Con tan pocas peleas, el acierto real puede estar')} {rangeText(band, i18n.language)}.
+                </p>
+              ) : null}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

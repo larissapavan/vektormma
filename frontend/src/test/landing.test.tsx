@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
+import i18n from '../i18n'
 import { headToHeadPath } from '../shared/components/FeaturedMatchup'
 import { featuredPick } from '../shared/data/featuredPick'
 import type { UpcomingPick } from '../shared/types/api'
@@ -18,9 +19,9 @@ vi.mock('axios', () => {
   return { default: { create: () => instance }, create: () => instance }
 })
 
-const renderAt = (path: string) =>
+const renderAt = (path: string, basename = '/') =>
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter basename={basename} initialEntries={[path]}>
       <App />
     </MemoryRouter>,
   )
@@ -33,6 +34,21 @@ describe('headToHeadPath', () => {
 })
 
 describe('Landing', () => {
+  it.each([
+    ['pt-BR', '', 'Ver palpites do card'],
+    ['en-US', '/en', 'See card predictions'],
+    ['fr-FR', '/fr', 'Voir les pronostics de la carte'],
+    ['es-419', '/es', 'Ver pronósticos de la cartelera'],
+  ])('links directly to the next card in %s', async (language, prefix, label) => {
+    await i18n.changeLanguage(language)
+    renderAt(`${prefix}/`, prefix || '/')
+
+    const card = await screen.findByRole('region', { name: 'UFC 900: Alpha vs. Beta' })
+    expect(within(card).getByText(/Alpha One vs\. Beta Two/)).toBeInTheDocument()
+    expect(card.querySelector('time')).toHaveAttribute('datetime', '2030-01-01')
+    expect(within(card).getByRole('link', { name: label })).toHaveAttribute('href', `${prefix}/events/ufc-900-alpha-vs-beta`)
+  })
+
   it('opens with its own heading, the directory as the main action and the predictions as the second one', async () => {
     renderAt('/')
 
@@ -85,8 +101,8 @@ describe('the organization directory', () => {
     expect(screen.getByRole('heading', { name: 'Organizations', level: 2 })).toBeInTheDocument()
     await directory()
 
-    const asked = get.mock.calls.map(([url]) => url)
-    expect(asked.some((url) => /events|data-info/.test(url))).toBe(false)
+    const asked = get.mock.calls.map(([url]) => url.split('?')[0])
+    expect(asked.filter((url) => /events|data-info/.test(url))).toEqual(['/events/upcoming'])
   })
 })
 

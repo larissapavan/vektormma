@@ -9,6 +9,7 @@ import { translateHometown, translateStance } from '../shared/data/fightLabels'
 import { ChampionBelt } from '../shared/components/ChampionBelt'
 import { CopyLinkButton } from '../shared/components/CopyLinkButton'
 import { FighterAvatar } from '../shared/components/FighterAvatar'
+import { FactorEvidence } from '../shared/components/FactorEvidence'
 import { FighterProfileModal } from '../shared/components/FighterProfileModal'
 import { FighterSelect } from '../shared/components/FighterSelect'
 import { FighterBadges, FlagList, TitleFightBadge } from '../shared/components/FighterBadges'
@@ -32,6 +33,7 @@ import { predictionSentence, ProbabilityBand } from '../shared/components/ui/Pro
 import { getMatchupTitleFight } from '../shared/data/titleFights'
 import { getFighterPerformance } from '../shared/services/api'
 import type { FighterPerformance, FighterProfile, MainFactor, PredictionResponse, RecentEvaluation } from '../shared/types/api'
+import { RoundsComparison } from './predictor/RoundsComparison'
 
 /**
  * Pick two fighters and see the model's estimated win chance, what weighs on it, the numbers side by side, their
@@ -180,8 +182,15 @@ export function Predictor({ preset }: { preset?: { a: string; b: string } } = {}
       ) : null}
 
       {showResult ? (
-        <div ref={resultRef} tabIndex={-1} className="scroll-mt-24 outline-none">
+        <div ref={resultRef} tabIndex={-1} className="scroll-mt-24 space-y-5 outline-none">
           {result}
+          {prediction && !predicting && modelInfo?.features.includes('scheduled_rounds') ? (
+            <RoundsComparison
+              key={asked}
+              fighterA={prediction.fighter_a_profile.name}
+              fighterB={prediction.fighter_b_profile.name}
+            />
+          ) : null}
         </div>
       ) : null}
 
@@ -528,6 +537,7 @@ function Drivers({ factors, names }: { factors: MainFactor[]; names: { a: string
               <p className="mt-1.5 text-sm leading-6 text-[var(--text-secondary)]">
                 {names ? factorSentence(factor, names, i18n.language) : null}
               </p>
+              {names ? <FactorEvidence factor={factor} names={names} lang={i18n.language} /> : null}
             </div>
           )).concat(
             all.length > 3 ? (

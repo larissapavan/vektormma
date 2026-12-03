@@ -29,8 +29,8 @@ const GAP = {
 /**
  * The way into Vektor MMA, and the only page with its own opening: what the site is, the organization directory right
  * under it (no organization is chosen for the visitor), a look at the next predictions and a short word on the project.
- * The directory needs nothing from the API, so a visitor can always pick an organization; only the predictions preview
- * asks for data, and it falls back to plain links.
+ * The directory needs nothing from the API, so a visitor can always pick an organization while the next card and
+ * predictions load.
  */
 export function Landing() {
   const { i18n } = useTranslation()

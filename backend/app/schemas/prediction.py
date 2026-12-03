@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
 class PredictionRequest(BaseModel):
     fighter_a: str = Field(..., min_length=1, max_length=80)
     fighter_b: str = Field(..., min_length=1, max_length=80)
+    scheduled_rounds: Literal[3, 5] | None = None
 
 
 class UfcResults(BaseModel):
@@ -27,6 +30,8 @@ class MainFactor(BaseModel):
     key: str | None = None  # "age_diff", "ufc_results"...
     value_a: float | None = None
     value_b: float | None = None
+    sample_fights_a: int | None = None
+    sample_fights_b: int | None = None
     results_a: UfcResults | None = None
     results_b: UfcResults | None = None
 
@@ -50,6 +55,7 @@ class PredictionResponse(BaseModel):
     comparison_stats: dict
     main_factors: list[MainFactor]
     data_confidence: DataConfidence | None = None
+    scheduled_rounds: Literal[3, 5] | None = None
 
 
 class UpcomingPick(BaseModel):

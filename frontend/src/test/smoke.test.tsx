@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
+import type { EventPage } from '../shared/types/api'
 import { respond, routes } from './fixtures'
 
 // Every request goes to a tiny fake API, so the real hooks and the real api.ts run, and no network is needed.
@@ -34,7 +35,7 @@ const pages: [string, string, string | RegExp][] = [
   ['Champions', '/champions', 'Current champions'],
   ['Record book', '/record-book', 'Total Fights'],
   ['Never happened', '/cancelled-fights', /the fights that never happened/i],
-  ['My card', '/my-card', /0 of 2 picks made/i],
+  ['Personal history', '/my-card', /personal history/i],
   ['Career game', '/career', /simulate your ufc career/i],
   ['Track record', '/track-record', /waiting for the first results/i],
   ['Head-to-head', '/head-to-head', /^head-to-head$/i],
@@ -134,15 +135,85 @@ describe('the pages that depend on the API', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'UFC 900: Alpha vs. Beta' }, { timeout: 10000 })).toBeInTheDocument()
     expect(screen.getByText('The model got 1 of 2 picks right, saved before the card.')).toBeInTheDocument()
     expect(screen.getByText('Card completed')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Where the model missed' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Main card', 'Prelims', 'Other fights'])
     expect(screen.getAllByRole('link', { name: 'See the model’s factors' })[0]).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two')
     expect(screen.getByRole('link', { name: /Previous event.*UFC 899: Older/ })).toHaveAttribute('href', '/events/ufc-899-older')
     expect(screen.getByRole('link', { name: /Next event.*UFC 901: Next/ })).toHaveAttribute('href', '/events/ufc-901-next')
   })
 
+  it('highlights only high-confidence misses with a winner, strongest forecast first', async () => {
+    const original = routes['/events/ufc-900-alpha-vs-beta'] as EventPage
+    const [main, prelim, pending] = original.fights
+    const path = '/events/ufc-misses-test'
+    routes[path] = {
+      ...original,
+      fights: [
+        { ...main, pick: { predicted_winner: 'Beta Two', confidence: 0.7, correct: false } },
+        { ...prelim, pick: { predicted_winner: 'Gamma Three', confidence: 0.82, correct: false } },
+        { ...pending, pick: { predicted_winner: pending.fighter_1, confidence: 0.95, correct: false } },
+      ],
+    }
+    try {
+      renderAt(path)
+      const review = await screen.findByRole('region', { name: 'Where the model missed' })
+      const rows = within(review).getAllByRole('listitem')
+      expect(rows).toHaveLength(2)
+      expect(rows[0]).toHaveTextContent('Gamma Three · 82%')
+      expect(rows[0]).toHaveTextContent('Delta Four · Unanimous decision')
+      expect(rows[1]).toHaveTextContent('Beta Two · 70%')
+      expect(rows[1]).toHaveTextContent('Alpha One')
+    } finally {
+      delete routes[path]
+    }
+  })
+
   it('an event address that names no event is a page not found', async () => {
     renderAt('/events/ufc-0-nothing')
     expect(await screen.findByText(/page not found|doesn’t exist|does not exist/i, undefined, { timeout: 10000 })).toBeInTheDocument()
+  })
+
+  it('shows both sides of a saved pick and opens a short current explanation on demand', async () => {
+    const existing = routes['/events/ufc-900-alpha-vs-beta'] as EventPage
+    const path = '/events/ufc-upcoming-test'
+    routes[path] = {
+      ...existing,
+      name: 'UFC 900: Alpha One vs. Beta Two',
+      status: 'upcoming',
+      fights: [
+        { ...existing.fights[1], outcome: 'pending', winner: null, pick: null },
+        { ...existing.fights[0], outcome: 'pending', winner: null, pick: { predicted_winner: 'Beta Two', confidence: 0.585, correct: null } },
+      ],
+    }
+    try {
+      renderAt(path)
+      const card = await screen.findByRole('region', { name: 'Card predictions' })
+      const shortcuts = within(card).getByRole('navigation', { name: 'Card sections' })
+      expect(within(shortcuts).getByRole('link', { name: 'Main event' })).toHaveAttribute('href', '#fight-card-headliner')
+      expect(within(shortcuts).getByRole('link', { name: 'Prelims' })).toHaveAttribute('href', '#fight-card-prelims')
+      expect(within(card).getByText('Prediction pending')).toBeInTheDocument()
+      const simulation = screen.getByRole('link', { name: 'Simulate the main event' })
+      expect(screen.queryByRole('link', { name: 'My picks' })).not.toBeInTheDocument()
+      expect(simulation).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two&event=UFC+900%3A+Alpha+One+vs.+Beta+Two')
+      const button = within(card).getByRole('button', { name: 'Why this prediction?' })
+      const fight = within(button.closest('li')!)
+      expect(fight.getByRole('heading', { name: 'Main event' })).toBeInTheDocument()
+      expect(fight.getByText('Alpha One').parentElement).toHaveTextContent('41%')
+      expect(fight.getByText('Beta Two').parentElement).toHaveTextContent('59%')
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+      expect(fight.queryByRole('link', { name: 'See the fight analysis' })).not.toBeInTheDocument()
+      await userEvent.click(button)
+      expect(button).toHaveAttribute('aria-expanded', 'true')
+      expect(await fight.findByText('Age difference')).toBeVisible()
+      expect(fight.getByText('Striking volume')).toBeVisible()
+      expect(fight.queryByText('Takedown defense')).not.toBeInTheDocument()
+      expect(fight.getByText('Factors in the current analysis')).toBeVisible()
+      expect(fight.getByRole('link', { name: 'See the fight analysis' })).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two')
+      await userEvent.click(button)
+      expect(fight.getByText('Age difference')).not.toBeVisible()
+    } finally {
+      delete routes[path]
+    }
   })
 
   it('a UFC result links to the page of its event', async () => {

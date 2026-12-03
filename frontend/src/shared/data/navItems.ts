@@ -20,7 +20,6 @@ export const NAV_I18N_KEYS: Record<string, string> = {
   About: 'nav.about',
   RecordBook: 'nav.recordBook',
   Cancelled: 'nav.cancelled',
-  MyCard: 'nav.myCard',
 }
 
 // "Events" also stands for the results page, and "Predictions" for a fight's own page: they live under the same entry.
@@ -36,7 +35,6 @@ const ufcNav: OrgNav = {
     { to: '/gyms', label: 'Gyms', section: true },
     { to: '/record-book', label: 'RecordBook' },
     { to: '/head-to-head', label: 'Compare' },
-    { to: '/my-card', label: 'MyCard' },
     { to: '/cancelled-fights', label: 'Cancelled' },
     { to: '/career', label: 'Game' },
   ],

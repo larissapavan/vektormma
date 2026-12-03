@@ -247,16 +247,22 @@ class PrefightPredictionService(PredictionService):
         read = {}
         for side, profile in (("a", fighter_a), ("b", fighter_b)):
             state, static = self._fighter(profile, on)
-            read[side] = (state, fighter_features(state, static, on))
+            read[side] = (state, fighter_features(state, static, on), bool(profile.get("synthetic")))
         for factor in factors:
-            for side, (state, values) in read.items():
+            for side, (state, values, synthetic) in read.items():
                 if factor["key"] == RESULTS_FACTOR:
                     factor[f"results_{side}"] = {
                         "fights": state.fights, "wins": state.wins, "losses": state.losses, "streak": state.streak, "elo": round(state.elo),
                     }
                     continue
-                value = values.get(factor["key"].removesuffix("_diff")) if factor["key"].endswith("_diff") else None
+                key = factor["key"].removesuffix("_diff")
+                value = values.get(key) if factor["key"].endswith("_diff") else None
                 factor[f"value_{side}"] = None if value is None or math.isnan(value) else float(value)
+                if not synthetic and key in {
+                    "sig_acc", "sig_def", "sig_per_min", "sig_absorbed_per_min", "td_acc", "td_def",
+                    "td_per_15", "kd_per_15", "control_share", "sub_per_15",
+                }:
+                    factor[f"sample_fights_{side}"] = state.stat_fights
 
     # ------------------------------------------------------------------ what the site shows about the model
 

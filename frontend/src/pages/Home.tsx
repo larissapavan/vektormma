@@ -1,5 +1,6 @@
 import { ArrowRight, ListOrdered, ShieldAlert, TrendingUp, Trophy } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { track } from '@vercel/analytics'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -7,6 +8,7 @@ import { FighterAvatar } from '../shared/components/FighterAvatar'
 import { FighterProfileModal } from '../shared/components/FighterProfileModal'
 import { FighterBadges, TitleFightBadge } from '../shared/components/FighterBadges'
 import { L, formatShare, localeTag } from '../i18n/lang'
+import { eventPath } from '../seo/events'
 import { badgesForRankings } from '../shared/data/badges'
 import { getDivisionName } from '../shared/data/divisions'
 import { shownMetrics } from '../shared/data/modelAccuracy'
@@ -41,18 +43,13 @@ export function Home() {
   const { health, modelInfo, error: modelError } = useModelInfo()
   const { data: trackRecord } = useTrackRecord()
   const { dataInfo } = useDataInfo()
-  const { events, loading: eventsLoading, error: eventsError } = useUpcomingEvents()
+  const { nextEvent, loading: eventsLoading, error: eventsError } = useUpcomingEvents()
   const { rankings, loading: rankingsLoading, error: rankingsError } = useRankings()
   const { prediction, loading: predicting, runPrediction } = usePrediction()
   const pickFor = useUpcomingPicks()
   const [trends, setTrends] = useState<Record<string, Trend>>({})
   // A fighter chosen in the Trending or Pound-for-pound cards opens in place, so closing it leaves you where you were.
   const [profileName, setProfileName] = useState<string | null>(null)
-
-  const nextEvent = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10)
-    return events.find((event) => event.date && event.date >= today) ?? events[0] ?? null
-  }, [events])
 
   const mainEvent: FightResult | null = nextEvent?.fights[0] ?? null
   const fighterA = mainEvent?.fighter_1 ?? null
@@ -178,7 +175,7 @@ function NextFightHero({
 }: {
   loading: boolean
   error: string | null
-  nextEvent: { name: string; date: string | null; fight_count: number } | null
+  nextEvent: EventSummary | null
   mainEvent: FightResult | null
   predictedWinner: string | null
   probabilityA: number | null
@@ -192,6 +189,7 @@ function NextFightHero({
   const lookup = useFighterLookup()
   const { imageByName } = useFighterImages()
   const fight = !loading && !error && nextEvent ? mainEvent : null
+  const slug = nextEvent?.slug
   const photo = (name: string) => (
     <FighterAvatar name={name} imageUrl={getFighterImageUrl(name, imageByName, lookup(name)?.image_url)} className={cornerPhotoClass} />
   )
@@ -216,10 +214,11 @@ function NextFightHero({
           {fight && nextEvent ? (
             <>
               <Link
-                to={`/events?q=${encodeURIComponent(nextEvent.name)}`}
+                to={slug ? eventPath(slug) : `/events?q=${encodeURIComponent(nextEvent.name)}`}
+                onClick={() => { if (slug && import.meta.env.PROD) track('Next UFC card opened', { event: slug, source: 'ufc_home' }) }}
                 className="primary-action inline-flex min-h-[52px] items-center justify-center px-7 !text-[17px] max-xs:w-full"
               >
-                {L(lang, 'Ver card completo', 'See the full card', 'Voir la carte complète', 'Ver la cartelera completa')}
+                {L(lang, 'Ver palpites do card', 'See card predictions', 'Voir les pronostics de la carte', 'Ver pronósticos de la cartelera')}
               </Link>
               <Link
                 to={`/predictor?a=${encodeURIComponent(fight.fighter_1)}&b=${encodeURIComponent(fight.fighter_2)}&event=${encodeURIComponent(nextEvent.name)}`}
@@ -295,7 +294,7 @@ function FullCardSection({
       icon={ListOrdered}
       title={t('home.restOfCard', { count: restOfCard.length, defaultValue: `Rest of the card • ${restOfCard.length} fights` })}
       action={
-        <Link to="/events" className={sectionActionClass}>
+        <Link to={nextEvent.slug ? eventPath(nextEvent.slug) : `/events?q=${encodeURIComponent(nextEvent.name)}`} className={sectionActionClass}>
           {L(i18n.language, 'Ver card completo', 'See the full card', 'Voir la carte complète', 'Ver la cartelera completa')}
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>

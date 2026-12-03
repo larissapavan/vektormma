@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarClock, CalendarDays, ChevronDown, ClipboardPen, Hash, MapPin, Search, Swords } from 'lucide-react'
+import { ArrowRight, CalendarClock, CalendarDays, ChevronDown, Hash, MapPin, Search, Swords } from 'lucide-react'
 
 import { L, localeTag } from '../i18n/lang'
 import { cardSegmentLabel, groupByCardSegment } from '../shared/data/cardSegments'
@@ -499,12 +499,6 @@ function EventCard({
                 <Link to={`/events/${event.slug}`} className="ghost-action inline-flex items-center gap-2 px-4">
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   {L(i18n.language, 'Página do evento', 'Event page', 'Page de l’événement', 'Página del evento')}
-                </Link>
-              ) : null}
-              {pickFor && event.date && event.fights.length ? (
-                <Link to={`/my-card?card=${event.date}`} className="ghost-action inline-flex items-center gap-2 px-4">
-                  <ClipboardPen className="h-4 w-4" aria-hidden="true" />
-                  {L(i18n.language, 'Dar seus palpites para o card', 'Make your picks for the card', 'Faire vos pronostics sur la carte', 'Haz tus pronósticos de la cartelera')}
                 </Link>
               ) : null}
             </div>

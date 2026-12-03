@@ -11,7 +11,6 @@ import {
   parsePicks,
   RECENT_DAYS,
   settle,
-  togglePick,
   waiting,
   type MyPick,
   type MyPicks,
@@ -107,7 +106,6 @@ export function useMyPicks(upcoming: EventSummary[]) {
     }
   }, [due, old, today, update])
 
-  const toggle = useCallback((pick: Omit<MyPick, 'result'>) => update((current) => togglePick(current, pick)), [update])
   const remove = useCallback((unwanted: (pick: MyPick) => boolean) => update((current) => current.filter((pick) => !unwanted(pick))), [update])
-  return { picks, today, settling, failed, toggle, remove }
+  return { picks, today, settling, failed, remove }
 }

@@ -74,11 +74,11 @@
       },
       "/cancelled-fights": {
         "title": "Lutas que nunca aconteceram",
-        "description": "Combates anunciados pelo UFC que foram cancelados e nunca aconteceram: faça seu palpite sobre quem venceria cada um."
+        "description": "Confrontos cancelados do UFC, os motivos e a análise do modelo quando disponível."
       },
       "/my-card": {
-        "title": "Meu card",
-        "description": "Seus palpites para o próximo card do UFC contra os do modelo, conferidos luta por luta quando sai o resultado oficial."
+        "title": "Histórico pessoal",
+        "description": "Histórico das escolhas registradas neste navegador e dos resultados oficiais."
       },
       "/career": {
         "title": "Simule sua carreira no UFC",
@@ -348,11 +348,11 @@
       },
       "/cancelled-fights": {
         "title": "Fights that never happened",
-        "description": "Bouts the UFC announced and then cancelled for good: pick who would have won each one."
+        "description": "Cancelled UFC matchups, why they fell through and the model’s analysis when available."
       },
       "/my-card": {
-        "title": "My card",
-        "description": "Your picks for the next UFC card against the model’s, checked fight by fight once the official results are in."
+        "title": "Personal history",
+        "description": "Previously saved picks in this browser and their official results."
       },
       "/career": {
         "title": "Career game",
@@ -622,11 +622,11 @@
       },
       "/cancelled-fights": {
         "title": "Combats qui n’ont jamais eu lieu",
-        "description": "Des combats annoncés par l’UFC puis annulés pour de bon : choisissez qui l’aurait emporté dans chacun."
+        "description": "Combats de l’UFC annulés, les raisons et l’analyse du modèle lorsqu’elle est disponible."
       },
       "/my-card": {
-        "title": "Ma carte",
-        "description": "Vos pronostics pour la prochaine carte de l’UFC face à ceux du modèle, vérifiés combat par combat une fois les résultats officiels connus."
+        "title": "Historique personnel",
+        "description": "Pronostics enregistrés dans ce navigateur et résultats officiels."
       },
       "/career": {
         "title": "Jeu de carrière",
@@ -896,11 +896,11 @@
       },
       "/cancelled-fights": {
         "title": "Peleas que nunca ocurrieron",
-        "description": "Peleas que la UFC anunció y luego canceló para siempre: elige quién habría ganado cada una."
+        "description": "Enfrentamientos cancelados de la UFC, los motivos y el análisis del modelo cuando está disponible."
       },
       "/my-card": {
-        "title": "Mi cartelera",
-        "description": "Tus pronósticos para la próxima cartelera de la UFC frente a los del modelo, revisados pelea por pelea cuando sale el resultado oficial."
+        "title": "Historial personal",
+        "description": "Pronósticos guardados en este navegador y resultados oficiales."
       },
       "/career": {
         "title": "Juego de carrera",

@@ -42,50 +42,24 @@ beforeEach(async () => {
 })
 afterEach(() => vi.useRealTimers())
 
-describe('picking', () => {
-  it('shows the model only after the visitor has chosen, and keeps the pick in this browser', async () => {
-    const user = userEvent.setup()
-    renderPage()
-    const gamma = await find(/^Gamma Three$/)
-    expect(screen.queryByText(/The model (agrees|disagrees)/)).toBeNull()
-
-    await user.click(gamma)
-    expect(await screen.findByText(/The model agrees: Gamma Three \(72%\)/)).toBeInTheDocument()
-    expect(gamma).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText(/1 of 2 picks made/)).toBeInTheDocument()
-    expect(kept()).toMatchObject([{ date: '2030-01-01', winner: 'Gamma Three', model: { winner: 'Gamma Three', probability: 0.72 }, result: null }])
-
-    await user.click(screen.getByRole('button', { name: /^Delta Four$/ }))
-    expect(screen.getByText(/The model disagrees: Gamma Three/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /^Alpha One$/ }))
-    expect(screen.getByText(/The model has no pick for this fight/)).toBeInTheDocument()
-    expect(screen.getByText(/You agree with the model on 0 of 1/)).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: /^Alpha One$/ }))
-    expect(screen.getByText(/1 of 2 picks made/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /clear this card/i }))
-    expect(kept()).toEqual([])
-  })
-
-  it('asks for no results while nothing has been fought', async () => {
-    renderPage()
-    await find(/^Gamma Three$/)
+describe('personal history', () => {
+  it('keeps the old address read-only and shows no entry on the Events page', async () => {
+    const view = renderPage()
+    await screen.findByRole('heading', { name: 'Personal history' })
+    expect(screen.queryByRole('button', { name: 'Gamma Three' })).not.toBeInTheDocument()
     expect(api.asked.some((url) => url.includes('/results/recent'))).toBe(false)
-  })
+    view.unmount()
 
-  it('opens from the events page', async () => {
-    const user = userEvent.setup()
     renderPage('/events')
-    await user.click(await find(/UFC 900: Alpha vs\. Beta/))
-    await user.click(await screen.findByRole('link', { name: /make your picks for the card/i }))
-    expect(await screen.findByText(/0 of 2 picks made/, undefined, { timeout: 10000 })).toBeInTheDocument()
+    await userEvent.click(await find(/UFC 900: Alpha vs\. Beta/))
+    expect(screen.queryByRole('link', { name: /make your picks for the card/i })).not.toBeInTheDocument()
   })
 
   it('takes over the picks of the earlier window', async () => {
     const old = `${OLD_PICKS_PREFIX}UFC 900: Alpha vs. Beta`
     window.localStorage.setItem(old, JSON.stringify({ 'Gamma Three_Delta Four_1': 'Delta Four' }))
     renderPage()
-    await waitFor(async () => expect(await find(/^Delta Four$/)).toHaveAttribute('aria-pressed', 'true'))
+    await waitFor(() => expect(kept()).toMatchObject([{winner: 'Delta Four'}]))
     expect(window.localStorage.getItem(old)).toBeNull()
     expect(kept()).toHaveLength(1)
   })
@@ -94,15 +68,30 @@ describe('picking', () => {
     const user = userEvent.setup()
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    keep([past({ result: { outcome: 'win', winner: 'Alpha One' } })])
     renderPage()
-    await user.click(await find(/^Delta Four$/))
     await user.click(await find(/^Share$/))
     expect(await screen.findByText('Text copied')).toBeInTheDocument()
-    expect(writeText.mock.calls[0][0]).toMatch(/My picks for UFC 900[^]*Gamma Three vs\. Delta Four: Delta Four \(the model: Gamma Three\)[^]*\/en\/my-card$/)
+    expect(writeText.mock.calls[0][0]).toMatch(/UFC 900[^]*I got 1 of 1 right[^]*\/en\/my-card$/)
   })
 })
 
 describe('the record', () => {
+  it('shows an official result and a pending pick from the same card on the day of the event', async () => {
+    keep([
+      past({ date: '2026-11-25', model: { winner: 'Beta Two', probability: 0.65 }, result: { outcome: 'win', winner: 'Alpha One' } }),
+      past({ date: '2026-11-25', a: 'Gamma Three', b: 'Delta Four', winner: 'Delta Four' }),
+    ])
+    renderPage()
+    const summary = await screen.findByText(/1 of 1 correct/)
+    expect(summary.closest('summary')).toHaveTextContent('1 fight pending')
+    const result = within(summary.closest('details')!)
+    expect(result.getAllByText('Official result')[0].nextElementSibling).toHaveTextContent('Alpha One')
+    expect(result.getAllByText('Your pick')[0].nextElementSibling).toHaveTextContent('Alpha One right')
+    expect(result.getAllByText('Model prediction')[0].nextElementSibling).toHaveTextContent('Beta Two (65%) wrong')
+    expect(result.getByText('no result yet')).toBeInTheDocument()
+  })
+
   it('checks past picks against the official results and the model’s saved picks', async () => {
     keep([past(), past({ a: 'Gamma Three', b: 'Delta Four', winner: 'Delta Four' }), past({ a: 'Eps Five', b: 'Zeta Six', winner: 'Eps Five' })])
     renderPage()

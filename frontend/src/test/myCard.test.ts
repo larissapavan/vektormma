@@ -6,17 +6,15 @@ import {
   fromArchive,
   fromOldPicks,
   fromResults,
-  isOpenCard,
   parsePicks,
   pastCards,
   score,
   settle,
-  togglePick,
   waiting,
   type MyPick,
   type SettlingEvent,
 } from '../shared/data/myCard'
-import { picksMessage, resultMessage, scoreReading } from '../shared/data/myCardText'
+import { resultMessage, scoreReading } from '../shared/data/myCardText'
 import type { EventSummary, ResultEvent } from '../shared/types/api'
 
 const pick = (over: Partial<MyPick> = {}): MyPick => ({ event: 'UFC 1', date: '2026-11-07', a: 'Alpha One', b: 'Beta Two', winner: 'Alpha One', model: { winner: 'Beta Two', probability: 0.6 }, result: null, ...over })
@@ -24,25 +22,13 @@ const card = (fights: SettlingEvent['fights'], over: Partial<SettlingEvent> = {}
 const bout = (over: Partial<SettlingEvent['fights'][number]> = {}): SettlingEvent['fights'][number] => ({ a: 'Alpha One', b: 'Beta Two', outcome: 'win', winner: 'Alpha One', model: null, ...over })
 const won = (winner: string) => ({ outcome: 'win' as const, winner })
 
-describe('finding and changing a pick', () => {
+describe('finding a saved pick', () => {
   it('finds it with the corners swapped, accents dropped and the card moved by a day', () => {
     const picks = [pick({ a: 'Benoît Saint Denis', winner: 'Beta Two' })]
     expect(findPick(picks, '2026-11-08', 'Beta Two', 'Benoit Saint Denis')).toBe(picks[0])
     expect(findPick(picks, '2026-12-08', 'Beta Two', 'Benoit Saint Denis')).toBeUndefined()
   })
 
-  it('replaces the choice, and takes it back when it is chosen again', () => {
-    const { result: _result, ...choice } = pick()
-    void _result
-    const once = togglePick([], choice)
-    const other = togglePick(once, { ...choice, winner: 'Beta Two' })
-    expect(other.map((item) => item.winner)).toEqual(['Beta Two'])
-    expect(togglePick(other, { ...choice, winner: 'Beta Two' })).toEqual([])
-  })
-
-  it('takes picks until the end of the day of the card', () => {
-    expect([isOpenCard('2026-11-07', '2026-11-06'), isOpenCard('2026-11-07', '2026-11-07'), isOpenCard('2026-11-07', '2026-11-08')]).toEqual([true, true, false])
-  })
 })
 
 describe('settling', () => {
@@ -154,7 +140,6 @@ describe('the score', () => {
   })
 
   it('writes the messages to share', () => {
-    expect(picksMessage('UFC 1', [pick(), pick({ a: 'C', b: 'D', winner: 'C', model: null })], 'en')).toBe('My picks for UFC 1\nAlpha One vs. Beta Two: Alpha One (the model: Beta Two)\nC vs. D: C')
     expect(resultMessage('UFC 1', settled, 'pt-BR')).toBe('UFC 1: acertei 3 de 4; o modelo, 2 de 3.')
     expect(resultMessage('UFC 1', [settled[3]], 'en')).toBe('UFC 1: I got 1 of 1 right.')
   })

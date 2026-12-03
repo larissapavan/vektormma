@@ -356,7 +356,10 @@ export const routes: Record<string, unknown> = {
   '/data-info': { last_updated: '2026-10-10', latest_fight_date: '2026-10-04', refresh: [{ source: 'espn', last_success: '2026-10-10', failing_since: null }, { source: 'gyms', last_success: '2026-10-02', failing_since: '2026-10-03' }], fighters_count: 2, events_count: 2, fights_count: 10, sources: ['ESPN'] },
   '/fighters': [alpha, beta],
   '/events': [event('UFC 899: Past Card', '2026-09-01', [fight({ event_name: 'UFC 899: Past Card', winner: 'Alpha One', method: 'KO/TKO', round: 2, result: 'KO/TKO' })])],
-  '/events/upcoming': [event('UFC 900: Alpha vs. Beta', '2030-01-01', [fight(), fight({ fighter_1: 'Gamma Three', fighter_2: 'Delta Four' })])],
+  '/events/upcoming': [{
+    ...event('UFC 900: Alpha vs. Beta', '2030-01-01', [fight(), fight({ fighter_1: 'Gamma Three', fighter_2: 'Delta Four' })]),
+    slug: 'ufc-900-alpha-vs-beta',
+  }],
   '/predict/upcoming': [
     { event_name: 'UFC 900: Alpha vs. Beta', event_date: '2030-01-01', fighter_1: 'Gamma Three', fighter_2: 'Delta Four', predicted_winner: 'Gamma Three', probability: 0.72, fighter_1_probability: 0.72, card_position: 2 },
   ],

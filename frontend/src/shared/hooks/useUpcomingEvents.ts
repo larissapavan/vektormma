@@ -26,5 +26,12 @@ export function useUpcomingEvents() {
     void load()
   }, [])
 
-  return { events, loading, error }
+  // The API orders the cards by date. Allow a card with an unconfirmed date
+  // when there is no dated card left, and skip past cards from stale data.
+  const today = new Date().toISOString().slice(0, 10)
+  const nextEvent = events.find((event) => event.date && event.date >= today)
+    ?? events.find((event) => !event.date)
+    ?? null
+
+  return { events, nextEvent, loading, error }
 }

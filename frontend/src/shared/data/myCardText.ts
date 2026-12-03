@@ -1,46 +1,5 @@
 import { L, localeTag } from '../../i18n/lang'
-import { chanceOfLuck, sameName, score, type MyPick, type Score } from './myCard'
-
-/** What the page promises, also written into its static copy. */
-export function myCardRules(lang: string): string[] {
-  return [
-    L(
-      lang,
-      'Escolha quem vence cada luta de um card anunciado. O palpite do modelo só aparece depois do seu, para não influenciar a escolha.',
-      'Pick who wins each fight of an announced card. The model’s pick shows only after yours, so it does not steer your choice.',
-      'Choisissez qui gagne chaque combat d’une carte annoncée. Le pronostic du modèle n’apparaît qu’après le vôtre, pour ne pas vous influencer.',
-      'Elige quién gana cada pelea de una cartelera anunciada. El pronóstico del modelo solo aparece después del tuyo, para no influir en tu elección.',
-    ),
-    L(
-      lang,
-      'Você pode mudar de ideia até o fim do dia do card. Depois disso os palpites ficam como estão.',
-      'You can change your mind until the end of the day of the card. After that your picks stay as they are.',
-      'Vous pouvez changer d’avis jusqu’à la fin du jour de la carte. Ensuite, vos pronostics restent tels quels.',
-      'Puedes cambiar de opinión hasta el final del día de la cartelera. Después, tus pronósticos quedan como están.',
-    ),
-    L(
-      lang,
-      'Quando sai o resultado oficial, a página confere os seus palpites e os do modelo, luta por luta. O do modelo é o que ele salvou antes do card.',
-      'When the official results are in, the page checks your picks and the model’s, fight by fight. The model’s is the one it saved before the card.',
-      'Une fois les résultats officiels connus, la page vérifie vos pronostics et ceux du modèle, combat par combat. Celui du modèle est celui qu’il a enregistré avant la carte.',
-      'Cuando salen los resultados oficiales, la página revisa tus pronósticos y los del modelo, pelea por pelea. El del modelo es el que guardó antes de la cartelera.',
-    ),
-    L(
-      lang,
-      'Lutas canceladas, empates e lutas sem resultado não contam para ninguém.',
-      'Cancelled fights, draws and no contests count for neither side.',
-      'Les combats annulés, les nuls et les no contests ne comptent pour personne.',
-      'Las peleas canceladas, los empates y las peleas sin resultado no cuentan para nadie.',
-    ),
-    L(
-      lang,
-      'Seus palpites ficam só neste navegador: não há conta nem ranking público, e limpar os dados do site apaga tudo.',
-      'Your picks stay in this browser only: there is no account and no public leaderboard, and clearing the site’s data erases everything.',
-      'Vos pronostics restent dans ce navigateur : il n’y a ni compte ni classement public, et effacer les données du site supprime tout.',
-      'Tus pronósticos se quedan solo en este navegador: no hay cuenta ni ranking público, y borrar los datos del sitio elimina todo.',
-    ),
-  ]
-}
+import { chanceOfLuck, score, type MyPick, type Score } from './myCard'
 
 export const outOf = (lang: string, right: number, total: number) => L(lang, `${right} de ${total}`, `${right} of ${total}`, `${right} sur ${total}`, `${right} de ${total}`)
 
@@ -97,16 +56,6 @@ export function scoreReading(total: Score, lang: string): string {
 export function cardDay(date: string, lang: string, month: 'long' | 'short' = 'long'): string {
   const parsed = new Date(`${date}T00:00:00`)
   return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString(localeTag(lang), { day: 'numeric', month, year: 'numeric' })
-}
-
-/** The message shared for a card that has not happened yet: who the visitor picked, and where the model sees it differently. */
-export function picksMessage(event: string, picks: MyPick[], lang: string): string {
-  const lines = picks.map((pick) => {
-    const other = pick.model && !sameName(pick.model.winner, pick.winner) ? pick.model.winner : null
-    const fight = `${pick.a} vs. ${pick.b}${L(lang, ': ', ': ', ' : ', ': ')}${pick.winner}`
-    return other ? `${fight} ${L(lang, `(o modelo: ${other})`, `(the model: ${other})`, `(le modèle : ${other})`, `(el modelo: ${other})`)}` : fight
-  })
-  return [L(lang, `Meus palpites para ${event}`, `My picks for ${event}`, `Mes pronostics pour ${event}`, `Mis pronósticos para ${event}`), ...lines].join('\n')
 }
 
 /** The message shared for a card already checked. */

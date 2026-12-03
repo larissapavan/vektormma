@@ -56,19 +56,9 @@ export function localDay(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
-/** Picks are taken until the end of the card's day: after that the results are out, and a pick would only be a memory. */
-export const isOpenCard = (date: string, today: string) => date >= today
-
 /** The pick on a fight, found by its two names and its day: cards are renamed and reordered, and fighters swap sides. */
 export function findPick(picks: MyPicks, date: string, a: string, b: string): MyPick | undefined {
   return picks.find((pick) => near(pick.date, date) && samePair(pick.a, pick.b, a, b))
-}
-
-/** Choosing the fighter already chosen takes the pick back. */
-export function togglePick(picks: MyPicks, next: Omit<MyPick, 'result'>): MyPicks {
-  const current = findPick(picks, next.date, next.a, next.b)
-  const rest = picks.filter((pick) => pick !== current)
-  return current && sameName(current.winner, next.winner) ? rest : [...rest, { ...next, result: null }]
 }
 
 /** Whether the pick was right, or null while there is nothing to check it against. */
@@ -218,8 +208,9 @@ export interface PastCard {
 /** The cards that have come, newest first, with the picks in the order they were made. */
 export function pastCards(picks: MyPicks, today: string): PastCard[] {
   const cards: PastCard[] = []
+  const settledDates = new Set(picks.filter((pick) => pick.result).map((pick) => pick.date))
   for (const pick of picks) {
-    if (!pick.result && pick.date >= today) continue
+    if (!pick.result && pick.date >= today && !settledDates.has(pick.date)) continue
     const card = cards.find((candidate) => near(candidate.date, pick.date))
     if (card) card.picks.push(pick)
     else cards.push({ event: pick.event, date: pick.date, picks: [pick] })
