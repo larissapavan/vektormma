@@ -10253,6 +10253,11 @@
     "country": "Poland",
     "countryCode": "pl",
     "photo": "robert-bryczek.webp"
+   },
+   "pick": {
+    "winner": "Anvarbek Daniyalbekov",
+    "probability": 0.6126,
+    "winnerIsA": true
    }
   },
   {
@@ -10742,6 +10747,11 @@
     "country": "Australia",
     "countryCode": "au",
     "photo": "cody-haddon.webp"
+   },
+   "pick": {
+    "winner": "Cody Haddon",
+    "probability": 0.6405,
+    "winnerIsA": false
    }
   },
   {

@@ -155,3 +155,5 @@ fight_key,event_name,event_date,fighter_1,fighter_2,prob_fighter_1,predicted_win
 2027-01-23|anna melisano|marina spasic,UFC Fight Night: Bonfim vs. Brady,2027-01-23,Anna Melisano,Marina Spasic,0.5486,Anna Melisano,0.5486,2026-12-02,,,,prefight2
 2027-01-23|christopher alvidrez|ty miller,UFC Fight Night: Bonfim vs. Brady,2027-01-23,Ty Miller,Christopher Alvidrez,0.6748,Ty Miller,0.6748,2026-12-02,,,,prefight2
 2027-01-23|melissa mullins|smilla sundell,UFC Fight Night: Bonfim vs. Brady,2027-01-23,Smilla Sundell,Melissa Mullins,0.7146,Smilla Sundell,0.7146,2026-12-02,,,,prefight2
+2026-12-05|anvarbek daniyalbekov|robert bryczek,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Anvarbek Daniyalbekov,Robert Bryczek,0.6126,Anvarbek Daniyalbekov,0.6126,2026-12-03,,,,prefight2
+2026-12-12|chris gutierrez|cody haddon,UFC 335: Oliveira vs. Lopes,2026-12-12,Chris Gutierrez,Cody Haddon,0.3595,Cody Haddon,0.6405,2026-12-03,,,,prefight2
