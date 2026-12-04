@@ -756,7 +756,7 @@
    "titles": [],
    "country": "Russia",
    "countryCode": "ru",
-   "photo": null
+   "photo": "anvarbek-daniyalbekov.webp"
   },
   {
    "name": "Arman Tsarukyan",
@@ -3564,7 +3564,7 @@
    "titles": [],
    "country": "Russia",
    "countryCode": "ru",
-   "photo": null
+   "photo": "ivan-gnizditskiy.webp"
   },
   {
    "name": "Iwo Baraniewski",
@@ -9687,7 +9687,7 @@
  ],
  "fights": [
   {
-   "slug": "israel-adesanya-vs-shara-magomedov",
+   "slug": "israel-adesanya-vs-roman-kopylov",
    "event": "UFC Fight Night: Adesanya vs Magomedov",
    "date": "2026-12-05",
    "position": 1,
@@ -9708,23 +9708,18 @@
     "photo": "israel-adesanya.webp"
    },
    "b": {
-    "name": "Shara Magomedov",
-    "slug": "shara-magomedov",
-    "nickname": "Bullet",
+    "name": "Roman Kopylov",
+    "slug": "roman-kopylov",
+    "nickname": null,
     "division": "Middleweight",
-    "wins": 17,
-    "losses": 1,
+    "wins": 16,
+    "losses": 5,
     "draws": 0,
     "belt": false,
     "titles": [],
     "country": "Russia",
     "countryCode": "ru",
-    "photo": "shara-magomedov.webp"
-   },
-   "pick": {
-    "winner": "Shara Magomedov",
-    "probability": 0.5132,
-    "winnerIsA": false
+    "photo": "roman-kopylov.webp"
    }
   },
   {
@@ -9965,7 +9960,7 @@
     "titles": [],
     "country": "Russia",
     "countryCode": "ru",
-    "photo": null
+    "photo": "ivan-gnizditskiy.webp"
    },
    "pick": {
     "winner": "Uran Satybaldiev",
@@ -10238,7 +10233,7 @@
     "titles": [],
     "country": "Russia",
     "countryCode": "ru",
-    "photo": null
+    "photo": "anvarbek-daniyalbekov.webp"
    },
    "b": {
     "name": "Robert Bryczek",
@@ -10298,6 +10293,47 @@
    "pick": {
     "winner": "Mario Pinto",
     "probability": 0.777,
+    "winnerIsA": false
+   }
+  },
+  {
+   "slug": "israel-adesanya-vs-shara-magomedov",
+   "event": "UFC Fight Night: Adesanya vs. Magomedov",
+   "date": "2026-12-05",
+   "position": 1,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Israel Adesanya",
+    "slug": "israel-adesanya",
+    "nickname": "The Last Stylebender",
+    "division": "Middleweight",
+    "wins": 24,
+    "losses": 6,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Nigeria",
+    "countryCode": "ng",
+    "photo": "israel-adesanya.webp"
+   },
+   "b": {
+    "name": "Shara Magomedov",
+    "slug": "shara-magomedov",
+    "nickname": "Bullet",
+    "division": "Middleweight",
+    "wins": 17,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Russia",
+    "countryCode": "ru",
+    "photo": "shara-magomedov.webp"
+   },
+   "pick": {
+    "winner": "Shara Magomedov",
+    "probability": 0.5132,
     "winnerIsA": false
    }
   },
@@ -10468,51 +10504,10 @@
    }
   },
   {
-   "slug": "damian-pinas-vs-baisangur-susurkaev",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 5,
-   "titleFight": false,
-   "weightClass": "Middleweight",
-   "a": {
-    "name": "Damian Pinas",
-    "slug": "damian-pinas",
-    "nickname": "The Baba Yaga",
-    "division": "Middleweight",
-    "wins": 11,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Aruba",
-    "countryCode": "aw",
-    "photo": "damian-pinas.webp"
-   },
-   "b": {
-    "name": "Baisangur Susurkaev",
-    "slug": "baisangur-susurkaev",
-    "nickname": "The Real Hunter",
-    "division": "Middleweight",
-    "wins": 12,
-    "losses": 0,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Russia",
-    "countryCode": "ru",
-    "photo": "baisangur-susurkaev.webp"
-   },
-   "pick": {
-    "winner": "Baisangur Susurkaev",
-    "probability": 0.5943,
-    "winnerIsA": false
-   }
-  },
-  {
    "slug": "kyler-phillips-vs-ethyn-ewing",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 6,
+   "position": 5,
    "titleFight": false,
    "weightClass": "Bantamweight",
    "a": {
@@ -10550,133 +10545,10 @@
    }
   },
   {
-   "slug": "quentin-pasley-vs-junior-tafa",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 7,
-   "titleFight": false,
-   "weightClass": "Light Heavyweight",
-   "a": {
-    "name": "Quentin Pasley",
-    "slug": "quentin-pasley",
-    "nickname": null,
-    "division": "Light Heavyweight",
-    "wins": 4,
-    "losses": 0,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "quentin-pasley.webp"
-   },
-   "b": {
-    "name": "Junior Tafa",
-    "slug": "junior-tafa",
-    "nickname": "The Juggernaut",
-    "division": "Light Heavyweight",
-    "wins": 7,
-    "losses": 6,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Australia",
-    "countryCode": "au",
-    "photo": "junior-tafa.webp"
-   },
-   "pick": {
-    "winner": "Quentin Pasley",
-    "probability": 0.6412,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "jacqueline-cavalcanti-vs-michelle-montague",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 8,
-   "titleFight": false,
-   "weightClass": "Women's Bantamweight",
-   "a": {
-    "name": "Jacqueline Cavalcanti",
-    "slug": "jacqueline-cavalcanti",
-    "nickname": null,
-    "division": "Women's Bantamweight",
-    "wins": 10,
-    "losses": 2,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Portugal",
-    "countryCode": "pt",
-    "photo": "jacqueline-cavalcanti.webp"
-   },
-   "b": {
-    "name": "Michelle Montague",
-    "slug": "michelle-montague",
-    "nickname": "The Wild One",
-    "division": "Women's Bantamweight",
-    "wins": 8,
-    "losses": 0,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "New Zealand",
-    "countryCode": "nz",
-    "photo": "michelle-montague.webp"
-   },
-   "pick": {
-    "winner": "Jacqueline Cavalcanti",
-    "probability": 0.6721,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "roque-conceicao-vs-nilson-rojas",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 9,
-   "titleFight": false,
-   "weightClass": "Flyweight",
-   "a": {
-    "name": "Roque Conceicao",
-    "slug": "roque-conceicao",
-    "nickname": null,
-    "division": "Flyweight",
-    "wins": 10,
-    "losses": 3,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Brazil",
-    "countryCode": "br",
-    "photo": "roque-conceicao.webp?v=5ed6e52a"
-   },
-   "b": {
-    "name": "Nilson Rojas",
-    "slug": "nilson-rojas",
-    "nickname": "El Rayo",
-    "division": "Flyweight",
-    "wins": 9,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Chile",
-    "countryCode": "cl",
-    "photo": "nilson-rojas.webp"
-   },
-   "pick": {
-    "winner": "Roque Conceicao",
-    "probability": 0.5803,
-    "winnerIsA": true
-   }
-  },
-  {
    "slug": "chase-hooper-vs-chris-padilla",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 10,
+   "position": 6,
    "titleFight": false,
    "weightClass": "Lightweight",
    "a": {
@@ -10717,7 +10589,7 @@
    "slug": "chris-gutierrez-vs-cody-haddon",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 11,
+   "position": 7,
    "titleFight": false,
    "weightClass": "Bantamweight",
    "a": {
@@ -10751,6 +10623,170 @@
    "pick": {
     "winner": "Cody Haddon",
     "probability": 0.6405,
+    "winnerIsA": false
+   }
+  },
+  {
+   "slug": "quentin-pasley-vs-junior-tafa",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 8,
+   "titleFight": false,
+   "weightClass": "Light Heavyweight",
+   "a": {
+    "name": "Quentin Pasley",
+    "slug": "quentin-pasley",
+    "nickname": null,
+    "division": "Light Heavyweight",
+    "wins": 4,
+    "losses": 0,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "quentin-pasley.webp"
+   },
+   "b": {
+    "name": "Junior Tafa",
+    "slug": "junior-tafa",
+    "nickname": "The Juggernaut",
+    "division": "Light Heavyweight",
+    "wins": 7,
+    "losses": 6,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Australia",
+    "countryCode": "au",
+    "photo": "junior-tafa.webp"
+   },
+   "pick": {
+    "winner": "Quentin Pasley",
+    "probability": 0.6412,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "jacqueline-cavalcanti-vs-michelle-montague",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 9,
+   "titleFight": false,
+   "weightClass": "Women's Bantamweight",
+   "a": {
+    "name": "Jacqueline Cavalcanti",
+    "slug": "jacqueline-cavalcanti",
+    "nickname": null,
+    "division": "Women's Bantamweight",
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Portugal",
+    "countryCode": "pt",
+    "photo": "jacqueline-cavalcanti.webp"
+   },
+   "b": {
+    "name": "Michelle Montague",
+    "slug": "michelle-montague",
+    "nickname": "The Wild One",
+    "division": "Women's Bantamweight",
+    "wins": 8,
+    "losses": 0,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "New Zealand",
+    "countryCode": "nz",
+    "photo": "michelle-montague.webp"
+   },
+   "pick": {
+    "winner": "Jacqueline Cavalcanti",
+    "probability": 0.6721,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "roque-conceicao-vs-nilson-rojas",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 10,
+   "titleFight": false,
+   "weightClass": "Flyweight",
+   "a": {
+    "name": "Roque Conceicao",
+    "slug": "roque-conceicao",
+    "nickname": null,
+    "division": "Flyweight",
+    "wins": 10,
+    "losses": 3,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "roque-conceicao.webp?v=5ed6e52a"
+   },
+   "b": {
+    "name": "Nilson Rojas",
+    "slug": "nilson-rojas",
+    "nickname": "El Rayo",
+    "division": "Flyweight",
+    "wins": 9,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Chile",
+    "countryCode": "cl",
+    "photo": "nilson-rojas.webp"
+   },
+   "pick": {
+    "winner": "Roque Conceicao",
+    "probability": 0.5803,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "damian-pinas-vs-baisangur-susurkaev",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 11,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Damian Pinas",
+    "slug": "damian-pinas",
+    "nickname": "The Baba Yaga",
+    "division": "Middleweight",
+    "wins": 11,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Aruba",
+    "countryCode": "aw",
+    "photo": "damian-pinas.webp"
+   },
+   "b": {
+    "name": "Baisangur Susurkaev",
+    "slug": "baisangur-susurkaev",
+    "nickname": "The Real Hunter",
+    "division": "Middleweight",
+    "wins": 12,
+    "losses": 0,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Russia",
+    "countryCode": "ru",
+    "photo": "baisangur-susurkaev.webp"
+   },
+   "pick": {
+    "winner": "Baisangur Susurkaev",
+    "probability": 0.5943,
     "winnerIsA": false
    }
   },
