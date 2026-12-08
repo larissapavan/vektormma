@@ -9702,51 +9702,10 @@
    }
   },
   {
-   "slug": "angela-hill-vs-shanelle-dyer",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 2,
-   "titleFight": false,
-   "weightClass": "Women's Strawweight",
-   "a": {
-    "name": "Angela Hill",
-    "slug": "angela-hill",
-    "nickname": "Overkill",
-    "division": "Women's Strawweight",
-    "wins": 19,
-    "losses": 16,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "angela-hill.webp"
-   },
-   "b": {
-    "name": "Shanelle Dyer",
-    "slug": "shanelle-dyer",
-    "nickname": "The Nightmare",
-    "division": "Women's Strawweight",
-    "wins": 8,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United Kingdom",
-    "countryCode": "gb",
-    "photo": "shanelle-dyer.webp"
-   },
-   "pick": {
-    "winner": "Shanelle Dyer",
-    "probability": 0.7456,
-    "winnerIsA": false
-   }
-  },
-  {
    "slug": "sergei-pavlovich-vs-alex-pereira",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 3,
+   "position": 2,
    "titleFight": false,
    "weightClass": "Heavyweight",
    "a": {
@@ -9787,7 +9746,7 @@
    "slug": "brandon-moreno-vs-charles-johnson",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 4,
+   "position": 3,
    "titleFight": false,
    "weightClass": "Flyweight",
    "a": {
@@ -9822,6 +9781,42 @@
     "winner": "Brandon Moreno",
     "probability": 0.6513,
     "winnerIsA": true
+   }
+  },
+  {
+   "slug": "king-green-vs-jared-gordon",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 4,
+   "titleFight": false,
+   "weightClass": "Catch Weight",
+   "a": {
+    "name": "King Green",
+    "slug": "king-green",
+    "nickname": null,
+    "division": "Lightweight",
+    "wins": 36,
+    "losses": 18,
+    "draws": 1,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "king-green.webp"
+   },
+   "b": {
+    "name": "Jared Gordon",
+    "slug": "jared-gordon",
+    "nickname": "Flash",
+    "division": "Lightweight",
+    "wins": 21,
+    "losses": 10,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "jared-gordon.webp"
    }
   },
   {
@@ -10071,10 +10066,87 @@
    }
   },
   {
-   "slug": "roque-conceicao-vs-nilson-rojas",
+   "slug": "malcolm-wellmaker-vs-john-yannis",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
    "position": 11,
+   "titleFight": false,
+   "weightClass": "Featherweight",
+   "a": {
+    "name": "Malcolm Wellmaker",
+    "slug": "malcolm-wellmaker",
+    "nickname": "The Machine",
+    "division": "Bantamweight",
+    "wins": 10,
+    "losses": 3,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "malcolm-wellmaker.webp"
+   },
+   "b": {
+    "name": "John Yannis",
+    "slug": "john-yannis",
+    "nickname": null,
+    "division": "Bantamweight",
+    "wins": 10,
+    "losses": 5,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "john-yannis.webp"
+   }
+  },
+  {
+   "slug": "angela-hill-vs-shanelle-dyer",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 12,
+   "titleFight": false,
+   "weightClass": "Women's Strawweight",
+   "a": {
+    "name": "Angela Hill",
+    "slug": "angela-hill",
+    "nickname": "Overkill",
+    "division": "Women's Strawweight",
+    "wins": 19,
+    "losses": 16,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "angela-hill.webp"
+   },
+   "b": {
+    "name": "Shanelle Dyer",
+    "slug": "shanelle-dyer",
+    "nickname": "The Nightmare",
+    "division": "Women's Strawweight",
+    "wins": 8,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United Kingdom",
+    "countryCode": "gb",
+    "photo": "shanelle-dyer.webp"
+   },
+   "pick": {
+    "winner": "Shanelle Dyer",
+    "probability": 0.7456,
+    "winnerIsA": false
+   }
+  },
+  {
+   "slug": "roque-conceicao-vs-nilson-rojas",
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "position": 13,
    "titleFight": false,
    "weightClass": "Flyweight",
    "a": {
@@ -10115,7 +10187,7 @@
    "slug": "maycee-barber-vs-carli-judice",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 12,
+   "position": 14,
    "titleFight": false,
    "weightClass": "Women's Flyweight",
    "a": {
@@ -10156,7 +10228,7 @@
    "slug": "ronald-humphrey-vs-nikolay-veretennikov",
    "event": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "position": 13,
+   "position": 15,
    "titleFight": false,
    "weightClass": "Welterweight",
    "a": {
@@ -11915,6 +11987,78 @@
     "winner": "Sam Patterson",
     "probability": 0.5441,
     "winnerIsA": false
+   }
+  },
+  {
+   "slug": "nina-milosevic-vs-josiane-nunes",
+   "event": "UFC Fight Night: Salkilld vs. Saint Denis",
+   "date": "2027-02-06",
+   "position": 10,
+   "titleFight": false,
+   "weightClass": "Women's Bantamweight",
+   "a": {
+    "name": "Nina Milosevic",
+    "slug": "nina-milosevic",
+    "nickname": "Queen Beast",
+    "division": "Women's Bantamweight",
+    "wins": 10,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Serbia",
+    "countryCode": "rs",
+    "photo": "nina-milosevic.webp"
+   },
+   "b": {
+    "name": "Josiane Nunes",
+    "slug": "josiane-nunes",
+    "nickname": "Josi",
+    "division": "Women's Bantamweight",
+    "wins": 10,
+    "losses": 4,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "josiane-nunes.webp"
+   }
+  },
+  {
+   "slug": "modestas-bukauskas-vs-jimmy-crute",
+   "event": "UFC Fight Night: Salkilld vs. Saint Denis",
+   "date": "2027-02-06",
+   "position": 11,
+   "titleFight": false,
+   "weightClass": "Light Heavyweight",
+   "a": {
+    "name": "Modestas Bukauskas",
+    "slug": "modestas-bukauskas",
+    "nickname": "The Baltic Gladiator",
+    "division": "Light Heavyweight",
+    "wins": 21,
+    "losses": 7,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United Kingdom",
+    "countryCode": "gb",
+    "photo": "modestas-bukauskas.webp"
+   },
+   "b": {
+    "name": "Jimmy Crute",
+    "slug": "jimmy-crute",
+    "nickname": null,
+    "division": "Light Heavyweight",
+    "wins": 14,
+    "losses": 4,
+    "draws": 2,
+    "belt": false,
+    "titles": [],
+    "country": "Australia",
+    "countryCode": "au",
+    "photo": "jimmy-crute.webp"
    }
   },
   {
