@@ -9817,6 +9817,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "jared-gordon.webp"
+   },
+   "pick": {
+    "winner": "King Green",
+    "probability": 0.5768,
+    "winnerIsA": true
    }
   },
   {
@@ -10099,6 +10104,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "john-yannis.webp"
+   },
+   "pick": {
+    "winner": "John Yannis",
+    "probability": 0.5407,
+    "winnerIsA": false
    }
   },
   {
@@ -12023,6 +12033,11 @@
     "country": "Brazil",
     "countryCode": "br",
     "photo": "josiane-nunes.webp"
+   },
+   "pick": {
+    "winner": "Nina Milosevic",
+    "probability": 0.8204,
+    "winnerIsA": true
    }
   },
   {
@@ -12059,6 +12074,11 @@
     "country": "Australia",
     "countryCode": "au",
     "photo": "jimmy-crute.webp"
+   },
+   "pick": {
+    "winner": "Jimmy Crute",
+    "probability": 0.5782,
+    "winnerIsA": false
    }
   },
   {
