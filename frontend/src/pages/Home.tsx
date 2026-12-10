@@ -106,7 +106,8 @@ export function Home() {
       <StatsStrip
         fightsAnalyzed={health?.fights_tracked ?? null}
         fightersTracked={health?.fighters_loaded ?? null}
-        dataThrough={dataInfo?.last_updated ?? null}
+        lastUpdated={dataInfo?.last_updated ?? null}
+        resultsThrough={dataInfo?.latest_fight_date ?? null}
         testAccuracy={metrics.accuracy}
         testNote={metrics.caption}
         liveAccuracy={trackRecord?.accuracy ?? null}
@@ -474,7 +475,8 @@ function percentLabel(value: number | null | undefined, language: string) {
 function StatsStrip({
   fightsAnalyzed,
   fightersTracked,
-  dataThrough,
+  lastUpdated,
+  resultsThrough,
   testAccuracy,
   testNote,
   liveAccuracy,
@@ -482,7 +484,8 @@ function StatsStrip({
 }: {
   fightsAnalyzed: number | null
   fightersTracked: number | null
-  dataThrough: string | null
+  lastUpdated: string | null
+  resultsThrough: string | null
   testAccuracy: number | null
   testNote: string
   liveAccuracy: number | null
@@ -497,12 +500,12 @@ function StatsStrip({
   return (
     <section
       aria-label={L(lang, 'Números do modelo', 'The model in numbers', 'Le modèle en chiffres', 'El modelo en números')}
-      className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-center"
+      className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-center"
     >
       <Stat
-        label={L(lang, 'Acerto do modelo', 'Model hit rate', 'Réussite du modèle', 'Acierto del modelo')}
+        label={(live ? L(lang, 'Acerto ao vivo', 'Live hit rate', 'Réussite en direct', 'Acierto en vivo') : L(lang, 'Acerto no teste histórico', 'Historical hit rate', 'Réussite historique', 'Acierto histórico'))}
         value={percentLabel(live ? liveAccuracy : testAccuracy, i18n.language)}
-        note={live ? L(lang, 'palpites ao vivo', 'live picks', 'pronostics en direct', 'pronósticos en vivo') : testNote}
+        note={live ? L(lang, `${count(resolved)} lutas · todos os modelos`, `${count(resolved)} fights · all models`, `${count(resolved)} combats · tous les modèles`, `${count(resolved)} peleas · todos los modelos`) : testNote}
       />
       <div className={column}>
         <Stat
@@ -515,7 +518,10 @@ function StatsStrip({
         <Stat label={L(lang, 'Lutadores na base', 'Fighters tracked', 'Combattants suivis', 'Peleadores registrados')} value={count(fightersTracked)} />
       </div>
       <div className={column}>
-        <Stat label={L(lang, 'Dados até', 'Data through', 'Données jusqu’au', 'Datos hasta')} value={dataThrough ? formatShortDate(dataThrough, lang) : '—'} />
+        <Stat label={L(lang, 'Resultados até', 'Results through', 'Résultats jusqu’au', 'Resultados hasta')} value={resultsThrough ? formatShortDate(resultsThrough, lang) : '—'} />
+      </div>
+      <div className={column}>
+        <Stat label={L(lang, 'Última atualização', 'Last updated', 'Dernière mise à jour', 'Última actualización')} value={lastUpdated ? formatShortDate(lastUpdated, lang) : '—'} />
       </div>
       <Link to="/track-record" className={`${sectionActionClass} col-span-2 lg:col-span-1`}>
         {L(lang, 'Histórico completo', 'Track record', 'Bilan du modèle', 'Historial de aciertos')}

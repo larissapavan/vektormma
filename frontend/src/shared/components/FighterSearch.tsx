@@ -6,10 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { FighterAvatar } from './FighterAvatar'
 import { searchFighters, type SearchableFighter } from '../data/searchFighters'
 import { getFighterImageUrl, useFighterImages } from '../hooks/useFighterImages'
-import { useFighters } from '../hooks/useFighters'
+import { useFighterPicker, useFighters } from '../hooks/useFighters'
 import { useOrg } from '../hooks/useOrg'
 import { useOrgFighters } from '../hooks/useOrgData'
-import { L } from '../../i18n/lang'
+import { L, splitLangPath } from '../../i18n/lang'
 import { orgPath } from '../data/orgs'
 import { getDivisionName } from '../data/divisions'
 
@@ -25,7 +25,11 @@ export function FighterSearch() {
   const { i18n } = useTranslation()
   const org = useOrg()
   const isUfc = org.id === 'ufc'
-  const { fighters: ufcFighters } = useFighters(isUfc)
+  const { path } = splitLangPath(pathname)
+  const simulator = path === '/predictor' || path === '/matchup-intelligence' || path.startsWith('/fight/')
+  const { fighters: fullCatalog } = useFighters(isUfc && !simulator)
+  const { fighters: picker } = useFighterPicker(isUfc && simulator)
+  const ufcFighters = simulator ? picker : fullCatalog
   const { fighters: orgFighters } = useOrgFighters(isUfc ? null : org.id)
   const fighters: SearchableFighter[] = isUfc ? ufcFighters : orgFighters
   const { imageByName } = useFighterImages()

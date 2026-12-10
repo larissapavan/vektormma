@@ -1,3 +1,22 @@
+import pytest
+
+from backend.app.services import record_book_service
+
+
+@pytest.mark.parametrize("unit", ["Percent", "PERCENT"])
+def test_percentage_unit_is_canonical(unit, monkeypatch, tmp_path):
+    source = tmp_path / "leaders.csv"
+    source.write_text(
+        "category,stat_key,stat,note,unit,rank,fighter,value,ufc_url,updated\n"
+        f"Striking,Accuracy,Accuracy,,{unit},1,Example Fighter,60%,,2026-01-01\n"
+    )
+    monkeypatch.setattr(record_book_service, "STAT_LEADERS_SOURCE_PATH", source)
+    monkeypatch.setattr(record_book_service, "get_fighter_catalog", lambda: {"name": []})
+
+    stat = record_book_service._build()["categories"][0]["stats"][0]
+    assert stat["unit"] == "Percent"
+
+
 def test_record_book_groups_every_stat_by_category(client):
     response = client.get("/record-book")
     assert response.status_code == 200

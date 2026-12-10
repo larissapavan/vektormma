@@ -35,6 +35,7 @@ export function TrackRecord() {
   const { data, loading, error } = useTrackRecord()
   const { modelInfo } = useModelInfo()
   const shown = shownMetrics(modelInfo, i18n.language)
+  const latestRecorded = data?.models?.at(-1)
 
   return (
     <div className="space-y-12">
@@ -50,13 +51,19 @@ export function TrackRecord() {
             <div className="grid gap-x-12 gap-y-10 border-t-[3px] border-[var(--ink)] pt-5 lg:grid-cols-2">
               <RecordColumn
                 title={L(i18n.language, 'Previsões registradas antes dos eventos', 'Predictions logged before the events', 'Pronostics enregistrés avant les événements', 'Pronósticos registrados antes de los eventos')}
-                summary={L(i18n.language, 'Cada palpite foi salvo antes do card e conferido com o resultado oficial depois.', 'Each pick was saved before the card and checked against the official result afterwards.', 'Chaque pronostic a été enregistré avant la carte puis comparé au résultat officiel.', 'Cada pronóstico se guardó antes de la cartelera y se comparó después con el resultado oficial.')}
+                summary={L(i18n.language, 'Total de todas as versões do modelo. Cada previsão foi registrada antes da luta.', 'Total across model versions. Each prediction was logged before the fight.', 'Total pour toutes les versions du modèle. Chaque pronostic a été enregistré avant le combat.', 'Total de todas las versiones del modelo. Cada pronóstico se registró antes de la pelea.')}
                 from={data.tracking_since}
                 to={data.events?.[0]?.date ?? null}
                 fights={data.resolved}
                 correct={data.correct}
                 accuracy={data.accuracy}
                 extra={[
+                  latestRecorded?.resolved ? L(i18n.language,
+                    `Versão mais recente no histórico · ${latestRecorded.correct} de ${latestRecorded.resolved} (${percent(latestRecorded.accuracy)})`,
+                    `Latest recorded model · ${latestRecorded.correct} of ${latestRecorded.resolved} (${percent(latestRecorded.accuracy)})`,
+                    `Dernier modèle enregistré · ${latestRecorded.correct} sur ${latestRecorded.resolved} (${percent(latestRecorded.accuracy)})`,
+                    `Último modelo registrado · ${latestRecorded.correct} de ${latestRecorded.resolved} (${percent(latestRecorded.accuracy)})`,
+                  ) : null,
                   `${data.logged.toLocaleString(localeTag(i18n.language))} ${t('trackRecord.picksLogged').toLowerCase()}`,
                   data.pending ? `${data.pending.toLocaleString(localeTag(i18n.language))} ${t('trackRecord.waiting').toLowerCase()}` : null,
                 ]}
@@ -64,7 +71,7 @@ export function TrackRecord() {
               {modelInfo?.recent_evaluation ? (
                 <RecordColumn
                   title={L(i18n.language, 'Teste histórico', 'Historical test', 'Test historique', 'Prueba histórica')}
-                  summary={L(i18n.language, 'O modelo atual aplicado a lutas já realizadas que ele não viu no treino.', 'The current model applied to past fights it did not see in training.', 'Le modèle actuel appliqué à des combats passés qu’il n’a pas vus à l’entraînement.', 'El modelo actual aplicado a peleas ya disputadas que no vio en el entrenamiento.')}
+                  summary={L(i18n.language, 'Em cada período do teste, o treinamento usou apenas lutas anteriores.', 'For each test period, training used only earlier fights.', 'Pour chaque période de test, l’entraînement a utilisé uniquement les combats antérieurs.', 'Para cada período de prueba, el entrenamiento usó solo peleas anteriores.')}
                   from={modelInfo.recent_evaluation.start}
                   to={modelInfo.recent_evaluation.end}
                   fights={modelInfo.recent_evaluation.fights}
@@ -78,10 +85,10 @@ export function TrackRecord() {
             <p className="mt-6 max-w-[70ch] text-base leading-relaxed sm:text-lg">
               {L(
                 i18n.language,
-                'As previsões registradas são a medida mais fiel, porque nenhuma delas conhecia o resultado; ainda são poucas lutas. O teste histórico cobre mais lutas, mas é feito depois, com o modelo de hoje.',
-                'The logged predictions are the truer measure, because none of them knew the result; they still cover few fights. The historical test covers more fights, but it is run afterwards, with today’s model.',
-                'Les pronostics enregistrés sont la mesure la plus fidèle, car aucun ne connaissait le résultat ; ils portent encore sur peu de combats. Le test historique couvre plus de combats, mais il est fait après coup, avec le modèle actuel.',
-                'Los pronósticos registrados son la medida más fiel, porque ninguno conocía el resultado; aún son pocas peleas. La prueba histórica abarca más peleas, pero se hace después, con el modelo actual.',
+                'Acompanhe o número de lutas ao interpretar o percentual ao vivo. O teste histórico usa uma amostra maior e segue a ordem das datas das lutas.',
+                'Check the number of fights when interpreting the live rate. The historical test uses a larger sample and follows the chronological order of the fights.',
+                'Tenez compte du nombre de combats pour interpréter le taux en direct. Le test historique utilise un échantillon plus grand et suit l’ordre des combats.',
+                'Ten en cuenta el número de peleas al interpretar el porcentaje en vivo. La prueba histórica usa una muestra mayor y sigue el orden de las peleas.',
               )}{' '}
               <Link to="/model" className="font-semibold underline decoration-2 underline-offset-4">
                 {L(i18n.language, 'Como o modelo funciona', 'How the model works', 'Comment marche le modèle', 'Cómo funciona el modelo')}

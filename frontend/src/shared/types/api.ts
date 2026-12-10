@@ -51,6 +51,10 @@ export interface FighterProfile {
   organizations?: string[]
 }
 
+export type FighterPickerEntry = Pick<FighterProfile,
+  'name' | 'nickname' | 'weight_lbs' | 'wins' | 'losses' | 'draws' | 'total_fights' | 'stance' |
+  'division' | 'belt' | 'is_active' | 'ranking' | 'rank_signal' | 'image_url'>
+
 export interface UpcomingBout {
   event_name: string
   event_date: string

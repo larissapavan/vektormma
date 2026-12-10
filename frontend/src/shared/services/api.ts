@@ -13,6 +13,7 @@ import type {
   EventSummary,
   FighterPerformance,
   FighterProfile,
+  FighterPickerEntry,
   HeadToHeadResponse,
   FightRecord,
   GymDetail,
@@ -62,6 +63,19 @@ const COLUMNS = { columns: true }
 export const getFighters = async () => {
   const response = await api.get<FighterProfile[] | Columns>('/fighters', { params: { ufc_only: true, ...COLUMNS } })
   return rowsFrom(response.data)
+}
+
+export const getFighterPicker = () =>
+  shared('/fighters?picker=true', async () => {
+    const response = await api.get<FighterPickerEntry[] | Columns>('/fighters', {
+      params: { ufc_only: true, picker: true, ...COLUMNS },
+    })
+    return rowsFrom(response.data)
+  })
+
+export const getFighterProfile = (name: string) => {
+  const path = `/fighters/${encodeURIComponent(name)}`
+  return shared(path, async () => (await api.get<FighterProfile>(path)).data)
 }
 
 export const getPhotoCredits = () =>

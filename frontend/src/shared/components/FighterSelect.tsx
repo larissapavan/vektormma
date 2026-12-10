@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { FighterAvatar } from './FighterAvatar'
 import { getFighterImageUrl, normalizeFighterName, useFighterImages } from '../hooks/useFighterImages'
-import type { FighterProfile, Opponent } from '../types/api'
+import type { FighterPickerEntry, Opponent } from '../types/api'
 import { L } from '../../i18n/lang'
 import { photoRightsText, usePhotoCredit } from '../hooks/usePhotoCredit'
 import { getDivisionName } from '../data/divisions'
@@ -16,7 +16,7 @@ interface FighterSelectProps {
   label: string
   corner: 'red' | 'blue'
   value: string
-  fighters: FighterProfile[]
+  fighters: FighterPickerEntry[]
   disabledFighterName?: string
   placeholder: string
   /** Fighters who have already faced `label`'s fighter: listed first so the matchup can be picked straight away. */
@@ -67,7 +67,7 @@ export function FighterSelect({
 
   const recentFighters = useMemo(() => {
     const fighterMap = new Map(fighters.map((fighter) => [fighter.name, fighter]))
-    return recentNames.map((name) => fighterMap.get(name)).filter(Boolean) as FighterProfile[]
+    return recentNames.map((name) => fighterMap.get(name)).filter(Boolean) as FighterPickerEntry[]
   }, [fighters, recentNames])
 
   // Opponents of the other corner's fighter, in the order of their meetings (most recent first).
@@ -76,7 +76,7 @@ export function FighterSelect({
     const byName = new Map(fighters.map((fighter) => [normalizeFighterName(fighter.name), fighter]))
     return suggestions.opponents
       .map((opponent) => byName.get(normalizeFighterName(opponent.name)))
-      .filter((fighter): fighter is FighterProfile => Boolean(fighter))
+      .filter((fighter): fighter is FighterPickerEntry => Boolean(fighter))
   }, [fighters, suggestions])
   const opponentView = opponentFighters.length > 0 && onlyOpponents
 
@@ -133,7 +133,7 @@ export function FighterSelect({
     }
   }, [open])
 
-  const selectFighter = (fighter: FighterProfile) => {
+  const selectFighter = (fighter: FighterPickerEntry) => {
     if (isFighterDisabled(fighter, disabledFighterName)) return
     onChange(fighter.name)
     setOpen(false)
@@ -420,7 +420,7 @@ function PickerAvatar({
   imageUrl,
   large = false,
 }: {
-  fighter?: FighterProfile | null
+  fighter?: FighterPickerEntry | null
   corner: 'red' | 'blue'
   imageUrl?: string | null
   large?: boolean
@@ -461,22 +461,22 @@ function PickerAvatar({
   )
 }
 
-function isFighterDisabled(fighter: FighterProfile, disabledFighterName?: string) {
+function isFighterDisabled(fighter: FighterPickerEntry, disabledFighterName?: string) {
   return Boolean(disabledFighterName && fighter.name === disabledFighterName)
 }
 
-function getDivision(fighter: FighterProfile, language: string | boolean = false) {
+function getDivision(fighter: FighterPickerEntry, language: string | boolean = false) {
   return fighter.division ?? formatWeight(fighter.weight_lbs, language)
 }
 
-function getRankingLabel(fighter: FighterProfile, language: string | boolean = false) {
+function getRankingLabel(fighter: FighterPickerEntry, language: string | boolean = false) {
   if (fighter.ranking) return fighter.ranking.startsWith('#') ? fighter.ranking : `#${fighter.ranking}`
   if (fighter.rank_signal) return fighter.rank_signal
   if (fighter.belt) return L(language, 'Campeão', 'Champion', 'Champion', 'Campeón')
   return null
 }
 
-function scoreMatch(fighter: FighterProfile, query: string) {
+function scoreMatch(fighter: FighterPickerEntry, query: string) {
   if (!query) return fighter.name.length
 
   const name = normalizeFighterName(fighter.name)
@@ -493,7 +493,7 @@ function scoreMatch(fighter: FighterProfile, query: string) {
   return 7
 }
 
-function formatRecord(fighter: FighterProfile) {
+function formatRecord(fighter: FighterPickerEntry) {
   return `${fighter.wins ?? 0}-${fighter.losses ?? 0}${fighter.draws ? `-${fighter.draws}` : ''}`
 }
 

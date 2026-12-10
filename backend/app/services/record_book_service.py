@@ -40,9 +40,11 @@ def _build() -> dict:
     categories: dict[str, dict[str, dict]] = {}
     for row in leaders.to_dict(orient="records"):
         stats = categories.setdefault(row["category"], {})
+        source_unit = row["unit"].strip()
+        unit = "Percent" if source_unit.casefold() == "percent" else source_unit
         stat = stats.setdefault(
             row["stat_key"],
-            {"key": row["stat_key"], "title": row["stat"], "note": row["note"] or None, "unit": row["unit"], "leaders": []},
+            {"key": row["stat_key"], "title": row["stat"], "note": row["note"] or None, "unit": unit, "leaders": []},
         )
         stat["leaders"].append(
             {

@@ -16,6 +16,25 @@ def test_fighters_returns_full_catalog(client):
     assert "stance" in first
 
 
+def test_simulator_picker_keeps_search_fields_and_loads_full_profile_on_demand(client):
+    params = {"ufc_only": True, "limit": 5}
+    full = client.get("/fighters", params=params).json()
+    response = client.get("/fighters", params={**params, "picker": True, "columns": True})
+    assert response.status_code == 200
+    picker = response.json()
+    assert picker["count"] == len(full)
+    assert picker["columns"]["name"] == [row["name"] for row in full]
+    assert picker["columns"]["is_active"] == [row["is_active"] for row in full]
+    assert "reach_cm" not in picker["columns"]
+
+    profile_response = client.get(f"/fighters/{full[0]['name']}")
+    assert profile_response.status_code == 200
+    profile = profile_response.json()
+    assert profile["name"] == full[0]["name"]
+    assert profile["reach_cm"] == full[0]["reach_cm"]
+    assert client.get("/fighters/Nobody Nonexistent").status_code == 404
+
+
 def test_fighters_win_rate_is_the_share_of_the_record_won(client):
     """The pages show win_rate as "% de vitórias": 6-1 must read 86%, not the model's smoothed 6 / (7 + 1)."""
     for fighter in client.get("/fighters").json():

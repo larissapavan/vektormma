@@ -18,7 +18,7 @@ import { MatchupSummary } from '../shared/components/MatchupSummary'
 import { RecentFightsPanel } from '../shared/components/RecentFightsPanel'
 import { StyleComparison } from '../shared/components/StyleComparison'
 import { getFighterImageUrl, useFighterImages } from '../shared/hooks/useFighterImages'
-import { useFighters } from '../shared/hooks/useFighters'
+import { useFighterPicker } from '../shared/hooks/useFighters'
 import { factorSentence } from '../shared/data/explainMatchup'
 import { localizePredictionMessage } from '../shared/data/probability'
 import { DataConfidenceNote } from '../shared/components/DataConfidenceNote'
@@ -31,9 +31,10 @@ import { PageHeader } from '../shared/components/ui/PageHeader'
 import { useScheduledBout } from '../shared/hooks/useScheduledBout'
 import { predictionSentence, ProbabilityBand } from '../shared/components/ui/ProbabilityBand'
 import { getMatchupTitleFight } from '../shared/data/titleFights'
-import { getFighterPerformance } from '../shared/services/api'
+import { getFighterProfile, getFighterPerformance } from '../shared/services/api'
 import type { FighterPerformance, FighterProfile, MainFactor, PredictionResponse, RecentEvaluation } from '../shared/types/api'
 import { RoundsComparison } from './predictor/RoundsComparison'
+import { OpponentComparison } from './predictor/OpponentComparison'
 
 /**
  * Pick two fighters and see the model's estimated win chance, what weighs on it, the numbers side by side, their
@@ -41,6 +42,12 @@ import { RoundsComparison } from './predictor/RoundsComparison'
  * redirects here). `preset` chooses the corners from a fight's own address (/fight/a-vs-b); ?a= and ?b= still win.
  */
 export function Predictor({ preset }: { preset?: { a: string; b: string } } = {}) {
+  const [params] = useSearchParams()
+  if (!preset && params.get('compare') === '1') return <OpponentComparison key={params.toString()} />
+  return <SingleMatchup preset={preset} />
+}
+
+function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
   const { t, i18n } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const presetA = searchParams.get('a') || searchParams.get('fighter_a') || preset?.a || ''
@@ -49,7 +56,7 @@ export function Predictor({ preset }: { preset?: { a: string; b: string } } = {}
   const [nameA, setNameA] = useState(() => presetA)
   const [nameB, setNameB] = useState(() => presetB)
   const [profileName, setProfileName] = useState<string | null>(null)
-  const { fighters, loading, error: fightersError } = useFighters()
+  const { fighters, loading, error: fightersError } = useFighterPicker()
   const { modelInfo, health } = useModelInfo()
   const { prediction: answer, loading: predicting, error: predictionError, runPrediction } = usePrediction()
   // The pair the last answer was asked for. A corner changed since then leaves it behind: its numbers are not this pair's.
@@ -92,8 +99,10 @@ export function Predictor({ preset }: { preset?: { a: string; b: string } } = {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const fighterA = useMemo(() => fighters.find((fighter) => fighter.name === nameA) ?? null, [fighters, nameA])
-  const fighterB = useMemo(() => fighters.find((fighter) => fighter.name === nameB) ?? null, [fighters, nameB])
+  const profileA = useSimulatorProfile(nameA, fighters.find((fighter) => fighter.name === nameA))
+  const profileB = useSimulatorProfile(nameB, fighters.find((fighter) => fighter.name === nameB))
+  const fighterA = profileA.data ?? prediction?.fighter_a_profile ?? null
+  const fighterB = profileB.data ?? prediction?.fighter_b_profile ?? null
   const canScore = Boolean(nameA && nameB && nameA !== nameB)
 
   const score = async () => {
@@ -175,7 +184,14 @@ export function Predictor({ preset }: { preset?: { a: string; b: string } } = {}
       <PageHeader
         title={t('predictor.whoTakesIt', 'Who takes it?')}
         description={t('predictor.heroSubtitle', 'Pick any two fighters. The model gives you the odds and shows which numbers moved them.')}
-      />
+      >
+        <Link
+          to={`/predictor?${new URLSearchParams({ compare: '1', a: nameA, b: nameB })}`}
+          className="ghost-action inline-flex min-h-11 items-center px-4"
+        >
+          {L(i18n.language, 'Comparar oponentes', 'Compare opponents', 'Comparer les adversaires', 'Comparar rivales')}
+        </Link>
+      </PageHeader>
 
       {problem ? (
         <p className="rounded-sm border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/15 px-3 py-2 text-sm font-semibold text-[var(--text-gold)]">{problem}</p>
@@ -196,7 +212,7 @@ export function Predictor({ preset }: { preset?: { a: string; b: string } } = {}
 
       <div className="space-y-6">
         <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)]">
-          <Corner side="red" fighter={fighterA} loading={loading} onOpenProfile={setProfileName}>
+          <Corner side="red" fighter={fighterA} loading={loading || profileA.loading} onOpenProfile={setProfileName}>
             <FighterSelect
               label={t('predictor.redCorner', 'Red corner')}
               corner="red"
@@ -226,7 +242,7 @@ export function Predictor({ preset }: { preset?: { a: string; b: string } } = {}
             </button>
           </div>
 
-          <Corner side="blue" fighter={fighterB} loading={loading} onOpenProfile={setProfileName}>
+          <Corner side="blue" fighter={fighterB} loading={loading || profileB.loading} onOpenProfile={setProfileName}>
             <FighterSelect
               label={t('predictor.blueCorner', 'Blue corner')}
               corner="blue"
@@ -333,6 +349,25 @@ function Scoreboard({ cells }: { cells: { label: string; value: string; note?: s
       ))}
     </div>
   )
+}
+
+function useSimulatorProfile(name: string, entry: object | undefined) {
+  const [profile, setProfile] = useState<{ name: string; data: FighterProfile | null }>()
+
+  const fullEntry = entry && 'reach_cm' in entry ? entry as FighterProfile : null
+
+  useEffect(() => {
+    // An older API can still send the full catalog while the deployments roll out.
+    if (!name || fullEntry) return
+    let active = true
+    getFighterProfile(name)
+      .then((data) => { if (active) setProfile({ name, data }) })
+      .catch(() => { if (active) setProfile({ name, data: null }) })
+    return () => { active = false }
+  }, [fullEntry, name])
+
+  if (fullEntry) return { data: fullEntry, loading: false }
+  return { data: profile?.name === name ? profile.data : null, loading: Boolean(name) && profile?.name !== name }
 }
 
 function Corner({

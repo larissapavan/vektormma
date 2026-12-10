@@ -45,7 +45,9 @@ jobs:
         run: python -m scripts.validate_data
 
       - name: Check that the API works with the refreshed data
-        run: python -m scripts.smoke_api
+        run: |
+          python -m scripts.smoke_api
+          python -m pytest -q tests/backend/test_record_book_router.py
 
       - name: Commit and push changes
         run: |
