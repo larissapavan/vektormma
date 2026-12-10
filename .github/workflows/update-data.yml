@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: update-data
@@ -14,6 +15,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +32,7 @@ jobs:
         id: refresh
         # One flaky source must not cost the whole day. update_all keeps going after a failing step, leaves that step's
         # files untouched, and puts back the files of a source that came out broken (scripts/quarantine.py), so whatever
-        # did refresh is still validated and committed below. The run is still marked as failed at the end (last step) so
+        # did refresh is still validated and sent through CI below. The run is still marked as failed at the end (last step) so
         # the problem is not hidden.
         continue-on-error: true
         # The picks saved for the track record must come from the model the site serves. Both serve the pre-fight model
@@ -49,7 +51,8 @@ jobs:
           python -m scripts.smoke_api
           python -m pytest -q tests/backend/test_record_book_router.py
 
-      - name: Commit and push changes
+      - name: Prepare data update
+        id: candidate
         run: |
           git add data/raw frontend/public/fighter-photos frontend/public/og frontend/src/seo/athletes.json frontend/src/seo/athleteDetails.json frontend/src/seo/pages.json frontend/src/seo/events.json frontend/src/seo/eventDetails.json
           if git diff --cached --quiet; then
@@ -59,24 +62,60 @@ jobs:
           git config user.name "fight-intelligence-bot"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "chore(data): daily refresh $(date -u +%F)"
-          # The refresh takes over half an hour: a push made meanwhile must not cost it.
-          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
-          git push
+          # Validate the exact commit against the latest main before publishing it.
+          git pull --rebase --autostash origin main
+          branch="data-refresh/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Run tests
-        # After the commit: whether the code is right does not depend on today's data, and a test must not cost a day of it.
-        # The model regression test (about two minutes) runs in CI on every push.
-        id: tests
-        continue-on-error: true
-        run: pytest -q -m "not model_regression"
-
-      - name: Report what failed
-        if: steps.refresh.outcome == 'failure' || steps.tests.outcome == 'failure'
+      - name: Run CI on the data commit
+        if: steps.candidate.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_BRANCH: ${{ steps.candidate.outputs.branch }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        timeout-minutes: 25
         run: |
-          if [ "${{ steps.refresh.outcome }}" = "failure" ]; then
-            echo "::error::A refresh step failed. See the run's summary. The sources that worked were validated and committed."
+          # Pushes made by GITHUB_TOKEN do not trigger another workflow.
+          gh workflow run ci.yml --ref "$CANDIDATE_BRANCH"
+          for attempt in {1..30}; do
+            run_id=$(gh run list --workflow ci.yml --branch "$CANDIDATE_BRANCH" --commit "$CANDIDATE_SHA" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [ -n "$run_id" ]; then
+              break
+            fi
+            sleep 5
+          done
+          if [ -z "$run_id" ]; then
+            echo "::error::CI did not start for $CANDIDATE_SHA."
+            exit 1
           fi
-          if [ "${{ steps.tests.outcome }}" = "failure" ]; then
-            echo "::error::The data was committed, but a test fails with it. See the Run tests step."
-          fi
+          while true; do
+            read -r status conclusion < <(gh run view "$run_id" --json status,conclusion --jq '[.status, .conclusion] | @tsv')
+            if [ "$status" = completed ]; then
+              if [ "$conclusion" = success ]; then
+                exit 0
+              fi
+              echo "::error::CI run $run_id ended with $conclusion."
+              exit 1
+            fi
+            sleep 15
+          done
+
+      - name: Publish the verified data commit
+        if: steps.candidate.outputs.branch != ''
+        env:
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        run: git push origin "$CANDIDATE_SHA:refs/heads/main"
+
+      - name: Remove temporary data branch
+        if: always() && steps.candidate.outputs.branch != ''
+        env:
+          CANDIDATE_BRANCH: ${{ steps.candidate.outputs.branch }}
+        run: git push origin --delete "$CANDIDATE_BRANCH"
+
+      - name: Report partial refresh
+        if: always() && steps.refresh.outcome == 'failure'
+        run: |
+          echo "::error::A source failed to refresh. See the refresh step and CI result for details."
           exit 1
