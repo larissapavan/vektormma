@@ -19,6 +19,7 @@ Usage (from the repo root):
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -67,6 +68,15 @@ def _context(fight: dict) -> dict:
     return {name: fight.get(name) for name in ("weight_class", "title_fight", "num_rounds")}
 
 
+def _snapshot(result: dict, fighter_a: str, fighter_b: str) -> str:
+    return json.dumps({
+        "fighter_a": result.get("fighter_a_profile", {}).get("name", fighter_a),
+        "fighter_b": result.get("fighter_b_profile", {}).get("name", fighter_b),
+        "factors": result.get("main_factors", [])[:2],
+        "data_confidence": result.get("data_confidence"),
+    }, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
 def log_upcoming(service=None, today: str | None = None) -> int:
     """Add a prediction for every announced fight that is not in the log yet. Returns how many were added."""
     if service is None:
@@ -89,7 +99,7 @@ def log_upcoming(service=None, today: str | None = None) -> int:
             if key in known:
                 continue
             try:
-                result = service.predict_pick(fighter_1, fighter_2, _context(fight))
+                result = service.predict_matchup(fighter_1, fighter_2, _context(fight))
             except KeyError:
                 continue  # a debutant we have no profile for yet: nothing to predict from
             known.add(key)
@@ -108,6 +118,7 @@ def log_upcoming(service=None, today: str | None = None) -> int:
                     "correct": "",
                     "resolved_at": "",
                     "model": getattr(service, "model_key", "current"),
+                    "snapshot": _snapshot(result, fighter_1, fighter_2),
                 }
             )
     if added:
@@ -137,15 +148,17 @@ def refresh_unresolved(service=None, today: str | None = None) -> int:
     refreshed = 0
     for index in log.index[(log["correct"] == "") & (log["event_date"] > today)]:
         try:
-            result = service.predict_pick(log.at[index, "fighter_1"], log.at[index, "fighter_2"], contexts.get(log.at[index, "fight_key"]))
+            fighter_a, fighter_b = log.at[index, "fighter_1"], log.at[index, "fighter_2"]
+            result = service.predict_matchup(fighter_a, fighter_b, contexts.get(log.at[index, "fight_key"]))
         except KeyError:
             continue  # no longer in the catalog: leave the saved pick as it is
-        log.loc[index, ["prob_fighter_1", "predicted_winner", "confidence", "logged_at", "model"]] = [
+        log.loc[index, ["prob_fighter_1", "predicted_winner", "confidence", "logged_at", "model", "snapshot"]] = [
             f"{result['fighter_a_probability']:.4f}",
             result["predicted_winner"],
             f"{result['probability']:.4f}",
             today,
             getattr(service, "model_key", "current"),
+            _snapshot(result, fighter_a, fighter_b),
         ]
         refreshed += 1
     if refreshed:

@@ -7,7 +7,12 @@ the order the corners are listed in does not matter.
 
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
+
+from pydantic import ValidationError
+
+from backend.app.schemas.results import PredictionSnapshot
 
 from .events_service import get_events
 from .org_service import _name_key, get_org_events, get_org_upcoming_events, list_orgs
@@ -40,7 +45,7 @@ def _picks_by_fight(log) -> dict[tuple[str, tuple[str, str]], dict]:
     return picks
 
 
-def _fight(fight: dict, day: str, picks: dict) -> dict:
+def _fight(fight: dict, day: str, picks: dict, include_snapshot: bool = False) -> dict:
     outcome = _outcome(fight)
     entry = {
         "fighter_1": fight["fighter_1"],
@@ -63,6 +68,16 @@ def _fight(fight: dict, day: str, picks: dict) -> dict:
         pick = {"predicted_winner": row["predicted_winner"], "confidence": float(row["confidence"] or 0), "correct": None}
         if outcome == "win":
             pick["correct"] = _name_key(row["predicted_winner"]) == _name_key(fight["winner"])
+        if include_snapshot:
+            for key in ("model", "logged_at"):
+                if row.get(key):
+                    pick[key] = row[key]
+            if row.get("snapshot"):
+                try:
+                    pick["snapshot"] = PredictionSnapshot.model_validate(json.loads(row["snapshot"])).model_dump()
+                except (ValidationError, ValueError):
+                    # The pick and result remain readable even if optional snapshot data is invalid.
+                    pass
         entry["pick"] = pick
     return entry
 

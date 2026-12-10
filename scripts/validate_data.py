@@ -256,7 +256,7 @@ def gym_problems() -> list[str]:
     return problems
 
 
-PICK_FIELDS = ["event_date", "fighter_1", "fighter_2", "prob_fighter_1", "predicted_winner", "confidence", "logged_at", "model"]
+PICK_FIELDS = ["event_date", "fighter_1", "fighter_2", "prob_fighter_1", "predicted_winner", "confidence", "logged_at", "model", "snapshot"]
 
 
 def prediction_log_problems(today: date | None = None, committed: str | None = None) -> list[str]:
@@ -270,7 +270,7 @@ def prediction_log_problems(today: date | None = None, committed: str | None = N
         key, new = old["fight_key"], rows.get(old["fight_key"])
         if new is None:
             problems.append(f"prediction_log.csv: the saved pick {key} is gone")
-        elif (old["correct"] in {"True", "False"} or old["event_date"] <= now) and any(old.get(f) != new.get(f) for f in PICK_FIELDS):
+        elif (old["correct"] in {"True", "False"} or old["event_date"] <= now) and any((old.get(f) or "") != (new.get(f) or "") for f in PICK_FIELDS):
             problems.append(f"prediction_log.csv: the saved pick {key} was changed after its fight")
     return problems[:20]
 

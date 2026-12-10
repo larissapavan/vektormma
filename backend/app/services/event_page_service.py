@@ -11,10 +11,10 @@ import re
 import unicodedata
 
 from .events_service import get_events, get_upcoming_events
-from .results_service import UFC_ID, UFC_NAME, _fight, _picks_by_fight
+from .results_service import UFC_ID, UFC_NAME, _fight, _pair, _picks_by_fight
 from .track_record_service import load_log
 
-_cache: dict = {"signature": None, "by_slug": {}, "order": []}
+_cache: dict = {}
 
 
 def slugify(text: str) -> str:
@@ -24,27 +24,33 @@ def slugify(text: str) -> str:
     return "-".join(re.sub(r"[^a-z0-9]+", " ", stripped.lower().replace(".", "")).split())
 
 
-def _all_events() -> list[dict]:
-    """Past and announced events, oldest first (an event in both lists is the past one)."""
-    past = get_events()
-    seen = {(event["name"], event.get("date")) for event in past}
-    upcoming = [event for event in get_upcoming_events() if (event["name"], event.get("date")) not in seen]
-    return sorted(past + upcoming, key=lambda event: event.get("date") or "9999")
+def _all_events(past: list[dict], upcoming: list[dict]) -> list[dict]:
+    """Keep official results and any remaining announced bouts while a card is underway."""
+    by_event = {(event["name"], event.get("date")): event for event in past}
+    for event in upcoming:
+        key = (event["name"], event.get("date"))
+        official = by_event.get(key)
+        if official is None:
+            by_event[key] = event
+            continue
+        seen = {_pair(fight["fighter_1"], fight["fighter_2"]) for fight in official["fights"]}
+        pending = [fight for fight in event["fights"] if _pair(fight["fighter_1"], fight["fighter_2"]) not in seen]
+        by_event[key] = {**official, "fights": [*official["fights"], *pending]}
+    return sorted(by_event.values(), key=lambda event: event.get("date") or "9999")
 
 
 def _index() -> tuple[dict[str, dict], list[str]]:
     past, upcoming = get_events(), get_upcoming_events()
-    signature = (id(past), len(past), tuple((event["name"], event.get("date")) for event in upcoming))
-    if _cache["signature"] != signature:
+    if _cache.get("past") is not past or _cache.get("upcoming") != upcoming:
         by_slug: dict[str, dict] = {}
         order: list[str] = []
-        for event in _all_events():
+        for event in _all_events(past, upcoming):
             slug = slugify(event["name"]) or "event"
             if slug in by_slug:
                 slug = f"{slug}-{event.get('date') or len(order)}"
             by_slug[slug] = event
             order.append(slug)
-        _cache.update(signature=signature, by_slug=by_slug, order=order)
+        _cache.update(past=past, upcoming=upcoming, by_slug=by_slug, order=order)
     return _cache["by_slug"], _cache["order"]
 
 
@@ -74,7 +80,7 @@ def get_event_page(slug: str, picks: dict | None = None) -> dict | None:
         return None
     day = event.get("date") or ""
     picks = picks if picks is not None else _picks_by_fight(load_log())
-    fights = [_fight(fight, day, picks) for fight in event["fights"]]
+    fights = [_fight(fight, day, picks, include_snapshot=True) for fight in event["fights"]]
     decided = sum(1 for fight in fights if fight["outcome"] != "pending")
     scored = [fight["pick"] for fight in fights if fight["pick"] and fight["pick"]["correct"] is not None]
     position = order.index(slug)
@@ -85,7 +91,7 @@ def get_event_page(slug: str, picks: dict | None = None) -> dict | None:
         "name": event["name"],
         "date": event.get("date"),
         "location": event.get("location"),
-        "status": "past" if decided else "upcoming",
+        "status": "upcoming" if not decided else "past" if decided == len(fights) else "in_progress",
         "fights": fights,
         "decided": decided,
         "total": len(fights),

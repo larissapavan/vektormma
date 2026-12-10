@@ -1,5 +1,14 @@
 from pydantic import BaseModel
 
+from backend.app.schemas.prediction import DataConfidence, MainFactor
+
+
+class PredictionSnapshot(BaseModel):
+    fighter_a: str
+    fighter_b: str
+    factors: list[MainFactor]
+    data_confidence: DataConfidence | None = None
+
 
 class ResultPick(BaseModel):
     """What the model said before the fight (data/raw/prediction_log.csv), and whether it was right."""
@@ -7,6 +16,9 @@ class ResultPick(BaseModel):
     predicted_winner: str
     confidence: float
     correct: bool | None = None  # None until the fight has a winner
+    model: str | None = None
+    logged_at: str | None = None
+    snapshot: PredictionSnapshot | None = None
 
 
 class ResultFight(BaseModel):
@@ -61,7 +73,7 @@ class EventPage(BaseModel):
     name: str
     date: str | None = None
     location: str | None = None
-    status: str  # "upcoming" | "past"
+    status: str  # "upcoming" | "in_progress" | "past"
     fights: list[ResultFight]
     decided: int
     total: int

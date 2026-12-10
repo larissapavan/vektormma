@@ -137,7 +137,7 @@ describe('the pages that depend on the API', () => {
     expect(screen.getByText('Card completed')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Where the model missed' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Main card', 'Prelims', 'Other fights'])
-    expect(screen.getAllByRole('link', { name: 'See the model’s factors' })[0]).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two')
+    expect(screen.getAllByRole('link', { name: 'See the pre-fight prediction' })[0]).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two?event=ufc-900-alpha-vs-beta')
     expect(screen.getByRole('link', { name: /Previous event.*UFC 899: Older/ })).toHaveAttribute('href', '/events/ufc-899-older')
     expect(screen.getByRole('link', { name: /Next event.*UFC 901: Next/ })).toHaveAttribute('href', '/events/ufc-901-next')
   })
@@ -173,7 +173,42 @@ describe('the pages that depend on the API', () => {
     expect(await screen.findByText(/page not found|doesn’t exist|does not exist/i, undefined, { timeout: 10000 })).toBeInTheDocument()
   })
 
-  it('shows both sides of a saved pick and opens a short current explanation on demand', async () => {
+  it('shows the saved pre-fight explanation beside the official result, with a separate simulator link', async () => {
+    const path = '/events/ufc-900-alpha-vs-beta'
+    const original = routes[path] as EventPage
+    const [fight, ...rest] = original.fights
+    routes[path] = {
+      ...original,
+      fights: [{
+        ...fight,
+        pick: {
+          ...fight.pick!,
+          model: 'prefight2',
+          logged_at: '2026-11-05',
+          snapshot: {
+            fighter_a: fight.fighter_1,
+            fighter_b: fight.fighter_2,
+            factors: [{
+              key: 'age_diff', feature: 'Age difference', impact: fight.fighter_1,
+              explanation: 'Younger.', magnitude: 0.12, value_a: 28, value_b: 35,
+            }],
+          },
+        },
+      }, ...rest],
+    }
+    try {
+      renderAt('/fight/alpha-one-vs-beta-two?event=ufc-900-alpha-vs-beta')
+      expect(await screen.findByText('Alpha One · 71%')).toBeInTheDocument()
+      expect(screen.getByText('Model version · prefight2')).toBeInTheDocument()
+      expect(screen.getByText('Official result')).toBeInTheDocument()
+      expect(screen.getByText('Age difference')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Simulate today' })).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two')
+    } finally {
+      routes[path] = original
+    }
+  })
+
+  it('shows both sides of a saved pick and opens the recorded explanation on demand', async () => {
     const existing = routes['/events/ufc-900-alpha-vs-beta'] as EventPage
     const path = '/events/ufc-upcoming-test'
     routes[path] = {
@@ -182,7 +217,10 @@ describe('the pages that depend on the API', () => {
       status: 'upcoming',
       fights: [
         { ...existing.fights[1], outcome: 'pending', winner: null, pick: null },
-        { ...existing.fights[0], outcome: 'pending', winner: null, pick: { predicted_winner: 'Beta Two', confidence: 0.585, correct: null } },
+        { ...existing.fights[0], outcome: 'pending', winner: null, pick: { predicted_winner: 'Beta Two', confidence: 0.585, correct: null, snapshot: {
+          fighter_a: 'Alpha One', fighter_b: 'Beta Two',
+          factors: [{ feature: 'Recorded factor', impact: 'Beta Two', explanation: 'Recorded before the fight.', magnitude: 0.2 }],
+        } } },
       ],
     }
     try {
@@ -204,13 +242,12 @@ describe('the pages that depend on the API', () => {
       expect(fight.queryByRole('link', { name: 'See the fight analysis' })).not.toBeInTheDocument()
       await userEvent.click(button)
       expect(button).toHaveAttribute('aria-expanded', 'true')
-      expect(await fight.findByText('Age difference')).toBeVisible()
-      expect(fight.getByText('Striking volume')).toBeVisible()
-      expect(fight.queryByText('Takedown defense')).not.toBeInTheDocument()
-      expect(fight.getByText('Factors in the current analysis')).toBeVisible()
-      expect(fight.getByRole('link', { name: 'See the fight analysis' })).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two')
+      expect(await fight.findByText('Recorded factor')).toBeVisible()
+      expect(fight.queryByText('Age difference')).not.toBeInTheDocument()
+      expect(fight.getByRole('link', { name: 'Simulate today' })).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two')
+      expect(fight.getByRole('link', { name: 'See the fight analysis' })).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two?event=ufc-upcoming-test')
       await userEvent.click(button)
-      expect(fight.getByText('Age difference')).not.toBeVisible()
+      expect(fight.getByText('Recorded factor')).not.toBeVisible()
     } finally {
       delete routes[path]
     }

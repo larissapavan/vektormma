@@ -19,7 +19,7 @@ export interface EventSeo {
   name: string
   date: string | null
   location: string | null
-  status: 'upcoming' | 'past'
+  status: 'upcoming' | 'in_progress' | 'past'
   fights: number
   /** The two corners of the main event. */
   main: [string, string] | null
@@ -57,11 +57,13 @@ export function eventText(lang: string, event: EventSeo): RouteText {
     ? L(lang, ` O modelo acertou ${event.picks[0]} de ${event.picks[1]} palpites.`, ` The model got ${event.picks[0]} of ${event.picks[1]} picks right.`, ` Le modèle a eu raison sur ${event.picks[0]} des ${event.picks[1]} pronostics.`, ` El modelo acertó ${event.picks[0]} de ${event.picks[1]} pronósticos.`)
     : ''
   const lead =
-    event.status === 'past'
+    event.status !== 'upcoming'
       ? L(lang, `Resultados do ${event.name}, ${when}`, `${event.name} results, ${when}`, `Résultats de ${event.name}, ${when}`, `Resultados de ${event.name}, ${when}`)
       : L(lang, `Card do ${event.name}, ${when}`, `${event.name} fight card, ${when}`, `Carte de ${event.name}, ${when}`, `Cartelera de ${event.name}, ${when}`)
   const tail =
-    event.status === 'past'
+    event.status === 'in_progress'
+      ? L(lang, ' Resultados parciais à medida que são publicados.', ' Partial results as they are published.', ' Résultats partiels au fil de leur publication.', ' Resultados parciales a medida que se publican.')
+      : event.status === 'past'
       ? L(lang, ' Resultado oficial de cada luta ao lado do palpite do modelo.', ' The official result of every fight next to the model’s pick.', ' Le résultat officiel de chaque combat à côté du pronostic du modèle.', ' El resultado oficial de cada pelea junto al pronóstico del modelo.')
       : L(lang, ' Todas as lutas com a chance de cada lutador segundo o modelo.', ' Every fight with each fighter’s chance according to the model.', ' Tous les combats avec la chance de chaque combattant selon le modèle.', ' Todas las peleas con la probabilidad de cada peleador según el modelo.')
   return { title: event.name, description: `${lead}${main}${record}${tail}` }
@@ -98,8 +100,8 @@ export function eventBody(lang: UiLang, event: EventSeo, fights: EventFightSeo[]
         bullets: group.fights.map((fight) => fightLine(lang, fight, athleteSlugs)),
       })) ??
         (fights.length ? [{ heading: upcoming ? L(lang, 'Lutas do card', 'Fights on the card', 'Combats de la carte', 'Peleas de la cartelera') : L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados'), bullets: fights.map((fight) => fightLine(lang, fight, athleteSlugs)) }] : [])),
-      ...(upcoming && fights.length
-        ? [{ heading: L(lang, 'Análise de cada luta', 'Analysis of each fight', 'Analyse de chaque combat', 'Análisis de cada pelea'), links: fights.map((fight) => ({ label: `${fight.a} vs. ${fight.b}`, href: langPath(lang, fightPath(fight.a, fight.b)) })) }]
+      ...(fights.length
+        ? [{ heading: L(lang, 'Ficha de cada luta', 'Record for each fight', 'Fiche de chaque combat', 'Ficha de cada pelea'), links: fights.map((fight) => ({ label: `${fight.a} vs. ${fight.b}`, href: langPath(lang, fightPath(fight.a, fight.b, event.slug)) })) }]
         : []),
       ...(links.length ? [{ heading: L(lang, 'Outros eventos', 'Other events', 'Autres événements', 'Otros eventos'), links }] : []),
     ],

@@ -815,6 +815,14 @@ export interface ResultPick {
   confidence: number
   /** null until the fight has a winner. */
   correct: boolean | null
+  model?: string | null
+  logged_at?: string | null
+  snapshot?: {
+    fighter_a: string
+    fighter_b: string
+    factors: MainFactor[]
+    data_confidence?: DataConfidence | null
+  } | null
 }
 
 export interface ResultFight {
@@ -862,7 +870,7 @@ export interface EventPage {
   name: string
   date: string | null
   location: string | null
-  status: 'upcoming' | 'past'
+  status: 'upcoming' | 'in_progress' | 'past'
   fights: ResultFight[]
   decided: number
   total: number

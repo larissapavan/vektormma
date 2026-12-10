@@ -29,6 +29,7 @@ LOG_COLUMNS = [
     "correct",
     "resolved_at",
     "model",
+    "snapshot",
 ]
 CONFIDENCE_BANDS = [(0.5, 0.6, "50-60%"), (0.6, 0.7, "60-70%"), (0.7, 0.8, "70-80%"), (0.8, 1.01, "80%+")]
 # Picks saved before this day came from the first version of the model, which answered differently depending on which
@@ -54,8 +55,9 @@ def load_log() -> pd.DataFrame:
     if not PREDICTION_LOG_PATH.exists():
         return pd.DataFrame(columns=LOG_COLUMNS)
     log = pd.read_csv(PREDICTION_LOG_PATH, keep_default_na=False, dtype=str)
-    if "model" not in log:
-        log["model"] = ""
+    for column in ("model", "snapshot"):
+        if column not in log:
+            log[column] = ""
     return log
 
 

@@ -1,17 +1,15 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Swords } from 'lucide-react'
 
-import i18n from '../i18n'
 import { L, localeTag } from '../i18n/lang'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { eventPreview, eventRecap, headliner } from '../shared/data/eventText'
 import { translateHometown } from '../shared/data/fightLabels'
 import { fightSummary } from '../shared/data/orgFormat'
 import { formatProbability } from '../shared/data/probability'
-import { getEventPage } from '../shared/services/api'
-import type { EventLink, EventPage as EventPageData, ResultFight } from '../shared/types/api'
+import { useEventPage } from '../shared/hooks/useEventPage'
+import type { EventLink, ResultFight } from '../shared/types/api'
 import { NotFound } from './NotFound'
 import { ResultsTable } from './Results'
 import { UpcomingCard } from './event/UpcomingCard'
@@ -30,6 +28,7 @@ export function EventPage() {
   if (!event) return <NotFound />
 
   const past = event.status === 'past'
+  const inProgress = event.status === 'in_progress'
   const cardFights = event.fights.map((fight) => ({
     fight,
     a: fight.fighter_1,
@@ -42,7 +41,7 @@ export function EventPage() {
     pick: fight.pick ? { winner: fight.pick.predicted_winner, probability: fight.pick.confidence } : null,
   }))
   const summary = past ? eventRecap(lang, event.name, cardFights) : eventPreview(lang, event.name, cardFights)
-  const mainEvent = past ? undefined : headliner(event.name, cardFights, true)?.fight
+  const mainEvent = event.status === 'upcoming' ? headliner(event.name, cardFights, true)?.fight : undefined
   const simulation = mainEvent ? new URLSearchParams({
     a: mainEvent.fighter_1,
     b: mainEvent.fighter_2,
@@ -58,8 +57,10 @@ export function EventPage() {
 
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[var(--rule)] pb-4 sm:pb-5">
         <div className="min-w-0">
-          {past ? <p className="text-sm font-bold text-[var(--muted)]">
-            {L(lang, 'Card encerrado', 'Card completed', 'Carte terminée', 'Cartelera finalizada')}
+          {past || inProgress ? <p className="text-sm font-bold text-[var(--muted)]">
+            {inProgress
+              ? L(lang, `Resultados parciais · ${event.decided} de ${event.total} lutas decididas`, `Partial results · ${event.decided} of ${event.total} fights decided`, `Résultats partiels · ${event.decided} combats sur ${event.total} terminés`, `Resultados parciales · ${event.decided} de ${event.total} peleas decididas`)
+              : L(lang, 'Card encerrado', 'Card completed', 'Carte terminée', 'Cartelera finalizada')}
           </p> : null}
           <h1 className="mt-1 max-w-[30ch] text-balance font-display text-[28px] font-black leading-tight sm:text-[42px]">{event.name}</h1>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--muted)]">
@@ -89,7 +90,7 @@ export function EventPage() {
         </div>
       </header>
 
-      {past && event.picks_resolved ? (
+      {(past || inProgress) && event.picks_resolved ? (
         <p className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
           {L(
             lang,
@@ -106,14 +107,14 @@ export function EventPage() {
       {past ? <PredictionMisses fights={event.fights} lang={lang} /> : null}
 
       {event.fights.length ? (
-        past
+        past || inProgress
           ? <ResultsTable fights={event.fights} eventSlug={slug} />
           : <UpcomingCard key={slug} fights={event.fights} mainEvent={mainEvent} eventSlug={slug} summary={summary.join(' ')} />
       ) : (
         <p className="text-base text-[var(--muted)]">{L(lang, 'As lutas deste card ainda não foram anunciadas.', 'The fights of this card have not been announced yet.', 'Les combats de cette carte n’ont pas encore été annoncés.', 'Las peleas de esta cartelera aún no se han anunciado.')}</p>
       )}
 
-      {!past && event.fights.some((fight) => fight.pick) ? (
+      {event.status === 'upcoming' && event.fights.some((fight) => fight.pick) ? (
         <p className="max-w-[70ch] text-[15px] text-[var(--muted)]">
           {L(
             lang,
@@ -199,33 +200,6 @@ function EventNeighbours({ previous, next }: { previous: EventLink | null; next:
       {next ? item(next, 'next') : null}
     </nav>
   )
-}
-
-function useEventPage(slug: string) {
-  const [state, setState] = useState<{ slug: string | null; event: EventPageData | null; error: string | null }>({ slug: null, event: null, error: null })
-
-  useEffect(() => {
-    let ignore = false
-    getEventPage(slug)
-      .then((event) => {
-        if (!ignore) setState({ slug, event, error: null })
-      })
-      .catch((requestError) => {
-        if (ignore) return
-        console.error(requestError)
-        setState({
-          slug,
-          event: null,
-          error: L(i18n.language, 'Não foi possível carregar o evento da API.', 'Unable to load the event from the API.', 'Impossible de charger l’événement depuis l’API.', 'No se pudo cargar el evento desde la API.'),
-        })
-      })
-    return () => {
-      ignore = true
-    }
-  }, [slug])
-
-  // While another event loads, the one on screen is the previous address: show the loader instead.
-  return { event: state.event, error: state.error, loading: state.slug !== slug }
 }
 
 function formatDate(date: string | null, lang: string): string {

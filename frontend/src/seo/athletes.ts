@@ -93,8 +93,9 @@ export function athletePath(name: string): string {
 }
 
 /** "/fight/jon-jones-vs-tom-aspinall": the two names in the order of the card. */
-export function fightPath(nameA: string, nameB: string): string {
-  return `/fight/${athleteSlug(nameA)}-vs-${athleteSlug(nameB)}`
+export function fightPath(nameA: string, nameB: string, eventSlug?: string): string {
+  const path = `/fight/${athleteSlug(nameA)}-vs-${athleteSlug(nameB)}`
+  return eventSlug ? `${path}?event=${encodeURIComponent(eventSlug)}` : path
 }
 
 const FIGHT_SLUG = /^(.+)-vs-(.+)$/

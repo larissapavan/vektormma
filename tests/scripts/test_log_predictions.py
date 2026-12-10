@@ -1,3 +1,5 @@
+import json
+
 import pandas as pd
 import pytest
 
@@ -10,12 +12,20 @@ class FakeService:
         self.calls = []
         self.contexts = []
 
-    def predict_pick(self, a, b, context=None):
+    def predict_matchup(self, a, b, context=None):
         self.calls.append((a, b))
         self.contexts.append(context)
         if "Unknown" in (a, b):
             raise KeyError("not in the catalog")
-        return {"fighter_a_probability": 0.7, "predicted_winner": a, "probability": 0.7}
+        return {
+            "fighter_a_probability": 0.7, "predicted_winner": a, "probability": 0.7,
+            "main_factors": [
+                {"feature": "Age difference", "impact": a, "magnitude": 0.12, "explanation": "Younger."},
+                {"feature": "Reach difference", "impact": a, "magnitude": 0.06, "explanation": "Longer reach."},
+                {"feature": "Recent form", "impact": a, "magnitude": 0.03, "explanation": "More recent wins."},
+            ],
+            "data_confidence": {"level": "thin", "label": "Thin data", "reasons": ["Few fights."]},
+        }
 
 
 @pytest.fixture
@@ -42,6 +52,11 @@ def test_every_announced_fight_is_logged_once_with_the_pick_and_confidence(log_f
     assert log_predictions.log_upcoming(service, today="2026-11-01") == 1  # the debutant we cannot predict is skipped
     row = track_record_service.load_log().iloc[0]
     assert (row["predicted_winner"], row["confidence"], row["logged_at"]) == ("Fighter One", "0.7000", "2026-11-01")
+
+    snapshot = json.loads(row["snapshot"])
+    assert snapshot["fighter_a"] == "Fighter One"
+    assert [factor["feature"] for factor in snapshot["factors"]] == ["Age difference", "Reach difference"]
+    assert snapshot["data_confidence"]["reasons"] == ["Few fights."]
 
     # A second run never re-predicts a fight that is already in the log, even with the corners swapped.
     upcoming(monkeypatch, [("Fighter Two", "Fighter One")])

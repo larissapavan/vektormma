@@ -6,18 +6,14 @@ import { track } from '@vercel/analytics'
 
 import { L } from '../../i18n/lang'
 import { fightPath } from '../../seo/athletes'
-import { DataConfidenceNote } from '../../shared/components/DataConfidenceNote'
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
-import { FactorEvidence } from '../../shared/components/FactorEvidence'
 import { cardSegmentLabel, groupByCardSegment } from '../../shared/data/cardSegments'
 import { getDivisionName } from '../../shared/data/divisions'
-import { factorSentence } from '../../shared/data/explainMatchup'
 import { edgeLabel, formatProbabilityPair, isEvenProbability } from '../../shared/data/probability'
 import { normalizeFighterName } from '../../shared/hooks/useFighterImages'
 import { useFighterLookup } from '../../shared/hooks/useFighterLookup'
-import { usePrediction } from '../../shared/hooks/usePrediction'
 import type { ResultFight } from '../../shared/types/api'
-import { localizeFeature } from '../../shared/utils/localizeFeature'
+import { SavedPredictionFactors } from './SavedPredictionFactors'
 
 export function UpcomingCard({ fights, mainEvent, eventSlug, summary }: {
   fights: ResultFight[]; mainEvent?: ResultFight; eventSlug: string; summary: string
@@ -79,7 +75,6 @@ function UpcomingFight({ fight, eventSlug, featuredPhotos }: {
   const { fighter_1: a, fighter_2: b, pick } = fight
   const [expanded, setExpanded] = useState(false)
   const explanationId = useId()
-  const { prediction, loading, error, runPrediction } = usePrediction()
   const winner = normalizeFighterName(pick?.predicted_winner ?? '')
   const confidence = pick?.confidence
   const validPick = confidence != null && confidence >= 0.5 && confidence <= 1
@@ -87,15 +82,13 @@ function UpcomingFight({ fight, eventSlug, featuredPhotos }: {
     : validPick && winner === normalizeFighterName(b) ? 1 - confidence
       : null
   const savedOdds = probabilityA == null ? null : formatProbabilityPair(probabilityA, 1 - probabilityA)
-  const currentOdds = prediction ? formatProbabilityPair(prediction.fighter_a_probability, prediction.fighter_b_probability) : null
   const corners = [
     { name: a, chance: savedOdds?.[0], color: 'text-[var(--red-text)]' },
     { name: b, chance: savedOdds?.[1], color: 'text-[var(--blue-text)]' },
   ]
-  const factors = prediction?.main_factors.slice(0, 2) ?? []
   const buttonLabel = L(lang, 'Por que essa previsão?', 'Why this prediction?', 'Pourquoi cette prédiction ?', '¿Por qué esta predicción?')
   const analysisLink = (
-    <Link to={fightPath(a, b)} onClick={() => { if (import.meta.env.PROD) track('UFC fight analysis opened', { event: eventSlug }) }}
+    <Link to={fightPath(a, b, eventSlug)} onClick={() => { if (import.meta.env.PROD) track('UFC fight analysis opened', { event: eventSlug }) }}
       className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4">
       {L(lang, 'Ver a análise da luta', 'See the fight analysis', 'Voir l’analyse du combat', 'Ver el análisis de la pelea')}
       <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
@@ -106,7 +99,6 @@ function UpcomingFight({ fight, eventSlug, featuredPhotos }: {
     setExpanded(!expanded)
     if (expanded) return
     if (import.meta.env.PROD) track('UFC pick explanation opened', { event: eventSlug })
-    if (!prediction && !loading) void runPrediction(a, b)
   }
 
   return (
@@ -160,36 +152,11 @@ function UpcomingFight({ fight, eventSlug, featuredPhotos }: {
       </div>
       {probabilityA != null ? (
         <div id={explanationId} hidden={!expanded} className="space-y-3 border-t border-[var(--rule)] bg-[var(--mat)] p-4 sm:p-5">
-          {loading ? <p role="status">{L(lang, 'Calculando os fatores…', 'Calculating the factors…', 'Calcul des facteurs…', 'Calculando los factores…')}</p> : null}
-          {error ? (
-            <>
-              <p role="status">{L(lang, 'A análise está temporariamente indisponível.', 'Analysis is temporarily unavailable.', 'L’analyse est temporairement indisponible.', 'El análisis no está disponible por el momento.')}</p>
-              <button type="button" onClick={() => void runPrediction(a, b)} className="min-h-11 font-bold underline underline-offset-4">
-                {L(lang, 'Tentar novamente', 'Try again', 'Réessayer', 'Volver a intentar')}
-              </button>
-            </>
-          ) : null}
-          {prediction ? (
-            <>
-              <p className="text-sm font-semibold text-[var(--muted)]">{L(lang, 'Fatores da análise atual', 'Factors in the current analysis', 'Facteurs de l’analyse actuelle', 'Factores del análisis actual')}</p>
-              {currentOdds && (currentOdds[0] !== savedOdds?.[0] || currentOdds[1] !== savedOdds?.[1]) ? (
-                <p className="text-sm">{a} {currentOdds[0]} · {b} {currentOdds[1]}</p>
-              ) : null}
-              {factors.length ? (
-                <ul className="space-y-2">
-                  {factors.map((factor) => (
-                    <li key={factor.key ?? factor.feature}>
-                      <p className="font-bold">{localizeFeature(factor.feature, lang)}</p>
-                      <p className="text-sm text-[var(--muted)]">{factorSentence(factor, { a, b }, lang)}</p>
-                      <FactorEvidence factor={factor} names={{ a, b }} lang={lang} />
-                    </li>
-                  ))}
-                </ul>
-              ) : <p>{L(lang, 'O modelo não encontrou fatores decisivos.', 'The model found no decisive factors.', 'Le modèle n’a trouvé aucun facteur décisif.', 'El modelo no encontró factores decisivos.')}</p>}
-              {prediction.data_confidence ? <DataConfidenceNote confidence={prediction.data_confidence} /> : null}
-            </>
-          ) : null}
-          {analysisLink}
+          <SavedPredictionFactors snapshot={pick?.snapshot} lang={lang} />
+          <Link to={`/predictor?${new URLSearchParams({ a, b })}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+            {L(lang, 'Simular hoje', 'Simulate today', 'Simuler aujourd’hui', 'Simular hoy')}
+          </Link>
+          <div className="flex flex-wrap gap-x-5">{analysisLink}</div>
         </div>
       ) : null}
     </li>

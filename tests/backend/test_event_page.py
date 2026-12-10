@@ -32,7 +32,7 @@ def sources(monkeypatch):
     monkeypatch.setattr(service, "get_events", lambda: past)
     monkeypatch.setattr(service, "get_upcoming_events", lambda: upcoming)
     monkeypatch.setattr(service, "load_log", lambda: LOG)
-    service._cache["signature"] = None
+    monkeypatch.setattr(service, "_cache", {})
 
 
 def test_the_address_is_the_name_without_accents_or_punctuation():
@@ -69,3 +69,24 @@ def test_an_unknown_address_finds_nothing(sources):
 def test_the_lists_carry_each_event_address(sources):
     listed = service.with_slugs(service.get_events())
     assert [event["slug"] for event in listed] == ["ufc-334-gane-vs-hokit", "ufc-fight-night-smith-vs-jones-2026-03-01", "ufc-fight-night-smith-vs-jones"]
+
+
+def test_event_page_refreshes_an_undercard_change_without_a_new_slug(sources, monkeypatch):
+    slug = "ufc-335-next"
+    assert service.get_event_page(slug)["fights"][0]["fighter_2"] == "Fabio Dias"
+    monkeypatch.setattr(service, "get_upcoming_events", lambda: [
+        event("UFC 335: Next", "2026-12-05", [fight("Eli Souza", "Gabi Melo")]),
+    ])
+    assert service.get_event_page(slug)["fights"][0]["fighter_2"] == "Gabi Melo"
+
+
+def test_partial_results_keep_remaining_announced_fights(sources, monkeypatch):
+    announced = service.get_upcoming_events()[0]
+    official = {**announced, "fights": [fight("Fabio Dias", "Eli Souza", "Eli Souza", "SUB")]}
+    monkeypatch.setattr(service, "get_events", lambda: [official])
+    monkeypatch.setattr(service, "get_upcoming_events", lambda: [
+        {**announced, "fights": [*announced["fights"], fight("A", "B")]},
+    ])
+    page = service.get_event_page("ufc-335-next")
+    assert (page["status"], page["decided"], page["total"]) == ("in_progress", 1, 2)
+    assert [bout["outcome"] for bout in page["fights"]] == ["win", "pending"]

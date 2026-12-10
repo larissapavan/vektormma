@@ -224,13 +224,13 @@ function FightRow({ fight, eventSlug }: { fight: ResultFight; eventSlug?: string
         </p>
         {eventSlug ? (
           <Link
-            to={fightPath(fight.fighter_1, fight.fighter_2)}
+            to={fightPath(fight.fighter_1, fight.fighter_2, eventSlug)}
             onClick={() => { if (import.meta.env.PROD) track('UFC fight analysis opened', { event: eventSlug }) }}
             className="text-[15px] font-semibold underline decoration-2 underline-offset-4"
           >
             {fight.outcome === 'pending'
               ? L(lang, 'Ver a análise da luta', 'See the fight analysis', 'Voir l’analyse du combat', 'Ver el análisis de la pelea')
-              : L(lang, 'Ver os fatores do modelo', 'See the model’s factors', 'Voir les facteurs du modèle', 'Ver los factores del modelo')}
+              : L(lang, 'Ver previsão pré-luta', 'See the pre-fight prediction', 'Voir le pronostic d’avant-combat', 'Ver la predicción previa')}
           </Link>
         ) : null}
         {facts ? <p className="text-[15px] text-[var(--muted)]">{facts}</p> : null}
