@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
@@ -28,14 +29,14 @@ describe('privacy, terms, contact and guide', () => {
     }
   })
 
-  it('names Google AdSense, cookies and the opt-out links in the privacy policy, in every language', () => {
+  it('documents account and payment providers and links privacy requests to contact', () => {
     for (const lang of LANGS) {
       const page = infoPage('privacy', lang)
       const text = JSON.stringify(page)
-      expect(text).toMatch(/AdSense/)
-      expect(text).toMatch(/cookies/i)
+      expect(text).toMatch(/Supabase Auth/)
+      expect(text).toMatch(/Stripe Checkout/)
       expect(text).toMatch(/Vercel Web Analytics/)
-      expect(page.sections.flatMap((s) => s.links ?? []).some((link) => link.href.includes('adssettings.google.com'))).toBe(true)
+      expect(page.sections.flatMap((section) => section.links ?? []).some((link) => link.href === INFO_PATHS.contact)).toBe(true)
     }
   })
 
@@ -106,8 +107,9 @@ describe('the About page', () => {
         <App />
       </MemoryRouter>,
     )
-    expect(await screen.findByRole('heading', { level: 2, name: 'Why Vektor?' })).toBeInTheDocument()
-    expect(screen.getByText(/The name comes from vector, the mathematics and data science term for a list of numbers/)).toBeInTheDocument()
-    expect(screen.getByText(/The V in the logo joins the two colours of a fight/)).toBeInTheDocument()
+    const name = await screen.findByText('Why Vektor?', { selector: 'summary' })
+    expect(name.closest('details')).not.toHaveAttribute('open')
+    await userEvent.click(name)
+    expect(screen.getByText(/The name comes from vector, the list of numbers that represents each fighter/)).toBeVisible()
   })
 })

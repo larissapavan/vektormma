@@ -90,7 +90,7 @@
       },
       "/about": {
         "title": "Sobre o projeto",
-        "description": "O Vektor MMA reúne agenda, resultados, cartéis e história das artes marciais mistas em uma plataforma independente, disponível em português, inglês, francês e espanhol."
+        "description": "Uma plataforma para acompanhar eventos, consultar cartéis e explorar a história do MMA."
       },
       "/data": {
         "title": "Dados",
@@ -368,7 +368,7 @@
       },
       "/about": {
         "title": "About",
-        "description": "Vektor MMA brings together schedules, results, fight records and mixed martial arts history in an independent platform available in Portuguese, English, French and Spanish."
+        "description": "A platform for following events, looking up fight records and exploring MMA history."
       },
       "/data": {
         "title": "Data",
@@ -646,7 +646,7 @@
       },
       "/about": {
         "title": "À propos",
-        "description": "Vektor MMA réunit calendrier, résultats, palmarès et histoire des arts martiaux mixtes sur une plateforme indépendante en portugais, anglais, français et espagnol."
+        "description": "Une plateforme pour suivre les événements, consulter les palmarès et explorer l’histoire du MMA."
       },
       "/data": {
         "title": "Données",
@@ -924,7 +924,7 @@
       },
       "/about": {
         "title": "Acerca de",
-        "description": "Vektor MMA reúne el calendario, los resultados, los historiales de pelea y la historia de las artes marciales mixtas en una plataforma independiente en portugués, inglés, francés y español."
+        "description": "Una plataforma para seguir eventos, consultar historiales de pelea y explorar la historia de las MMA."
       },
       "/data": {
         "title": "Datos",

@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { L } from '../../i18n/lang'
+import { INFO_PATHS } from '../../shared/data/legal'
 import {
   getMembershipAccount,
   openMembershipBilling,
@@ -63,7 +65,7 @@ export function PremiumMembership({ onAccessChange, billingReturn, showOffer, op
   }
 
   return (
-    <details open={billingReturn || openAccount ? true : undefined} className="rounded-sm border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-5">
+    <details id="membership" open={billingReturn || openAccount ? true : undefined} className="scroll-mt-20 rounded-sm border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-5">
       <summary className="cursor-pointer font-bold">
         {account?.premium
           ? L(lang, 'Conta Premium', 'Premium account', 'Compte Premium', 'Cuenta Premium')
@@ -75,6 +77,22 @@ export function PremiumMembership({ onAccessChange, billingReturn, showOffer, op
         {!account?.premium ? (
           <p>{L(lang, 'O plano mensal inclui análise completa, comparação de rounds, pesquisa histórica e exportação CSV.', 'The monthly plan includes full analysis, round comparisons, historical research and CSV export.', 'L’abonnement mensuel comprend l’analyse complète, la comparaison des rounds, la recherche historique et l’export CSV.', 'El plan mensual incluye el análisis completo, la comparación de asaltos, la investigación histórica y la exportación CSV.')}</p>
         ) : null}
+        {account?.billing_available && !account.premium ? <p className="text-[var(--muted)]">
+          {L(lang,
+            'A assinatura é mensal e tem renovação automática. Confira o preço antes de pagar e cancele pela seção Gerenciar assinatura.',
+            'The subscription renews monthly. Review the price before paying and cancel under Manage subscription.',
+            'L’abonnement se renouvelle chaque mois. Vérifiez le prix avant de payer et résiliez depuis Gérer l’abonnement.',
+            'La suscripción se renueva cada mes. Revisa el precio antes de pagar y cancela desde Gestionar suscripción.',
+          )}
+        </p> : null}
+        <div className="flex flex-wrap gap-x-4">
+          <Link className="underline underline-offset-4" to={INFO_PATHS.privacy}>
+            {L(lang, 'Privacidade', 'Privacy', 'Confidentialité', 'Privacidad')}
+          </Link>
+          <Link className="underline underline-offset-4" to={INFO_PATHS.terms}>
+            {L(lang, 'Termos de uso', 'Terms of use', 'Conditions d’utilisation', 'Términos de uso')}
+          </Link>
+        </div>
         {billingReturn === 'success' && !account?.premium ? (
           <div className="space-y-2">
             <p role="status">{L(lang, 'A ativação depende da confirmação do pagamento.', 'Activation depends on payment confirmation.', 'L’activation dépend de la confirmation du paiement.', 'La activación depende de la confirmación del pago.')}</p>

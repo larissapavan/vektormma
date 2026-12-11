@@ -9,6 +9,7 @@ export type OrgNav = { primary: NavItem[]; more: NavItem[] }
 
 export const NAV_I18N_KEYS: Record<string, string> = {
   Predict: 'nav.predict',
+  Agenda: 'nav.agenda',
   MmaHub: 'nav.mmaHub',
   Compare: 'nav.compare',
   Fighters: 'nav.fighters',
@@ -23,38 +24,31 @@ export const NAV_I18N_KEYS: Record<string, string> = {
   Cancelled: 'nav.cancelled',
 }
 
-// "Events" also stands for the results page, and "Predictions" for a fight's own page: they live under the same entry.
-const ufcNav: OrgNav = {
-  primary: [
-    { to: '/events', label: 'Events', group: ['/events', '/results'] },
-    { to: '/fighters', label: 'Fighters', group: ['/fighters', '/athlete'], section: true },
-    { to: '/predictor', label: 'Predict', group: ['/predictor', '/fight'], section: true },
-  ],
-  more: [
-    { to: '/mma', label: 'MmaHub' },
-    { to: '/head-to-head', label: 'Compare' },
-    { to: '/rankings', label: 'Rankings' },
-    { to: '/record-book', label: 'RecordBook' },
-    { to: '/champions', label: 'Champions' },
-    { to: '/gyms', label: 'Gyms', section: true },
-    { to: '/cancelled-fights', label: 'Cancelled' },
-    { to: '/career', label: 'Game' },
-  ],
-}
+const agendaItem = (org: OrgConfig): NavItem => ({
+  to: '/mma',
+  label: 'Agenda',
+  group: org.id === 'ufc' ? ['/mma', '/events', '/results'] : ['/mma', orgPath(org, 'events')],
+  section: true,
+})
 
 export function orgNav(org: OrgConfig): OrgNav {
-  if (org.id === 'ufc') return ufcNav
+  const ufc = org.id === 'ufc'
   return {
     primary: [
-      { to: orgPath(org, 'events'), label: 'Events' },
-      { to: orgPath(org, 'fighters'), label: 'Fighters' },
-      ...(org.hasPredictions ? [{ to: orgPath(org, 'predictor'), label: 'Predict' }] : []),
+      agendaItem(org),
+      ufc ? { to: '/fighters', label: 'Fighters', group: ['/fighters', '/athlete'], section: true }
+        : { to: orgPath(org, 'fighters'), label: 'Fighters' },
+      ...(org.hasRankings ? [{ to: orgPath(org, 'rankings'), label: 'Rankings' }] : []),
     ],
     more: [
-      { to: '/mma', label: 'MmaHub' },
-      ...(org.hasRankings ? [{ to: orgPath(org, 'rankings'), label: 'Rankings' }] : []),
+      ...(org.hasPredictions ? [ufc
+        ? { to: '/predictor', label: 'Predict', group: ['/predictor', '/fight'], section: true }
+        : { to: orgPath(org, 'predictor'), label: 'Predict' }] : []),
+      { to: orgPath(org, 'events'), label: 'Events' },
       ...(org.hasChampions ? [{ to: orgPath(org, 'champions'), label: 'Champions' }] : []),
+      ...(ufc ? [{ to: '/record-book', label: 'RecordBook' }, { to: '/head-to-head', label: 'Compare' }] : []),
       { to: orgPath(org, 'gyms'), label: 'Gyms', section: true },
+      ...(ufc ? [{ to: '/cancelled-fights', label: 'Cancelled' }, { to: '/career', label: 'Game' }] : []),
     ],
   }
 }

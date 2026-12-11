@@ -1,10 +1,10 @@
-import { ChevronDown, Moon, Sun } from 'lucide-react'
+import { ChevronDown, Menu, Moon, Search, Settings2, Sun, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import { L } from '../../i18n/lang'
-import { DIRECTORY_HASH, isLandingPath, LANDING_PATH } from '../data/orgs'
+import { L, splitLangPath } from '../../i18n/lang'
+import { DIRECTORY_HASH, isLandingPath, LANDING_PATH, orgPath } from '../data/orgs'
 import { isAboutPath, isItemActive, NAV_I18N_KEYS, orgNav, type NavItem } from '../data/navItems'
 import { isInfoOnlyPath } from '../data/staticPages'
 import { useOrg } from '../hooks/useOrg'
@@ -15,16 +15,18 @@ import { LanguageSwitcher } from './LanguageSwitcher'
 import { SpoilerToggle } from './SpoilerToggle'
 import { OrgSwitcher } from './OrgSwitcher'
 
+const iconButton = 'h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--ink)] hover:bg-[var(--panel-hover)]'
+const accountPath = '/predictor?membership=1#membership'
+
 const navLinkClass = (active: boolean) =>
   `flex h-full min-h-11 shrink-0 items-center whitespace-nowrap text-[15px] text-[var(--ink)] underline-offset-[6px] hover:underline ${
     active ? 'font-bold underline decoration-2' : 'font-semibold decoration-2'
   }`
 
 /** The entries that do not fit the main bar, in a small menu. It is remounted on every page change, which closes it. */
-function MoreMenu({ items, pathname, label, itemLabel }: { items: NavItem[]; pathname: string; label: string; itemLabel: (item: NavItem) => string }) {
+function MoreMenu({ items, pathname, label, active, itemLabel }: { items: NavItem[]; pathname: string; label: string; active: boolean; itemLabel: (item: NavItem) => string }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const active = items.some((item) => isItemActive(item, pathname))
 
   useEffect(() => {
     if (!open) return
@@ -78,12 +80,64 @@ function MoreMenu({ items, pathname, label, itemLabel }: { items: NavItem[]; pat
   )
 }
 
-/**
- * The site header. On the home page and the text pages: the brand, the way to the organizations, language and theme. Inside
- * an organization: the brand, the organization in a switcher, its main destinations (Events, Fighters, Predictions, More)
- * from `lg` up, search, language and theme. Under `lg` the same destinations sit in the bottom bar (MobileTabBar), in the
- * same order, so each screen size has one level of main navigation.
- */
+function HeaderSettings({ eventShortcut }: { eventShortcut: boolean }) {
+  const { t, i18n: { language: lang } } = useTranslation()
+  const { isLight, toggleTheme } = useTheme()
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const label = L(lang, 'Ajustes', 'Settings', 'Réglages', 'Ajustes')
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        trigger.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
+  return (
+    <div ref={root} className="relative">
+      <button ref={trigger} type="button" className={`${iconButton} inline-flex`} aria-label={label} title={label}
+        aria-expanded={open} aria-controls="header-settings" onClick={() => setOpen(!open)}>
+        <Menu className="h-5 w-5 lg:hidden" aria-hidden="true" />
+        <Settings2 className="hidden h-5 w-5 lg:block" aria-hidden="true" />
+      </button>
+      {open ? (
+        <div id="header-settings" className="absolute right-0 top-full z-50 w-52 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-2 text-sm shadow-lg">
+          <Link to={accountPath} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-[var(--panel-hover)] lg:hidden">
+            <UserRound className="h-4 w-4" aria-hidden="true" />
+            {L(lang, 'Conta', 'Account', 'Compte', 'Cuenta')}
+          </Link>
+          <div className="flex min-h-11 items-center justify-between px-2 lg:hidden">
+            <span>{L(lang, 'Idioma', 'Language', 'Langue', 'Idioma')}</span>
+            <LanguageSwitcher />
+          </div>
+          <button type="button" onClick={toggleTheme} className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left hover:bg-[var(--panel-hover)]">
+            {isLight ? <Moon className="h-4 w-4" aria-hidden="true" /> : <Sun className="h-4 w-4" aria-hidden="true" />}
+            {t('header.switchTheme', { theme: isLight ? t('header.themeDark') : t('header.themeLight') })}
+          </button>
+          {!eventShortcut ? <div className="flex min-h-11 items-center justify-between px-2">
+            <span>{L(lang, 'Esconder spoilers', 'Hide spoilers', 'Masquer les résultats', 'Ocultar spoilers')}</span>
+            <SpoilerToggle lang={lang} />
+          </div> : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 export function Header() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
@@ -93,7 +147,9 @@ export function Header() {
   const isAbout = isAboutPath(pathname)
   const bare = landing || isAbout || isInfoOnlyPath(pathname)
   const { primary, more } = orgNav(org)
-  const { isLight, toggleTheme } = useTheme()
+  const path = splitLangPath(pathname).path.replace(/\/$/, '')
+  const eventRoute = orgPath(org, 'events')
+  const eventShortcut = path === eventRoute || path.startsWith(`${eventRoute}/`) || path === '/results'
   const itemLabel = (item: NavItem) => t(NAV_I18N_KEYS[item.label] ?? item.label, item.label)
   const mainNavLabel = L(lang, 'Navegação principal', 'Main navigation', 'Navigation principale', 'Navegación principal')
 
@@ -107,13 +163,13 @@ export function Header() {
             className="flex min-h-11 shrink-0 items-center gap-2 sm:gap-2.5"
           >
             <BrandMark className="h-6 w-6 sm:h-[30px] sm:w-[30px]" />
-            <span className={`whitespace-nowrap font-display text-[22px] leading-none text-[var(--ink)] sm:text-[28px] ${bare ? '' : 'max-[399px]:hidden'}`}>
+            <span className={`whitespace-nowrap font-display text-[22px] leading-none text-[var(--ink)] sm:text-[28px] ${bare ? '' : 'max-[359px]:hidden'}`}>
               <span className="font-black">Vektor</span> <span className="font-medium">MMA</span>
             </span>
           </Link>
 
           {bare ? (
-            <nav aria-label={mainNavLabel} className="min-w-0">
+            <nav aria-label={mainNavLabel} className="hidden min-w-0 md:block">
               <ul className="flex items-center gap-4 sm:gap-6">
                 {/* On a phone the home page's own button leads to the directory, so the link waits for wider screens there. */}
                 <li className={landing ? 'max-sm:hidden' : ''}>
@@ -124,8 +180,8 @@ export function Header() {
                 </li>
                 {landing ? (
                   <li className="hidden sm:list-item">
-                    <NavLink to="/predictor" className={navLinkClass(false)}>
-                      {L(lang, 'Simulador', 'Simulator', 'Simulateur', 'Simulador')}
+                    <NavLink to="/mma" className={navLinkClass(false)}>
+                      {t('nav.agenda')}
                     </NavLink>
                   </li>
                 ) : null}
@@ -149,7 +205,7 @@ export function Header() {
                   )
                 })}
                 {more.length ? (
-                  <MoreMenu key={pathname} items={more} pathname={pathname} label={L(lang, 'Mais', 'More', 'Plus', 'Más')} itemLabel={itemLabel} />
+                  <MoreMenu key={pathname} items={more} pathname={pathname} active={!primary.some((item) => isItemActive(item, pathname)) && more.some((item) => isItemActive(item, pathname))} label={L(lang, 'Mais', 'More', 'Plus', 'Más')} itemLabel={itemLabel} />
                 ) : null}
               </nav>
             </>
@@ -157,18 +213,18 @@ export function Header() {
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-          {bare ? null : <FighterSearch />}
-          <SpoilerToggle lang={lang} />
-          <LanguageSwitcher />
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex h-11 w-11 cursor-pointer rounded-md items-center justify-center text-[var(--ink)] hover:bg-[var(--panel-hover)]"
-            aria-label={t('header.switchTheme', { theme: isLight ? t('header.themeDark') : t('header.themeLight') })}
-            title={t('header.switchTheme', { theme: isLight ? t('header.themeDark') : t('header.themeLight') })}
-          >
-            {isLight ? <Moon className="h-5 w-5" aria-hidden="true" /> : <Sun className="h-5 w-5" aria-hidden="true" />}
-          </button>
+          {bare ? (
+            <Link to="/mma?view=search" className={`${iconButton} inline-flex`} aria-label={L(lang, 'Buscar', 'Search', 'Rechercher', 'Buscar')}>
+              <Search className="h-5 w-5" aria-hidden="true" />
+            </Link>
+          ) : <FighterSearch />}
+          {eventShortcut ? <SpoilerToggle lang={lang} /> : null}
+          <LanguageSwitcher className="hidden lg:block" />
+          <Link to={accountPath} className={`${iconButton} hidden lg:inline-flex`}
+            aria-label={L(lang, 'Conta', 'Account', 'Compte', 'Cuenta')} title={L(lang, 'Conta', 'Account', 'Compte', 'Cuenta')}>
+            <UserRound className="h-5 w-5" aria-hidden="true" />
+          </Link>
+          <HeaderSettings key={pathname} eventShortcut={eventShortcut} />
         </div>
       </div>
     </header>

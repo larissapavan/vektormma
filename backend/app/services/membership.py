@@ -143,17 +143,21 @@ def checkout(account):
         if previous:
             session = stripe(f"checkout/sessions/{previous}")
             if session["status"] == "open" and session.get("url"):
-                return session["url"]
+                if (session.get("consent_collection") or {}).get("terms_of_service") == "required":
+                    return session["url"]
+                # Open sessions from before terms acceptance was required must not bypass it.
+                stripe(f"checkout/sessions/{previous}/expire", {})
         # Also catches subscriptions whose webhook has not yet arrived and ones that need payment recovery.
         subscriptions = stripe("subscriptions?" + urlencode({"customer": customer, "status": "all", "limit": 100}))
         if any(item["status"] not in {"canceled", "incomplete_expired"} for item in subscriptions["data"]):
             raise HTTPException(409, "Manage your existing subscription in the billing portal")
         params = {
             "customer": customer, "mode": "subscription", "line_items[0][price]": setting("STRIPE_PRICE_ID"),
+            "consent_collection[terms_of_service]": "required",
             "line_items[0][quantity]": 1, "success_url": f"{app_url()}/predictor?billing=success",
             "cancel_url": f"{app_url()}/predictor?billing=cancelled",
         }
-        session = stripe("checkout/sessions", params, f"vektor-checkout-{customer}-{previous or 'first'}")
+        session = stripe("checkout/sessions", params, f"vektor-checkout-terms-{customer}-{previous or 'first'}")
         db.execute("UPDATE members SET checkout = ? WHERE id = ?", (session["id"], account["id"]))
         return session["url"]
 

@@ -53,3 +53,10 @@ As páginas dos cards do UFC consultam novamente os resultados a cada dois minut
 O controle de spoilers fica no cabeçalho e é salvo no navegador. As páginas de evento e de resultado ocultam vencedor, método e acerto do palpite até que a pessoa escolha revelar o resultado. Na Central de MMA, arquivos `.ics` usam horário confirmado quando disponível e uma entrada de dia inteiro quando só a data consta no acervo.
 
 A aba **Pesquisa** da Central libera a comparação Premium de cartéis por atleta e organização. Cada atleta pode usar um período diferente. A divisão é oferecida após a primeira consulta e o filtro por tipo de vitória restringe o conjunto aos triunfos daquele tipo. Os totais cobrem as lutas registradas nas fontes selecionadas.
+
+## Configuração de privacidade e cobrança
+
+- No Stripe, publique a URL dos Termos de Uso nas informações públicas da empresa. O Checkout exige aceitação dos termos. Configure o portal para cancelar ao final do período pago e confira preço, moeda, tributos, renovação e comportamento de cancelamento em modo de teste. A cobrança real e a comercialização em cada país dependem dessa validação.
+- Defina, com base nos fornecedores e obrigações aplicáveis, os prazos de retenção de conta, registros técnicos e cobrança. Documente as regiões e as garantias usadas para transferências internacionais. A política pública explica os critérios gerais e encaminha pedidos de dados à página de contato.
+- Use o canal de contato para receber pedidos de acesso ou exclusão. Verifique a identidade e trate a conta no Supabase, o cadastro e as preferências no banco do Vektor e os registros pertinentes no Stripe. Considere obrigações de retenção e backups ao informar o que foi removido.
+- O HTML do app não carrega o AdSense. Antes de ativar anúncios, revise o fluxo de consentimento e a possibilidade de revogação conforme os mercados atendidos.

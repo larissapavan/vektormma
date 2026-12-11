@@ -51,6 +51,6 @@ createRoot(document.getElementById('root')!).render(
     <LocalizedRouter />
     {/* Vercel Web Analytics: page views and countries, no cookies. Only in the production build, and it only records
         once Web Analytics is turned on for the project in the Vercel dashboard (until then the script answers 404). */}
-    {import.meta.env.PROD ? <Analytics /> : null}
+    {import.meta.env.PROD ? <Analytics beforeSend={(event) => ({ ...event, url: event.url.split(/[?#]/, 1)[0] })} /> : null}
   </StrictMode>,
 )

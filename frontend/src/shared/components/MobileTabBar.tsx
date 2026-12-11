@@ -1,4 +1,4 @@
-import { CalendarDays, Ellipsis, Swords, Users, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Ellipsis, ListOrdered, Users, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -8,9 +8,9 @@ import { hasSectionNav, isItemActive, NAV_I18N_KEYS, orgNav, type NavItem } from
 import { useOrg } from '../hooks/useOrg'
 
 const ICONS: Record<string, LucideIcon> = {
-  Events: CalendarDays,
+  Agenda: CalendarDays,
   Fighters: Users,
-  Predict: Swords,
+  Rankings: ListOrdered,
 }
 
 const tabClass = (active: boolean) =>
@@ -18,11 +18,6 @@ const tabClass = (active: boolean) =>
     active ? 'brand-mobile-tab-active text-[var(--ink)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'
   }`
 
-/**
- * The main destinations on phones and tablets, fixed to the bottom of the screen within reach of the thumb: Events,
- * Fighters, Predictions (where the organization has them) and More, in the same order as the desktop header. From `lg` up
- * the header carries them instead.
- */
 export function MobileTabBar() {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
@@ -44,7 +39,7 @@ export function MobileTabBar() {
 
   const { primary, more } = orgNav(org)
   const label = (item: NavItem) => t(NAV_I18N_KEYS[item.label] ?? item.label, item.label)
-  const moreActive = more.some((item) => isItemActive(item, pathname))
+  const moreActive = !primary.some((item) => isItemActive(item, pathname)) && more.some((item) => isItemActive(item, pathname))
   const moreLabel = L(i18n.language, 'Mais', 'More', 'Plus', 'Más')
 
   return (
