@@ -29,8 +29,8 @@ describe('the main destinations', () => {
   it('are Events, Fighters and Predictions everywhere there are predictions, the rest under More', () => {
     for (const org of [ORGS.ufc, ORGS.pfl, ORGS.one]) expect(orgNav(org).primary.map((item) => item.label)).toEqual(['Events', 'Fighters', 'Predict'])
     expect(orgNav(ORGS.rizin).primary.map((item) => item.label)).toEqual(['Events', 'Fighters'])
-    expect(orgNav(ORGS.ufc).more.map((item) => item.label)).toEqual(['Rankings', 'Champions', 'Gyms', 'RecordBook', 'Compare', 'Cancelled', 'Game'])
-    expect(orgNav(ORGS.bellator).more.map((item) => item.label)).toEqual(['Champions', 'Gyms'])
+    expect(orgNav(ORGS.ufc).more.map((item) => item.label)).toEqual(['MmaHub', 'Compare', 'Rankings', 'RecordBook', 'Champions', 'Gyms', 'Cancelled', 'Game'])
+    expect(orgNav(ORGS.bellator).more.map((item) => item.label)).toEqual(['MmaHub', 'Champions', 'Gyms'])
   })
 
   it('keep the old addresses under their entry: results under Events, a fight page under Predictions', () => {
