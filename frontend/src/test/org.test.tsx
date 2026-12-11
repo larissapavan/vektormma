@@ -151,7 +151,9 @@ describe('the page that chooses an organization', () => {
     expect(await screen.findAllByText('Alpha One', undefined, WAIT)).not.toHaveLength(0)
     const nav = screen.getByRole('group', { name: 'Organization' })
     expect(within(nav).getByRole('link', { name: 'UFC' })).toHaveAttribute('href', '/home')
-    expect(screen.getAllByRole('link', { name: 'Events' })[0]).toHaveAttribute('href', '/events')
+    expect(screen.getAllByRole('link', { name: 'Schedule' })[0]).toHaveAttribute('href', '/mma')
+    await userEvent.click(screen.getAllByRole('button', { name: 'More' })[0])
+    expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events')
   })
 })
 

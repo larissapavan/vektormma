@@ -36,9 +36,10 @@ def test_access_follows_confirmed_identity_and_billing_status(client, monkeypatc
             return {"id": "cus_member"}
         if path == "checkout/sessions":
             assert fields["line_items[0][price]"] == "price_monthly"
+            assert fields["consent_collection[terms_of_service]"] == "required"
             return {"id": "cs_member", "url": "https://checkout.stripe.com/test"}
         if path == "checkout/sessions/cs_member":
-            return {"status": "open", "url": "https://checkout.stripe.com/test"}
+            return {"status": "open", "url": "https://checkout.stripe.com/test", "consent_collection": {"terms_of_service": "required"}}
         return {"data": [
             {"status": subscription_status, "items": {"data": [{"price": {"id": "price_monthly"}}]}},
         ] if subscription_status else []}

@@ -1,5 +1,6 @@
 {
   "nav": {
+    "agenda": "Agenda",
     "mmaHub": "Central de MMA",
     "predict": "Pronósticos",
     "compare": "Comparador",
@@ -189,23 +190,18 @@
     "neverFoughtDesc": "{{fighterA}} y {{fighterB}} no tienen enfrentamientos registrados."
   },
   "about": {
-    "eyebrow": "Acerca de",
-    "title": "Un proyecto personal e independiente",
-    "description": "Quién lo desarrolla, de dónde vienen los datos y cuáles son sus límites.",
-    "who": "Quién lo desarrolla",
-    "whoText1": "Este proyecto está creado y mantenido de forma totalmente independiente por Larissa Pavan.",
-    "whoText2": "No tiene ninguna afiliación, alianza, patrocinio ni respaldo de la UFC, Zuffa LLC, TKO, la Professional Fighters League (PFL), Bellator MMA, RIZIN Fighting Federation, KSW, Legacy Fighting Alliance (LFA), Cage Warriors, OKTAGON MMA, Jungle Fight, Invicta FC, ESPN, Sherdog, FightHub, Wikipedia ni de ninguna otra organización mencionada.",
-    "whoText3": "Todas las marcas, los nombres de los peleadores y las fotos pertenecen a sus respectivos dueños y se usan aquí únicamente con fines informativos y de estudio.",
+    "title": "Sobre Vektor MMA",
+    "description": "Una plataforma para seguir eventos, consultar historiales de pelea y explorar la historia de las MMA.",
+    "access": "Acceso",
+    "accessText": "El calendario, los resultados, los perfiles y los favoritos básicos son gratis. Premium incluye análisis completo de peleas, investigación histórica y exportación CSV.",
+    "coverage": "Datos y pronósticos",
+    "coverageText": "La cobertura varía según la organización. Los pronósticos de la UFC usan datos disponibles antes de la pelea y se comparan con los resultados oficiales.",
+    "who": "El proyecto",
+    "whoText": "Creado y mantenido por Larissa Pavan. Vektor es independiente de las organizaciones que cubre.",
     "name": "¿Por qué Vektor?",
-    "nameText1": "El nombre viene de vector, el término de las matemáticas y de la ciencia de datos para una lista de números. Así ve el modelo cada pelea: dos peleadores se vuelven dos listas de números (edad, alcance, récord, precisión de golpes), y lo que pesa en el pronóstico son las diferencias entre ellas.",
-    "nameText2": "La V del logo une los dos colores de una pelea: rojo para una esquina, azul para la otra. “Vektor” es “vector” escrito con K.",
-    "dataAndSystem": "Datos y sistema",
-    "disclaimer": "Aviso importante",
-    "disclaimerText1": "Los pronósticos son estimaciones estadísticas, hechas como pasatiempo y para estudio. No garantizan ningún resultado y no son un consejo de apuestas.",
-    "disclaimerText2": "Este sitio no es un producto oficial de la UFC, la PFL, Bellator, RIZIN, KSW, la LFA, Cage Warriors, OKTAGON, Jungle Fight ni Invicta FC.",
-    "contact": "Contacto y créditos",
-    "contactText": "¿Encontraste un error en los datos o quieres que se corrija algo? Escríbeme a través de",
-    "sources": "Fuentes y créditos"
+    "nameText": "El nombre viene de vector, la lista de números que representa a cada peleador en el modelo. La V del logo reúne los colores de las dos esquinas.",
+    "sources": "Fuentes y créditos",
+    "contact": "Contacto"
   },
   "dataIntelligence": {
     "title": "De dónde vienen los datos",

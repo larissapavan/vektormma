@@ -34,7 +34,8 @@ export function SiteFooter({ dataDate, className = '' }: { dataDate?: string | n
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-0">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-display text-xl font-bold">
-            <BrandMark className="h-5 w-5" /> Vektor MMA
+            <BrandMark className="h-5 w-5" />
+            <span><span className="font-black">Vektor</span> <span className="font-medium">MMA</span></span>
           </Link>
           {dataDate ? <p className="text-xs text-[var(--muted)]">{t('footer.dataUpTo', { date: dataDate, defaultValue: `Data up to ${dataDate}` })}</p> : null}
         </div>

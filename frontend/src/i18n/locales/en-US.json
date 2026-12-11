@@ -1,5 +1,6 @@
 {
   "nav": {
+    "agenda": "Schedule",
     "mmaHub": "MMA hub",
     "predict": "Predictions",
     "compare": "Comparison",
@@ -189,23 +190,18 @@
     "neverFoughtDesc": "{{fighterA}} and {{fighterB}} have no recorded meetings."
   },
   "about": {
-    "eyebrow": "About",
-    "title": "An independent personal project",
-    "description": "Who builds this, where the data comes from, and what its limits are.",
-    "who": "Who makes this",
-    "whoText1": "This project is built and maintained entirely independently by Larissa Pavan.",
-    "whoText2": "It has no affiliation, partnership, sponsorship or endorsement from the UFC, Zuffa LLC, TKO, Professional Fighters League (PFL), Bellator MMA, RIZIN Fighting Federation, KSW, Legacy Fighting Alliance (LFA), Cage Warriors, OKTAGON MMA, Jungle Fight, Invicta FC, ESPN, Sherdog, FightHub, Wikipedia or any other organization mentioned.",
-    "whoText3": "All trademarks, fighter names, and photos belong to their respective owners, used here strictly for informational and study purposes.",
+    "title": "About Vektor MMA",
+    "description": "A platform for following events, looking up fight records and exploring MMA history.",
+    "access": "Access",
+    "accessText": "Schedules, results, profiles and basic favorites are free. Premium includes full fight analysis, historical research and CSV exports.",
+    "coverage": "Data and predictions",
+    "coverageText": "Coverage varies by promotion. UFC forecasts use information available before the fight, and saved picks are checked against official results.",
+    "who": "The project",
+    "whoText": "Created and maintained by Larissa Pavan. Vektor is independent of the promotions it covers.",
     "name": "Why Vektor?",
-    "nameText1": "The name comes from vector, the mathematics and data science term for a list of numbers. That is how the model sees every fight: two fighters become two lists of numbers (age, reach, record, striking accuracy), and what drives the prediction is the difference between them.",
-    "nameText2": "The V in the logo joins the two colours of a fight: red for one corner, blue for the other. “Vektor” is simply “vector” spelled with a K.",
-    "dataAndSystem": "Data & system",
-    "disclaimer": "Important disclaimer",
-    "disclaimerText1": "Predictions are statistical estimates, made as a hobby and for study. They are not a guarantee of any outcome and they are not betting advice.",
-    "disclaimerText2": "This site is not an official product of the UFC, the PFL, Bellator, RIZIN, KSW, the LFA, Cage Warriors, OKTAGON, Jungle Fight or Invicta FC.",
-    "contact": "Contact and credits",
-    "contactText": "Found a mistake in the data, or want something corrected? Get in touch through",
-    "sources": "Sources and credits"
+    "nameText": "The name comes from vector, the list of numbers that represents each fighter in the model. The V in the logo brings together the colors of the two corners.",
+    "sources": "Sources and credits",
+    "contact": "Contact"
   },
   "dataIntelligence": {
     "title": "Where the data comes from",

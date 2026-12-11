@@ -90,7 +90,7 @@
       },
       "/about": {
         "title": "Sobre o projeto",
-        "description": "Projeto pessoal independente de Larissa Pavan, fontes de dados e metodologia."
+        "description": "Uma plataforma para acompanhar eventos, consultar cartéis e explorar a história do MMA."
       },
       "/data": {
         "title": "Dados",
@@ -368,7 +368,7 @@
       },
       "/about": {
         "title": "About",
-        "description": "Who makes this, where the data comes from and what its limits are."
+        "description": "A platform for following events, looking up fight records and exploring MMA history."
       },
       "/data": {
         "title": "Data",
@@ -646,7 +646,7 @@
       },
       "/about": {
         "title": "À propos",
-        "description": "Qui fait ce site, d’où viennent les données et quelles sont leurs limites."
+        "description": "Une plateforme pour suivre les événements, consulter les palmarès et explorer l’histoire du MMA."
       },
       "/data": {
         "title": "Données",
@@ -924,7 +924,7 @@
       },
       "/about": {
         "title": "Acerca de",
-        "description": "Quién lo desarrolla, de dónde vienen los datos y cuáles son sus límites."
+        "description": "Una plataforma para seguir eventos, consultar historiales de pelea y explorar la historia de las MMA."
       },
       "/data": {
         "title": "Datos",

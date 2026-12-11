@@ -1,5 +1,6 @@
 {
   "nav": {
+    "agenda": "Agenda",
     "mmaHub": "Central de MMA",
     "predict": "Simulador",
     "compare": "Comparador",
@@ -189,23 +190,18 @@
     "neverFoughtDesc": "{{fighterA}} e {{fighterB}} não têm duelos registrados."
   },
   "about": {
-    "eyebrow": "Sobre o projeto",
-    "title": "Um projeto pessoal e independente",
-    "description": "Quem desenvolve, a procedência dos dados e as premissas deste estudo esportivo.",
-    "who": "Quem desenvolve",
-    "whoText1": "Este projeto é concebido, desenvolvido e mantido de forma 100% individual por Larissa Pavan, entusiasta de artes marciais mistas (MMA) e ciência de dados.",
-    "whoText2": "Não possui nenhuma afiliação, parceria, patrocínio ou endosso institucional do UFC, Zuffa LLC, TKO Group, PFL, Bellator MMA, RIZIN Fighting Federation, KSW, Legacy Fighting Alliance (LFA), Cage Warriors, OKTAGON MMA, Jungle Fight, Invicta FC, ESPN, Sherdog, FightHub ou Wikipedia.",
-    "whoText3": "Todas as marcas registradas, fotos e nomes de atletas pertencem aos seus respectivos proprietários, sendo aqui utilizados exclusivamente para fins informativos, analíticos e de estudo esportivo.",
+    "title": "Sobre o Vektor MMA",
+    "description": "Uma plataforma para acompanhar eventos, consultar cartéis e explorar a história do MMA.",
+    "access": "Acesso",
+    "accessText": "Agenda, resultados, perfis e favoritos básicos são grátis. O Premium reúne análise completa de lutas, pesquisa histórica e exportação CSV.",
+    "coverage": "Dados e previsões",
+    "coverageText": "A cobertura varia por organização. As previsões do UFC usam dados disponíveis antes da luta, e os palpites registrados são comparados com os resultados oficiais.",
+    "who": "O projeto",
+    "whoText": "Criado e mantido por Larissa Pavan. O Vektor é independente das organizações que cobre.",
     "name": "Por que Vektor?",
-    "nameText1": "O nome vem de vetor, o termo da matemática e da ciência de dados para uma lista de números. É assim que o modelo enxerga cada luta: dois lutadores viram duas listas de números (idade, envergadura, cartel, precisão de golpes), e o que pesa na previsão são as diferenças entre elas.",
-    "nameText2": "O V do logo junta as duas cores de uma luta: vermelho para um canto, azul para o outro. “Vektor” é a grafia com K de “vetor”.",
-    "dataAndSystem": "Dados & metodologia",
-    "disclaimer": "Aviso legal importante",
-    "disclaimerText1": "As previsões aqui geradas são estimativas estatísticas probabilísticas produzidas como projeto de estudo e entretenimento. Não representam garantia de resultado nem recomendação de apostas financeiras.",
-    "disclaimerText2": "Este site não é um produto oficial de nenhuma organização de lutas e não incentiva apostas.",
-    "contact": "Contato e sugestões",
-    "contactText": "Identificou alguma divergência nos dados ou quer sugerir melhorias? Entre em contato via",
-    "sources": "Fontes e agradecimentos"
+    "nameText": "O nome vem de vetor, a lista de números que representa cada atleta no modelo. O V do logo reúne as cores dos dois cantos.",
+    "sources": "Fontes e créditos",
+    "contact": "Contato"
   },
   "dataIntelligence": {
     "title": "De onde vêm os dados",

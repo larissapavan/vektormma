@@ -2,104 +2,66 @@
 
 [![Vektor MMA](frontend/public/og-image.jpg)](https://www.vektormma.com/en)
 
-**Who wins the next UFC fight, and why?** Vektor MMA is a free website that gives every announced UFC bout a win probability and shows the reasons behind it. There is nothing to install: everything happens on the site.
+Vektor MMA is an independent mixed martial arts platform for following events, exploring fight records and analyzing matchups. It covers the UFC and ten other promotions, including PFL, ONE Championship, RIZIN and the Bellator archive.
 
-[![Open the site](https://img.shields.io/badge/Open_the_site-vektormma.com-d32f2f?style=for-the-badge)](https://www.vektormma.com/en)
-[![Fight predictor](https://img.shields.io/badge/Fight_predictor-try_it-1f4e8c?style=for-the-badge)](https://www.vektormma.com/en/predictor)
-[![Track record](https://img.shields.io/badge/Track_record-every_pick-555?style=for-the-badge)](https://www.vektormma.com/en/track-record)
+[Português](https://www.vektormma.com/) · [English](https://www.vektormma.com/en) · [Français](https://www.vektormma.com/fr) · [Español](https://www.vektormma.com/es)
 
-Available in [Português](https://www.vektormma.com/) · [English](https://www.vektormma.com/en) · [Français](https://www.vektormma.com/fr) · [Español](https://www.vektormma.com/es)
+## Explore the platform
 
-## Try a fight in one click
+| Area | What you can do |
+| --- | --- |
+| MMA hub | Browse upcoming cards and results, filter by promotion, host country or date, and search for fighters and events. [Open the hub](https://www.vektormma.com/en/mma) |
+| Events | Follow published UFC results, reveal individual results with spoiler controls, and save upcoming cards as calendar files. [Browse events](https://www.vektormma.com/en/events) |
+| MMA archive | Explore records, divisional rankings, UFC title reigns, championship bouts and cancelled matchups. [Fighters](https://www.vektormma.com/en/fighters) · [Champions and records](https://www.vektormma.com/en/champions) |
+| Analysis | Simulate a matchup, see the factors behind the forecast and compare saved picks with official results. [Simulator](https://www.vektormma.com/en/predictor) · [Track record](https://www.vektormma.com/en/track-record) |
 
-Each link opens the predictor with both fighters already in their corners.
+Schedules, results, search, athlete profiles, basic favorites and the public track record are free. Visitors can save favorites in their browser. Account favorites and alerts require configured sign-in and storage.
 
-| Dream fight | |
-|---|---|
-| Khabib Nurmagomedov vs. Islam Makhachev | [See the prediction →](https://www.vektormma.com/en/predictor?a=Khabib%20Nurmagomedov&b=Islam%20Makhachev) |
-| Jon Jones vs. Alex Pereira | [See the prediction →](https://www.vektormma.com/en/predictor?a=Jon%20Jones&b=Alex%20Pereira) |
-| Anderson Silva vs. Georges St-Pierre | [See the prediction →](https://www.vektormma.com/en/predictor?a=Anderson%20Silva&b=Georges%20St-Pierre) |
-| Amanda Nunes vs. Valentina Shevchenko | [See the prediction →](https://www.vektormma.com/en/predictor?a=Amanda%20Nunes&b=Valentina%20Shevchenko) |
+Premium adds full UFC simulator analysis, three- and five-round comparisons, saved card reviews, historical research and CSV exports. Running these features with real subscriptions requires Supabase Auth, Stripe and persistent SQLite storage. [Membership setup](docs/membership.md)
 
-Want a different matchup? Pick any two fighters on the [predictor](https://www.vektormma.com/en/predictor).
+## Data and forecasts
 
-## What else is on the site
+Coverage and update frequency vary by promotion. Public sources supply event cards, records and statistics, while curated datasets supplement historical material such as UFC championship reigns. Confirmed start times are displayed in the viewer’s local time zone. When the source gives only a date, calendar export creates an all-day entry. Viewing links appear when confirmed for the selected country. [Sources and credits](https://www.vektormma.com/en/about) · [Historical UFC dataset](https://www.kaggle.com/datasets/larissapavan/ufc-historical-fight-dataset-19942026)
 
-| | |
-|---|---|
-| 🗓️ [**Events**](https://www.vektormma.com/en/events) | Upcoming cards with a pick for every bout, and past results. Every UFC event has its own page, split into main card and prelims, with the official result next to the pick the model saved before the fight ([UFC 334](https://www.vektormma.com/en/events/ufc-334-gane-vs-hokit), for example) |
-| 🥊 [**Fighters**](https://www.vektormma.com/en/fighters) | Full records, fight history and stats for about 20,000 fighters |
-| 🏆 [**Rankings**](https://www.vektormma.com/en/rankings) · [**Champions**](https://www.vektormma.com/en/champions) | Divisional rankings, pound-for-pound and every title reign |
-| 🎮 [**Career game**](https://www.vektormma.com/en/career) | Build a fighter and take on real UFC opponents, round by round. There's a daily challenge too |
-| ❌ [**Fights that never happened**](https://www.vektormma.com/en/cancelled-fights) | Khabib vs. Ferguson and other bouts that were called off: who would have won? |
-| 🌍 **Ten other organizations** | [PFL](https://www.vektormma.com/en/pfl), [ONE](https://www.vektormma.com/en/one), RIZIN, KSW, OKTAGON, LFA, Cage Warriors, Jungle Fight, Invicta and Bellator |
+The UFC pre-fight model combines histogram gradient boosting and logistic regression. It evaluates both fighter orders and averages the estimates. SHAP is used to explain the factors behind a prediction. Published forecasts with recorded outcomes are scored by model version, including misses. Forecasts are statistical estimates for sports analysis. [Methodology](https://www.vektormma.com/en/model) · [Training report](docs/prefight-model-report.md)
 
-<details>
-<summary><b>How good are the predictions?</b></summary>
+## Run locally
 
-<br>
+Use Python 3.12 and Node.js compatible with the frontend toolchain. From the repository root, create the Python environment and start the FastAPI server.
 
-On 1,770 UFC fights (July 2023 to November 2026), each predicted by a version trained only on earlier fights:
-
-| Way of picking the winner | Right |
-|---|---|
-| Flip a coin | 50% |
-| Pick the fighter with more UFC wins | 48.2% |
-| Pick the fighter with the better Elo rating | 55.2% |
-| Pick the younger fighter | 59.8% |
-| Logistic regression alone | 63.5% |
-| **Vektor MMA** (average of gradient boosting and logistic regression) | **63.7%** |
-
-A gap of two points can be chance on this many fights, so by accuracy alone the average is not better than its parts. It is kept because its percentages were closer to what happened on earlier fights, where that choice was made ([training report](docs/prefight-model-report.md)).
-
-Better than guessing, far from certain: one punch can change a fight. Every live pick is saved before the event and checked after it, wrong ones included, on the [track record page](https://www.vektormma.com/en/track-record). Each version of the model is scored on its own there, so the misses of an earlier version are not counted against the one in use. The details are on [how the model works](https://www.vektormma.com/en/model).
-
-</details>
-
-<details>
-<summary><b>How is a prediction made?</b></summary>
-
-<br>
-
-1. **Collect.** Results of thousands of past fights and each fighter's numbers: age, reach, record, striking and takedown accuracy.
-2. **Learn.** Two machine learning models, one of decision trees and one linear, find how those differences relate to winning.
-3. **Predict.** Each compares the two fighters, once in each order, and all the answers are averaged.
-4. **Explain.** A method called SHAP shows which numbers pushed the pick to each side.
-
-</details>
-
-<details>
-<summary><b>How is it built?</b></summary>
-
-<br>
-
-Data refreshed every day by GitHub Actions (Python, pandas), a scikit-learn model with SHAP, a FastAPI API on Railway and a React + TypeScript site on Vercel, with over 1,900 automated tests. The historical UFC data is also a [public dataset on Kaggle](https://www.kaggle.com/datasets/larissapavan/ufc-historical-fight-dataset-19942026), and the sources are listed on the [about page](https://www.vektormma.com/en/about).
-
-</details>
-
-<details>
-<summary><b>How do I get a prediction explained in text?</b></summary>
-
-<br>
-
-A small [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) graph in `backend/explainer` writes it from templates, in Portuguese, using only this repository's model and data. There is no LLM and no external API. If the checks on the text fail, a shorter one is printed instead.
-
-```
+```sh
 python -m venv .venv
-.venv\Scripts\activate          # Windows; on Linux or macOS: source .venv/bin/activate
-pip install -r requirements.txt
-python -m scripts.explain_prediction "Alex Pereira" "Israel Adesanya"
-pytest tests/explainer
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn backend.app.main:app --reload --port 8000
 ```
 
-The first answer can take up to half a minute, while the model and the fight history load.
+In another terminal, install the frontend dependencies and start Vite.
 
-</details>
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+The development frontend uses port 5173 and connects to the API on port 8000. On Windows, activate the Python environment with `.venv\Scripts\activate`. Override the API URL through `frontend/.env.local` using [the environment example](frontend/.env.example).
+
+The frontend uses React, TypeScript, Vite and Tailwind CSS. FastAPI serves the data and model. Python and pandas handle data processing, and GitHub Actions runs the refresh workflow. The production configuration targets Vercel for the frontend and Railway for the API.
+
+```sh
+python -m pytest tests/backend
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+The optional Portuguese explanation CLI uses a LangGraph workflow and templates over the local model and data.
+
+```sh
+python -m scripts.explain_prediction "Alex Pereira" "Israel Adesanya"
+```
 
 ## Author
 
-Made by **Larissa Pavan**, software developer working with Python, AI and machine learning.
+Created and maintained by **Larissa Pavan**. Vektor MMA operates independently of the promotions and data sources it covers.
 
 [GitHub](https://github.com/larissapavan) · [LinkedIn](https://www.linkedin.com/in/larissacpavan/) · [YouTube](https://www.youtube.com/@Vektor-MMA) · [Instagram](https://www.instagram.com/vektormma) · [TikTok](https://www.tiktok.com/@vektormma)
-
-<sub>Vektor MMA is an independent project, not affiliated with the UFC or any other organization named here. Predictions are statistical estimates for information only, not betting advice.</sub>

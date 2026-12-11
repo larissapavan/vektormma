@@ -39,7 +39,7 @@ describe('Theme management', () => {
     expect(document.documentElement.dataset.theme).toBe(after)
   })
 
-  it('renders Header with theme switch button', () => {
+  it('shows the theme switch in header settings', () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
@@ -48,6 +48,7 @@ describe('Theme management', () => {
       </MemoryRouter>
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     const switchBtn = screen.getByRole('button', { name: /switch to/i })
     expect(switchBtn).toBeInTheDocument()
 

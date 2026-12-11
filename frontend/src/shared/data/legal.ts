@@ -39,10 +39,10 @@ export const INFO_PATHS: Record<InfoPageId, string> = {
 }
 
 const UPDATED_LABEL: ByLang = {
-  pt: 'Última atualização: 25 de novembro de 2026',
-  en: 'Last updated: November 25, 2026',
-  fr: 'Dernière mise à jour : 25 novembre 2026',
-  es: 'Última actualización: 25 de noviembre de 2026',
+  pt: 'Última atualização: 11 de dezembro de 2026',
+  en: 'Last updated: December 11, 2026',
+  fr: 'Dernière mise à jour : 11 décembre 2026',
+  es: 'Última actualización: 11 de diciembre de 2026',
 }
 
 /** The public address of the site; VITE_CONTACT_EMAIL (set on Vercel) overrides it at build time. */
@@ -58,283 +58,200 @@ const CHANNELS: InfoLink[] = [
   { label: 'TikTok: @vektormma', href: 'https://www.tiktok.com/@vektormma' },
 ]
 
-const GOOGLE_LINKS: ByLang<InfoLink[]> = {
-  pt: [
-    { label: 'Como o Google usa informações de sites e apps que usam seus serviços', href: 'https://policies.google.com/technologies/partner-sites?hl=pt-BR' },
-    { label: 'Configurações de anúncios do Google', href: 'https://adssettings.google.com' },
-    { label: 'Opções de publicidade (aboutads.info)', href: 'https://www.aboutads.info/choices/' },
-  ],
-  en: [
-    { label: 'How Google uses information from sites or apps that use its services', href: 'https://policies.google.com/technologies/partner-sites?hl=en' },
-    { label: 'Google Ads Settings', href: 'https://adssettings.google.com' },
-    { label: 'Advertising choices (aboutads.info)', href: 'https://www.aboutads.info/choices/' },
-  ],
-  fr: [
-    { label: 'Comment Google utilise les informations des sites et applications qui utilisent ses services', href: 'https://policies.google.com/technologies/partner-sites?hl=fr' },
-    { label: 'Paramètres des annonces Google', href: 'https://adssettings.google.com' },
-    { label: 'Choix en matière de publicité (youronlinechoices.eu)', href: 'https://www.youronlinechoices.eu/' },
-  ],
-  es: [
-    { label: 'Cómo usa Google la información de sitios y apps que usan sus servicios', href: 'https://policies.google.com/technologies/partner-sites?hl=es-419' },
-    { label: 'Configuración de anuncios de Google', href: 'https://adssettings.google.com' },
-    { label: 'Opciones de publicidad (aboutads.info)', href: 'https://www.aboutads.info/choices/' },
-  ],
-}
-
 const PRIVACY: ByLang<InfoPage> = {
   pt: {
     eyebrow: 'Transparência',
     title: 'Política de Privacidade',
-    intro: 'Esta página explica, sem rodeios, quais informações o Vektor MMA recebe quando você o visita, para que servem e o que você pode fazer a respeito.',
+    intro: 'Saiba quais dados o Vektor MMA usa e como exercer seus direitos.',
     sections: [
       {
-        heading: 'Quem é o responsável',
+        heading: 'Responsável e contato',
         paragraphs: [
-          'O Vektor MMA (vektormma.com) é um projeto pessoal e independente de Larissa Pavan, no Brasil. Não há empresa por trás, equipe de vendas nem venda de dados. Para qualquer assunto sobre privacidade, use a página de contato.',
+          'Larissa Pavan, no Brasil, é a responsável pelo tratamento de dados do Vektor MMA. Use a página de contato para dúvidas, solicitações de privacidade e pedidos de exclusão.',
+        ],
+        links: [{ label: 'Contato', href: INFO_PATHS.contact }],
+      },
+      {
+        heading: 'Visitas, conta e pagamento',
+        paragraphs: [
+          'A agenda e os resultados podem ser consultados sem conta. Vercel e Railway processam dados técnicos, como IP, requisição e horário, para hospedar o serviço, diagnosticar falhas e evitar abuso. O simulador recebe os nomes dos atletas selecionados. Quando habilitado, o Vercel Web Analytics mede visitas e interações sem cookies de publicidade. O Vektor remove parâmetros e fragmentos do endereço enviado à ferramenta.',
+          'Quando você cria uma conta, o Supabase Auth trata seu e-mail e suas credenciais. O Vektor guarda o identificador e o e-mail da conta, os favoritos sincronizados, os cards seguidos e os dados de referência necessários para avisos.',
+          'Quando você assina, o Stripe processa os dados de pagamento e recebe o e-mail da conta. O Vektor guarda identificadores do cliente e do checkout, o estado da assinatura e registros administrativos de acesso. Os números completos do cartão são coletados no Stripe Checkout.',
         ],
       },
       {
-        heading: 'Quais dados o site coleta',
+        heading: 'Armazenamento no navegador',
         paragraphs: [
-          'O site não tem cadastro, login, comentários nem formulários. Eu não peço nome, e-mail, telefone ou qualquer dado pessoal, e não os guardo.',
-          'Ao usar o simulador, os nomes dos dois lutadores escolhidos são enviados à API para calcular a previsão. Esses nomes não ficam ligados a você.',
-          'Como em qualquer site, os servidores de hospedagem (Vercel, para as páginas, e Railway, para a API) registram dados técnicos de cada acesso, como endereço IP, data e hora, página pedida e navegador. Esses registros servem para segurança, para limitar abusos e para manter o serviço no ar.',
-          'Quando uma página quebra, o site avisa a API para que o problema possa ser corrigido. O aviso leva a mensagem técnica do erro, o endereço da página (sem o que vem depois de “?”), a versão do site e o idioma. Não leva nome, conta nem nada que você tenha digitado em um formulário, e fica só no registro técnico do servidor.',
+          'O navegador guarda preferências como idioma, tema e spoilers, além de favoritos locais e progresso do jogo. O token de acesso fica no armazenamento da sessão. Você pode sair da conta ou limpar os dados do site no navegador. Para apagar dados sincronizados, solicite a exclusão pelo contato.',
         ],
       },
       {
-        heading: 'O que fica no seu navegador',
+        heading: 'Finalidades, bases legais e fornecedores',
         paragraphs: [
-          'O site guarda no armazenamento local do seu navegador apenas o que facilita o seu uso: o tema (claro ou escuro), o idioma escolhido, os últimos lutadores que você buscou, os palpites que você faz no site (como em “Lutas que nunca aconteceram”) a carreira do jogo em andamento, para você continuar de onde parou, e as conquistas que você ganha no jogo. Nada disso é enviado a nenhum servidor e você pode apagar tudo limpando os dados do site no navegador.',
+          'Quando aplicável, usamos dados para prestar o serviço solicitado ou executar o contrato da conta e da assinatura, cumprir obrigações legais e atender a interesses legítimos, como segurança, diagnóstico e melhoria do serviço, respeitando seus direitos. Quando a lei exigir consentimento, o tratamento correspondente depende da sua escolha.',
+          'Vercel, Railway, Supabase e Stripe podem tratar dados fora do país onde você mora. Quando exigido, as transferências precisam se apoiar em mecanismos reconhecidos pela legislação aplicável, como decisões de adequação ou cláusulas contratuais aprovadas. Você pode solicitar detalhes pelo contato.',
         ],
       },
       {
-        heading: 'Estatísticas de uso',
+        heading: 'Retenção e direitos',
         paragraphs: [
-          'Para saber quais páginas são lidas, uso o Vercel Web Analytics. Ele não usa cookies, não cria perfil de visitante nem acompanha você em outros sites. Recebo apenas números agregados: páginas vistas, origem da visita, país, tipo de dispositivo e de navegador.',
+          'Dados de conta e preferências sincronizadas são usados enquanto necessários para a conta e seus recursos. Alguns registros podem ser mantidos depois do encerramento para cumprir obrigações legais, resolver disputas, evitar fraude ou manter a segurança. Os prazos variam conforme o dado e a finalidade.',
+          'Conforme a lei aplicável, você pode pedir confirmação e acesso, correção, exclusão, portabilidade, restrição, oposição e revisão do tratamento, além de retirar o consentimento quando ele for a base usada. Você também pode reclamar perante a autoridade competente. Envie pedidos pela página de contato. Podemos verificar sua identidade para proteger a conta.',
         ],
-      },
-      {
-        heading: 'Anúncios e o Google AdSense',
-        paragraphs: [
-          'O site pode exibir anúncios do Google AdSense. O Google e seus parceiros usam cookies e identificadores semelhantes para exibir e medir anúncios e, quando permitido, para personalizá-los com base em suas visitas a este e a outros sites. Eu não recebo esses dados e não controlo quais anúncios aparecem.',
-          'Na União Europeia, no Reino Unido e na Suíça, os anúncios dependem do seu consentimento, pedido por uma mensagem do Google. Você pode mudar a escolha a qualquer momento e também desativar a personalização de anúncios nos links abaixo.',
-        ],
-        links: GOOGLE_LINKS.pt,
-      },
-      {
-        heading: 'Outros serviços de terceiros',
-        bullets: [
-          'Google Fonts: as fontes do site são carregadas dos servidores do Google, que por isso recebem seu endereço IP.',
-          'Vercel e Railway: hospedam o site e a API e têm suas próprias políticas de privacidade.',
-          'Links externos (ESPN, UFC.com, redes sociais e outros): ao clicar, você sai do Vektor MMA e passa a seguir as regras de cada um deles.',
-        ],
-      },
-      {
-        heading: 'Seus direitos',
-        paragraphs: [
-          'Pela Lei Geral de Proteção de Dados (LGPD) e, para quem está na Europa, pelo GDPR, você pode pedir acesso, correção ou exclusão de dados pessoais, retirar o consentimento e se opor ao tratamento. Como o site não guarda dados que identifiquem você, esses pedidos dizem respeito, na prática, ao que os serviços de terceiros acima mantêm. Se quiser exercer qualquer direito, escreva pela página de contato.',
-        ],
+        links: [{ label: 'Contato', href: INFO_PATHS.contact }],
       },
       {
         heading: 'Crianças',
-        paragraphs: ['O site não é dirigido a menores de 13 anos e não coleta dados de crianças de propósito.'],
-      },
-      {
-        heading: 'Mudanças nesta política',
-        paragraphs: ['Se o site passar a usar um serviço novo que mude o que está escrito aqui, esta página será atualizada e a data no topo será trocada.'],
+        paragraphs: [
+          'O Vektor MMA é destinado ao público geral. Se você acredita que uma criança forneceu dados sem a autorização exigida pela legislação aplicável, entre em contato.',
+        ],
       },
     ],
   },
   en: {
     eyebrow: 'Transparency',
     title: 'Privacy Policy',
-    intro: 'This page explains plainly what information Vektor MMA receives when you visit, what it is for and what you can do about it.',
+    intro: 'Learn what data Vektor MMA uses and how to exercise your privacy rights.',
     sections: [
       {
-        heading: 'Who is responsible',
+        heading: 'Controller and contact',
         paragraphs: [
-          'Vektor MMA (vektormma.com) is an independent personal project by Larissa Pavan, in Brazil. There is no company behind it, no sales team and no sale of data. For anything about privacy, use the contact page.',
+          'Larissa Pavan, based in Brazil, is responsible for Vektor MMA’s data processing. Use the contact page for privacy questions, requests and account deletion.',
+        ],
+        links: [{ label: 'Contact', href: INFO_PATHS.contact }],
+      },
+      {
+        heading: 'Visits, accounts and payments',
+        paragraphs: [
+          'You can browse schedules and results without an account. Vercel and Railway process technical data such as IP address, request and time to host the service, troubleshoot and prevent abuse. The simulator receives the selected fighters’ names. When enabled, Vercel Web Analytics measures visits and interactions without advertising cookies. Vektor strips query parameters and fragments from the page address sent to it.',
+          'When you create an account, Supabase Auth processes your email and credentials. Vektor stores your account ID and email, synced favorites, followed cards and the reference data needed for alerts.',
+          'When you subscribe, Stripe processes payment information and receives your account email. Vektor stores customer and checkout identifiers, subscription status and administrative access records. Full card numbers are collected through Stripe Checkout.',
         ],
       },
       {
-        heading: 'What data the site collects',
+        heading: 'Browser storage',
         paragraphs: [
-          'The site has no sign-up, login, comments or forms. I do not ask for your name, email, phone number or any other personal data, and I do not keep any.',
-          'When you use the predictor, the names of the two fighters you picked are sent to the API to work out the prediction. Those names are not linked to you.',
-          'As with any website, the hosting servers (Vercel for the pages, Railway for the API) record technical details of each visit, such as IP address, date and time, the page requested and the browser. These logs are used for security, to limit abuse and to keep the service running.',
-          'When a page breaks, the site tells the API so that the problem can be fixed. The report carries the technical error message, the address of the page (without what comes after “?”), the version of the site and the language. It carries no name, no account and nothing you typed into a form, and it stays only in the server’s technical log.',
+          'Your browser stores preferences such as language, theme and spoilers, along with local favorites and game progress. The access token is kept in session storage. You can sign out or clear site data in your browser. To delete synced data, contact us.',
         ],
       },
       {
-        heading: 'What stays in your browser',
+        heading: 'Purposes, legal bases and providers',
         paragraphs: [
-          'The site keeps in your browser’s local storage only what makes it easier to use: the theme (light or dark), the language you chose, the last fighters you searched for, the picks you make on the site (such as in “Fights that never happened”) the career game in progress, so you can pick up where you left off, and the achievements you earn in the game. None of it is sent to any server, and you can erase all of it by clearing the site’s data in your browser.',
+          'Where applicable, we process data to provide requested services or perform the account or subscription contract, meet legal obligations and pursue legitimate interests such as security, troubleshooting and improving the service, subject to your rights. Where consent is required, processing depends on your choice.',
+          'Vercel, Railway, Supabase and Stripe may process data outside your country. Where required, transfers must rely on safeguards recognized by applicable law, such as adequacy decisions or approved contractual clauses. You can request details through the contact page.',
         ],
       },
       {
-        heading: 'Usage statistics',
+        heading: 'Retention and rights',
         paragraphs: [
-          'To learn which pages are read, I use Vercel Web Analytics. It uses no cookies, builds no visitor profile and does not follow you across other sites. I only get aggregate numbers: page views, where the visit came from, country, and the type of device and browser.',
+          'Account data and synced preferences are used for as long as needed to provide the account and its features. Certain records may be retained after closure for legal obligations, disputes, fraud prevention or security. Retention varies by data and purpose.',
+          'Depending on applicable law, you may request confirmation and access, correction, deletion, portability, restriction, objection or review. You may withdraw consent when it is the basis for processing and complain to the relevant authority. Use the contact page to submit a request. We may verify your identity to protect your account.',
         ],
-      },
-      {
-        heading: 'Ads and Google AdSense',
-        paragraphs: [
-          'The site may show ads from Google AdSense. Google and its partners use cookies and similar identifiers to show and measure ads and, where allowed, to personalize them based on your visits to this and other sites. I do not receive that data and I do not control which ads appear.',
-          'In the European Union, the United Kingdom and Switzerland, ads depend on your consent, requested through a message from Google. You can change your choice at any time, and you can also turn off ad personalization with the links below.',
-        ],
-        links: GOOGLE_LINKS.en,
-      },
-      {
-        heading: 'Other third-party services',
-        bullets: [
-          'Google Fonts: the site’s fonts are loaded from Google’s servers, which therefore receive your IP address.',
-          'Vercel and Railway: they host the site and the API and have their own privacy policies.',
-          'External links (ESPN, UFC.com, social networks and others): when you click, you leave Vektor MMA and follow each one’s own rules.',
-        ],
-      },
-      {
-        heading: 'Your rights',
-        paragraphs: [
-          'Under Brazil’s General Data Protection Law (LGPD) and, if you are in Europe, the GDPR, you can ask for access to, correction or deletion of personal data, withdraw consent and object to processing. Because the site keeps no data that identifies you, these requests in practice concern what the third-party services above hold. To exercise any right, write through the contact page.',
-        ],
+        links: [{ label: 'Contact', href: INFO_PATHS.contact }],
       },
       {
         heading: 'Children',
-        paragraphs: ['The site is not aimed at children under 13 and does not knowingly collect data from children.'],
-      },
-      {
-        heading: 'Changes to this policy',
-        paragraphs: ['If the site starts using a new service that changes what is written here, this page will be updated and the date at the top will change.'],
+        paragraphs: [
+          'Vektor MMA is intended for a general audience. Please contact us if you believe a child has provided information without authorization required by applicable law.',
+        ],
       },
     ],
   },
   fr: {
     eyebrow: 'Transparence',
     title: 'Politique de confidentialité',
-    intro: 'Cette page explique simplement quelles informations Vektor MMA reçoit lorsque vous le visitez, à quoi elles servent et ce que vous pouvez en faire.',
+    intro: 'Découvrez quelles données Vektor MMA utilise et comment exercer vos droits.',
     sections: [
       {
-        heading: 'Qui est responsable',
+        heading: 'Responsable et contact',
         paragraphs: [
-          'Vektor MMA (vektormma.com) est un projet personnel et indépendant de Larissa Pavan, au Brésil. Il n’y a ni société derrière, ni équipe commerciale, ni vente de données. Pour toute question de confidentialité, utilisez la page de contact.',
+          'Larissa Pavan, au Brésil, est responsable du traitement des données de Vektor MMA. Utilisez la page de contact pour toute question, demande ou suppression de compte.',
+        ],
+        links: [{ label: 'Contact', href: INFO_PATHS.contact }],
+      },
+      {
+        heading: 'Visites, comptes et paiements',
+        paragraphs: [
+          'Le calendrier et les résultats sont accessibles sans compte. Vercel et Railway traitent des données techniques, dont l’adresse IP, la requête et son heure, pour héberger le service, diagnostiquer les pannes et prévenir les abus. Le simulateur reçoit le nom des combattants choisis. Lorsqu’il est activé, Vercel Web Analytics mesure les visites et les interactions sans cookies publicitaires. Vektor retire les paramètres et fragments de l’adresse envoyée à l’outil.',
+          'Lors de la création d’un compte, Supabase Auth traite l’adresse e-mail et les identifiants de connexion. Vektor conserve l’identifiant du compte et l’e-mail, les favoris synchronisés, les cartes suivies et les données nécessaires aux alertes.',
+          'Lors d’un abonnement, Stripe traite les données de paiement et reçoit l’e-mail du compte. Vektor conserve les identifiants du client et du paiement, l’état de l’abonnement et des traces administratives d’accès. Les numéros de carte complets sont collectés dans Stripe Checkout.',
         ],
       },
       {
-        heading: 'Quelles données le site collecte',
+        heading: 'Stockage dans le navigateur',
         paragraphs: [
-          'Le site n’a ni inscription, ni connexion, ni commentaires, ni formulaires. Je ne demande ni nom, ni e-mail, ni téléphone, ni aucune autre donnée personnelle, et je n’en conserve aucune.',
-          'Lorsque vous utilisez le simulateur, les noms des deux combattants choisis sont envoyés à l’API pour calculer la prévision. Ces noms ne sont pas liés à vous.',
-          'Comme tout site, les serveurs d’hébergement (Vercel pour les pages, Railway pour l’API) enregistrent des informations techniques sur chaque visite : adresse IP, date et heure, page demandée et navigateur. Ces journaux servent à la sécurité, à limiter les abus et à maintenir le service en ligne.',
-          'Quand une page plante, le site prévient l’API pour que le problème puisse être corrigé. Le signalement contient le message technique de l’erreur, l’adresse de la page (sans ce qui suit « ? »), la version du site et la langue. Il ne contient ni nom, ni compte, ni rien de ce que vous avez saisi dans un formulaire, et reste uniquement dans le journal technique du serveur.',
+          'Le navigateur conserve la langue, le thème, le réglage des spoilers, les favoris locaux et la progression du jeu. Le jeton d’accès reste dans le stockage de session. Vous pouvez vous déconnecter ou effacer les données du site dans le navigateur. Pour supprimer les données synchronisées, contactez-nous.',
         ],
       },
       {
-        heading: 'Ce qui reste dans votre navigateur',
+        heading: 'Finalités, bases juridiques et prestataires',
         paragraphs: [
-          'Le site ne conserve dans le stockage local de votre navigateur que ce qui facilite son usage : le thème (clair ou sombre), la langue choisie, les derniers combattants recherchés, les pronostics que vous faites sur le site (comme dans « Combats qui n’ont jamais eu lieu ») la carrière du jeu en cours, pour reprendre là où vous vous étiez arrêté, et les succès que vous obtenez dans le jeu. Rien de tout cela n’est envoyé à un serveur et vous pouvez tout effacer en supprimant les données du site dans votre navigateur.',
+          'Selon la loi applicable, les données servent à fournir le service demandé ou à exécuter le contrat du compte ou de l’abonnement, à respecter des obligations légales et à poursuivre des intérêts légitimes tels que la sécurité, le diagnostic et l’amélioration, dans le respect de vos droits. Si le consentement est requis, le traitement dépend de votre choix.',
+          'Vercel, Railway, Supabase et Stripe peuvent traiter des données hors de votre pays. Quand la loi l’exige, les transferts doivent reposer sur des garanties reconnues, comme des décisions d’adéquation ou des clauses contractuelles approuvées. Demandez des précisions via la page de contact.',
         ],
       },
       {
-        heading: 'Statistiques de fréquentation',
+        heading: 'Conservation et droits',
         paragraphs: [
-          'Pour savoir quelles pages sont lues, j’utilise Vercel Web Analytics. Il n’utilise pas de cookies, ne crée aucun profil de visiteur et ne vous suit pas d’un site à l’autre. Je ne reçois que des chiffres agrégés : pages vues, provenance de la visite, pays, type d’appareil et de navigateur.',
+          'Les données du compte et les préférences synchronisées sont utilisées aussi longtemps que nécessaire au service. Certains éléments peuvent être conservés après la fermeture pour des obligations légales, des litiges, la prévention de la fraude ou la sécurité. La durée varie selon la donnée et la finalité.',
+          'Selon la loi applicable, vous pouvez demander confirmation, accès, rectification, effacement, portabilité, limitation ou réexamen, et vous opposer au traitement. Vous pouvez retirer votre consentement lorsqu’il fonde le traitement et saisir l’autorité compétente. Utilisez la page de contact. Nous pouvons vérifier votre identité pour protéger votre compte.',
         ],
-      },
-      {
-        heading: 'Publicité et Google AdSense',
-        paragraphs: [
-          'Le site peut afficher des annonces Google AdSense. Google et ses partenaires utilisent des cookies et des identifiants similaires pour afficher et mesurer les annonces et, lorsque c’est autorisé, pour les personnaliser selon vos visites sur ce site et d’autres. Je ne reçois pas ces données et je ne contrôle pas les annonces affichées.',
-          'Dans l’Union européenne, au Royaume-Uni et en Suisse, les annonces dépendent de votre consentement, demandé par un message de Google. Vous pouvez modifier votre choix à tout moment et désactiver la personnalisation des annonces avec les liens ci-dessous.',
-        ],
-        links: GOOGLE_LINKS.fr,
-      },
-      {
-        heading: 'Autres services tiers',
-        bullets: [
-          'Google Fonts : les polices du site sont chargées depuis les serveurs de Google, qui reçoivent donc votre adresse IP.',
-          'Vercel et Railway : ils hébergent le site et l’API et ont leurs propres politiques de confidentialité.',
-          'Liens externes (ESPN, UFC.com, réseaux sociaux et autres) : en cliquant, vous quittez Vektor MMA et suivez les règles de chacun.',
-        ],
-      },
-      {
-        heading: 'Vos droits',
-        paragraphs: [
-          'Au titre de la loi brésilienne sur la protection des données (LGPD) et, si vous êtes en Europe, du RGPD, vous pouvez demander l’accès, la rectification ou la suppression de données personnelles, retirer votre consentement et vous opposer au traitement. Comme le site ne conserve aucune donnée vous identifiant, ces demandes concernent en pratique ce que détiennent les services tiers ci-dessus. Pour exercer un droit, écrivez via la page de contact.',
-        ],
+        links: [{ label: 'Contact', href: INFO_PATHS.contact }],
       },
       {
         heading: 'Enfants',
-        paragraphs: ['Le site ne s’adresse pas aux enfants de moins de 13 ans et ne collecte pas sciemment de données d’enfants.'],
-      },
-      {
-        heading: 'Modifications de cette politique',
-        paragraphs: ['Si le site utilise un nouveau service qui change ce qui est écrit ici, cette page sera mise à jour et la date en haut sera modifiée.'],
+        paragraphs: [
+          'Vektor MMA s’adresse au grand public. Contactez-nous si vous pensez qu’un enfant a fourni des informations sans l’autorisation requise par la loi applicable.',
+        ],
       },
     ],
   },
   es: {
     eyebrow: 'Transparencia',
-    title: 'Política de privacidad',
-    intro: 'Esta página explica con claridad qué información recibe Vektor MMA cuando lo visitas, para qué sirve y qué puedes hacer al respecto.',
+    title: 'Política de Privacidad',
+    intro: 'Conoce qué datos usa Vektor MMA y cómo ejercer tus derechos de privacidad.',
     sections: [
       {
-        heading: 'Quién es el responsable',
+        heading: 'Responsable y contacto',
         paragraphs: [
-          'Vektor MMA (vektormma.com) es un proyecto personal e independiente de Larissa Pavan, en Brasil. No hay una empresa detrás, ni equipo de ventas, ni venta de datos. Para cualquier tema de privacidad, usa la página de contacto.',
+          'Larissa Pavan, en Brasil, es responsable del tratamiento de datos de Vektor MMA. Usa la página de contacto para consultas, solicitudes de privacidad y eliminación de la cuenta.',
         ],
+        links: [{ label: 'Contacto', href: INFO_PATHS.contact }],
       },
       {
-        heading: 'Qué datos recoge el sitio',
+        heading: 'Visitas, cuentas y pagos',
         paragraphs: [
-          'El sitio no tiene registro, inicio de sesión, comentarios ni formularios. No pido nombre, correo, teléfono ni ningún otro dato personal, y no guardo ninguno.',
-          'Cuando usas el simulador, los nombres de los dos peleadores que elegiste se envían a la API para calcular el pronóstico. Esos nombres no quedan ligados a ti.',
-          'Como en cualquier sitio, los servidores de alojamiento (Vercel para las páginas y Railway para la API) registran datos técnicos de cada visita, como la dirección IP, la fecha y la hora, la página solicitada y el navegador. Esos registros sirven para la seguridad, para limitar abusos y para mantener el servicio en línea.',
-          'Cuando una página falla, el sitio avisa a la API para que el problema se pueda corregir. El aviso lleva el mensaje técnico del error, la dirección de la página (sin lo que viene después de “?”), la versión del sitio y el idioma. No lleva nombre, cuenta ni nada que hayas escrito en un formulario, y queda solo en el registro técnico del servidor.',
+          'Puedes consultar el calendario y los resultados sin cuenta. Vercel y Railway procesan datos técnicos como la dirección IP, la solicitud y su hora para alojar el servicio, diagnosticar fallos y evitar abusos. El simulador recibe los nombres de los peleadores elegidos. Cuando está habilitado, Vercel Web Analytics mide visitas e interacciones sin cookies publicitarias. Vektor elimina los parámetros y fragmentos de la dirección que envía a la herramienta.',
+          'Al crear una cuenta, Supabase Auth procesa el correo y las credenciales. Vektor guarda el identificador y el correo de la cuenta, los favoritos sincronizados, las carteleras seguidas y los datos de referencia para alertas.',
+          'Al suscribirte, Stripe procesa los datos de pago y recibe el correo de la cuenta. Vektor guarda los identificadores del cliente y del pago, el estado de la suscripción y registros administrativos de acceso. El número completo de la tarjeta se recoge en Stripe Checkout.',
         ],
       },
       {
-        heading: 'Qué queda en tu navegador',
+        heading: 'Almacenamiento en el navegador',
         paragraphs: [
-          'El sitio guarda en el almacenamiento local de tu navegador solo lo que facilita su uso: el tema (claro u oscuro), el idioma elegido, los últimos peleadores que buscaste, los pronósticos que haces en el sitio (como en «Peleas que nunca ocurrieron») la carrera del juego en curso, para que continúes donde lo dejaste, y los logros que consigues en el juego. Nada de eso se envía a ningún servidor y puedes borrarlo todo eliminando los datos del sitio en tu navegador.',
+          'Tu navegador guarda preferencias de idioma, tema y spoilers, favoritos locales y progreso del juego. El token de acceso queda en el almacenamiento de sesión. Puedes cerrar sesión o borrar los datos del sitio en el navegador. Para borrar los datos sincronizados, contáctanos.',
         ],
       },
       {
-        heading: 'Estadísticas de uso',
+        heading: 'Finalidades, bases legales y proveedores',
         paragraphs: [
-          'Para saber qué páginas se leen, uso Vercel Web Analytics. No usa cookies, no crea un perfil del visitante ni te sigue por otros sitios. Solo recibo cifras agregadas: páginas vistas, origen de la visita, país y tipo de dispositivo y de navegador.',
+          'Cuando corresponda, el tratamiento permite prestar el servicio solicitado o ejecutar el contrato de cuenta o suscripción, cumplir obligaciones legales y atender intereses legítimos como seguridad, diagnóstico y mejora, respetando tus derechos. Cuando se requiere consentimiento, el tratamiento depende de tu elección.',
+          'Vercel, Railway, Supabase y Stripe pueden procesar datos fuera de tu país. Cuando sea obligatorio, las transferencias deben contar con mecanismos reconocidos por la ley, como decisiones de adecuación o cláusulas contractuales aprobadas. Puedes pedir detalles a través de la página de contacto.',
         ],
       },
       {
-        heading: 'Anuncios y Google AdSense',
+        heading: 'Conservación y derechos',
         paragraphs: [
-          'El sitio puede mostrar anuncios de Google AdSense. Google y sus socios usan cookies e identificadores similares para mostrar y medir anuncios y, cuando está permitido, para personalizarlos según tus visitas a este y otros sitios. Yo no recibo esos datos y no controlo qué anuncios aparecen.',
-          'En la Unión Europea, el Reino Unido y Suiza, los anuncios dependen de tu consentimiento, que se pide mediante un mensaje de Google. Puedes cambiar tu elección en cualquier momento y también desactivar la personalización de anuncios con los enlaces de abajo.',
+          'Los datos de cuenta y las preferencias sincronizadas se usan mientras sean necesarios para el servicio. Algunos registros pueden mantenerse después del cierre para obligaciones legales, disputas, prevención de fraude o seguridad. El plazo depende del dato y la finalidad.',
+          'Según la ley aplicable, puedes pedir confirmación, acceso, corrección, eliminación, portabilidad, restricción o revisión y oponerte al tratamiento. Puedes retirar tu consentimiento cuando sea la base del tratamiento y reclamar ante la autoridad competente. Usa la página de contacto. Podemos verificar tu identidad para proteger tu cuenta.',
         ],
-        links: GOOGLE_LINKS.es,
+        links: [{ label: 'Contacto', href: INFO_PATHS.contact }],
       },
       {
-        heading: 'Otros servicios de terceros',
-        bullets: [
-          'Google Fonts: las fuentes del sitio se cargan desde los servidores de Google, que por eso reciben tu dirección IP.',
-          'Vercel y Railway: alojan el sitio y la API y tienen sus propias políticas de privacidad.',
-          'Enlaces externos (ESPN, UFC.com, redes sociales y otros): al hacer clic sales de Vektor MMA y pasas a las reglas de cada uno.',
-        ],
-      },
-      {
-        heading: 'Tus derechos',
+        heading: 'Menores',
         paragraphs: [
-          'Según la Ley General de Protección de Datos de Brasil (LGPD) y, si estás en Europa, el RGPD, puedes pedir acceso, corrección o eliminación de datos personales, retirar el consentimiento y oponerte al tratamiento. Como el sitio no guarda datos que te identifiquen, esas solicitudes se refieren en la práctica a lo que mantienen los servicios de terceros mencionados. Para ejercer cualquier derecho, escribe por la página de contacto.',
+          'Vektor MMA está dirigido al público general. Contáctanos si crees que un menor facilitó datos sin la autorización que exige la ley aplicable.',
         ],
-      },
-      {
-        heading: 'Niños',
-        paragraphs: ['El sitio no está dirigido a menores de 13 años y no recoge datos de niños a propósito.'],
-      },
-      {
-        heading: 'Cambios en esta política',
-        paragraphs: ['Si el sitio empieza a usar un servicio nuevo que cambie lo escrito aquí, esta página se actualizará y cambiará la fecha de arriba.'],
       },
     ],
   },
@@ -351,6 +268,15 @@ const TERMS: ByLang<InfoPage> = {
         paragraphs: [
           'O Vektor MMA reúne estatísticas, rankings, resultados e previsões de vitória para o UFC, a PFL, o ONE Championship e o acervo do Bellator, além de perfis de atletas e resultados de eventos de RIZIN Fighting Federation, KSW, Legacy Fighting Alliance (LFA), Cage Warriors, OKTAGON MMA, Jungle Fight e Invicta FC. É um projeto pessoal, independente, feito para estudo e entretenimento. Não é um produto oficial nem é afiliado, patrocinado ou aprovado por nenhuma dessas organizações.',
         ],
+      },
+      {
+        heading: 'Contas e assinaturas Premium',
+        paragraphs: [
+          'A consulta pública é grátis. Quando o Premium estiver disponível, o checkout do Stripe mostra o preço, a moeda, a periodicidade, os impostos aplicáveis e as condições da oferta antes da contratação. A assinatura mensal é renovada e cobrada automaticamente até o cancelamento.',
+          'Use Gerenciar assinatura na sua conta para cancelar antes da próxima cobrança. Ao cancelar a renovação, o acesso permanece até o fim do período pago, salvo quando houver encerramento imediato ou reembolso aplicável. Se o portal estiver indisponível, use a página de contato.',
+          'Pedidos de reembolso, desistência ou cobrança incorreta podem ser enviados pela página de contato. Aplicam-se os direitos obrigatórios de consumidor do seu mercado, incluindo direito de arrependimento quando previsto. O cancelamento da renovação e um pedido de reembolso são ações distintas.',
+        ],
+        links: [{ label: 'Contato', href: INFO_PATHS.contact }],
       },
       {
         heading: 'Previsões não são conselho nem garantia',
@@ -393,7 +319,7 @@ const TERMS: ByLang<InfoPage> = {
       {
         heading: 'Lei aplicável e mudanças',
         paragraphs: [
-          'Estes termos seguem as leis do Brasil. Eu posso alterá-los; a versão em vigor é sempre a desta página, com a data de atualização no topo.',
+          'Estes termos seguem as leis do Brasil, preservados os direitos obrigatórios do consumidor previstos na legislação aplicável. Mudanças que afetem uma assinatura serão comunicadas conforme a lei.',
         ],
       },
     ],
@@ -408,6 +334,15 @@ const TERMS: ByLang<InfoPage> = {
         paragraphs: [
           'Vektor MMA gathers stats, rankings, results and win predictions for the UFC, the PFL, ONE Championship and the Bellator archive, plus fighter profiles and event results from RIZIN Fighting Federation, KSW, Legacy Fighting Alliance (LFA), Cage Warriors, OKTAGON MMA, Jungle Fight and Invicta FC. It is an independent personal project, made for learning and entertainment. It is not an official product and is not affiliated with, sponsored by or endorsed by any of those organizations.',
         ],
+      },
+      {
+        heading: 'Accounts and Premium subscriptions',
+        paragraphs: [
+          'Public browsing is free. When Premium is available, Stripe Checkout displays the price, currency, billing interval, applicable taxes and offer terms before purchase. Monthly subscriptions renew and are charged automatically until canceled.',
+          'Use Manage subscription in your account to cancel before the next charge. Canceling renewal leaves access in place through the paid period, except when immediate termination or a refund applies. If the portal is unavailable, use the contact page.',
+          'For refunds, withdrawal or billing errors, use the contact page. Mandatory consumer rights in your market apply, including any applicable right of withdrawal. Canceling renewal and requesting a refund are separate actions.',
+        ],
+        links: [{ label: 'Contact', href: INFO_PATHS.contact }],
       },
       {
         heading: 'Predictions are not advice or a guarantee',
@@ -450,7 +385,7 @@ const TERMS: ByLang<InfoPage> = {
       {
         heading: 'Governing law and changes',
         paragraphs: [
-          'These terms follow the laws of Brazil. I may change them; the version in force is always the one on this page, with the update date at the top.',
+          'Brazilian law governs these terms, subject to mandatory consumer protections under applicable law. Changes affecting a subscription will be communicated as required by law.',
         ],
       },
     ],
@@ -465,6 +400,15 @@ const TERMS: ByLang<InfoPage> = {
         paragraphs: [
           'Vektor MMA rassemble statistiques, classements, résultats et prévisions de victoire pour l’UFC, la PFL, ONE Championship et les archives du Bellator, ainsi que des profils de combattants et des résultats d’événements de RIZIN Fighting Federation, KSW, Legacy Fighting Alliance (LFA), Cage Warriors, OKTAGON MMA, Jungle Fight et Invicta FC. C’est un projet personnel indépendant, conçu pour apprendre et se divertir. Ce n’est pas un produit officiel et il n’est ni affilié, ni parrainé, ni approuvé par ces organisations.',
         ],
+      },
+      {
+        heading: 'Comptes et abonnements Premium',
+        paragraphs: [
+          'La consultation publique est gratuite. Lorsque le Premium est disponible, Stripe Checkout affiche le prix, la devise, la périodicité, les taxes applicables et les conditions de l’offre avant l’achat. L’abonnement mensuel se renouvelle et est facturé automatiquement jusqu’à sa résiliation.',
+          'Utilisez Gérer l’abonnement dans votre compte pour annuler le renouvellement avant le prochain prélèvement. L’accès reste disponible jusqu’à la fin de la période payée, sauf si une résiliation immédiate ou un remboursement s’applique. En cas d’indisponibilité du portail, utilisez la page de contact.',
+          'Utilisez la page de contact pour les remboursements, la rétractation ou les erreurs de facturation. Les protections impératives des consommateurs s’appliquent, y compris le droit de rétractation lorsqu’il est prévu. Résilier le renouvellement et demander un remboursement sont deux démarches distinctes.',
+        ],
+        links: [{ label: 'Contact', href: INFO_PATHS.contact }],
       },
       {
         heading: 'Les prévisions ne sont ni un conseil ni une garantie',
@@ -507,7 +451,7 @@ const TERMS: ByLang<InfoPage> = {
       {
         heading: 'Droit applicable et modifications',
         paragraphs: [
-          'Ces conditions relèvent du droit brésilien. Je peux les modifier ; la version en vigueur est toujours celle de cette page, avec la date de mise à jour en haut.',
+          'Ces conditions sont régies par le droit brésilien, sous réserve des dispositions impératives applicables aux consommateurs. Les changements affectant un abonnement sont communiqués conformément à la loi.',
         ],
       },
     ],
@@ -522,6 +466,15 @@ const TERMS: ByLang<InfoPage> = {
         paragraphs: [
           'Vektor MMA reúne estadísticas, ranking, resultados y pronósticos de victoria de la UFC, la PFL, ONE Championship y el archivo de Bellator, además de perfiles de peleadores y resultados de eventos de RIZIN Fighting Federation, KSW, Legacy Fighting Alliance (LFA), Cage Warriors, OKTAGON MMA, Jungle Fight e Invicta FC. Es un proyecto personal e independiente, hecho para aprender y entretener. No es un producto oficial ni está afiliado, patrocinado o aprobado por ninguna de esas organizaciones.',
         ],
+      },
+      {
+        heading: 'Cuentas y suscripciones Premium',
+        paragraphs: [
+          'La consulta pública es gratis. Cuando Premium esté disponible, Stripe Checkout muestra el precio, la moneda, la periodicidad, los impuestos aplicables y las condiciones antes de comprar. La suscripción mensual se renueva y cobra automáticamente hasta su cancelación.',
+          'Usa Gestionar suscripción en tu cuenta para cancelar antes del próximo cobro. Al cancelar la renovación, el acceso continúa hasta el final del periodo pagado, salvo que corresponda la terminación inmediata o un reembolso. Si el portal no está disponible, usa la página de contacto.',
+          'Usa la página de contacto para solicitar reembolsos, ejercer el desistimiento o señalar errores de cobro. Se aplican los derechos obligatorios de los consumidores en tu mercado, incluido el desistimiento cuando corresponda. Cancelar la renovación y solicitar un reembolso son acciones distintas.',
+        ],
+        links: [{ label: 'Contacto', href: INFO_PATHS.contact }],
       },
       {
         heading: 'Los pronósticos no son consejo ni garantía',
@@ -564,7 +517,7 @@ const TERMS: ByLang<InfoPage> = {
       {
         heading: 'Ley aplicable y cambios',
         paragraphs: [
-          'Estos términos se rigen por las leyes de Brasil. Puedo modificarlos; la versión vigente es siempre la de esta página, con la fecha de actualización arriba.',
+          'Estos términos se rigen por las leyes de Brasil, respetando las protecciones obligatorias del consumidor. Los cambios que afecten una suscripción se comunicarán según lo exija la ley.',
         ],
       },
     ],
