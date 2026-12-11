@@ -10,7 +10,7 @@ import { badgesForRankings } from '../shared/data/badges'
 import { FighterProfileModal } from '../shared/components/FighterProfileModal'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { PageHeader } from '../shared/components/ui/PageHeader'
-import { getDivisionName, poundForPoundLabel } from '../shared/data/divisions'
+import { championLabel, getDivisionName, poundForPoundLabel } from '../shared/data/divisions'
 import { getFighterImageUrl, normalizeFighterName, useFighterImages } from '../shared/hooks/useFighterImages'
 import { useFighters } from '../shared/hooks/useFighters'
 import { useRankings } from '../shared/hooks/useRankings'
@@ -118,7 +118,7 @@ function DivisionView({
         </select>
       </div>
 
-      <RankingList entries={active.entries} />
+      <RankingList entries={active.entries} womens={active.category.startsWith("Women")} />
 
       <DivisionMatrixCard key={active.category} category={active.category} />
     </div>
@@ -166,14 +166,14 @@ function P4pView({
         })}
       </div>
 
-      <RankingList entries={active.entries} />
+      <RankingList entries={active.entries} womens={active.category.startsWith("Women")} />
     </div>
   )
 }
 
 
 
-function RankingList({ entries }: { entries: RankingEntry[] }) {
+function RankingList({ entries, womens }: { entries: RankingEntry[]; womens: boolean }) {
   const { i18n } = useTranslation()
   const { fighters } = useFighters()
   const [profileName, setProfileName] = useState<string | null>(null)
@@ -208,6 +208,7 @@ function RankingList({ entries }: { entries: RankingEntry[] }) {
           profile={profileFor(champion.fighter)}
           onOpenProfile={setProfileName}
           isChampion
+          womens={womens}
         />
       ) : null}
       {contenders.map((entry) => (
@@ -244,14 +245,17 @@ function RankingRow({
   profile,
   onOpenProfile,
   isChampion = false,
+  womens = false,
 }: {
   entry: RankingEntry
   imageUrl: string | null
   profile?: FighterProfile
   onOpenProfile: (name: string) => void
   isChampion?: boolean
+  womens?: boolean
 }) {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
+  const label = championLabel(i18n.language, womens || Boolean(profile?.division?.startsWith("Women")))
 
   const content = (
     <>
@@ -274,7 +278,7 @@ function RankingRow({
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-muted)]">
           {isChampion ? (
             <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--gold-fill)] px-2 py-0.5 text-xs font-bold text-[#10151d]">
-              <Trophy className="h-3.5 w-3.5" /> {t('rankings.champion')}
+              <Trophy className="h-3.5 w-3.5" /> {label}
             </span>
           ) : null}
           {entry.win_rate !== null ? <span>{L(i18n.language, 'Taxa de vitória', 'Win rate', 'Taux de victoire', 'Porcentaje de victorias')}: {formatShare(entry.win_rate, i18n.language)}</span> : null}
@@ -295,10 +299,10 @@ function RankingRow({
       aria-label={
         L(
           i18n.language,
-          `${entry.fighter}, ${entry.rank === 0 ? 'campeão' : `${entry.rank}º lugar`}. Ver perfil`,
+          `${entry.fighter}, ${entry.rank === 0 ? label.toLocaleLowerCase(i18n.language) : `${entry.rank}º lugar`}. Ver perfil`,
           `${entry.fighter}, rank ${entry.rank || 'champion'}. View profile`,
-          `${entry.fighter}, ${entry.rank === 0 ? 'champion' : `rang ${entry.rank}`}. Voir le profil`,
-          `${entry.fighter}, ${entry.rank === 0 ? 'campeón' : `puesto ${entry.rank}`}. Ver perfil`,
+          `${entry.fighter}, ${entry.rank === 0 ? label.toLocaleLowerCase(i18n.language) : `rang ${entry.rank}`}. Voir le profil`,
+          `${entry.fighter}, ${entry.rank === 0 ? label.toLocaleLowerCase(i18n.language) : `puesto ${entry.rank}`}. Ver perfil`,
         )
       }
       className={`${base} cursor-pointer text-left transition-colors hover:bg-[var(--bg-surface-hover)]`}

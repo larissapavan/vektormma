@@ -90,7 +90,7 @@
       },
       "/about": {
         "title": "Sobre o projeto",
-        "description": "Projeto pessoal independente de Larissa Pavan, fontes de dados e metodologia."
+        "description": "O Vektor MMA reúne agenda, resultados, cartéis e história das artes marciais mistas em uma plataforma independente, disponível em português, inglês, francês e espanhol."
       },
       "/data": {
         "title": "Dados",
@@ -368,7 +368,7 @@
       },
       "/about": {
         "title": "About",
-        "description": "Who makes this, where the data comes from and what its limits are."
+        "description": "Vektor MMA brings together schedules, results, fight records and mixed martial arts history in an independent platform available in Portuguese, English, French and Spanish."
       },
       "/data": {
         "title": "Data",
@@ -646,7 +646,7 @@
       },
       "/about": {
         "title": "À propos",
-        "description": "Qui fait ce site, d’où viennent les données et quelles sont leurs limites."
+        "description": "Vektor MMA réunit calendrier, résultats, palmarès et histoire des arts martiaux mixtes sur une plateforme indépendante en portugais, anglais, français et espagnol."
       },
       "/data": {
         "title": "Données",
@@ -924,7 +924,7 @@
       },
       "/about": {
         "title": "Acerca de",
-        "description": "Quién lo desarrolla, de dónde vienen los datos y cuáles son sus límites."
+        "description": "Vektor MMA reúne el calendario, los resultados, los historiales de pelea y la historia de las artes marciales mixtas en una plataforma independiente en portugués, inglés, francés y español."
       },
       "/data": {
         "title": "Datos",

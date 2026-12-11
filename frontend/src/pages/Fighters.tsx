@@ -20,7 +20,7 @@ import { L, localeTag, uiLang, type UiLang } from '../i18n/lang'
 import { ChampionBelt } from '../shared/components/ChampionBelt'
 import { FlagList } from '../shared/components/FighterBadges'
 import { BADGES, getBadgeLabel } from '../shared/data/badges'
-import { getDivisionName } from '../shared/data/divisions'
+import { championLabel, getDivisionName } from '../shared/data/divisions'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { FighterProfileModal } from '../shared/components/FighterProfileModal'
 import { PageHeader } from '../shared/components/ui/PageHeader'
@@ -746,7 +746,7 @@ function FighterDivisionRow({ fighter, rank, past, womens, imageUrl, onSelect }:
   return (
     <tr className="border-t border-[var(--rule)] hover:bg-[var(--panel-hover)]">
       <td className="px-2 text-center text-sm font-bold tabular-nums text-[var(--muted)]">
-        <span title={rank === 'C' ? L(lang, 'Campeão', 'Champion', 'Champion', 'Campeón') : undefined}>{rank ?? '—'}</span>
+        <span title={rank === 'C' ? championLabel(lang, womens) : undefined}>{rank ?? '—'}</span>
       </td>
       <th scope="row" className="min-w-0 px-1 font-normal">
         <button
@@ -862,7 +862,7 @@ function FighterTile({
           {rank ? (
             <span
               className="absolute left-0 top-0 min-w-9 bg-[var(--ink)] px-2 py-1 text-center font-display text-lg font-black tabular-nums leading-none text-[var(--on-ink)]"
-              title={rank === 'C' ? L(lang, 'Campeão', 'Champion', 'Champion', 'Campeón') : undefined}
+              title={rank === 'C' ? championLabel(lang, womens) : undefined}
             >
               {rank}
             </span>

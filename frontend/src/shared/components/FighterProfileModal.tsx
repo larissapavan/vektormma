@@ -386,10 +386,10 @@ export function FighterProfileModal({
                     <span>
                       {L(
                         i18n.language,
-                        `Campeão atual ${getDivisionName(championDivision, i18n.language)}`,
+                        `${championDivision?.startsWith("Women") ? 'Campeã atual' : 'Campeão atual'} ${getDivisionName(championDivision, i18n.language)}`,
                         `Current ${getDivisionName(championDivision, i18n.language)} champion`,
-                        `Champion actuel ${getDivisionName(championDivision, i18n.language)}`,
-                        `Campeón actual de ${getDivisionName(championDivision, i18n.language)}`
+                        `${championDivision?.startsWith("Women") ? 'Championne actuelle' : 'Champion actuel'} ${getDivisionName(championDivision, i18n.language)}`,
+                        `${championDivision?.startsWith("Women") ? 'Campeona actual de' : 'Campeón actual de'} ${getDivisionName(championDivision, i18n.language)}`
                       )}
                     </span>
                   </span>
@@ -416,10 +416,10 @@ export function FighterProfileModal({
                     <span>
                       {L(
                         i18n.language,
-                        `Ex-Campeão ${getDivisionName(title, i18n.language)}`,
+                        `${title.startsWith("Women") ? 'Ex-Campeã' : 'Ex-Campeão'} ${getDivisionName(title, i18n.language)}`,
                         `Former ${getDivisionName(title, i18n.language)} champion`,
-                        `Ancien champion ${getDivisionName(title, i18n.language)}`,
-                        `Excampeón de ${getDivisionName(title, i18n.language)}`
+                        `${title.startsWith("Women") ? 'Ancienne championne' : 'Ancien champion'} ${getDivisionName(title, i18n.language)}`,
+                        `${title.startsWith("Women") ? 'Excampeona de' : 'Excampeón de'} ${getDivisionName(title, i18n.language)}`
                       )}
                     </span>
                   </span>
@@ -433,10 +433,10 @@ export function FighterProfileModal({
                     <span>
                       {L(
                         i18n.language,
-                        `Ex-campeão interino ${getDivisionName(title, i18n.language)}`,
+                        `${title.startsWith("Women") ? 'Ex-campeã interina' : 'Ex-campeão interino'} ${getDivisionName(title, i18n.language)}`,
                         `Former interim ${getDivisionName(title, i18n.language)} champion`,
-                        `Ancien champion intérimaire ${getDivisionName(title, i18n.language)}`,
-                        `Excampeón interino de ${getDivisionName(title, i18n.language)}`
+                        `${title.startsWith("Women") ? 'Ancienne championne intérimaire' : 'Ancien champion intérimaire'} ${getDivisionName(title, i18n.language)}`,
+                        `${title.startsWith("Women") ? 'Excampeona interina de' : 'Excampeón interino de'} ${getDivisionName(title, i18n.language)}`
                       )}
                     </span>
                   </span>

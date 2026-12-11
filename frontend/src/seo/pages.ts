@@ -269,8 +269,11 @@ export function aboutBody(lang: UiLang, about: Record<string, string>): BodyPage
     title: about.title,
     intro: about.description,
     sections: [
+      { heading: about.features, bullets: [about.follow, about.explore, about.analyze] },
+      { heading: about.access, paragraphs: [about.accessText] },
       { heading: about.who, paragraphs: [about.whoText1, about.whoText2, about.whoText3] },
       { heading: about.name, paragraphs: [about.nameText1, about.nameText2] },
+      { heading: about.coverage, paragraphs: [about.coverageText] },
       { heading: about.disclaimer, paragraphs: [about.disclaimerText1, about.disclaimerText2] },
       { heading: about.sources, bullets: ABOUT_SOURCES.map((source) => `${sourceName(source.name, lang)}${colon}${sourceUse(source, lang)}`) },
     ].map((section) => ({ ...section, paragraphs: section.paragraphs?.filter(Boolean) })),

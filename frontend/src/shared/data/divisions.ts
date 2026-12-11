@@ -1,4 +1,4 @@
-import { formatDecimal, uiLang, type UiLang } from '../../i18n/lang'
+import { L, formatDecimal, uiLang, type UiLang } from '../../i18n/lang'
 
 export const DIVISION_NAMES_PT: Record<string, string> = {
   Flyweight: 'Peso Mosca',
@@ -132,4 +132,9 @@ export function divisionOrder(division: string) {
 export function divisionLimit(division: string, language: string | boolean = false): string | null {
   const pounds = LIMITS_LB[division]
   return pounds ? `${pounds} lb (${formatDecimal(pounds * 0.45359237, 1, language)} kg)` : null
+}
+
+export function championLabel(lang: string, womens: boolean) {
+  return womens ? L(lang, 'Campeã', 'Champion', 'Championne', 'Campeona')
+    : L(lang, 'Campeão', 'Champion', 'Champion', 'Campeón')
 }

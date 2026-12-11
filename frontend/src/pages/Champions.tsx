@@ -10,7 +10,7 @@ import { badgesForRankings } from '../shared/data/badges'
 import { FighterProfileModal } from '../shared/components/FighterProfileModal'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { PageHeader } from '../shared/components/ui/PageHeader'
-import { divisionLimit, divisionOrder, getDivisionName } from '../shared/data/divisions'
+import { championLabel, divisionLimit, divisionOrder, getDivisionName } from '../shared/data/divisions'
 import { METHOD_WORDS, translateTechnique } from '../shared/data/fightLabels'
 import { useChampions } from '../shared/hooks/useChampions'
 import { useFighterImages, getFighterImageUrl, normalizeFighterName } from '../shared/hooks/useFighterImages'
@@ -178,6 +178,7 @@ function CompactChampionCard({
   badge,
   subtitle,
   current = false,
+  womens = false,
   stats,
   onClick,
   ariaLabel,
@@ -189,13 +190,14 @@ function CompactChampionCard({
   badge?: React.ReactNode
   subtitle: string
   current?: boolean
+  womens?: boolean
   stats: CompactStat[]
   onClick: () => void
   ariaLabel: string
   expanded?: boolean
   controls?: string
 }) {
-  const { t } = useTranslation()
+  const { i18n } = useTranslation()
   return (
     <button
       type="button"
@@ -218,7 +220,7 @@ function CompactChampionCard({
           <p className="text-sm text-[var(--muted)]">{subtitle}</p>
           {current ? (
             <span className="shrink-0 rounded-sm border border-[var(--rule)] px-1.5 py-0.5 text-xs font-semibold">
-              {t('rankings.champion')}
+              {championLabel(i18n.language, womens)}
             </span>
           ) : null}
         </div>
@@ -928,6 +930,7 @@ function GreatestChampionsSection({ champions }: { champions: ChampionSummary[] 
             badge={<RankBadge rank={index + 1} goat={index === 0} />}
             subtitle={champion.divisions.map((div) => getDivisionName(div, i18n.language)).join(' · ')}
             current={champion.is_current_champion}
+            womens={champion.divisions.some((division) => division.startsWith("Women"))}
             stats={[
               { label: L(i18n.language, 'Dias', 'Days', 'Jours', 'Días'), value: champion.total_days_as_champion.toLocaleString(localeTag(i18n.language)) },
               { label: L(i18n.language, 'Defesas', 'Defenses', 'Défenses', 'Defensas'), value: String(champion.total_defenses) },
