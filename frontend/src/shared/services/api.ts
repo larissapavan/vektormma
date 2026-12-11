@@ -4,6 +4,13 @@ import { apiBaseURL, BUILD_ID } from './apiBase'
 import { eventsFrom, rowsFrom, type Columns, type EventColumns } from './columns'
 import type {
   DivisionMatrix,
+  MmaAgendaEvent,
+  MmaFavoriteAlert,
+  MmaLibraryItem,
+  MmaResearchRequest,
+  MmaResearchResult,
+  CardFollowStatus,
+  FollowedCard,
   OtherOrganization,
   ChampionsResponse,
   DataInfo,
@@ -95,9 +102,9 @@ export const getUpcomingEvents = async () => {
 }
 
 /** One UFC event; null when the address names none. */
-export const getEventPage = async (slug: string): Promise<EventPage | null> => {
+export const getEventPage = async (slug: string, fresh = false): Promise<EventPage | null> => {
   try {
-    const response = await api.get<EventPage>(`/events/${encodeURIComponent(slug)}`)
+    const response = await api.get<EventPage>(`/events/${encodeURIComponent(slug)}`, fresh ? { params: { refresh: Date.now() } } : undefined)
     return response.data
   } catch (error) {
     if ((error as { response?: { status?: number } })?.response?.status === 404) return null
@@ -220,13 +227,133 @@ export const getDataInfo = () =>
     return response.data
   })
 
+const MEMBERSHIP_TOKEN = 'vektor:membership-token'
+
+export function setMembershipToken(token: string | null) {
+  if (token) sessionStorage.setItem(MEMBERSHIP_TOKEN, token)
+  else sessionStorage.removeItem(MEMBERSHIP_TOKEN)
+}
+
+function membershipAuthorization() {
+  const token = sessionStorage.getItem(MEMBERSHIP_TOKEN)
+  return token ? { Authorization: `Bearer ${token}` } : undefined
+}
+
+export interface MembershipAccount {
+  email: string | null
+  premium: boolean
+  billing_portal: boolean
+  accounts_available: boolean
+  billing_available: boolean
+}
+
+export async function getFollowedCards() {
+  const headers = membershipAuthorization()
+  if (!headers) return { premium: false, cards: [] }
+  const { data } = await api.get<{ premium: boolean; cards: FollowedCard[] }>('/membership/cards', { headers })
+  return data
+}
+
+export async function getCardFollow(slug: string): Promise<CardFollowStatus> {
+  const headers = membershipAuthorization()
+  if (!headers) return { premium: false, review: null }
+  try {
+    const { data } = await api.get<CardFollowStatus>(`/membership/cards/${encodeURIComponent(slug)}`, { headers })
+    return data
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      setMembershipToken(null)
+      return { premium: false, review: null }
+    }
+    throw error
+  }
+}
+
+export async function setCardFollow(slug: string, following: boolean): Promise<CardFollowStatus> {
+  const { data } = await api.post<CardFollowStatus>(`/membership/cards/${encodeURIComponent(slug)}`, { following }, { headers: membershipAuthorization() })
+  return data
+}
+
+export function hasMembershipSession() {
+  return Boolean(membershipAuthorization())
+}
+
+export async function compareMmaHistory(payload: MmaResearchRequest) {
+  return (await api.post<{ results: [MmaResearchResult, MmaResearchResult]; divisions: string[] }>('/mma/research', payload, {
+    headers: membershipAuthorization(),
+  })).data
+}
+
+export async function getMmaAgenda(params: Record<string, string | boolean | number>, signal?: AbortSignal) {
+  return (await api.get<{ events: MmaAgendaEvent[]; total: number }>('/mma/agenda', { params, signal })).data
+}
+
+export async function searchMmaLibrary(params: Record<string, string>, signal?: AbortSignal) {
+  return (await api.get<{ items: MmaLibraryItem[] }>('/mma/search', { params, signal })).data.items
+}
+
+export async function getMmaFavorites() {
+  return (await api.get<{ items: MmaLibraryItem[] }>('/mma/favorites', { headers: membershipAuthorization() })).data.items
+}
+
+export async function getMmaFavoriteAlerts() {
+  return (await api.get<{ alerts: MmaFavoriteAlert[] }>('/mma/favorite-alerts', { headers: membershipAuthorization() })).data.alerts
+}
+
+export async function acknowledgeMmaFavoriteAlerts() {
+  await api.post('/mma/favorite-alerts/acknowledge', null, { headers: membershipAuthorization() })
+}
+
+export async function saveMmaFavorite(item: MmaLibraryItem, saved: boolean) {
+  await api.post('/mma/favorites', { id: item.id, org: item.org, kind: item.kind, saved }, { headers: membershipAuthorization() })
+}
+
+export async function downloadMmaAgenda(params: Record<string, string | boolean | number>) {
+  const { data } = await api.get<Blob>('/mma/export', { params, headers: membershipAuthorization(), responseType: 'blob' })
+  const url = URL.createObjectURL(data)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'vektor-mma-events.csv'
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export async function getMembershipAccount() {
+  const headers = membershipAuthorization()
+  try {
+    return (await api.get<MembershipAccount>('/membership/account', { headers })).data
+  } catch (error) {
+    if (!headers || !axios.isAxiosError(error) || ![401, 403].includes(error.response?.status ?? 0)) throw error
+    setMembershipToken(null)
+    return (await api.get<MembershipAccount>('/membership/account')).data
+  }
+}
+
+export async function submitMembershipCredentials(mode: 'sign-in' | 'sign-up', email: string, password: string) {
+  const { data } = await api.post<{ access_token?: string }>(`/membership/${mode}`, { email, password })
+  if (data.access_token) setMembershipToken(data.access_token)
+}
+
+export async function openMembershipBilling(action: 'checkout' | 'portal') {
+  const { data } = await api.post<{ url: string }>(`/membership/${action}`, null, { headers: membershipAuthorization() })
+  window.location.assign(data.url)
+}
+
 export const predictFight = async (fighter_a_name: string, fighter_b_name: string, scheduledRounds?: 3 | 5) => {
-  const response = await api.post<PredictionResponse>('/predict', {
+  const payload = {
     fighter_a: fighter_a_name,
     fighter_b: fighter_b_name,
     ...(scheduledRounds == null ? {} : { scheduled_rounds: scheduledRounds }),
-  })
-  return response.data
+  }
+  const headers = membershipAuthorization()
+  try {
+    return (await api.post<PredictionResponse>('/predict', payload, { headers })).data
+  } catch (error) {
+    if (scheduledRounds != null || !headers || !axios.isAxiosError(error) ||
+      ![401, 403, 502, 503].includes(error.response?.status ?? 0)) throw error
+    if ([401, 403].includes(error.response?.status ?? 0)) setMembershipToken(null)
+    return (await api.post<PredictionResponse>('/predict', payload)).data
+  }
 }
 
 // Organizations other than the UFC share one set of endpoints, /orgs/{id}/...

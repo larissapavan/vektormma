@@ -17,6 +17,7 @@ from backend.app.services.catalog_service import get_fighter_profile
 from backend.app.services.data_confidence import assess as assess_data
 from backend.app.services.events_service import get_upcoming_events
 from backend.app.services.prediction_service import PredictionService
+from backend.app.services.membership import has_premium, member
 from backend.app.services.rankings_service import get_rankings
 from backend.app.services.upcoming_picks_service import UFC_KEY, upcoming_picks
 
@@ -83,12 +84,16 @@ def build_prediction_router(
 
     @router.post("/predict", response_model=PredictionResponse)
     @limiter.limit("20/minute")
-    def predict(request: Request, payload: PredictionRequest) -> PredictionResponse:
+    def predict(request: Request, payload: PredictionRequest, response: Response) -> PredictionResponse:
         service: PredictionService | None = get_service()
         if service is None:
             raise HTTPException(status_code=503, detail="Prediction service not initialized")
 
+        response.headers["Cache-Control"] = "private, no-store"
+        premium = has_premium(member(request))
         rounds = payload.scheduled_rounds
+        if rounds is not None and not premium:
+            raise HTTPException(status_code=403, detail="Premium access required")
         if rounds is not None and "scheduled_rounds" not in service.feature_columns:
             raise HTTPException(status_code=422, detail="The active model does not support scheduled rounds.")
         try:
@@ -103,7 +108,9 @@ def build_prediction_router(
             logger.exception("Unexpected error predicting %s vs %s", payload.fighter_a, payload.fighter_b)
             raise HTTPException(status_code=500, detail="Prediction failed unexpectedly.") from None
 
-        return PredictionResponse(**result, scheduled_rounds=rounds)
+        if not premium:
+            result = {**result, "main_factors": result["main_factors"][:3]}
+        return PredictionResponse(**result, scheduled_rounds=rounds, premium_access=premium)
 
     @router.get("/predict/upcoming", response_model=list[UpcomingPick])
     @limiter.limit("30/minute")

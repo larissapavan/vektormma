@@ -113,6 +113,7 @@ export interface MainFactor {
 }
 
 export interface PredictionResponse {
+  premium_access?: boolean
   scheduled_rounds?: 3 | 5 | null
   predicted_winner: string
   probability: number
@@ -373,6 +374,7 @@ export interface TitleWin {
 }
 
 export interface TitleFight {
+  source_url?: string | null
   date: string | null
   event: string | null
   division: string | null
@@ -405,6 +407,7 @@ export interface RecordCategory {
 }
 
 export interface ChampionsResponse {
+  title_histories?: Record<string, TitleFight[]>
   current_champions: TitleReign[]
   /** Every reign of every belt, oldest first within each division. */
   reigns: TitleReign[]
@@ -890,4 +893,80 @@ export interface RecentResults {
   events: ResultEvent[]
   picks_resolved: number
   picks_correct: number
+}
+
+export interface CardForecast {
+  winner: string
+  probability: number
+}
+
+export interface FollowedCardFight {
+  fighter_1: string
+  fighter_2: string
+  prediction: CardForecast | null
+  current_prediction: CardForecast | null
+  winner: string | null
+  outcome: ResultFight['outcome'] | null
+  change: 'added' | 'removed' | 'cancelled' | 'prediction' | null
+  reason: string | null
+  replaces: { fighter_1: string; fighter_2: string } | null
+}
+
+export interface CardFollowStatus {
+  premium: boolean
+  review: { saved_at: string; fights: FollowedCardFight[] } | null
+}
+
+export interface FollowedCard extends EventLink {
+  status: EventPage['status'] | null
+  changes: number | null
+}
+
+export interface MmaLibraryItem {
+  kind: 'fighter' | 'event'
+  org: string
+  id: string
+  name: string
+  path: string
+  date: string | null
+}
+
+export interface MmaAgendaEvent extends Omit<MmaLibraryItem, 'kind'> {
+  location: string
+  country: string | null
+  source_url: string | null
+  upcoming: boolean
+  fight_count: number
+  fighters?: string[]
+  starts_at?: string | null
+  broadcast_url?: string | null
+}
+
+export interface MmaFavoriteAlert {
+  kind: 'result' | 'removed' | 'rescheduled' | 'card_changed' | 'announced'
+  event: { name: string; path: string; date: string | null }
+}
+
+export interface ResearchFighter {
+  org: string
+  name: string
+}
+
+export interface MmaResearchRequest {
+  first: ResearchFighter
+  second: ResearchFighter
+  first_start: string | null
+  first_end: string | null
+  second_start: string | null
+  second_end: string | null
+  division: string
+  method: string
+}
+
+export interface MmaResearchResult {
+  wins: number
+  losses: number
+  draws: number
+  no_contests: number
+  fights: { date: string; opponent: string; event_name: string; division: string | null; method: string | null; result: string }[]
 }

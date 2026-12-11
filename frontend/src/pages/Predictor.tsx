@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { track } from '@vercel/analytics'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ArrowRight, LoaderCircle } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { L, formatDecimal, formatShare, localeTag } from '../i18n/lang'
-import { getDivisionName } from '../shared/data/divisions'
 import { translateHometown, translateStance } from '../shared/data/fightLabels'
 import { ChampionBelt } from '../shared/components/ChampionBelt'
 import { CopyLinkButton } from '../shared/components/CopyLinkButton'
 import { FighterAvatar } from '../shared/components/FighterAvatar'
-import { FactorEvidence } from '../shared/components/FactorEvidence'
+import { FactorEvidence, FactorSampleCoverage } from '../shared/components/FactorEvidence'
 import { FighterProfileModal } from '../shared/components/FighterProfileModal'
 import { FighterSelect } from '../shared/components/FighterSelect'
 import { FighterBadges, FlagList, TitleFightBadge } from '../shared/components/FighterBadges'
@@ -17,7 +17,8 @@ import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { MatchupSummary } from '../shared/components/MatchupSummary'
 import { RecentFightsPanel } from '../shared/components/RecentFightsPanel'
 import { StyleComparison } from '../shared/components/StyleComparison'
-import { getFighterImageUrl, useFighterImages } from '../shared/hooks/useFighterImages'
+import { getFighterImageUrl, normalizeFighterName, useFighterImages } from '../shared/hooks/useFighterImages'
+import { useEventPage } from '../shared/hooks/useEventPage'
 import { useFighterPicker } from '../shared/hooks/useFighters'
 import { factorSentence } from '../shared/data/explainMatchup'
 import { localizePredictionMessage } from '../shared/data/probability'
@@ -27,13 +28,16 @@ import { shownMetrics } from '../shared/data/modelAccuracy'
 import { useModelInfo } from '../shared/hooks/useModelInfo'
 import { usePrediction } from '../shared/hooks/usePrediction'
 import { BoutMode } from '../shared/components/ui/BoutMode'
+import { DetailSection } from '../shared/components/ui/DetailSection'
 import { PageHeader } from '../shared/components/ui/PageHeader'
 import { useScheduledBout } from '../shared/hooks/useScheduledBout'
-import { predictionSentence, ProbabilityBand } from '../shared/components/ui/ProbabilityBand'
+import { ProbabilityBand } from '../shared/components/ui/ProbabilityBand'
 import { getMatchupTitleFight } from '../shared/data/titleFights'
 import { getFighterProfile, getFighterPerformance } from '../shared/services/api'
 import type { FighterPerformance, FighterProfile, MainFactor, PredictionResponse, RecentEvaluation } from '../shared/types/api'
+import { RecordedFightSummary } from './event/RecordedFightSummary'
 import { RoundsComparison } from './predictor/RoundsComparison'
+import { PremiumMembership } from './predictor/PremiumMembership'
 import { OpponentComparison } from './predictor/OpponentComparison'
 
 /**
@@ -52,7 +56,9 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const presetA = searchParams.get('a') || searchParams.get('fighter_a') || preset?.a || ''
   const presetB = searchParams.get('b') || searchParams.get('fighter_b') || preset?.b || ''
+  const returnEvent = searchParams.get('returnEvent')
   const eventName = searchParams.get('event')
+  const recordSlug = searchParams.get('record')
   const [nameA, setNameA] = useState(() => presetA)
   const [nameB, setNameB] = useState(() => presetB)
   const [profileName, setProfileName] = useState<string | null>(null)
@@ -64,6 +70,35 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
   const prediction = asked === `${nameA}|${nameB}` ? answer : null
   const resultRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const { event: recordedEvent } = useEventPage(recordSlug)
+  const names = [nameA, nameB].map(normalizeFighterName).sort()
+  const recordedFight = recordedEvent?.fights.find(({ fighter_1, fighter_2 }) => {
+    const pair = [fighter_1, fighter_2].map(normalizeFighterName).sort()
+    return pair[0] === names[0] && pair[1] === names[1]
+  })
+  const entry = useRef(presetA && presetB && presetA !== presetB ? 'prefilled' : 'manual')
+  const visitStarted = useRef<number | null>(null)
+  const pairTracked = useRef(false)
+  const resultTracked = useRef(false)
+  const requestStarted = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (!import.meta.env.PROD || visitStarted.current !== null) return
+    visitStarted.current = performance.now()
+    track('simulator_opened', { entry: entry.current })
+  }, [])
+
+  const requestPrediction = (first: string, second: string) => {
+    requestStarted.current = performance.now()
+    return runPrediction(first, second)
+  }
+
+  const refreshPrediction = () => {
+    if (asked === `${nameA}|${nameB}` && nameA && nameB && nameA !== nameB) {
+      void requestPrediction(nameA, nameB)
+    }
+  }
 
   const chooseCorner = (side: 'a' | 'b', value: string) => {
     if (side === 'a') setNameA(value)
@@ -88,29 +123,47 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
     setSearchParams(next, { replace: true })
     if (prediction) {
       setAsked(`${nextA}|${nextB}`)
-      void runPrediction(nextA, nextB)
+      void requestPrediction(nextA, nextB)
     }
   }
 
   useEffect(() => {
     if (!presetA || !presetB || presetA === presetB) return
-    void runPrediction(presetA, presetB)
+    void requestPrediction(presetA, presetB)
     // Only auto-score when the page mounts with URL params
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const profileA = useSimulatorProfile(nameA, fighters.find((fighter) => fighter.name === nameA))
   const profileB = useSimulatorProfile(nameB, fighters.find((fighter) => fighter.name === nameB))
-  const fighterA = profileA.data ?? prediction?.fighter_a_profile ?? null
-  const fighterB = profileB.data ?? prediction?.fighter_b_profile ?? null
+  const fighterA = profileA ?? prediction?.fighter_a_profile ?? null
+  const fighterB = profileB ?? prediction?.fighter_b_profile ?? null
   const canScore = Boolean(nameA && nameB && nameA !== nameB)
+
+  useEffect(() => {
+    if (!import.meta.env.PROD || !canScore || pairTracked.current || visitStarted.current === null) return
+    pairTracked.current = true
+    track('simulator_pair_ready', {
+      entry: entry.current,
+      duration_ms: Math.round(performance.now() - visitStarted.current),
+    })
+  }, [canScore])
+
+  useEffect(() => {
+    if (!import.meta.env.PROD || !prediction || predicting || resultTracked.current || requestStarted.current === null) return
+    resultTracked.current = true
+    track('simulator_result_viewed', {
+      entry: entry.current,
+      duration_ms: Math.round(performance.now() - requestStarted.current),
+    })
+  }, [prediction, predicting])
 
   const score = async () => {
     if (!canScore) return
     try {
       setError(null)
       setAsked(`${nameA}|${nameB}`)
-      const scored = await runPrediction(nameA, nameB)
+      const scored = await requestPrediction(nameA, nameB)
       // The result sits above the corners: take the reader (and the focus) to it.
       if (scored) {
         resultRef.current?.focus({ preventScroll: true })
@@ -131,7 +184,7 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
 
   // Each fighter's recent fights, once the model has scored the pair.
   const performanceKey = prediction ? `${prediction.fighter_a_profile.name}|${prediction.fighter_b_profile.name}` : ''
-  const [performance, setPerformance] = useState<{ key: string; a: FighterPerformance | null; b: FighterPerformance | null } | null>(null)
+  const [recentPerformance, setPerformance] = useState<{ key: string; a: FighterPerformance | null; b: FighterPerformance | null } | null>(null)
   useEffect(() => {
     if (!performanceKey) return
     const [first, second] = performanceKey.split('|')
@@ -147,7 +200,7 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
       cancelled = true
     }
   }, [performanceKey])
-  const performanceReady = performance?.key === performanceKey ? performance : null
+  const performanceReady = recentPerformance?.key === performanceKey ? recentPerformance : null
   const performanceLoading = Boolean(performanceKey) && performanceReady == null
 
   const activeFighters = useMemo(() => fighters.filter((fighter) => fighter.is_active).length, [fighters])
@@ -157,12 +210,6 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
 
   // With a fight to show (a shared link, or after scoring one) the result comes first and the corners below it.
   const showResult = Boolean(prediction) || (predicting && canScore)
-  const result = (
-    <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
-      <Scorecard prediction={prediction} predicting={predicting} evaluation={modelInfo?.recent_evaluation ?? null} fighterA={fighterA} fighterB={fighterB} scheduled={scheduled} />
-      <Drivers factors={prediction?.main_factors ?? []} names={prediction ? { a: prediction.fighter_a_profile.name, b: prediction.fighter_b_profile.name } : null} />
-    </div>
-  )
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -183,36 +230,40 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
       ) : null}
       <PageHeader
         title={t('predictor.whoTakesIt', 'Who takes it?')}
-        description={t('predictor.heroSubtitle', 'Pick any two fighters. The model gives you the odds and shows which numbers moved them.')}
-      >
-        <Link
-          to={`/predictor?${new URLSearchParams({ compare: '1', a: nameA, b: nameB })}`}
-          className="ghost-action inline-flex min-h-11 items-center px-4"
-        >
-          {L(i18n.language, 'Comparar oponentes', 'Compare opponents', 'Comparer les adversaires', 'Comparar rivales')}
-        </Link>
-      </PageHeader>
+        description={showResult ? undefined : L(i18n.language, 'Selecione dois lutadores para simular o confronto.', 'Select two fighters to simulate the matchup.', 'Choisissez deux combattants pour simuler le combat.', 'Elige dos peleadores para simular el enfrentamiento.')}
+      />
 
       {problem ? (
         <p className="rounded-sm border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/15 px-3 py-2 text-sm font-semibold text-[var(--text-gold)]">{problem}</p>
       ) : null}
 
       {showResult ? (
-        <div ref={resultRef} tabIndex={-1} className="scroll-mt-24 space-y-5 outline-none">
-          {result}
-          {prediction && !predicting && modelInfo?.features.includes('scheduled_rounds') ? (
-            <RoundsComparison
-              key={asked}
-              fighterA={prediction.fighter_a_profile.name}
-              fighterB={prediction.fighter_b_profile.name}
-            />
+        <div ref={resultRef} tabIndex={-1} className="scroll-mt-4 space-y-3 outline-none">
+          <Scorecard prediction={prediction} evaluation={modelInfo?.recent_evaluation ?? null} fighterA={fighterA} fighterB={fighterB} scheduled={scheduled} />
+          {prediction ? (
+            <div className="flex flex-wrap gap-2">
+              <CopyLinkButton
+                href={`/predictor?${new URLSearchParams({ a: prediction.fighter_a_profile.name, b: prediction.fighter_b_profile.name, ...(recordedFight && recordSlug ? { record: recordSlug } : {}) })}`}
+                label={L(i18n.language, 'Copiar link do combate', 'Copy matchup link', 'Copier le lien du combat', 'Copiar enlace del enfrentamiento')}
+              />
+              <a className="inline-flex min-h-11 items-center px-3 text-sm font-semibold underline underline-offset-4" href="#simulation-controls">
+                {L(i18n.language, 'Trocar lutadores', 'Change fighters', 'Changer les combattants', 'Cambiar peleadores')}
+              </a>
+            </div>
           ) : null}
         </div>
       ) : null}
 
-      <div className="space-y-6">
-        <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)]">
-          <Corner side="red" fighter={fighterA} loading={loading || profileA.loading} onOpenProfile={setProfileName}>
+      {recordedFight && recordedEvent ? (
+        <section aria-label={L(i18n.language, 'Registro do evento', 'Event record', 'Archive de l’événement', 'Registro del evento')} className="space-y-2">
+          <Link to={`/events/${recordedEvent.slug}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{recordedEvent.name}</Link>
+          <RecordedFightSummary fight={recordedFight} lang={i18n.language} />
+        </section>
+      ) : null}
+
+      <div id="simulation-controls" className="scroll-mt-20 space-y-3 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3 sm:p-5">
+        <div className="grid items-end gap-2 grid-cols-[minmax(0,1fr)_44px] sm:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)] sm:gap-4">
+          <div className="col-start-1 row-start-1">
             <FighterSelect
               label={t('predictor.redCorner', 'Red corner')}
               corner="red"
@@ -222,27 +273,22 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
               placeholder={t('predictor.searchPlaceholder', 'Search fighter by name...')}
               onChange={(val) => chooseCorner('a', val)}
             />
-          </Corner>
+          </div>
 
-          <div className="flex flex-col items-center justify-center gap-2 py-1 lg:py-0">
+          <div className="col-start-2 row-span-2 row-start-1 flex h-full items-center justify-center sm:row-span-1 sm:items-end">
             <button
               type="button"
               onClick={swapCorners}
               disabled={!nameA && !nameB}
               title={L(i18n.language, 'Inverter cantos (vermelho ⇄ azul)', 'Swap corners (red ⇄ blue)', 'Inverser les coins (rouge ⇄ bleu)', 'Intercambiar esquinas (roja ⇄ azul)')}
               aria-label={L(i18n.language, 'Inverter cantos', 'Swap corners', 'Inverser les coins', 'Intercambiar esquinas')}
-              className={`poster-display group relative grid h-14 w-14 -rotate-6 place-items-center rounded-sm border border-[var(--border-default)] bg-[var(--bg-surface-elevated)] text-2xl transition ${
-                nameA || nameB ? 'cursor-pointer hover:rotate-0 hover:scale-105 active:scale-95 text-[var(--text-primary)]' : 'cursor-default text-[var(--text-muted)]'
-              }`}
+              className="ghost-action grid h-11 w-11 place-items-center disabled:opacity-40"
             >
-              <span className={nameA || nameB ? 'group-hover:opacity-0 transition-opacity' : ''}>vs</span>
-              {nameA || nameB ? (
-                <ArrowLeftRight className="absolute h-5 w-5 opacity-0 transition-opacity group-hover:opacity-100 text-[var(--text-primary)]" />
-              ) : null}
+              <ArrowLeftRight className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <Corner side="blue" fighter={fighterB} loading={loading || profileB.loading} onOpenProfile={setProfileName}>
+          <div className="col-start-1 row-start-2 sm:col-start-3 sm:row-start-1">
             <FighterSelect
               label={t('predictor.blueCorner', 'Blue corner')}
               corner="blue"
@@ -252,7 +298,7 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
               placeholder={t('predictor.searchPlaceholder', 'Search fighter by name...')}
               onChange={(val) => chooseCorner('b', val)}
             />
-          </Corner>
+          </div>
         </div>
 
         <button
@@ -262,22 +308,44 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
           className="primary-action flex min-h-14 w-full cursor-pointer items-center justify-center gap-3 rounded-sm px-6 text-base"
         >
           {predicting ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}
-          {predicting ? t('predictor.predicting', 'Judges are scoring...') : canScore ? t('predictor.predictMatchup', 'Score the fight') : t('predictor.pickTwoPrompt', 'Pick both corners first')}
+          {predicting ? t('predictor.predicting', 'Judges are scoring...') : t('predictor.predictMatchup', 'Score the fight')}
           {canScore && !predicting ? <ArrowRight className="h-5 w-5" /> : null}
         </button>
 
-        {showResult ? null : result}
+        <Link
+          to={`/predictor?${new URLSearchParams({ compare: '1', a: nameA, b: nameB })}`}
+          className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+        >
+          {L(i18n.language, 'Comparar oponentes', 'Compare opponents', 'Comparer les adversaires', 'Comparar rivales')}
+        </Link>
+      </div>
 
-        <TaleOfTape fighterA={fighterA} fighterB={fighterB} />
-
-        {prediction && !predicting ? (
-          <>
-            <div className="flex justify-end">
-              <CopyLinkButton
-                href={`/predictor?a=${encodeURIComponent(prediction.fighter_a_profile.name)}&b=${encodeURIComponent(prediction.fighter_b_profile.name)}`}
-                label={L(i18n.language, 'Copiar link do combate', 'Copy matchup link', 'Copier le lien du combat', 'Copiar enlace del enfrentamiento')}
-              />
-            </div>
+      {prediction && !predicting ? (
+        <>
+          {prediction.main_factors.length > 0 ? (
+            <DetailSection title={L(i18n.language, 'Fatores da previsão', 'Prediction factors', 'Facteurs du pronostic', 'Factores del pronóstico')}>
+              <Drivers factors={prediction.premium_access ? prediction.main_factors : prediction.main_factors.slice(0, 3)} names={{ a: prediction.fighter_a_profile.name, b: prediction.fighter_b_profile.name }} />
+            </DetailSection>
+          ) : null}
+          {prediction.premium_access && modelInfo?.features.includes('scheduled_rounds') ? (
+            <RoundsComparison key={asked} fighterA={prediction.fighter_a_profile.name} fighterB={prediction.fighter_b_profile.name} />
+          ) : null}
+        </>
+      ) : null}
+      <PremiumMembership billingReturn={searchParams.get('billing')} openAccount={searchParams.get('membership') === '1'} showOffer={Boolean(prediction && !prediction.premium_access)} onAccessChange={refreshPrediction} />
+      {searchParams.has('returnMma') ? (
+        <Link to={searchParams.get('returnMma') === 'research' ? '/mma?view=research' : '/mma?view=favorites'} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+          {L(i18n.language, 'Voltar à central de MMA', 'Back to the MMA hub', 'Retour au centre MMA', 'Volver a la central de MMA')}
+        </Link>
+      ) : null}
+      {returnEvent && /^[a-z0-9-]+$/.test(returnEvent) ? (
+        <Link to={`/events/${returnEvent}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+          {L(i18n.language, 'Voltar ao card', 'Back to the card', 'Retour à la carte', 'Volver a la cartelera')}
+        </Link>
+      ) : null}
+      {prediction && !predicting ? (
+        <>
+          <DetailSection title={L(i18n.language, 'Estilos e lutas recentes', 'Styles and recent fights', 'Styles et combats récents', 'Estilos y peleas recientes')}>
             <StyleComparison fighterA={prediction.fighter_a_profile} fighterB={prediction.fighter_b_profile} />
             <RecentFightsPanel
               nameA={prediction.fighter_a_profile.name}
@@ -286,31 +354,41 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
               performanceB={performanceReady?.b ?? null}
               loading={performanceLoading}
             />
-          </>
-        ) : predicting ? (
-          <LoadingSkeleton className="h-[340px]" label={L(i18n.language, 'Carregando a comparação de estilos', 'Loading the style comparison', 'Chargement de la comparaison des styles', 'Cargando la comparación de estilos')} />
-        ) : null}
-      </div>
+          </DetailSection>
+        </>
+      ) : null}
 
-      <Scoreboard
-        cells={[
-          {
-            label: t('predictor.fightsOnFile', 'Fights on file'),
-            value: health?.fights_tracked ? health.fights_tracked.toLocaleString(localeTag(i18n.language)) : '—',
-            note: resultsThrough(health?.latest_fight_date ?? null, i18n.language),
-          },
-          {
-            label: t('predictor.fighters', 'Fighters'),
-            value: (health?.fighters_loaded ?? fighters.length).toLocaleString(localeTag(i18n.language)),
-            note: activeFighters ? `${activeFighters.toLocaleString(localeTag(i18n.language))} ${t('predictor.active', 'active')}` : undefined,
-          },
-          {
-            label: t('predictor.modelAccuracy', 'Model accuracy'),
-            value: shown.accuracy != null ? formatShare(shown.accuracy, i18n.language) : '—',
-            note: shown.caption || undefined,
-          },
-        ]}
-      />
+      {fighterA || fighterB ? (
+        <DetailSection title={L(i18n.language, 'Fichas e estatísticas dos lutadores', 'Fighter profiles and stats', 'Profils et statistiques', 'Fichas y estadísticas')}>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {fighterA ? <Corner side="red" fighter={fighterA} onOpenProfile={setProfileName} /> : null}
+            {fighterB ? <Corner side="blue" fighter={fighterB} onOpenProfile={setProfileName} /> : null}
+          </div>
+          {fighterA && fighterB ? <TaleOfTape fighterA={fighterA} fighterB={fighterB} /> : null}
+        </DetailSection>
+      ) : null}
+
+      <DetailSection title={L(i18n.language, 'Base de dados e desempenho do modelo', 'Model data and performance', 'Données et performances du modèle', 'Datos y rendimiento del modelo')}>
+        <Scoreboard
+          cells={[
+            {
+              label: t('predictor.fightsOnFile', 'Fights on file'),
+              value: health?.fights_tracked ? health.fights_tracked.toLocaleString(localeTag(i18n.language)) : '—',
+              note: resultsThrough(health?.latest_fight_date ?? null, i18n.language),
+            },
+            {
+              label: t('predictor.fighters', 'Fighters'),
+              value: (health?.fighters_loaded ?? fighters.length).toLocaleString(localeTag(i18n.language)),
+              note: activeFighters ? `${activeFighters.toLocaleString(localeTag(i18n.language))} ${t('predictor.active', 'active')}` : undefined,
+            },
+            {
+              label: t('predictor.modelAccuracy', 'Model accuracy'),
+              value: shown.accuracy != null ? formatShare(shown.accuracy, i18n.language) : '—',
+              note: shown.caption || undefined,
+            },
+          ]}
+        />
+      </DetailSection>
 
       {profileName ? (
         <FighterProfileModal
@@ -366,48 +444,20 @@ function useSimulatorProfile(name: string, entry: object | undefined) {
     return () => { active = false }
   }, [fullEntry, name])
 
-  if (fullEntry) return { data: fullEntry, loading: false }
-  return { data: profile?.name === name ? profile.data : null, loading: Boolean(name) && profile?.name !== name }
+  return fullEntry ?? (profile?.name === name ? profile.data : null)
 }
 
-function Corner({
-  side,
-  fighter,
-  loading,
-  onOpenProfile,
-  children,
-}: {
+function Corner({ side, fighter, onOpenProfile }: {
   side: 'red' | 'blue'
-  fighter: FighterProfile | null
-  loading: boolean
+  fighter: FighterProfile
   onOpenProfile: (name: string) => void
-  children: ReactNode
 }) {
-  const { i18n } = useTranslation()
   const { imageByName } = useFighterImages()
-  const block = side === 'red' ? 'bg-[var(--red)] text-white' : 'bg-[var(--blue)] text-white'
+  const border = side === 'red' ? 'border-l-[var(--red)]' : 'border-l-[var(--blue)]'
 
   return (
-    <section className="flex min-w-0 flex-col overflow-hidden rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-      <div className={`${block} flex items-center justify-between gap-3 px-4 py-2.5`}>
-        <span className="poster-display text-lg sm:text-xl">
-          {side === 'red' ? L(i18n.language, 'Canto vermelho', 'Red corner', 'Coin rouge', 'Esquina roja') : L(i18n.language, 'Canto azul', 'Blue corner', 'Coin bleu', 'Esquina azul')}
-        </span>
-        {fighter ? <span className="truncate text-xs font-bold">{fighter.division ? getDivisionName(fighter.division, i18n.language) : fighter.stance}</span> : null}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
-        {children}
-
-        {fighter ? (
-          <FighterSheet fighter={fighter} imageUrl={getFighterImageUrl(fighter.name, imageByName, fighter.image_url)} onOpenProfile={() => onOpenProfile(fighter.name)} />
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-sm border border-dashed border-[var(--border-default)] px-4 py-10 text-center">
-            <p className="poster-display text-3xl sm:text-4xl text-[var(--text-muted)]">{loading ? '...' : L(i18n.language, 'A definir', 'TBA', 'À définir', 'Por definir')}</p>
-            <p className="mt-1 text-xs font-bold text-[var(--text-muted)]">{L(i18n.language, 'Aguardando lutador', 'To be announced', 'En attente d’un combattant', 'Peleador por anunciar')}</p>
-          </div>
-        )}
-      </div>
+    <section className={`min-w-0 rounded-sm border border-l-4 border-[var(--border-subtle)] ${border} bg-[var(--bg-surface)] p-4`}>
+      <FighterSheet fighter={fighter} imageUrl={getFighterImageUrl(fighter.name, imageByName, fighter.image_url)} onOpenProfile={() => onOpenProfile(fighter.name)} />
     </section>
   )
 }
@@ -475,14 +525,12 @@ function FighterSheet({ fighter, imageUrl, onOpenProfile }: { fighter: FighterPr
 
 function Scorecard({
   prediction,
-  predicting,
   evaluation,
   fighterA,
   fighterB,
   scheduled,
 }: {
   prediction: PredictionResponse | null
-  predicting: boolean
   evaluation: RecentEvaluation | null
   fighterA: FighterProfile | null
   fighterB: FighterProfile | null
@@ -495,7 +543,7 @@ function Scorecard({
   )
 
   return (
-    <section className="overflow-hidden rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <section className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-2xl leading-none">{L(i18n.language, 'Chance de vitória estimada', 'Estimated win chance', 'Chance de victoire estimée', 'Probabilidad de victoria estimada')}</h2>
@@ -506,7 +554,7 @@ function Scorecard({
       <div className="space-y-4 p-4 sm:p-5">
         {prediction ? (
           <>
-            <BoutMode event={scheduled} />
+            <BoutMode event={scheduled} current />
             <div className="flex items-end justify-between gap-4 leading-tight">
               <span className="min-w-0">
                 <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--muted)]"><span className="h-2.5 w-2.5 shrink-0 bg-[var(--red)]" aria-hidden="true" />{L(i18n.language, 'Canto vermelho', 'Red corner', 'Coin rouge', 'Esquina roja')}</span>
@@ -518,20 +566,12 @@ function Scorecard({
               </span>
             </div>
             <ProbabilityBand nameA={prediction.fighter_a_profile.name} nameB={prediction.fighter_b_profile.name} probabilityA={prediction.fighter_a_probability} />
-            <p className="text-base font-semibold">{predictionSentence(i18n.language, prediction.predicted_winner, prediction.probability)}</p>
-            {/* The sentence above already says how big the edge is; what is left to say is that there is none. */}
             {/edge in this matchup/.test(prediction.message) ? null : <p className="text-[15px] leading-6 text-[var(--muted)]">{localizePredictionMessage(prediction.message, prediction.predicted_winner, i18n.language)}</p>}
             <MatchupSummary prediction={prediction} evaluation={evaluation} />
             <DataConfidenceNote confidence={prediction.data_confidence} />
           </>
-        ) : predicting ? (
-          <LoadingSkeleton className="h-[140px]" label={L(i18n.language, 'Calculando a chance de vitória', 'Working out the win chance', 'Calcul de la chance de victoire', 'Calculando la probabilidad de victoria')} />
         ) : (
-          <p className="py-6 text-base text-[var(--muted)]">
-            {fighterA && fighterB
-              ? L(i18n.language, 'Toque em “Ver previsão” para ver a chance de vitória estimada pelo modelo.', 'Press “See the prediction” to see the model’s estimated win chance.', 'Appuyez sur « Voir le pronostic » pour voir la chance de victoire estimée par le modèle.', 'Pulsa “Ver el pronóstico” para ver la probabilidad de victoria estimada por el modelo.')
-              : L(i18n.language, 'Escolha os dois lutadores para ver a chance de vitória estimada pelo modelo.', 'Choose both fighters to see the model’s estimated chance of winning.', 'Choisissez les deux combattants pour voir la probabilité de victoire estimée par le modèle.', 'Elige a los dos peleadores para ver la probabilidad de victoria estimada por el modelo.')}
-          </p>
+          <LoadingSkeleton className="h-[140px]" label={L(i18n.language, 'Calculando a chance de vitória', 'Working out the win chance', 'Calcul de la chance de victoire', 'Calculando la probabilidad de victoria')} />
         )}
       </div>
     </section>
@@ -547,7 +587,7 @@ function Drivers({ factors, names }: { factors: MainFactor[]; names: { a: string
   const rows = showAll ? all : all.slice(0, 3)
 
   return (
-    <section className="overflow-hidden rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <section className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3">
         <h2 className="text-2xl leading-none">{L(i18n.language, 'O que mais pesou', 'What weighed most', 'Ce qui a le plus pesé', 'Lo que más pesó')}</h2>
       </div>
@@ -588,6 +628,7 @@ function Drivers({ factors, names }: { factors: MainFactor[]; names: { a: string
                   : L(i18n.language, `Ver todos os fatores (${all.length})`, `See every factor (${all.length})`, `Voir tous les facteurs (${all.length})`, `Ver todos los factores (${all.length})`)}
               </button>
             ) : [],
+            names ? <FactorSampleCoverage key="coverage" factors={rows} names={names} lang={i18n.language} /> : [],
             rows.some((factor) => factor.key) ? (
               <p key="note" className="border-t border-[var(--border-subtle)] pt-3 text-sm leading-6 text-[var(--text-muted)]">
                 {L(
@@ -643,7 +684,7 @@ function TaleOfTape({ fighterA, fighterB }: { fighterA: FighterProfile | null; f
   const ready = Boolean(fighterA && fighterB)
 
   return (
-    <section className="overflow-hidden rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <section className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3">
         <span className="poster-display text-lg text-[var(--text-primary)]">{L(i18n.language, 'Raio-x dos lutadores', 'Tale of the tape', 'La fiche comparative', 'Comparativa de peleadores')}</span>
         <span className="hidden text-label font-bold sm:inline text-[var(--text-muted)]">{L(i18n.language, 'Destaque = vantagem', 'Highlight = edge', 'Surligné = avantage', 'Resaltado = ventaja')}</span>

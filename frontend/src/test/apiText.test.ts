@@ -65,7 +65,9 @@ describe('feature names of the pre-fight model', () => {
     for (const label of labels) expect(localizeFeature(label, language), label).not.toBe(label)
   })
 
-  it('leaves English as it is', () => {
-    for (const label of labels) expect(localizeFeature(label, 'en-US')).toBe(label)
+  it('uses plain English for the performance rating and preserves the other labels', () => {
+    for (const label of labels) {
+      expect(localizeFeature(label, 'en-US')).toBe(label === 'Rating (Elo) difference' ? 'Performance rating difference' : label)
+    }
   })
 })

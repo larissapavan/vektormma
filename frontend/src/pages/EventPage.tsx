@@ -8,10 +8,12 @@ import { eventPreview, eventRecap, headliner } from '../shared/data/eventText'
 import { translateHometown } from '../shared/data/fightLabels'
 import { fightSummary } from '../shared/data/orgFormat'
 import { formatProbability } from '../shared/data/probability'
+import { useSpoilers } from '../shared/hooks/useSpoilers'
 import { useEventPage } from '../shared/hooks/useEventPage'
 import type { EventLink, ResultFight } from '../shared/types/api'
 import { NotFound } from './NotFound'
 import { ResultsTable } from './Results'
+import { CardRadar } from './event/CardRadar'
 import { UpcomingCard } from './event/UpcomingCard'
 
 /**
@@ -20,11 +22,12 @@ import { UpcomingCard } from './event/UpcomingCard'
  */
 export function EventPage() {
   const { slug = '' } = useParams<{ slug: string }>()
-  const { event, loading, error } = useEventPage(slug)
+  const { event, loading, error, refreshedAt, refresh, refreshing } = useEventPage(slug, true)
+  const hideSpoilers = useSpoilers()
   const { i18n: { language: lang } } = useTranslation()
 
   if (loading) return <LoadingSkeleton className="h-96 w-full" label={L(lang, 'Carregando', 'Loading', 'Chargement', 'Cargando')} />
-  if (error) return <p role="alert" className="error-note">{error}</p>
+  if (error && !event) return <p role="alert" className="error-note">{error}</p>
   if (!event) return <NotFound />
 
   const past = event.status === 'past'
@@ -41,11 +44,13 @@ export function EventPage() {
     pick: fight.pick ? { winner: fight.pick.predicted_winner, probability: fight.pick.confidence } : null,
   }))
   const summary = past ? eventRecap(lang, event.name, cardFights) : eventPreview(lang, event.name, cardFights)
+  const pending = event.fights.filter((fight) => fight.outcome === 'pending')
   const mainEvent = event.status === 'upcoming' ? headliner(event.name, cardFights, true)?.fight : undefined
   const simulation = mainEvent ? new URLSearchParams({
     a: mainEvent.fighter_1,
     b: mainEvent.fighter_2,
     event: event.name,
+    record: event.slug,
   }) : null
 
   return (
@@ -55,7 +60,7 @@ export function EventPage() {
         {past ? L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados') : L(lang, 'Eventos', 'Events', 'Événements', 'Eventos')}
       </Link>
 
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[var(--rule)] pb-4 sm:pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6">
         <div className="min-w-0">
           {past || inProgress ? <p className="text-sm font-bold text-[var(--muted)]">
             {inProgress
@@ -90,7 +95,7 @@ export function EventPage() {
         </div>
       </header>
 
-      {(past || inProgress) && event.picks_resolved ? (
+      {!hideSpoilers && (past || inProgress) && event.picks_resolved ? (
         <p className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
           {L(
             lang,
@@ -102,13 +107,45 @@ export function EventPage() {
         </p>
       ) : null}
 
-      {past && summary.length ? <p className="max-w-[70ch] text-base leading-7 sm:text-lg">{summary.join(' ')}</p> : null}
+      {!hideSpoilers && past && summary.length ? <p className="max-w-[70ch] text-base leading-7 sm:text-lg">{summary.join(' ')}</p> : null}
 
-      {past ? <PredictionMisses fights={event.fights} lang={lang} /> : null}
+      {!past ? (
+        <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-2xl">{L(lang, 'Modo Evento', 'Event mode', 'Mode événement', 'Modo evento')}</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                {L(lang, `${event.decided} de ${event.total} lutas com resultado publicado`, `${event.decided} of ${event.total} fights with published results`, `${event.decided} combats sur ${event.total} avec résultat publié`, `${event.decided} de ${event.total} peleas con resultado publicado`)}
+              </p>
+            </div>
+            <button type="button" className="ghost-action min-h-11 px-3 text-sm" disabled={refreshing} onClick={refresh}>
+              {L(lang, 'Atualizar card', 'Refresh card', 'Actualiser la carte', 'Actualizar cartelera')}
+            </button>
+          </div>
+          {inProgress && pending.length ? (
+            <details className="mt-2 border-t border-[var(--rule)] pt-2 text-sm">
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+                {L(lang, 'Lutas sem resultado publicado', 'Fights awaiting results', 'Combats en attente de résultat', 'Peleas sin resultado publicado')}
+              </summary>
+              <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+                {pending.map((fight) => <li key={`${fight.fighter_1}:${fight.fighter_2}`}>{fight.fighter_1} vs. {fight.fighter_2}</li>)}
+              </ul>
+            </details>
+          ) : null}
+          {refreshedAt ? <p role="status" className="mt-2 text-sm text-[var(--muted)]">
+            {L(lang, 'Última consulta', 'Last checked', 'Dernière consultation', 'Última consulta')} · <time dateTime={refreshedAt.toISOString()}>{refreshedAt.toLocaleTimeString(localeTag(lang), { hour: '2-digit', minute: '2-digit' })}</time>
+          </p> : null}
+        </section>
+      ) : null}
+
+      {error ? <p role="alert" className="error-note">{error}</p> : null}
+      <CardRadar key={event.slug} event={event} lang={lang} />
+
+      {!hideSpoilers && past ? <PredictionMisses fights={event.fights} lang={lang} /> : null}
 
       {event.fights.length ? (
         past || inProgress
-          ? <ResultsTable fights={event.fights} eventSlug={slug} />
+          ? <ResultsTable fights={event.fights} eventSlug={slug} eventName={event.name} />
           : <UpcomingCard key={slug} fights={event.fights} mainEvent={mainEvent} eventSlug={slug} summary={summary.join(' ')} />
       ) : (
         <p className="text-base text-[var(--muted)]">{L(lang, 'As lutas deste card ainda não foram anunciadas.', 'The fights of this card have not been announced yet.', 'Les combats de cette carte n’ont pas encore été annoncés.', 'Las peleas de esta cartelera aún no se han anunciado.')}</p>

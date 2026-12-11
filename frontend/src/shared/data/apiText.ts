@@ -14,11 +14,6 @@ const FIXED: Record<string, Entry> = {
     fr: 'Choisir le combattant avec le plus de victoires à l’UFC',
     es: 'Elegir al peleador con más victorias en la UFC',
   },
-  'Pick the fighter with the better rating (Elo)': {
-    pt: 'Escolher o lutador com a melhor pontuação (Elo)',
-    fr: 'Choisir le combattant avec la meilleure cote (Elo)',
-    es: 'Elegir al peleador con la mejor puntuación (Elo)',
-  },
   'It was tested on fights that came after the ones it trained on, as a real prediction would be.': {
     pt: 'Foi testado em lutas posteriores às que usou no treino, como seria uma previsão de verdade.',
     fr: 'Il a été testé sur des combats postérieurs à ceux de son entraînement, comme le serait une vraie prévision.',
@@ -91,7 +86,6 @@ const FIXED: Record<string, Entry> = {
     es: 'Las peleas son difíciles de pronosticar: un pronóstico es una estimación y las sorpresas son comunes.',
   },
   'Pick the one with more UFC wins': { pt: 'Escolher quem tem mais vitórias no UFC', fr: 'Choisir celui qui a le plus de victoires à l’UFC', es: 'Elegir al que tiene más victorias en la UFC' },
-  'Pick the higher rating (Elo)': { pt: 'Escolher a maior pontuação (Elo)', fr: 'Choisir la meilleure cote (Elo)', es: 'Elegir la puntuación más alta (Elo)' },
   'Pick the younger one': { pt: 'Escolher quem é mais jovem', fr: 'Choisir le plus jeune', es: 'Elegir al más joven' },
   'Gradient boosting': { pt: 'Gradient boosting', fr: 'Gradient boosting', es: 'Gradient boosting' },
   'Both with fight statistics': { pt: 'Os dois com estatísticas de luta', fr: 'Les deux avec des statistiques de combat', es: 'Los dos con estadísticas de pelea' },
@@ -193,9 +187,17 @@ const MODEL_NAMES: Record<string, { pt: string; fr: string; es: string }> = {
 }
 
 /** An English sentence from the API, in the language on screen. */
+const PERFORMANCE_BASELINE = {
+  en: 'Pick the fighter with the higher performance rating',
+  pt: 'Escolher quem tem a maior pontuação de desempenho',
+  fr: 'Choisir le combattant avec la meilleure cote de performance',
+  es: 'Elegir al peleador con la mejor puntuación de rendimiento',
+}
+
 export function localizeApiText(text: string | null | undefined, language: string | boolean = false): string {
   if (!text) return ''
   const lang = uiLang(language)
+  if (text === 'Pick the fighter with the better rating (Elo)' || text === 'Pick the higher rating (Elo)') return PERFORMANCE_BASELINE[lang]
   if (lang === 'en') return text
   const fixed = FIXED[text]
   if (fixed) return fixed[lang]

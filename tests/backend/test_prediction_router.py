@@ -1,3 +1,4 @@
+from backend.app.routers import prediction
 from backend.app.services.prefight_service import PrefightPredictionService
 
 
@@ -20,7 +21,8 @@ def test_predict_includes_shap_driven_main_factors(client, two_fighter_names):
     response = client.post("/predict", json={"fighter_a": fighter_a, "fighter_b": fighter_b})
 
     body = response.json()
-    assert len(body["main_factors"]) > 0
+    assert 0 < len(body["main_factors"]) <= 3
+    assert body["premium_access"] is False
     for factor in body["main_factors"]:
         assert factor["impact"] in {fighter_a, fighter_b}
         assert factor["magnitude"] >= 0
@@ -39,6 +41,8 @@ def test_predict_missing_field_returns_422(client):
 
 def test_predict_supports_explicit_three_and_five_round_scenarios(client, monkeypatch):
     payload = {"fighter_a": "Alex Pereira", "fighter_b": "Israel Adesanya"}
+    assert client.post("/predict", json={**payload, "scheduled_rounds": 3}).status_code == 403
+    monkeypatch.setattr(prediction, "member", lambda request: {"manual": 1, "subscription_status": None})
     original = PrefightPredictionService._both_orders
     model_rows = []
 
@@ -53,6 +57,8 @@ def test_predict_supports_explicit_three_and_five_round_scenarios(client, monkey
         assert response.status_code == 200
         body = response.json()
         assert body["scheduled_rounds"] == rounds
+        assert body["premium_access"] is True
+        assert len(body["main_factors"]) > 3
         assert abs(body["fighter_a_probability"] + body["fighter_b_probability"] - 1) < 1e-9
 
     assert model_rows == [3, 3, 5, 5]

@@ -109,7 +109,12 @@ export function MainLayout({ children }: { children: ReactNode }) {
           {/* The chooser needs no data, so it opens at once while the API answers in the background. */}
           {showLoading ? <ServerLoadingState /> : children}
         </main>
-        {landing ? null : <SiteFooter dataDate={footerDate} className="mt-10 sm:mt-12" />}
+        <SiteFooter
+          dataDate={footerDate}
+          className={landing
+            ? 'mx-4 mt-4 sm:mx-6 lg:mx-auto lg:w-[calc(100%-6rem)] lg:max-w-[1280px]'
+            : 'mt-3 sm:mt-4'}
+        />
       </div>
       <MobileTabBar />
     </div>

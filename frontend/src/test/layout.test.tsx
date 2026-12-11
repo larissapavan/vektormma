@@ -85,7 +85,7 @@ describe('searching fighters by name', () => {
 
 describe('one h1 per page', () => {
   const pages: [string, string, string | RegExp][] = [
-    ['Landing', '/', /explore mma through the data/i],
+    ['Landing', '/', /mma in one place/i],
     ['UFC home', '/home', 'Alpha One'],
     ['Fighters', '/fighters', /weight classes/i],
     ['Events', '/events', 'UFC fight cards'],
@@ -98,7 +98,7 @@ describe('one h1 per page', () => {
     ['Track record', '/track-record', /waiting for the first results/i],
     ['Head-to-head', '/head-to-head', /^head-to-head$/i],
     ['Predict', '/predictor', /fighter/i],
-    ['Matchup (now the predictor)', '/matchup-intelligence', /tale of the tape/i],
+    ['Matchup (now the predictor)', '/matchup-intelligence', /select two fighters to simulate the matchup/i],
     ['About', '/about', /sources and credits/i],
     ['Data', '/data', /from the official site to the prediction/i],
     ['System', '/model', /how the model works/i],
@@ -148,6 +148,7 @@ describe('the fighters page', () => {
   it('filters by country, with each country named and counted', async () => {
     api.extraFighters = 40
     renderAt('/fighters')
+    await userEvent.click(await screen.findByRole('button', { name: /^filters/i }))
     const select = await screen.findByRole('combobox', { name: /filter by country/i }, { timeout: 10000 })
     expect(screen.getByRole('option', { name: 'United States (1)' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Brazil (41)' })).toBeInTheDocument()
@@ -160,11 +161,11 @@ describe('the fighters page', () => {
   it('shows every division on one page on request', async () => {
     api.extraFighters = 0
     renderAt('/fighters')
-    expect(await screen.findByText('Selected division', undefined, { timeout: 10000 })).toBeInTheDocument()
-    const all = screen.getByRole('button', { name: /all divisions/i })
-    await userEvent.click(all)
-    expect(all).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.queryByText('Selected division')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Lightweight' })).toBeInTheDocument()
+    const division = screen.getByRole('combobox', { name: 'Weight class' })
+    expect(division).toHaveValue('lightweight')
+    await userEvent.selectOptions(division, 'all')
+    expect(division).toHaveValue('all')
     expect(screen.getByRole('heading', { name: 'Lightweight' })).toBeInTheDocument()
     expect(screen.getByText('Alpha One')).toBeInTheDocument()
   })
@@ -173,12 +174,12 @@ describe('the fighters page', () => {
     api.extraFighters = 40
     renderAt('/fighters?country=us&division=all')
     expect(await screen.findByText('Runner 01', undefined, { timeout: 10000 })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /all divisions/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('combobox', { name: 'Weight class' })).toHaveValue('all')
     expect(screen.queryByText('Alpha One')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(await screen.findByText('Alpha One')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /all divisions/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('combobox', { name: 'Weight class' })).toHaveValue('all')
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 
@@ -186,6 +187,7 @@ describe('the fighters page', () => {
     api.extraFighters = 0
     renderAt('/fighters?age=nonsense')
     expect(await screen.findByText('Alpha One', undefined, { timeout: 10000 })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /^filters/i }))
     const select = screen.getByRole('combobox', { name: /filter by age/i })
     expect(select).toHaveValue('')
     await userEvent.selectOptions(select, '31-35') // both fighters are 30
@@ -194,7 +196,7 @@ describe('the fighters page', () => {
     expect(await screen.findByText('Alpha One')).toBeInTheDocument()
   })
 
-  it('keeps the stance and badge filters behind a toggle on small screens', async () => {
+  it('keeps the stance and badge filters behind a toggle', async () => {
     api.extraFighters = 0
     renderAt('/fighters')
     const toggle = await screen.findByRole('button', { name: /^filters/i }, { timeout: 10000 })
@@ -268,7 +270,7 @@ describe('French localization (fr-FR)', () => {
 
     expect(await screen.findByText(/Pronostic du combat principal/i)).toBeInTheDocument()
     expect(screen.getAllByText(/Voir la carte complète/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Projet analytique indépendant\. Non affilié à l’UFC/i)).toBeInTheDocument()
+    expect(screen.getByText(/Projet indépendant, sans affiliation/i)).toBeInTheDocument()
   })
 })
 
@@ -282,7 +284,7 @@ describe('Spanish localization (es-419)', () => {
 
     expect(await screen.findByText(/Pronóstico de la pelea estelar/i)).toBeInTheDocument()
     expect(screen.getAllByText(/Ver la cartelera completa/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Proyecto analítico independiente\. No afiliado a la UFC/i)).toBeInTheDocument()
+    expect(screen.getByText(/Proyecto independiente, sin afiliación/i)).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('es-419')
   })
 

@@ -693,7 +693,7 @@ const GUIDE: ByLang<InfoPage> = {
       {
         heading: 'O que o modelo olha',
         paragraphs: [
-          'Para cada luta, o modelo compara os dois atletas pelo que se sabia antes do gongo: idade, altura e envergadura, número de lutas e vitórias no UFC, sequência recente, tempo parado, pontuação Elo, precisão e defesa de golpes, quedas e tempo de controle, além de se a luta é pelo cinturão e quantos rounds terá. Ele não vê o resultado nem nada que aconteceu depois da luta.',
+          'Para cada luta, o modelo compara os dois atletas pelo que se sabia antes do gongo: idade, altura e envergadura, número de lutas e vitórias no UFC, sequência recente, tempo parado, pontuação de desempenho, precisão e defesa de golpes, quedas e tempo de controle, além de se a luta é pelo cinturão e quantos rounds terá. Ele não vê o resultado nem nada que aconteceu depois da luta.',
         ],
       },
       {
@@ -747,7 +747,7 @@ const GUIDE: ByLang<InfoPage> = {
       {
         heading: 'What the model looks at',
         paragraphs: [
-          'For each fight the model compares the two athletes by what was known before the opening bell: age, height and reach, number of UFC fights and wins, recent streak, time off, Elo rating, striking accuracy and defense, takedowns and control time, plus whether it is a title fight and how many rounds it has. It sees neither the result nor anything that happened after the fight.',
+          'For each fight the model compares the two athletes by what was known before the opening bell: age, height and reach, number of UFC fights and wins, recent streak, time off, performance rating, striking accuracy and defense, takedowns and control time, plus whether it is a title fight and how many rounds it has. It sees neither the result nor anything that happened after the fight.',
         ],
       },
       {
@@ -801,7 +801,7 @@ const GUIDE: ByLang<InfoPage> = {
       {
         heading: 'Ce que regarde le modèle',
         paragraphs: [
-          'Pour chaque combat, le modèle compare les deux athlètes d’après ce que l’on savait avant le premier gong : âge, taille et allonge, nombre de combats et de victoires à l’UFC, série récente, temps d’inactivité, cote Elo, précision et défense en frappe, amenées au sol et temps de contrôle, ainsi que le fait que ce soit un combat pour le titre et le nombre de rounds. Il ne voit ni le résultat ni rien de ce qui s’est passé après le combat.',
+          'Pour chaque combat, le modèle compare les deux athlètes d’après ce que l’on savait avant le premier gong : âge, taille et allonge, nombre de combats et de victoires à l’UFC, série récente, temps d’inactivité, cote de performance, précision et défense en frappe, amenées au sol et temps de contrôle, ainsi que le fait que ce soit un combat pour le titre et le nombre de rounds. Il ne voit ni le résultat ni rien de ce qui s’est passé après le combat.',
         ],
       },
       {
@@ -855,7 +855,7 @@ const GUIDE: ByLang<InfoPage> = {
       {
         heading: 'Qué mira el modelo',
         paragraphs: [
-          'En cada pelea, el modelo compara a los dos atletas con lo que se sabía antes de la campana: edad, estatura y alcance, número de peleas y victorias en la UFC, racha reciente, tiempo de inactividad, puntuación Elo, precisión y defensa de golpeo, derribos y tiempo de control, además de si es pelea por el título y cuántos asaltos tiene. No ve el resultado ni nada de lo que pasó después de la pelea.',
+          'En cada pelea, el modelo compara a los dos atletas con lo que se sabía antes de la campana: edad, estatura y alcance, número de peleas y victorias en la UFC, racha reciente, tiempo de inactividad, puntuación de rendimiento, precisión y defensa de golpeo, derribos y tiempo de control, además de si es pelea por el título y cuántos asaltos tiene. No ve el resultado ni nada de lo que pasó después de la pelea.',
         ],
       },
       {

@@ -32,13 +32,13 @@ describe('a factor in words', () => {
     expect(factorSentence(factor({ value_a: null, value_b: null }), names, 'en-US')).toBe('There is no such number for Ana One or Bia Two: the model used a typical value.')
   })
 
-  it('tells the UFC results with the record and the rating, and a fighter with none as having none', () => {
+  it('tells the UFC results with the record, and a fighter with none as having none', () => {
     const results = factor({
       key: 'ufc_results', feature: 'UFC results and level of opposition', value_a: undefined, value_b: undefined,
       results_a: { fights: 18, wins: 17, losses: 1, streak: 16, elo: 1712 }, results_b: { fights: 0, wins: 0, losses: 0, streak: 0, elo: 1500 },
     })
-    expect(factorSentence(results, names, 'en-US').replaceAll('⁠', '')).toBe('Ana One is 17-1 in the UFC with an Elo of 1712; Bia Two has no UFC fight (starting Elo, 1500). Elo rises more for beating strong opponents.')
-    expect(factorSentence({ ...results, impact: 'Bia Two' }, names, 'pt-BR')).toContain('Sozinho, isso apontaria para Ana One')
+    expect(factorSentence(results, names, 'en-US').replaceAll('⁠', '')).toBe('Ana One is 17-1 in the UFC. Bia Two has yet to fight in the UFC.')
+    expect(factorSentence({ ...results, impact: 'Bia Two' }, names, 'pt-BR')).toContain('Bia Two ainda não lutou no UFC')
   })
 
   it('reads a time without fighting in days, months or years', () => {

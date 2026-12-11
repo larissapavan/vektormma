@@ -1,6 +1,6 @@
 import { L } from '../../i18n/lang'
 import { DataConfidenceNote } from '../../shared/components/DataConfidenceNote'
-import { FactorEvidence } from '../../shared/components/FactorEvidence'
+import { FactorEvidence, FactorSampleCoverage } from '../../shared/components/FactorEvidence'
 import { factorSentence } from '../../shared/data/explainMatchup'
 import type { ResultPick } from '../../shared/types/api'
 import { localizeFeature } from '../../shared/utils/localizeFeature'
@@ -21,6 +21,7 @@ export function SavedPredictionFactors({ snapshot, lang }: { snapshot: ResultPic
               </li>
             ))}
           </ul>
+          <FactorSampleCoverage factors={snapshot.factors} names={names} lang={lang} />
         </section>
       ) : (
         <p className="text-sm text-[var(--muted)]">{L(lang, 'Os fatores desta previsão não foram registrados.', 'Factors were not saved for this prediction.', 'Les facteurs de ce pronostic n’ont pas été enregistrés.', 'Los factores de esta predicción no se guardaron.')}</p>

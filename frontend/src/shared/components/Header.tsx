@@ -12,11 +12,12 @@ import { useTheme } from '../context/ThemeContext'
 import { BrandMark } from './BrandMark'
 import { FighterSearch } from './FighterSearch'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { SpoilerToggle } from './SpoilerToggle'
 import { OrgSwitcher } from './OrgSwitcher'
 
 const navLinkClass = (active: boolean) =>
   `flex h-full min-h-11 shrink-0 items-center whitespace-nowrap text-[15px] text-[var(--ink)] underline-offset-[6px] hover:underline ${
-    active ? 'font-bold underline decoration-[3px]' : 'font-semibold decoration-2'
+    active ? 'font-bold underline decoration-2' : 'font-semibold decoration-2'
   }`
 
 /** The entries that do not fit the main bar, in a small menu. It is remounted on every page change, which closes it. */
@@ -54,16 +55,16 @@ function MoreMenu({ items, pathname, label, itemLabel }: { items: NavItem[]; pat
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open ? (
-        <ul id="header-more-menu" className="absolute left-0 top-full z-50 min-w-52 border-[1.5px] border-[var(--ink)] bg-[var(--panel)] py-1">
+        <ul id="header-more-menu" className="absolute left-0 top-full z-50 min-w-52 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-1 shadow-lg">
           {items.map((item) => {
             const current = isItemActive(item, pathname)
             return (
-              <li key={item.to}>
+              <li key={item.to} className={item.label === 'Champions' || item.label === 'Game' ? 'mt-1 border-t border-[var(--rule)] pt-1' : undefined}>
                 <NavLink
                   to={item.to}
                   aria-current={current ? 'page' : undefined}
-                  className={`flex min-h-11 items-center px-4 text-[15px] text-[var(--ink)] underline-offset-[6px] hover:bg-[var(--panel-hover)] ${
-                    current ? 'font-bold underline decoration-[3px]' : 'font-semibold'
+                  className={`flex min-h-11 items-center rounded-md px-3 text-[15px] text-[var(--ink)] underline-offset-[6px] hover:bg-[var(--panel-hover)] ${
+                    current ? 'font-bold underline decoration-2' : 'font-semibold'
                   }`}
                 >
                   {itemLabel(item)}
@@ -98,16 +99,15 @@ export function Header() {
 
   return (
     <header className="w-full shrink-0">
-      <div className="flex h-14 w-full items-center justify-between gap-2 sm:h-16 sm:gap-6">
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 xl:gap-8">
+      <div className="flex h-14 w-full items-center justify-between gap-2 sm:h-[60px] sm:gap-5">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 xl:gap-6">
           <Link
             to={LANDING_PATH}
             aria-label={L(lang, 'Vektor MMA • Início', 'Vektor MMA home', 'Vektor MMA • Accueil', 'Vektor MMA • Inicio')}
             className="flex min-h-11 shrink-0 items-center gap-2 sm:gap-2.5"
           >
             <BrandMark className="h-6 w-6 sm:h-[30px] sm:w-[30px]" />
-            {/* Under 400px the mark alone leaves room for the organization's name or the menu (the link keeps its name). */}
-            <span className="whitespace-nowrap font-display text-[22px] leading-none text-[var(--ink)] max-[399px]:hidden sm:text-[28px]">
+            <span className={`whitespace-nowrap font-display text-[22px] leading-none text-[var(--ink)] sm:text-[28px] ${bare ? '' : 'max-[399px]:hidden'}`}>
               <span className="font-black">Vektor</span> <span className="font-medium">MMA</span>
             </span>
           </Link>
@@ -122,7 +122,14 @@ export function Header() {
                     {L(lang, 'Organizações', 'Organizations', 'Organisations', 'Organizaciones')}
                   </Link>
                 </li>
-                <li className={landing ? '' : 'max-sm:hidden'}>
+                {landing ? (
+                  <li className="hidden sm:list-item">
+                    <NavLink to="/predictor" className={navLinkClass(false)}>
+                      {L(lang, 'Simulador', 'Simulator', 'Simulateur', 'Simulador')}
+                    </NavLink>
+                  </li>
+                ) : null}
+                <li className="max-sm:hidden">
                   <NavLink to="/about" className={navLinkClass(isAbout)}>
                     {t('nav.about', 'About')}
                   </NavLink>
@@ -132,7 +139,7 @@ export function Header() {
           ) : (
             <>
               <OrgSwitcher className="min-w-0 shrink" />
-              <nav aria-label={mainNavLabel} className="hidden h-16 min-w-0 items-center gap-6 lg:flex">
+              <nav aria-label={mainNavLabel} className="hidden h-full min-w-0 items-center gap-5 lg:flex">
                 {primary.map((item) => {
                   const active = isItemActive(item, pathname)
                   return (
@@ -149,13 +156,14 @@ export function Header() {
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
           {bare ? null : <FighterSearch />}
+          <SpoilerToggle lang={lang} />
           <LanguageSwitcher />
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-[var(--ink)] hover:bg-[var(--panel-hover)]"
+            className="inline-flex h-11 w-11 cursor-pointer rounded-md items-center justify-center text-[var(--ink)] hover:bg-[var(--panel-hover)]"
             aria-label={t('header.switchTheme', { theme: isLight ? t('header.themeDark') : t('header.themeLight') })}
             title={t('header.switchTheme', { theme: isLight ? t('header.themeDark') : t('header.themeLight') })}
           >

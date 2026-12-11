@@ -11,6 +11,7 @@ import { OrgFighterModal } from '../../shared/components/OrgFighterModal'
 import { SectionHeading } from '../../shared/components/SectionHeading'
 import { sectionActionClass } from '../../shared/components/ui/Section'
 import { Stat } from '../../shared/components/ui/Stat'
+import { fightsInChronologicalOrder } from '../../shared/data/cardSegments'
 import { L, localeTag } from '../../i18n/lang'
 import { getDivisionName } from '../../shared/data/divisions'
 import { buildDivisionReigns } from '../../shared/data/orgChampions'
@@ -470,7 +471,7 @@ function EventPanel({
   onOpenFighter: (name: string) => void
 }) {
   const { i18n } = useTranslation()
-  const fights = event.fights.slice(0, limit)
+  const fights = fightsInChronologicalOrder(event.name, event.fights, (fight) => ({ a: fight.fighter_1, b: fight.fighter_2 })).slice(-limit)
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--text-muted)]">

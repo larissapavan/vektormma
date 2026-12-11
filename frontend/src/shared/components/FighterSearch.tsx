@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Search, X } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { FighterAvatar } from './FighterAvatar'
@@ -105,7 +105,7 @@ export function FighterSearch() {
           if (!open) setText('')
           setOpen(!open)
         }}
-        className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border-[1.5px] border-[var(--rule)] px-2.5 text-[15px] text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel-hover)]"
+        className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md px-2.5 text-[15px] text-[var(--ink)] hover:bg-[var(--panel-hover)]"
         aria-label={L(i18n.language, 'Buscar lutadores', 'Search fighters', 'Chercher des combattants', 'Buscar peleadores')}
         aria-expanded={open}
         title={L(i18n.language, 'Buscar lutadores (pressione / ou ⌘K)', 'Search fighters (press / or ⌘K)', 'Chercher des combattants (appuyez sur / ou ⌘K)', 'Buscar peleadores (presiona / o ⌘K)')}
@@ -148,6 +148,11 @@ export function FighterSearch() {
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
+
+          <Link to={`/mma?${new URLSearchParams({ view: 'search', q: text.trim() })}`} onClick={close}
+            className="inline-flex min-h-11 items-center px-2.5 text-sm font-semibold underline underline-offset-4">
+            {L(i18n.language, 'Buscar em todas as organizações', 'Search all promotions', 'Chercher dans toutes les organisations', 'Buscar en todas las organizaciones')}
+          </Link>
 
           {text.trim() ? (
             results.length > 0 ? (

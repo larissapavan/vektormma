@@ -92,7 +92,7 @@ describe('the pages on screen', () => {
       </MemoryRouter>,
     )
     await screen.findByRole('heading', { level: 1 })
-    const footer = screen.getByRole('navigation', { name: /site information/i })
+    const footer = screen.getByRole('link', { name: 'About the project' }).closest('footer')!
     for (const href of ['/about', '/guide', '/contact', '/privacy', '/terms']) {
       expect(footer.querySelector(`a[href="${href}"]`), href).not.toBeNull()
     }

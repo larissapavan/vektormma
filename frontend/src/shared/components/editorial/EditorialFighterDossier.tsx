@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { L, formatDecimal, formatShare, uiLang, type UiLang } from '../../../i18n/lang'
 import { AnimatedCounter } from './AnimatedCounter'
 import { buildCareerPhases, type CareerPhase } from './careerPhases'
-import { getDivisionName } from '../../data/divisions'
+import { divisionLimit, getDivisionName } from '../../data/divisions'
 import { translateFightMethod, translateHometown, translateStance } from '../../data/fightLabels'
 import { getFighterImageUrl, useFighterImages } from '../../hooks/useFighterImages'
 import { useFighters } from '../../hooks/useFighters'
@@ -231,18 +231,15 @@ export function EditorialFighterDossier({
   }
 
   return (
-    <div className="relative min-h-screen w-full bg-[var(--bg-app)] text-[var(--text-primary)] selection:bg-[var(--ink)] selection:text-[var(--on-ink)] pb-16">
-      <div className="relative z-10 w-full pt-6">
+    <div className="relative w-full bg-[var(--bg-app)] text-[var(--text-primary)] selection:bg-[var(--ink)] selection:text-[var(--on-ink)]">
+      <div className="relative z-10 w-full pt-3 sm:pt-4">
         {/* Top Editorial Nav / Stamp Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
           <div className="flex items-center gap-3">
             <span className="flex h-2.5 w-2.5 rounded-sm bg-[var(--ink)]" />
             <div className="flex flex-col">
               <span className="text-label font-bold text-[var(--muted)]">
                 {L(i18n.language, 'Dossiê do lutador', 'Fighter dossier', 'Dossier du combattant', 'Dosier del peleador')}
-              </span>
-              <span className="text-xs font-semibold text-[var(--ink)]">
-                {L(i18n.language, 'Vektor MMA • Perfil completo', 'Vektor MMA • Full profile', 'Vektor MMA • Profil complet', 'Vektor MMA • Perfil completo')}
               </span>
             </div>
           </div>
@@ -292,21 +289,14 @@ export function EditorialFighterDossier({
         </header>
 
         {/* HERO SECTION: ATHLETE HEADER */}
-        <section className="relative mt-8 sm:mt-12 overflow-hidden border border-[var(--rule)] p-6 sm:p-10 lg:p-12">
-          {/* Gigantic Watermark Name in Background */}
-          <div className="pointer-events-none absolute -bottom-4 right-0 select-none overflow-hidden text-right leading-none opacity-5">
-            <span className="font-black text-[var(--ink)] text-[120px] sm:text-[180px] lg:text-[240px]">
-              {profile?.name.split(' ').pop()}
-            </span>
-          </div>
-
-          <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+        <section className="relative mt-4 overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6">
+          <div className="relative z-10 grid grid-cols-[minmax(0,1fr)] items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
             {/* Left / Info Column */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="lg:col-span-7 space-y-4"
+              className="min-w-0 space-y-3"
             >
               {/* Badges Bar */}
               <div className="flex flex-wrap items-center gap-2">
@@ -334,7 +324,7 @@ export function EditorialFighterDossier({
                     “{profile.nickname}”
                   </p>
                 )}
-                <h1 className="mt-1 font-black text-3xl sm:text-4xl lg:text-5xl text-[var(--ink)] leading-[0.95]">
+                <h1 className="mt-1 font-black break-words text-3xl leading-tight text-[var(--ink)] sm:text-4xl">
                   {profile?.name}
                 </h1>
               </div>
@@ -349,16 +339,19 @@ export function EditorialFighterDossier({
                 )}
                 {profile?.age && (
                   <span>
-                    {Math.round(profile.age)} {L(i18n.language, 'anos', 'years', 'ans', 'años')}
+                    {Math.floor(profile.age)} {L(i18n.language, 'anos', 'years', 'ans', 'años')}
                   </span>
                 )}
                 {profile?.height_cm && <span>{Math.round(profile.height_cm)} cm</span>}
+                {profile?.weight_lbs ? <span>{Math.round(profile.weight_lbs)} lb</span> : profile?.division && divisionLimit(profile.division, i18n.language) ? (
+                  <span>{L(i18n.language, 'Limite da categoria', 'Division limit', 'Limite de catégorie', 'Límite de la división')} · {divisionLimit(profile.division, i18n.language)}</span>
+                ) : null}
                 {profile?.reach_cm && (
                   <span>
                     {L(i18n.language, 'Envergadura:', 'Reach:', 'Allonge :', 'Alcance:')} {Math.round(profile.reach_cm)} cm
                   </span>
                 )}
-                {profile?.stance && (
+                {profile?.stance && profile.stance !== 'Unknown' && (
                   <span className="text-[var(--ink)] font-semibold">
                     {translateStance(profile.stance, i18n.language)}
                   </span>
@@ -401,18 +394,18 @@ export function EditorialFighterDossier({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:col-span-5 flex justify-center lg:justify-end relative"
+              className="relative flex min-w-0 justify-center md:justify-end"
             >
-              <div className="relative h-72 w-72 sm:h-96 sm:w-96 lg:h-[440px] lg:w-[440px]">
+              <div className="relative aspect-[4/3] w-full max-w-60 md:max-w-[272px]">
                 {/* Visual Halo / Glow */}
                 <div className="absolute inset-0 rounded-sm opacity-60" />
 
-                <PhotoCredit imageUrl={primaryImageUrl} className="right-0 bottom-6" />
+                <PhotoCredit imageUrl={primaryImageUrl} className="right-0 bottom-1" />
                 {primaryImageUrl ? (
                   <img
                     src={primaryImageUrl}
                     alt={profile?.name ?? 'Fighter'}
-                    className="relative z-10 h-full w-full object-contain object-bottom filter transition duration-500 hover:scale-105"
+                    className="relative z-10 h-full w-full object-contain"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center border border-[var(--rule)] bg-[var(--panel)]">
@@ -500,7 +493,7 @@ export function EditorialFighterDossier({
         )}
 
         {/* SECTION 2: EDITORIAL GIGANTIC STAT CARDS */}
-        <section className="mt-12 sm:mt-16">
+        <section className="mt-6 sm:mt-8">
           <div className="mb-6 flex items-baseline justify-between border-b border-[var(--rule)] pb-3">
             <div>
               <p className="text-label font-bold text-[var(--ink)]">

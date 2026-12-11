@@ -49,7 +49,7 @@ export function OrgSwitcher({ className = '', onNavigate }: { className?: string
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="inline-flex h-11 max-w-full cursor-pointer items-center gap-1.5 border-[1.5px] border-[var(--ink)] bg-transparent px-3 text-[15px] font-bold text-[var(--ink)] hover:bg-[var(--panel-hover)]"
+          className="inline-flex h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-md bg-transparent px-3 text-[15px] font-bold text-[var(--ink)] hover:bg-[var(--panel-hover)]"
           aria-expanded={isOpen}
           aria-controls="org-switcher-menu"
         >
@@ -62,7 +62,7 @@ export function OrgSwitcher({ className = '', onNavigate }: { className?: string
         {isOpen || isJSDOM ? (
           <div
             id="org-switcher-menu"
-            className="absolute left-0 top-full z-50 mt-1 w-[min(20rem,calc(100vw-2rem))] border-[1.5px] border-[var(--ink)] bg-[var(--panel)] py-1"
+            className="absolute left-0 top-full z-50 mt-1 w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-[var(--rule)] bg-[var(--panel)] py-1 shadow-lg"
           >
             <ul>
               {DIRECTORY_ORDER.map((org) => {

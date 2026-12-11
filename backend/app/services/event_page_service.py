@@ -2,7 +2,7 @@
 
 The address is the event's name as a slug. Two events with the same name would share it, so every one after the first (by
 date) gets its day appended; new events are always later, so the address of an existing event does not change. A card
-whose headliner changes gets a new name, and so a new address: the old one then finds nothing.
+whose headliner changes gets a new name and address. Known previous addresses are aliases.
 """
 
 from __future__ import annotations
@@ -15,6 +15,9 @@ from .results_service import UFC_ID, UFC_NAME, _fight, _pair, _picks_by_fight
 from .track_record_service import load_log
 
 _cache: dict = {}
+EVENT_SLUG_ALIASES = {
+    "ufc-fight-night-adesanya-vs-magomedov": "ufc-fight-night-adesanya-vs-kopylov",
+}
 
 
 def slugify(text: str) -> str:
@@ -75,6 +78,7 @@ def _neighbour(order: list[str], by_slug: dict[str, dict], index: int) -> dict |
 def get_event_page(slug: str, picks: dict | None = None) -> dict | None:
     """`picks` (results_service._picks_by_fight of the log) can be passed in when building many pages at once."""
     by_slug, order = _index()
+    slug = EVENT_SLUG_ALIASES.get(slug, slug)
     event = by_slug.get(slug)
     if event is None:
         return None

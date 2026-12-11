@@ -56,6 +56,7 @@ class PredictionResponse(BaseModel):
     main_factors: list[MainFactor]
     data_confidence: DataConfidence | None = None
     scheduled_rounds: Literal[3, 5] | None = None
+    premium_access: bool = False
 
 
 class UpcomingPick(BaseModel):

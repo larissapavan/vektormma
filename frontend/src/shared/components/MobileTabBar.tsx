@@ -15,7 +15,7 @@ const ICONS: Record<string, LucideIcon> = {
 
 const tabClass = (active: boolean) =>
   `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[13px] font-semibold ${
-    active ? 'text-[var(--ink)] underline decoration-[3px] underline-offset-4' : 'text-[var(--muted)] hover:text-[var(--ink)]'
+    active ? 'brand-mobile-tab-active text-[var(--ink)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'
   }`
 
 /**
@@ -88,9 +88,9 @@ export function MobileTabBar() {
 
       <nav
         aria-label={L(i18n.language, 'Navegação principal', 'Main navigation', 'Navigation principale', 'Navegación principal')}
-        className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-[var(--ink)] bg-[var(--mat)] pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--rule)] bg-[var(--panel)] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="mx-auto flex h-16 max-w-lg items-stretch">
+        <div className="mx-auto flex h-16 max-w-lg items-stretch gap-1 p-1.5">
           {primary.map((item) => {
             const Icon = ICONS[item.label] ?? Ellipsis
             const active = isItemActive(item, pathname)

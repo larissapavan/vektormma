@@ -12,6 +12,16 @@
       "permanent": true
     },
     {
+      "source": "/events/ufc-fight-night-adesanya-vs-magomedov",
+      "destination": "/events/ufc-fight-night-adesanya-vs-kopylov",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|fr|es)/events/ufc-fight-night-adesanya-vs-magomedov",
+      "destination": "/:lang/events/ufc-fight-night-adesanya-vs-kopylov",
+      "permanent": true
+    },
+    {
       "source": "/matchup-intelligence",
       "destination": "/predictor",
       "permanent": true

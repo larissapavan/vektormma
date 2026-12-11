@@ -75,7 +75,7 @@ export function OpponentComparison() {
         description={L(lang, 'Escolha um lutador e dois oponentes para comparar as chances no mesmo modelo.', 'Choose one fighter and two opponents to compare their chances using the same model.', 'Choisissez un combattant et deux adversaires pour comparer leurs chances avec le même modèle.', 'Elige un peleador y dos rivales para comparar sus probabilidades con el mismo modelo.')}
       />
       {error ? <p role="alert" className="error-note">{error}</p> : null}
-      <form className="space-y-3 border-y border-[var(--rule)] py-4" onSubmit={(event) => {
+      <form className="space-y-3 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-5" onSubmit={(event) => {
         event.preventDefault()
         if (!submitted) return
         if (dirty) setParams({ compare: '1', a: fighter, b: first, c: second })
@@ -98,11 +98,51 @@ export function OpponentComparison() {
         {canCompare && !results ? <p role="status">{L(lang, 'Calculando previsões…', 'Calculating predictions…', 'Calcul des pronostics…', 'Calculando predicciones…')}</p> : null}
       </form>
       {results ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {[b, c].map((opponent, index) => (
-            <ComparisonCard key={opponent} fighter={a} opponent={opponent} result={results[index]} lang={lang} />
-          ))}
-        </div>
+        <section aria-labelledby="comparison-results" className="space-y-3">
+          <div>
+            <h2 id="comparison-results" className="text-2xl">{a}</h2>
+            <p className="text-sm text-[var(--muted)]">{L(lang, 'Simulação atual · chance de vitória por oponente', 'Current simulation · win chance by opponent', 'Simulation actuelle · chance de victoire par adversaire', 'Simulación actual · probabilidad de victoria por rival')}</p>
+          </div>
+          {results[0]?.status === 'fulfilled' && results[1]?.status === 'fulfilled' ? (
+            <ProbabilityGap first={results[0].value} second={results[1].value} lang={lang} />
+          ) : null}
+          <div className="grid gap-4 md:grid-cols-2">
+            {[b, c].map((opponent, index) => (
+              <ComparisonCard key={opponent} fighter={a} opponent={opponent} result={results[index]} lang={lang} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
+function ProbabilityGap({ first, second, lang }: { first: PredictionResponse; second: PredictionResponse; lang: string }) {
+  const [firstLabel] = formatProbabilityPair(first.fighter_a_probability, first.fighter_b_probability)
+  const [secondLabel] = formatProbabilityPair(second.fighter_a_probability, second.fighter_b_probability)
+  if (![firstLabel, secondLabel].every((label) => /^\d+%$/.test(label))) {
+    return (
+      <p className="text-sm text-[var(--muted)]">
+        {L(lang, 'Os valores nos extremos aparecem por faixa. A diferença em pontos percentuais fica disponível quando as duas chances são exibidas como percentuais.', 'Extreme values are shown as ranges. The gap is available when both chances are shown as percentages.', 'Les valeurs extrêmes sont affichées par tranche. L’écart est disponible lorsque les deux chances sont affichées en pourcentage.', 'Los valores extremos aparecen por intervalos. La diferencia está disponible cuando ambas probabilidades se muestran como porcentajes.')}
+      </p>
+    )
+  }
+
+  const firstChance = Number.parseInt(firstLabel)
+  const secondChance = Number.parseInt(secondLabel)
+  const gap = Math.abs(firstChance - secondChance)
+  const opponent = firstChance >= secondChance ? first.fighter_b_profile.name : second.fighter_b_profile.name
+  return (
+    <div className="border-l-2 border-[var(--rule)] px-3 py-1 text-sm">
+      <p className="font-semibold">
+        {gap === 0
+          ? L(lang, 'Mesma chance exibida contra os dois oponentes.', 'Same displayed chance against both opponents.', 'Même chance affichée face aux deux adversaires.', 'Misma probabilidad mostrada contra ambos rivales.')
+          : L(lang, `${gap} p.p. a mais contra ${opponent}`, `${gap} pp higher against ${opponent}`, `${gap} points de plus contre ${opponent}`, `${gap} p.p. más contra ${opponent}`)}
+      </p>
+      {gap > 0 && gap <= 3 ? (
+        <p className="mt-1 text-[var(--muted)]">
+          {L(lang, 'Diferença pequena entre as estimativas. Leia junto com os avisos sobre os dados de cada confronto.', 'Small difference between estimates. Read it alongside any data notes for each matchup.', 'Petit écart entre les estimations. Consultez aussi les remarques sur les données de chaque combat.', 'Diferencia pequeña entre las estimaciones. Ten en cuenta los avisos sobre los datos de cada enfrentamiento.')}
+        </p>
       ) : null}
     </div>
   )
@@ -115,14 +155,17 @@ function ComparisonCard({ fighter, opponent, result, lang }: { fighter: string; 
   const odds = answer ? formatProbabilityPair(answer.fighter_a_probability, answer.fighter_b_probability) : null
   const factor = answer?.main_factors[0]
   return (
-    <section className="min-w-0 space-y-3 border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-5">
-      <h2 className="break-words text-2xl">{names.a} vs. {names.b}</h2>
+    <section className="min-w-0 space-y-3 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-5">
+      <h3 className="break-words text-2xl">{names.b}</h3>
       {answer && odds ? (
         <>
           <dl className="grid grid-cols-2 gap-3 border-y border-[var(--rule)] py-3">
-            {[names.a, names.b].map((name, index) => (
-              <div key={name} className="min-w-0">
-                <dt className="break-words text-sm text-[var(--muted)]">{name}</dt>
+            {[
+              L(lang, 'Lutador fixo', 'Fixed fighter', 'Combattant de référence', 'Peleador de referencia'),
+              L(lang, 'Oponente', 'Opponent', 'Adversaire', 'Rival'),
+            ].map((label, index) => (
+              <div key={label} className="min-w-0">
+                <dt className="break-words text-sm text-[var(--muted)]">{label}</dt>
                 <dd className={`font-display text-4xl font-black tabular-nums ${index ? 'text-[var(--blue-text)]' : 'text-[var(--red-text)]'}`}>{odds[index]}</dd>
               </div>
             ))}

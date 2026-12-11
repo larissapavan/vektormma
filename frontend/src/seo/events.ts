@@ -6,7 +6,7 @@
  */
 
 import { L, langPath, type UiLang } from '../i18n/lang'
-import { cardSegmentLabel, groupByCardSegment } from '../shared/data/cardSegments'
+import { cardSegmentLabel, featuredCardFight, fightsInDisplayOrder, groupByCardSegment, mainEventLabel } from '../shared/data/cardSegments'
 import { getDivisionName } from '../shared/data/divisions'
 import { getMethodLabel, translateHometown } from '../shared/data/fightLabels'
 import { formatProbability } from '../shared/data/probability'
@@ -91,17 +91,24 @@ export function eventBody(lang: UiLang, event: EventSeo, fights: EventFightSeo[]
     .filter((other): other is EventSeo => Boolean(other))
     .map((other) => ({ label: other.name, href: langPath(lang, eventPath(other.slug)) }))
   const upcoming = event.status === 'upcoming'
+  const segmented = fights.map((fight) => ({ ...fight, card_segment: fight.segment }))
+  const featured = featuredCardFight(event.name, segmented, (fight) => fight, upcoming)
+  const ordered = fightsInDisplayOrder(event.name, segmented, (fight) => fight, upcoming).filter((fight) => fight !== featured)
+  const groups = groupByCardSegment(ordered)
+  const displayed = groups?.flatMap((group) => group.fights) ?? ordered
+  const fightLinks = featured ? [featured, ...displayed] : displayed
   return {
     title: event.name,
     intro: text.description,
     sections: [
-      ...(groupByCardSegment(fights.map((fight) => ({ ...fight, card_segment: fight.segment })))?.map((group) => ({
+      ...(featured ? [{ heading: mainEventLabel(lang), bullets: [fightLine(lang, featured, athleteSlugs)] }] : []),
+      ...(groups?.map((group) => ({
         heading: cardSegmentLabel(group.segment, lang),
         bullets: group.fights.map((fight) => fightLine(lang, fight, athleteSlugs)),
       })) ??
-        (fights.length ? [{ heading: upcoming ? L(lang, 'Lutas do card', 'Fights on the card', 'Combats de la carte', 'Peleas de la cartelera') : L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados'), bullets: fights.map((fight) => fightLine(lang, fight, athleteSlugs)) }] : [])),
+        (ordered.length ? [{ heading: upcoming ? L(lang, 'Lutas do card', 'Fights on the card', 'Combats de la carte', 'Peleas de la cartelera') : L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados'), bullets: ordered.map((fight) => fightLine(lang, fight, athleteSlugs)) }] : [])),
       ...(fights.length
-        ? [{ heading: L(lang, 'Ficha de cada luta', 'Record for each fight', 'Fiche de chaque combat', 'Ficha de cada pelea'), links: fights.map((fight) => ({ label: `${fight.a} vs. ${fight.b}`, href: langPath(lang, fightPath(fight.a, fight.b, event.slug)) })) }]
+        ? [{ heading: L(lang, 'Ficha de cada luta', 'Record for each fight', 'Fiche de chaque combat', 'Ficha de cada pelea'), links: fightLinks.map((fight) => ({ label: `${fight.a} vs. ${fight.b}`, href: langPath(lang, fightPath(fight.a, fight.b, event.slug)) })) }]
         : []),
       ...(links.length ? [{ heading: L(lang, 'Outros eventos', 'Other events', 'Autres événements', 'Otros eventos'), links }] : []),
     ],

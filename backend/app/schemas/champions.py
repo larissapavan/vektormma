@@ -59,6 +59,7 @@ class TitleWin(BaseModel):
 
 
 class TitleFight(BaseModel):
+    source_url: str | None = None
     """One championship bout in a fighter's career, labelled by what it meant for them."""
 
     date: str | None = None
@@ -93,6 +94,7 @@ class RecordCategory(BaseModel):
 
 
 class ChampionsResponse(BaseModel):
+    title_histories: dict[str, list[TitleFight]] = {}
     current_champions: list[TitleReign]
     reigns: list[TitleReign] = []
     greatest_champions: list[ChampionSummary]

@@ -62,6 +62,20 @@ def test_an_announced_event_shows_the_pick_without_a_verdict(sources):
     assert page["picks_resolved"] == 0
 
 
+def test_renamed_card_keeps_its_old_address(sources, monkeypatch):
+    card = event(
+        "UFC Fight Night: Adesanya vs. Kopylov",
+        "2026-12-05",
+        [fight("Israel Adesanya", "Roman Kopylov", "Roman Kopylov", "U-DEC")],
+    )
+    monkeypatch.setattr(service, "get_events", lambda: [card])
+    previous = service.get_event_page("ufc-fight-night-adesanya-vs-magomedov")
+    canonical = service.get_event_page("ufc-fight-night-adesanya-vs-kopylov")
+    assert previous == canonical
+    assert canonical["slug"] == "ufc-fight-night-adesanya-vs-kopylov"
+    assert canonical["fights"][0]["fighter_2"] == "Roman Kopylov"
+
+
 def test_an_unknown_address_finds_nothing(sources):
     assert service.get_event_page("ufc-1-nothing") is None
 

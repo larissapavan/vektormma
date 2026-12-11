@@ -100,7 +100,6 @@ def _pair_key(fighter_1: str, fighter_2: str) -> tuple[str, str]:
 
 _TITLE_OVERRIDE_PAIRS = {
     _pair_key("Carlos Prates", "Michael Morales"): {"title_fight": True, "interim_title": True},
-    _pair_key("Petr Yan", "Merab Dvalishvili"): {"title_fight": True, "interim_title": False},
     _pair_key("Alexander Volkanovski", "Movsar Evloev"): {"title_fight": True, "interim_title": False},
 }
 

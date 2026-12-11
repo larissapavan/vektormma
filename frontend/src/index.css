@@ -1,6 +1,39 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/big-shoulders-display-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/big-shoulders-display-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/hanken-grotesk-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 @theme {
   /* Semantic colours for Tailwind utilities; the values live in the theme blocks below. */
   --color-canvas: var(--bg-app);
@@ -34,8 +67,6 @@
   --color-accent-green: var(--accent-green);
   --color-accent-gold: var(--accent-gold);
 
-  /* Big Shoulders Display for names, numbers and titles; Hanken Grotesk for everything else. There is no monospaced
-     face any more: `font-mono` and the old aliases resolve to the text face. */
   --font-display: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
   --font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-sans);
@@ -48,17 +79,17 @@
   --font-ui: var(--font-sans);
 
   /* One radius everywhere. */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
-  --radius-4xl: 4px;
-  --radius-control: 4px;
-  --radius-card: 4px;
-  --radius-panel: 4px;
+  --radius-xs: 3px;
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
+  --radius-3xl: 10px;
+  --radius-4xl: 10px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 14px;
 
   /* Nothing under 13px. */
   --text-xs: 0.8125rem;
@@ -79,14 +110,17 @@
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
+  --brand-action: #244d83;
+  --brand-on-action: #ffffff;
+  --brand-wash: #e6edf7;
 
-  --mat: #e3e6e9;        /* page background */
-  --panel: #f4f5f6;      /* panels and fields */
-  --ink: #10151d;        /* text and the primary button */
+  --mat: #f2f4f7;        /* page background */
+  --panel: #fafbfc;      /* panels and fields */
+  --ink: #162030;        /* text and the primary button */
   --on-ink: #ffffff;     /* text on ink */
-  --muted: #4a5463;      /* secondary text: 6.1:1 on mat, 7.0:1 on panel */
-  --rule: #c3c9d0;       /* thin lines */
-  --track: #d2d7dd;      /* the empty part of a bar */
+  --muted: #4d5b6d;      /* secondary text: 6.1:1 on mat, 7.0:1 on panel */
+  --rule: #cbd3df;       /* thin lines */
+  --track: #e0e6ef;      /* the empty part of a bar */
   --red: #d62f2f;        /* red corner: white on it is 4.9:1 */
   --red-deep: #b01f25;   /* red for small text and bars: 5.5:1 on mat */
   --blue: #2b59d9;       /* blue corner: white on it is 5.9:1 */
@@ -94,12 +128,12 @@
   --red-text: var(--red-deep);
   --blue-text: var(--blue-deep);
   --focus: #2b59d9;
-  --radius: 4px;
+  --radius: 7px;
 
   --field: #ffffff;
-  --panel-hover: #ebedef;
-  --panel-active: #d2d7dd;
-  --border-mid: #8a94a3;
+  --panel-hover: #edf1f7;
+  --panel-active: #e0e6ef;
+  --border-mid: #8090a5;
   --modal-backdrop: rgba(16, 21, 29, 0.55);
   --positive: #1b6b3a;   /* a win, "active": 5.3:1 on mat */
   --error: #a64b00;      /* errors and warnings, never a corner colour: 4.6:1 on mat, 5.3:1 on panel */
@@ -109,14 +143,17 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --brand-action: #a8c8f7;
+  --brand-on-action: #162030;
+  --brand-wash: #233750;
 
-  --mat: #10151d;        /* the ink becomes the page */
-  --panel: #1b222d;
-  --ink: #f4f5f6;        /* text and the primary button: 16.8:1 on the page */
-  --on-ink: #10151d;
-  --muted: #a9b2bf;      /* 8.6:1 on the page, 7.5:1 on a panel */
-  --rule: #3a4556;
-  --track: #2c3644;
+  --mat: #111720;        /* the ink becomes the page */
+  --panel: #19222e;
+  --ink: #fafbfc;        /* text and the primary button: 16.8:1 on the page */
+  --on-ink: #162030;
+  --muted: #b3bfd0;      /* 8.6:1 on the page, 7.5:1 on a panel */
+  --rule: #344355;
+  --track: #253344;
   --red: #d62f2f;        /* the corners keep their colours; white on them reads the same */
   --red-deep: #b01f25;
   --blue: #2b59d9;
@@ -124,12 +161,12 @@
   --red-text: #ff8f8a;   /* small red text on a dark page: 8.3:1 */
   --blue-text: #9db8ff;  /* small blue text on a dark page: 9.4:1 */
   --focus: #9db8ff;
-  --radius: 4px;
+  --radius: 7px;
 
-  --field: #0b0f15;
-  --panel-hover: #252e3b;
-  --panel-active: #323d4d;
-  --border-mid: #6b7686;
+  --field: #161f2b;
+  --panel-hover: #202d3c;
+  --panel-active: #263a52;
+  --border-mid: #6e8098;
   --modal-backdrop: rgba(0, 0, 0, 0.72);
   --positive: #6fd39a;
   --error: #f08a3c;      /* 7.3:1 on the dark page */
@@ -184,7 +221,7 @@
   --text-main: var(--text-primary);
   --avatar-bg: var(--track);
   --tape: var(--gold-fill);
-  --on-tape: #10151d;
+  --on-tape: #162030;
 }
 
 html {
@@ -376,9 +413,9 @@ h3 {
   font-weight: 700;
   font-size: 0.9375rem;
   letter-spacing: 0;
-  background-color: var(--ink);
-  color: var(--on-ink) !important;
-  border: 1.5px solid var(--ink);
+  background-color: var(--brand-action);
+  color: var(--brand-on-action) !important;
+  border: 1.5px solid var(--brand-action);
   border-radius: var(--radius);
   transition: opacity 120ms ease;
 }
@@ -416,7 +453,7 @@ h3 {
 .soft-input {
   min-height: 44px;
   background-color: var(--field);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--border-mid);
   border-radius: var(--radius);
   color: var(--text-primary);
 }
@@ -647,4 +684,25 @@ select.soft-input option {
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.5;
+}
+
+/* Site identity, independent from each fighter's corner colors. */
+.landing-fight-portrait {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.landing-fight-portrait img {
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.brand-page-header {
+  padding-bottom: 0.25rem;
+}
+.brand-mobile-tab-active {
+  color: var(--ink);
+  background: var(--brand-wash);
+  border-radius: var(--radius-control);
 }
