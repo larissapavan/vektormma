@@ -153,7 +153,7 @@ function UpcomingFight({ fight, eventSlug, featuredPhotos }: {
       {probabilityA != null ? (
         <div id={explanationId} hidden={!expanded} className="space-y-3 border-t border-[var(--rule)] bg-[var(--mat)] p-4 sm:p-5">
           <SavedPredictionFactors snapshot={pick?.snapshot} lang={lang} />
-          <Link to={`/predictor?${new URLSearchParams({ a, b })}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+          <Link to={`/predictor?${new URLSearchParams({ a, b, record: eventSlug })}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
             {L(lang, 'Simular hoje', 'Simulate today', 'Simuler aujourd’hui', 'Simular hoy')}
           </Link>
           <div className="flex flex-wrap gap-x-5">{analysisLink}</div>

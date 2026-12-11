@@ -69,7 +69,7 @@ fight_key,event_name,event_date,fighter_1,fighter_2,prob_fighter_1,predicted_win
 2026-11-07|jose delano|murtazali magomedov,UFC Fight Night: Cortes Acosta vs. Walker,2026-11-07,Jose Delano,Murtazali Magomedov,0.4628,Murtazali Magomedov,0.5372,2026-11-06,Murtazali Magomedov,True,2026-11-08,prefight
 2026-11-07|mantas kondratavicius|wes schultz,UFC Fight Night: Cortes Acosta vs. Walker,2026-11-07,Mantas Kondratavicius,Wes Schultz,0.7498,Mantas Kondratavicius,0.7498,2026-11-06,Did not happen,n/a,2026-11-25,prefight
 2026-11-07|seokhyeon ko|wellington turman,UFC Fight Night: Cortes Acosta vs. Walker,2026-11-07,Seokhyeon Ko,Wellington Turman,0.6583,Seokhyeon Ko,0.6583,2026-11-06,Ko Seok-hyeon,False,2026-11-08,prefight
-2026-12-05|israel adesanya|shara magomedov,UFC Fight Night: Adesanya vs. Magomedov,2026-12-05,Israel Adesanya,Shara Magomedov,0.4868,Shara Magomedov,0.5132,2026-11-25,Did not happen,n/a,2026-12-08,prefight2
+2026-12-05|israel adesanya|shara magomedov,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Israel Adesanya,Shara Magomedov,0.4868,Shara Magomedov,0.5132,2026-11-25,Did not happen,n/a,2026-12-08,prefight2
 2026-10-24|abubakar vagaev|jacob malkoun,UFC 333: Volkanovski vs. Evloev,2026-10-24,Abubakar Vagaev,Jacob Malkoun,0.5114,Abubakar Vagaev,0.5114,2026-10-21,Abubakar Vagaev,True,2026-10-25,
 2026-10-24|bolaji oki|daniel santos,UFC 333: Volkanovski vs. Evloev,2026-10-24,Bolaji Oki,Daniel Santos,0.2086,Daniel Santos,0.7914,2026-10-21,Daniel Santos,True,2026-10-25,
 2026-10-24|kody steele|noah gugnon,UFC 333: Volkanovski vs. Evloev,2026-10-24,Kody Steele,Noah Gugnon,0.375,Noah Gugnon,0.625,2026-10-21,Kody Steele,False,2026-10-25,
@@ -90,11 +90,11 @@ fight_key,event_name,event_date,fighter_1,fighter_2,prob_fighter_1,predicted_win
 2026-11-21|dom mar fan|nikolas motta,UFC Fight Night: Prochazka vs. Stirling,2026-11-21,Nikolas Motta,Dom Mar Fan,0.2154,Dom Mar Fan,0.7846,2026-11-06,Dom Mar Fan,True,2026-11-21,prefight
 2026-11-21|jacqueline cavalcanti|michelle montague,UFC Fight Night: Prochazka vs. Stirling,2026-11-21,Jacqueline Cavalcanti,Michelle Montague,0.6908,Jacqueline Cavalcanti,0.6908,2026-11-06,Did not happen,n/a,2026-11-25,prefight
 2026-11-21|alik lorenz|diyar nurgozhay,UFC Fight Night: Prochazka vs. Stirling,2026-11-21,Diyar Nurgozhay,Alik Lorenz,0.5861,Diyar Nurgozhay,0.5861,2026-11-06,Diyar Nurgozhay,True,2026-11-21,prefight
-2026-12-05|ivan gnizditskiy|uran satybaldiev,UFC Fight Night: Adesanya vs. Magomedov,2026-12-05,Ivan Gnizditskiy,Uran Satybaldiev,0.4547,Uran Satybaldiev,0.5453,2026-11-25,Uran Satybaldiev,True,2026-12-06,prefight2
-2026-12-05|matthieu duclos|modestino rodrigues,UFC Fight Night: Adesanya vs. Magomedov,2026-12-05,Matthieu Duclos,Modestino Rodrigues,0.5939,Matthieu Duclos,0.5939,2026-11-25,Matthieu Duclos,True,2026-12-06,prefight2
-2026-12-05|bruno gustavo da silva|jafel filho,UFC Fight Night: Adesanya vs. Magomedov,2026-12-05,Jafel Filho,Bruno Gustavo da Silva,0.5959,Jafel Filho,0.5959,2026-11-25,Jafel Filho,True,2026-12-06,prefight2
-2026-12-05|abdul hussein|hecher sosa,UFC Fight Night: Adesanya vs. Magomedov,2026-12-05,Hecher Sosa,Abdul Hussein,0.4434,Abdul Hussein,0.5566,2026-11-25,Abdul Hussein,True,2026-12-06,prefight2
-2026-12-05|islam dulatov|levan chokheli,UFC Fight Night: Adesanya vs. Magomedov,2026-12-05,Islam Dulatov,Levan Chokheli,0.5163,Islam Dulatov,0.5163,2026-11-25,Levan Chokheli,False,2026-12-06,prefight2
+2026-12-05|ivan gnizditskiy|uran satybaldiev,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Ivan Gnizditskiy,Uran Satybaldiev,0.4547,Uran Satybaldiev,0.5453,2026-11-25,Uran Satybaldiev,True,2026-12-06,prefight2
+2026-12-05|matthieu duclos|modestino rodrigues,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Matthieu Duclos,Modestino Rodrigues,0.5939,Matthieu Duclos,0.5939,2026-11-25,Matthieu Duclos,True,2026-12-06,prefight2
+2026-12-05|bruno gustavo da silva|jafel filho,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Jafel Filho,Bruno Gustavo da Silva,0.5959,Jafel Filho,0.5959,2026-11-25,Jafel Filho,True,2026-12-06,prefight2
+2026-12-05|abdul hussein|hecher sosa,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Hecher Sosa,Abdul Hussein,0.4434,Abdul Hussein,0.5566,2026-11-25,Abdul Hussein,True,2026-12-06,prefight2
+2026-12-05|islam dulatov|levan chokheli,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Islam Dulatov,Levan Chokheli,0.5163,Islam Dulatov,0.5163,2026-11-25,Levan Chokheli,False,2026-12-06,prefight2
 2026-12-12|nilson rojas|roque conceicao,UFC 335: Oliveira vs. Lopes,2026-12-12,Roque Conceicao,Nilson Rojas,0.5803,Roque Conceicao,0.5803,2026-11-25,,,,prefight2
 2026-12-12|nikolay veretennikov|ronald humphrey,UFC 335: Oliveira vs. Lopes,2026-12-12,Ronald Humphrey,Nikolay Veretennikov,0.5595,Ronald Humphrey,0.5595,2026-11-25,,,,prefight2
 2026-12-12|chase hooper|chris padilla,UFC 335: Oliveira vs. Lopes,2026-12-12,Chase Hooper,Chris Padilla,0.4699,Chris Padilla,0.5301,2026-11-25,,,,prefight2
@@ -105,12 +105,12 @@ fight_key,event_name,event_date,fighter_1,fighter_2,prob_fighter_1,predicted_win
 2027-02-06|benoit saint denis|quillan salkilld,UFC Fight Night: Salkilld vs. Saint Denis,2027-02-06,Quillan Salkilld,Benoit Saint Denis,0.6497,Quillan Salkilld,0.6497,2026-11-25,,,,prefight2
 2026-11-07|johnny walker|waldo cortes acosta,UFC Fight Night: Cortes Acosta vs. Walker,2026-11-07,Waldo Cortes Acosta,Johnny Walker,0.5327,Waldo Cortes Acosta,0.5327,2026-11-06,Johnny Walker,False,2026-11-08,prefight
 2027-02-06|bogdan guskov|robert whittaker,UFC Fight Night: Salkilld vs. Saint Denis,2027-02-06,Bogdan Guskov,Robert Whittaker,0.4219,Robert Whittaker,0.5781,2026-11-25,,,,prefight2
-2026-12-05|ian machado garry|yaroslav amosov,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Ian Machado Garry,Yaroslav Amosov,0.5850,Ian Machado Garry,0.5850,2026-11-25,Ian Machado Garry,True,2026-12-06,prefight2
-2026-12-05|mario pinto|serghei spivac,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Serghei Spivac,Mario Pinto,0.2230,Mario Pinto,0.7770,2026-11-25,Did not happen,n/a,2026-12-08,prefight2
-2026-12-05|akbar abdullaev|mairon santos,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Mairon Santos,Akbar Abdullaev,0.7184,Mairon Santos,0.7184,2026-11-25,Mairon Santos,True,2026-12-06,prefight2
-2026-12-05|ion cutelaba|magomed tuchalov,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Magomed Tuchalov,Ion Cutelaba,0.6564,Magomed Tuchalov,0.6564,2026-11-25,Magomed Tuchalov,True,2026-12-06,prefight2
-2026-12-05|junyong park|marco tulio,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Marco Tulio,JunYong Park,0.5716,Marco Tulio,0.5716,2026-11-25,JunYong Park,False,2026-12-06,prefight2
-2026-12-05|mahammadali osmanli|pavel andrusca,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Pavel Andrusca,Mahammadali Osmanli,0.6316,Pavel Andrusca,0.6316,2026-11-25,Pavel Andrusca,True,2026-12-06,prefight2
+2026-12-05|ian machado garry|yaroslav amosov,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Ian Machado Garry,Yaroslav Amosov,0.5850,Ian Machado Garry,0.5850,2026-11-25,Ian Machado Garry,True,2026-12-06,prefight2
+2026-12-05|mario pinto|serghei spivac,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Serghei Spivac,Mario Pinto,0.2230,Mario Pinto,0.7770,2026-11-25,Did not happen,n/a,2026-12-08,prefight2
+2026-12-05|akbar abdullaev|mairon santos,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Mairon Santos,Akbar Abdullaev,0.7184,Mairon Santos,0.7184,2026-11-25,Mairon Santos,True,2026-12-06,prefight2
+2026-12-05|ion cutelaba|magomed tuchalov,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Magomed Tuchalov,Ion Cutelaba,0.6564,Magomed Tuchalov,0.6564,2026-11-25,Magomed Tuchalov,True,2026-12-06,prefight2
+2026-12-05|junyong park|marco tulio,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Marco Tulio,JunYong Park,0.5716,Marco Tulio,0.5716,2026-11-25,JunYong Park,False,2026-12-06,prefight2
+2026-12-05|mahammadali osmanli|pavel andrusca,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Pavel Andrusca,Mahammadali Osmanli,0.6316,Pavel Andrusca,0.6316,2026-11-25,Pavel Andrusca,True,2026-12-06,prefight2
 2027-02-06|joanderson brito|kaan ofli,UFC Fight Night: Salkilld vs. Saint Denis,2027-02-06,Kaan Ofli,Joanderson Brito,0.2940,Joanderson Brito,0.7060,2026-11-25,,,,prefight2
 2027-02-06|joosang yoo|marwan rahiki,UFC Fight Night: Salkilld vs. Saint Denis,2027-02-06,Marwan Rahiki,JooSang Yoo,0.7043,Marwan Rahiki,0.7043,2026-11-25,,,,prefight2
 2027-02-06|dagiisuren chagnaadorj|george mangos,UFC Fight Night: Salkilld vs. Saint Denis,2027-02-06,George Mangos,Dagiisuren Chagnaadorj,0.5431,George Mangos,0.5431,2026-11-25,,,,prefight2
@@ -122,7 +122,7 @@ fight_key,event_name,event_date,fighter_1,fighter_2,prob_fighter_1,predicted_win
 2027-01-16|chidi njokuani|ignacio bahamondes,UFC Fight Night: Rodriguez vs. Garcia,2027-01-16,Ignacio Bahamondes,Chidi Njokuani,0.6039,Ignacio Bahamondes,0.6039,2026-11-25,,,,prefight2
 2027-01-23|gabriel bonfim|sean brady,UFC Fight Night: Bonfim vs. Brady,2027-01-23,Gabriel Bonfim,Sean Brady,0.4754,Sean Brady,0.5246,2026-11-25,,,,prefight2
 2027-02-13|bo nickal|joe pyfer,UFC Fight Night: Pyfer vs. Nickal,2027-02-13,Joe Pyfer,Bo Nickal,0.4714,Bo Nickal,0.5286,2026-11-25,,,,prefight2
-2026-12-05|gabriel santos|luke riley,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Luke Riley,Gabriel Santos,0.6122,Luke Riley,0.6122,2026-11-25,Luke Riley,True,2026-12-06,prefight2
+2026-12-05|gabriel santos|luke riley,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Luke Riley,Gabriel Santos,0.6122,Luke Riley,0.6122,2026-11-25,Luke Riley,True,2026-12-06,prefight2
 2026-12-12|baisangur susurkaev|damian pinas,UFC 335: Oliveira vs. Lopes,2026-12-12,Damian Pinas,Baisangur Susurkaev,0.4057,Baisangur Susurkaev,0.5943,2026-11-25,,,,prefight2
 2026-12-12|ethyn ewing|kyler phillips,UFC 335: Oliveira vs. Lopes,2026-12-12,Kyler Phillips,Ethyn Ewing,0.4762,Ethyn Ewing,0.5238,2026-11-25,,,,prefight2
 2027-01-16|chris curtis|geoff neal,UFC Fight Night: Rodriguez vs. Garcia,2027-01-16,Geoff Neal,Chris Curtis,0.6634,Geoff Neal,0.6634,2026-11-25,,,,prefight2
@@ -139,7 +139,7 @@ fight_key,event_name,event_date,fighter_1,fighter_2,prob_fighter_1,predicted_win
 2027-01-30|louis lee scott|serhiy sidey,UFC 336: Van vs. Kape,2027-01-30,Serhiy Sidey,Louis Lee Scott,0.5635,Serhiy Sidey,0.5635,2026-11-25,,,,prefight2
 2027-01-30|cam nelson|sean clancy jr,UFC 336: Van vs. Kape,2027-01-30,Cam Nelson,Sean Clancy Jr.,0.5148,Cam Nelson,0.5148,2026-11-25,,,,prefight2
 2027-02-06|jonathan micallef|sam patterson,UFC Fight Night: Salkilld vs. Saint Denis,2027-02-06,Jonathan Micallef,Sam Patterson,0.4559,Sam Patterson,0.5441,2026-11-25,,,,prefight2
-2026-12-05|elves brener|mateusz rebecki,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Mateusz Rebecki,Elves Brener,0.5176,Mateusz Rebecki,0.5176,2026-11-26,Elves Brener,False,2026-12-06,prefight2
+2026-12-05|elves brener|mateusz rebecki,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Mateusz Rebecki,Elves Brener,0.5176,Mateusz Rebecki,0.5176,2026-11-26,Elves Brener,False,2026-12-06,prefight2
 2027-01-30|marc andre barriault|tresean gore,UFC 336: Van vs. Kape,2027-01-30,Tresean Gore,Marc-Andre Barriault,0.5884,Tresean Gore,0.5884,2026-11-26,,,,prefight2
 2027-01-30|gable steveson|terrance chatman,UFC 336: Van vs. Kape,2027-01-30,Gable Steveson,Terrance Chatman,0.6065,Gable Steveson,0.6065,2026-11-26,,,,prefight2
 2027-01-30|jose montanha|tanner boser,UFC 336: Van vs. Kape,2027-01-30,Tanner Boser,Jose Montanha,0.4222,Jose Montanha,0.5778,2026-11-26,,,,prefight2
@@ -155,7 +155,7 @@ fight_key,event_name,event_date,fighter_1,fighter_2,prob_fighter_1,predicted_win
 2027-01-23|anna melisano|marina spasic,UFC Fight Night: Bonfim vs. Brady,2027-01-23,Anna Melisano,Marina Spasic,0.5486,Anna Melisano,0.5486,2026-12-02,,,,prefight2
 2027-01-23|christopher alvidrez|ty miller,UFC Fight Night: Bonfim vs. Brady,2027-01-23,Ty Miller,Christopher Alvidrez,0.6748,Ty Miller,0.6748,2026-12-02,,,,prefight2
 2027-01-23|melissa mullins|smilla sundell,UFC Fight Night: Bonfim vs. Brady,2027-01-23,Smilla Sundell,Melissa Mullins,0.7146,Smilla Sundell,0.7146,2026-12-02,,,,prefight2
-2026-12-05|anvarbek daniyalbekov|robert bryczek,UFC Fight Night: Adesanya vs Magomedov,2026-12-05,Anvarbek Daniyalbekov,Robert Bryczek,0.6126,Anvarbek Daniyalbekov,0.6126,2026-12-03,Anvarbek Daniyalbekov,True,2026-12-06,prefight2
+2026-12-05|anvarbek daniyalbekov|robert bryczek,UFC Fight Night: Adesanya vs. Kopylov,2026-12-05,Anvarbek Daniyalbekov,Robert Bryczek,0.6126,Anvarbek Daniyalbekov,0.6126,2026-12-03,Anvarbek Daniyalbekov,True,2026-12-06,prefight2
 2026-12-12|chris gutierrez|cody haddon,UFC 335: Oliveira vs. Lopes,2026-12-12,Chris Gutierrez,Cody Haddon,0.3595,Cody Haddon,0.6405,2026-12-03,,,,prefight2
 2026-12-12|chris ewert|damian pinas,UFC 335: Oliveira vs. Lopes,2026-12-12,Damian Pinas,Chris Ewert,0.7653,Damian Pinas,0.7653,2026-12-06,,,,prefight2
 2026-12-12|jared gordon|king green,UFC 335: Oliveira vs. Lopes,2026-12-12,King Green,Jared Gordon,0.5768,King Green,0.5768,2026-12-09,,,,prefight2

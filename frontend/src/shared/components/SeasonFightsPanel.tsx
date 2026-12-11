@@ -35,7 +35,7 @@ function resolveFightDivision(fight: FightRecord, fallbackDivision?: string | nu
 
 /**
  * The bouts of one season of a fighter's career, opened from the season timeline at the foot of a fighter profile.
- * Shared by the UFC profile and the profile of every other organization; it sits over the profile's lower edge.
+ * Shared by the UFC profile and the profile of every other organization; it opens above the season timeline.
  */
 export function SeasonFightsPanel({
   era,
@@ -67,7 +67,7 @@ export function SeasonFightsPanel({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 10, scale: 0.98 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="absolute bottom-[150px] sm:bottom-[166px] left-2 right-2 sm:left-6 sm:right-6 lg:left-auto lg:right-8 lg:w-[620px] z-40 border border-[var(--rule)] bg-[#0C0D14]/98 p-3 sm:p-5 flex flex-col max-h-[calc(100%_-_170px)] sm:max-h-[min(440px,calc(100%_-_186px))]"
+          className="flex max-h-[min(30dvh,20rem)] min-w-0 shrink-0 flex-col border-t border-[var(--rule)] bg-[var(--mat)] p-2 sm:p-3"
         >
           {/* Top Bar: Ano, Balanço, Milestones e Navegação */}
           <div className="flex items-center justify-between border-b border-[var(--rule)] pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 shrink-0 gap-2">
@@ -132,7 +132,7 @@ export function SeasonFightsPanel({
           </div>
 
           {/* Lista Completa de Combates do Ano */}
-          <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar space-y-2 pr-0.5 sm:pr-1">
+          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar space-y-2 pr-0.5 sm:pr-1">
             {era.fights.map((fight, idx) => {
               const isWin = fight.result === 'win'
               const isLoss = fight.result === 'loss'

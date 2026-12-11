@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSpoilers } from '../shared/hooks/useSpoilers'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Check, X } from 'lucide-react'
@@ -10,7 +11,7 @@ import { EventsTabs } from '../shared/components/EventsTabs'
 import { PageHeader } from '../shared/components/ui/PageHeader'
 import { sectionActionClass } from '../shared/components/ui/Section'
 import { fightPath } from '../seo/athletes'
-import { cardSegmentLabel, groupByCardSegment } from '../shared/data/cardSegments'
+import { cardSegmentLabel, featuredCardFight, fightsInDisplayOrder, groupByCardSegment, mainEventLabel } from '../shared/data/cardSegments'
 import { getDivisionName } from '../shared/data/divisions'
 import { eventRecap } from '../shared/data/eventText'
 import { formatProbability } from '../shared/data/probability'
@@ -42,6 +43,7 @@ function byDay(events: ResultEvent[]) {
 export function Results() {
   const { i18n } = useTranslation()
   const lang = i18n.language
+  const hideSpoilers = useSpoilers()
   const [days, setDays] = useState<number>(7)
   const { data, loading, error } = useRecentResults(days)
 
@@ -70,13 +72,13 @@ export function Results() {
             ? [
                 { label: L(lang, 'eventos', 'events', 'événements', 'eventos'), value: number(events.length) },
                 { label: L(lang, 'lutas com resultado', 'fights with a result', 'combats avec résultat', 'peleas con resultado'), value: number(decided) },
-                {
+                ...(hideSpoilers ? [] : [{
                   label: L(lang, 'acertos do modelo', 'model picks right', 'pronostics justes', 'aciertos del modelo'),
                   value: accuracy == null ? '—' : new Intl.NumberFormat(localeTag(lang), { style: 'percent' }).format(accuracy),
                   note: resolved.length
                     ? L(lang, `${correct} de ${resolved.length}`, `${correct} of ${resolved.length}`, `${correct} sur ${resolved.length}`, `${correct} de ${resolved.length}`)
                     : undefined,
-                },
+                }]),
               ]
             : undefined
         }
@@ -138,6 +140,7 @@ export function Results() {
 function EventBlock({ event }: { event: ResultEvent }) {
   const { i18n } = useTranslation()
   const lang = i18n.language
+  const hideSpoilers = useSpoilers()
   const recap = eventRecap(
     lang,
     event.name,
@@ -173,16 +176,19 @@ function EventBlock({ event }: { event: ResultEvent }) {
             : L(lang, `${event.decided} de ${event.total} lutas com resultado`, `${event.decided} of ${event.total} fights decided`, `${event.decided} combats sur ${event.total} terminés`, `${event.decided} de ${event.total} peleas con resultado`)}
         </p>
       </header>
-      {recap.length ? <p className="max-w-[70ch] pb-4 text-base leading-7">{recap.join(' ')}</p> : null}
-      <ResultsTable fights={event.fights} />
+      {!hideSpoilers && recap.length ? <p className="max-w-[70ch] pb-4 text-base leading-7">{recap.join(' ')}</p> : null}
+      <ResultsTable fights={event.fights} eventName={event.name} />
     </article>
   )
 }
 
 /** The official result beside the saved pick. On an event page, each pair links to its fight analysis. */
-export function ResultsTable({ fights, eventSlug }: { fights: ResultFight[]; eventSlug?: string }) {
+export function ResultsTable({ fights, eventSlug, eventName }: { fights: ResultFight[]; eventSlug?: string; eventName: string }) {
   const { i18n } = useTranslation()
   const lang = i18n.language
+  const names = (fight: ResultFight) => ({ a: fight.fighter_1, b: fight.fighter_2 })
+  const featured = featuredCardFight(eventName, fights, names)
+  const ordered = fightsInDisplayOrder(eventName, fights, names).filter((fight) => fight !== featured)
   return (
     <table className="w-full border-t-[3px] border-[var(--ink)] text-left">
       <thead className="max-md:sr-only">
@@ -192,7 +198,15 @@ export function ResultsTable({ fights, eventSlug }: { fights: ResultFight[]; eve
           <th className="py-3 font-bold">{L(lang, 'Palpite do modelo', 'Model’s pick', 'Pronostic du modèle', 'Pronóstico del modelo')}</th>
         </tr>
       </thead>
-      {(groupByCardSegment(fights) ?? [{ segment: undefined, fights }]).map((group) => (
+      {featured ? (
+        <tbody className="bg-[var(--panel)]">
+          <tr>
+            <th colSpan={3} scope="rowgroup" className="py-3 font-display text-xl font-bold max-md:block">{mainEventLabel(lang)}</th>
+          </tr>
+          <FightRow key={`${featured.fighter_1}-${featured.fighter_2}`} fight={featured} eventSlug={eventSlug} />
+        </tbody>
+      ) : null}
+      {(groupByCardSegment(ordered) ?? [{ segment: undefined, fights: ordered }]).map((group) => (
         <tbody key={group.segment ?? 'all'}>
           {group.segment !== undefined ? (
             <tr>
@@ -213,7 +227,10 @@ export function ResultsTable({ fights, eventSlug }: { fights: ResultFight[]; eve
 function FightRow({ fight, eventSlug }: { fight: ResultFight; eventSlug?: string }) {
   const { i18n } = useTranslation()
   const lang = i18n.language
-  const name = (value: string) => (fight.winner === value ? <strong className="font-bold">{value}</strong> : <span className="text-[var(--muted)]">{value}</span>)
+  const hideSpoilers = useSpoilers()
+  const [revealed, setRevealed] = useState(false)
+  const hidden = hideSpoilers && !revealed && fight.outcome !== 'pending'
+  const name = (value: string) => (!hidden && fight.winner === value ? <strong className="font-bold">{value}</strong> : <span className="text-[var(--muted)]">{value}</span>)
   const facts = [fight.title_fight ? L(lang, 'Luta pelo cinturão', 'Title fight', 'Combat pour le titre', 'Pelea por el título') : null, fight.weight_class ? getDivisionName(fight.weight_class, lang) : null].filter(Boolean).join(' · ')
 
   return (
@@ -236,9 +253,11 @@ function FightRow({ fight, eventSlug }: { fight: ResultFight; eventSlug?: string
         {facts ? <p className="text-[15px] text-[var(--muted)]">{facts}</p> : null}
       </td>
       <td className="py-3.5 pr-4 text-base max-md:py-0">
-        {fight.outcome === 'pending' ? <span className="text-[var(--muted)]">{L(lang, 'Sem resultado ainda', 'No result yet', 'Pas encore de résultat', 'Sin resultado todavía')}</span> : fightSummary(fight, lang)}
+        {hidden ? <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => setRevealed(true)}>
+          {L(lang, 'Revelar resultado', 'Reveal result', 'Révéler le résultat', 'Revelar resultado')}
+        </button> : fight.outcome === 'pending' ? <span className="text-[var(--muted)]">{L(lang, 'Sem resultado ainda', 'No result yet', 'Pas encore de résultat', 'Sin resultado todavía')}</span> : fightSummary(fight, lang)}
       </td>
-      <td className="py-3.5 text-base max-md:py-0">{fight.pick ? <Pick pick={fight.pick} /> : <span className="text-[var(--muted)]">{L(lang, 'Sem palpite', 'No pick', 'Pas de pronostic', 'Sin pronóstico')}</span>}</td>
+      <td className="py-3.5 text-base max-md:py-0">{fight.pick ? <Pick pick={hidden ? { ...fight.pick, correct: null } : fight.pick} /> : <span className="text-[var(--muted)]">{L(lang, 'Sem palpite', 'No pick', 'Pas de pronostic', 'Sin pronóstico')}</span>}</td>
     </tr>
   )
 }

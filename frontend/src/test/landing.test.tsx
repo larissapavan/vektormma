@@ -35,35 +35,34 @@ describe('headToHeadPath', () => {
 
 describe('Landing', () => {
   it.each([
-    ['pt-BR', '', 'Ver palpites do card'],
-    ['en-US', '/en', 'See card predictions'],
-    ['fr-FR', '/fr', 'Voir les pronostics de la carte'],
-    ['es-419', '/es', 'Ver pronósticos de la cartelera'],
-  ])('links directly to the next card in %s', async (language, prefix, label) => {
+    ['pt-BR', '', 'Ver análise da luta'],
+    ['en-US', '/en', 'Explore the fight'],
+    ['fr-FR', '/fr', 'Voir l’analyse du combat'],
+    ['es-419', '/es', 'Ver análisis de la pelea'],
+  ])('links directly to the next headliner in %s', async (language, prefix, label) => {
     await i18n.changeLanguage(language)
     renderAt(`${prefix}/`, prefix || '/')
 
     const card = await screen.findByRole('region', { name: 'UFC 900: Alpha vs. Beta' })
-    expect(within(card).getByText(/Alpha One vs\. Beta Two/)).toBeInTheDocument()
+    expect(within(card).getByText('Alpha One')).toBeInTheDocument()
+    expect(within(card).getByText('Beta Two')).toBeInTheDocument()
     expect(card.querySelector('time')).toHaveAttribute('datetime', '2030-01-01')
-    expect(within(card).getByRole('link', { name: label })).toHaveAttribute('href', `${prefix}/events/ufc-900-alpha-vs-beta`)
+    expect(within(card).getByRole('link', { name: label })).toHaveAttribute('href', `${prefix}/fight/alpha-one-vs-beta-two?event=ufc-900-alpha-vs-beta`)
   })
 
-  it('opens with its own heading, the directory as the main action and the predictions as the second one', async () => {
+  it('opens with the simulator as the primary action and keeps the directory accessible', async () => {
     renderAt('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Explore MMA through the data' })).toBeInTheDocument()
-    expect(screen.getByText(/Follow events and results from 11 organizations\. See the model’s win estimates for UFC, PFL and ONE fights\./)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'MMA in one place' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open MMA schedule' })).toHaveAttribute('href', '/mma')
     expect(screen.getByRole('link', { name: 'Explore organizations' })).toHaveAttribute('href', '/#organizations-grid')
-    expect(screen.getByRole('link', { name: 'See predictions' })).toHaveAttribute('href', '/#predictions')
-    expect(document.getElementById('predictions')).not.toBeNull()
     // No organization is chosen for the visitor: there is no switcher on the home page.
     expect(screen.queryByRole('group', { name: 'Organization' })).toBeNull()
   })
 
   it('closes with the project and the links to the model and its record, without the detailed figures', async () => {
     renderAt('/')
-    const project = (await screen.findByRole('heading', { name: 'About the project' })).closest('section')!
+    const project = (await screen.findByRole('link', { name: 'About the project' })).closest('footer')!
 
     expect(within(project).getByRole('link', { name: 'How the model works' })).toHaveAttribute('href', '/model')
     expect(within(project).getByRole('link', { name: 'Prediction record' })).toHaveAttribute('href', '/track-record')
@@ -89,9 +88,8 @@ describe('the organization directory', () => {
     const root = await directory()
     const item = (href: string) => root.querySelector(`li > a[href="${href}"]`)!
 
-    expect(item('/home')).toHaveTextContent('Events and predictions')
-    expect(item('/one')).toHaveTextContent('Events and predictions')
-    expect(item('/invicta')).toHaveTextContent('Events and results')
+    expect(root).toHaveTextContent(/UFC, PFL, and ONE have the model’s predictions/)
+    expect(item('/invicta')).toHaveTextContent('Invicta FC')
     expect(item('/bellator')).toHaveTextContent(/Historical archive\s·\s2009–2023/)
   })
 
@@ -106,33 +104,11 @@ describe('the organization directory', () => {
   })
 })
 
-describe('the predictions preview', () => {
-  const preview = async () => (await screen.findByRole('heading', { name: 'Predictions', level: 2 })).closest('section')!
-
-  it('shows the next published pick of each organization that has one, leading to its prediction page', async () => {
-    renderAt('/')
-    const root = await preview()
-    const link = await within(root).findByRole('link', { name: /^UFC: Gamma Three against Delta Four/ })
-
-    expect(link.getAttribute('href')).toBe('/predictor?a=Gamma+Three&b=Delta+Four&event=UFC+900%3A+Alpha+vs.+Beta')
-    expect(link).toHaveTextContent('72%')
-    expect(link).toHaveTextContent('28%')
-    // The fake PFL and ONE have no picks: they are left out, never made up.
-    expect(within(root).getAllByRole('link')).toHaveLength(1)
-  })
-
-  it('falls back to each organization’s predictor when nothing is published', async () => {
-    get.mockImplementation(async (url: string) => {
-      if (url.includes('/predict/upcoming')) throw new Error('down')
-      return { data: respond(url) }
-    })
-    renderAt('/')
-    const root = await preview()
-
-    const links = await within(root).findAllByRole('link')
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/predictor', '/pfl/predictor', '/one/predictor'])
-    get.mockImplementation(async (url: string) => ({ data: respond(url) }))
-  })
+it('links to the supported simulators without a repeated odds grid', async () => {
+  renderAt('/')
+  const root = await screen.findByRole('navigation', { name: 'Simulators by organization' })
+  expect(within(root).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/predictor', '/pfl/predictor', '/one/predictor'])
+  expect(root).not.toHaveTextContent(/\d+%/)
 })
 
 describe('featuredPick', () => {

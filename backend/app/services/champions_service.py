@@ -16,8 +16,11 @@ TOP_N_PER_RECORD = 10
 
 
 def _source_signature() -> tuple:
+    from .fight_history_service import EVENT_CARDS_SOURCE_PATH, FIGHT_DETAILS_SOURCE_PATH
+
     return tuple(
-        path.stat().st_mtime_ns if path.exists() else None for path in (TITLE_REIGNS_SOURCE_PATH, FIGHTS_SOURCE_PATH)
+        path.stat().st_mtime_ns if path.exists() else None
+        for path in (TITLE_REIGNS_SOURCE_PATH, FIGHTS_SOURCE_PATH, EVENT_CARDS_SOURCE_PATH, FIGHT_DETAILS_SOURCE_PATH)
     )
 
 
@@ -69,7 +72,12 @@ def _build_champions_data() -> dict:
     greatest_champions = _build_greatest_champions(df)
     records = _build_records(df, _load_fights_df())
 
+    histories = {
+        champion: _title_fight_timeline(champion, group)
+        for champion, group in df.groupby("champion")
+    }
     return {
+        "title_histories": histories,
         "current_champions": current_champions,
         "reigns": reigns,
         "greatest_champions": greatest_champions,
@@ -362,6 +370,16 @@ def _title_wins(group: pd.DataFrame, fights: pd.DataFrame | None) -> list[dict]:
     return wins
 
 
+# Early UFC weight-class names differ from the modern divisions used in the reign records.
+_LEGACY_TITLE_DIVISION = {
+    **dict.fromkeys((
+        "e0c636beed345e1d", "f32f823658478705", "1d3c1dedfba6eddc", "c8a04210d832a928",
+        "b1134affa18449dd", "0adfdf8f563be462", "2783ccf179321171", "f8820294bbe01486",
+    ), "Light Heavyweight"),
+    **dict.fromkeys(("07423d10cc23bfeb", "453118d7f05be814", "df8d4014d8206ab1", "f0b2020d11a0cf94"), "Welterweight"),
+}
+
+
 def _title_fight_timeline(champion: str, reigns: pd.DataFrame) -> list[dict]:
     """Every championship bout of a fighter, oldest first: title shots, belt wins, defenses and lost belts.
 
@@ -372,7 +390,9 @@ def _title_fight_timeline(champion: str, reigns: pd.DataFrame) -> list[dict]:
 
     # Reign tables spell some names with dots ("B.J. Penn") that the fight history drops ("BJ Penn").
     history = get_fights_for_fighter(champion) or get_fights_for_fighter(champion.replace(".", ""))
-    title_bouts = sorted((f for f in history if f["title_fight"] and f["date"]), key=lambda f: f["date"])
+    title_bouts = sorted(
+        (f for f in history if f["title_fight"] and f["date"] and not f["bmf_title"]), key=lambda f: f["date"]
+    )
 
     belts = []
     for reign in reigns.sort_values("date_won").to_dict(orient="records"):
@@ -388,25 +408,55 @@ def _title_fight_timeline(champion: str, reigns: pd.DataFrame) -> list[dict]:
     for bout in title_bouts:
         result = bout["result"]
         if result is None:
-            result = "no_contest" if str(bout.get("outcome") or "").lower().startswith("no") or bout.get("method") == "Overturned" else "draw"
-        # Belts held at the same time in two divisions (e.g. Nunes) must not be mixed up.
-        reign = next(
-            (
-                b
-                for b in belts
-                if b["start"] <= bout["date"] <= b["end"] and _name_key(b["division"]) == _name_key(bout["weight_class"])
-            ),
-            None,
-        )
+            outcome = str(bout.get("outcome") or "").strip().lower()
+            method = str(bout.get("method") or "").strip().lower()
+            no_contest = outcome.startswith("no contest") or method in {"cnc", "nc", "no contest", "overturned"}
+            result = "no_contest" if no_contest else "draw"
+        # A dated event match handles venue-local dates that differ from the broadcast date.
+        bout_id = (bout.get("fight_url") or "").rsplit("/", 1)[-1]
+        division_label = _LEGACY_TITLE_DIVISION.get(bout_id, bout["weight_class"])
+        division = _name_key(division_label)
+        event = _name_key(bout["event_name"])
+        bout_date = date.fromisoformat(bout["date"])
+        division_belts = [belt for belt in belts if _name_key(belt["division"]) == division]
+        won = next((
+            belt for belt in division_belts
+            if result == "win"
+            and (bout["date"] == belt["start"] or (
+                abs((bout_date - date.fromisoformat(belt["start"])).days) <= 1
+                and (event + " ").startswith(_name_key(belt["event"]) + " ")
+            ))
+        ), None)
+        # Recorded defenses also cover interim reigns whose ending date is missing in the source.
+        defense = next((
+            belt for belt in division_belts
+            if result == "win" and any(
+                detail.startswith("def. ")
+                and abs((bout_date - recorded_date.date()).days) <= 1
+                and (
+                    (event + " ").startswith(_name_key(recorded_event) + " ")
+                    or (bout_date == recorded_date.date() and _name_key(recorded_opponent) == _name_key(bout["opponent"]))
+                )
+                for detail in (_nullable_string(belt.get("defenses_detail")) or "").split(" ; ")
+                if (match := re.search(r"^def\. (?:interim champion )?(.+?) at (.+) on (.+)$", detail))
+                for recorded_opponent, recorded_event, raw_date in [match.groups()]
+                if pd.notna(recorded_date := pd.to_datetime(raw_date, errors="coerce"))
+            )
+        ), None)
+        reign = next((
+            belt for belt in division_belts if belt["start"] <= bout["date"] <= belt["end"]
+        ), None)
 
         title_type = None
-        if result == "win" and reign is not None and bout["date"] == reign["start"]:
-            role, title_type = "won_title", reign["title_type"]
+        if won is not None:
+            role, title_type = "won_title", won["title_type"]
             label = "Won interim title" if title_type == "interim" else "Won title"
-        elif result == "win" and reign is not None and reign["title_type"] == "undisputed":
-            role, title_type = "defense", reign["title_type"]
-            defenses_in_reign[id(reign)] = defenses_in_reign.get(id(reign), 0) + 1
-            label = f"Title defense #{defenses_in_reign[id(reign)]}"
+        elif defense is not None or (result == "win" and reign is not None and reign["title_type"] == "undisputed"):
+            holder = defense if defense is not None else reign
+            assert holder is not None
+            role, title_type = "defense", holder["title_type"]
+            defenses_in_reign[id(holder)] = defenses_in_reign.get(id(holder), 0) + 1
+            label = f"Title defense #{defenses_in_reign[id(holder)]}"
         elif result == "loss" and reign is not None and reign["start"] < bout["date"]:
             role, title_type = "lost_title", reign["title_type"]
             label = "Lost title"
@@ -416,12 +466,14 @@ def _title_fight_timeline(champion: str, reigns: pd.DataFrame) -> list[dict]:
             role, label = "challenge", "Title shot, lost"
         else:
             role, label = "other", "Title fight, draw" if result == "draw" else "Title fight, no contest"
+            title_type = reign["title_type"] if reign is not None else None
 
         timeline.append(
             {
                 "date": bout["date"],
                 "event": bout["event_name"],
-                "division": bout["weight_class"],
+                "source_url": bout.get("fight_url"),
+                "division": division_label,
                 "opponent": bout["opponent"],
                 "result": result,
                 "role": role,

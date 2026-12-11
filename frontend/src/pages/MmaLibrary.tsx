@@ -1,0 +1,408 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { BarChart3, Bookmark, CalendarDays, Download, Search } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+
+import { L, localeTag } from '../i18n/lang'
+import { downloadEventCalendar } from '../shared/data/eventCalendar'
+import { ORGS, type OrgId } from '../shared/data/orgs'
+import { normalizeFighterName } from '../shared/hooks/useFighterImages'
+import {
+  acknowledgeMmaFavoriteAlerts, downloadMmaAgenda, getMembershipAccount, getMmaAgenda, getMmaFavoriteAlerts, getMmaFavorites,
+  hasMembershipSession, saveMmaFavorite, searchMmaLibrary,
+} from '../shared/services/api'
+import type { MmaAgendaEvent, MmaFavoriteAlert, MmaLibraryItem } from '../shared/types/api'
+
+import { MmaResearch } from './event/MmaResearch'
+
+const input = 'min-h-11 min-w-0 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 text-sm'
+const panel = 'rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)]'
+const action = 'ghost-action inline-flex min-h-11 items-center justify-center gap-2 px-3 text-sm'
+const favoritesKey = 'vektor:mma-favorites'
+const markets = 'AE AR AT AU BE BR CA CH CL CN CO CZ DE DK ES FI FR GB HR IE IN IT JP KR MX NL NO NZ PH PL PT QA RU SA SE SG SK TH US ZA'.split(' ')
+const orgName = (id: string) => ORGS[id as OrgId]?.shortName ?? id
+const itemKey = (item: MmaLibraryItem) => JSON.stringify([item.kind, item.org, item.id])
+const eventItem = (event: MmaAgendaEvent): MmaLibraryItem => ({ ...event, kind: 'event' })
+
+function deviceFavorites(): MmaLibraryItem[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(favoritesKey) ?? '[]')
+    return Array.isArray(value) ? value.filter((row) => row && ['event', 'fighter'].includes(row.kind) &&
+      typeof row.id === 'string' && typeof row.name === 'string' && typeof row.org === 'string' &&
+      typeof row.path === 'string' && /^\/(?!\/)/.test(row.path)) : []
+  } catch {
+    return []
+  }
+}
+
+function eventDate(event: MmaAgendaEvent, lang: string) {
+  if (event.starts_at) return new Date(event.starts_at).toLocaleString(localeTag(lang), {
+    dateStyle: 'medium', timeStyle: 'short',
+  })
+  return event.date ? new Date(`${event.date}T00:00:00Z`).toLocaleDateString(localeTag(lang), {
+    timeZone: 'UTC', dateStyle: 'medium',
+  }) : L(lang, 'Data a confirmar', 'Date TBD', 'Date à confirmer', 'Fecha por confirmar')
+}
+
+export function MmaLibrary() {
+  const [params] = useSearchParams()
+  return params.get('view') === 'research' ? <MmaResearch /> : <MmaBrowse />
+}
+
+function MmaBrowse() {
+  const { i18n: { language: lang } } = useTranslation()
+  const [params, setParams] = useSearchParams()
+  const section = params.get('view')
+  const view = section === 'search' || section === 'favorites' ? section : 'agenda'
+  const q = params.get('q')?.slice(0, 100) ?? ''
+  const org = params.get('org') ?? ''
+  const country = params.get('country') ?? ''
+  const start = params.get('start') ?? ''
+  const end = params.get('end') ?? ''
+  const kind = params.get('kind') ?? ''
+  const upcoming = params.get('period') !== 'past'
+  const [market, setMarket] = useState(() => localStorage.getItem('vektor:watch-market') ?? '')
+  const [draft, setDraft] = useState({ query: q, text: q })
+  const text = draft.query === q ? draft.text : q
+  const [page, setPage] = useState(0)
+  const [favorites, setFavorites] = useState(deviceFavorites)
+  const [account, setAccount] = useState<{ email: string | null; premium: boolean } | null>(null)
+  const [favoritesReady, setFavoritesReady] = useState(() => !hasMembershipSession())
+  const [favoriteBusy, setFavoriteBusy] = useState(false)
+  const [alerts, setAlerts] = useState<MmaFavoriteAlert[]>([])
+  const [alertsBusy, setAlertsBusy] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [problem, setProblem] = useState('')
+  const [loaded, setLoaded] = useState<{
+    filter: string; events: MmaAgendaEvent[]; total: number; items: MmaLibraryItem[]; error: boolean
+  } | null>(null)
+
+  const size = view === 'favorites' ? 200 : 24
+  const filter = JSON.stringify({ view, q, org, country, start, end, kind, upcoming, market, page })
+  const invalidDates = Boolean(start && end && start > end)
+
+  useEffect(() => {
+    if (!hasMembershipSession()) return
+    let current = true
+    void getMembershipAccount().then(async (member) => {
+      const items = member.email ? await getMmaFavorites() : deviceFavorites()
+      if (current) {
+        setAccount(member)
+        setFavorites(items)
+        setFavoritesReady(true)
+      }
+    }).catch(() => {
+      if (current) setProblem(L(lang, 'Não foi possível sincronizar seus favoritos.', 'Could not sync favorites.', 'Impossible de synchroniser vos favoris.', 'No se pudieron sincronizar los favoritos.'))
+    })
+    return () => { current = false }
+  }, [lang])
+
+  useEffect(() => {
+    if (view === 'search' && q.trim().length < 2 || view === 'agenda' && invalidDates) return
+    const controller = new AbortController()
+    const load = async () => {
+      try {
+        if (view === 'search') {
+          const items = await searchMmaLibrary({ q, ...(org && { org }), ...(kind && { kind }) }, controller.signal)
+          if (!controller.signal.aborted) setLoaded({ filter, items, events: [], total: 0, error: false })
+        } else {
+          const response = view === 'favorites' ? await getMmaAgenda({ upcoming: true, limit: size }, controller.signal)
+            : await getMmaAgenda({
+              upcoming, limit: size, offset: page * size, ...(q && { q }), ...(org && { org }),
+              ...(country && { country }), ...(start && { start }), ...(end && { end }), ...(market && { market }),
+            }, controller.signal)
+          if (!controller.signal.aborted) setLoaded({ ...response, filter, items: [], error: false })
+        }
+      } catch {
+        if (!controller.signal.aborted) setLoaded({ filter, events: [], total: 0, items: [], error: true })
+      }
+    }
+    void load()
+    return () => controller.abort()
+  }, [filter, view, q, org, kind, upcoming, country, start, end, market, invalidDates, page, size])
+
+  useEffect(() => {
+    if (view !== 'favorites' || !account?.email) return
+    let current = true
+    const refresh = () => {
+      void getMmaFavoriteAlerts().then((changes) => {
+        if (current) setAlerts(changes)
+      }).catch(() => {
+        if (current) setProblem(L(lang, 'Não foi possível atualizar os avisos.', 'Could not refresh alerts.', 'Impossible d’actualiser les alertes.', 'No se pudieron actualizar los avisos.'))
+      })
+    }
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => { current = false; window.removeEventListener('focus', refresh) }
+  }, [view, account?.email, favorites, lang])
+
+  async function clearAlerts() {
+    setAlertsBusy(true)
+    setProblem('')
+    try {
+      await acknowledgeMmaFavoriteAlerts()
+      setAlerts([])
+    } catch {
+      setProblem(L(lang, 'Não foi possível marcar os avisos como lidos.', 'Could not mark alerts as read.', 'Impossible de marquer les alertes comme lues.', 'No se pudieron marcar los avisos como leídos.'))
+    } finally {
+      setAlertsBusy(false)
+    }
+  }
+
+  function change(values: Record<string, string>) {
+    setPage(0)
+    const next = new URLSearchParams(params)
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    }
+    setParams(next)
+  }
+
+  function search(event: FormEvent) {
+    event.preventDefault()
+    change({ q: text.trim() })
+  }
+
+  async function toggle(item: MmaLibraryItem) {
+    const saved = favorites.some((favorite) => itemKey(favorite) === itemKey(item))
+    const next = saved ? favorites.filter((favorite) => itemKey(favorite) !== itemKey(item)) : [...favorites, item]
+    setFavoriteBusy(true)
+    setProblem('')
+    try {
+      if (account?.email) await saveMmaFavorite(item, !saved)
+      else localStorage.setItem(favoritesKey, JSON.stringify(next))
+      setFavorites(next)
+    } catch {
+      setProblem(L(lang, 'Não foi possível atualizar o favorito.', 'Could not update the favorite.', 'Impossible de modifier le favori.', 'No se pudo actualizar el favorito.'))
+    } finally {
+      setFavoriteBusy(false)
+    }
+  }
+
+  async function exportAgenda() {
+    setExporting(true)
+    setProblem('')
+    try {
+      await downloadMmaAgenda({ upcoming, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(start && { start }), ...(end && { end }) })
+    } catch {
+      setProblem(L(lang, 'Não foi possível exportar a agenda.', 'Could not export the schedule.', 'Impossible d’exporter le calendrier.', 'No se pudo exportar el calendario.'))
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const data = loaded?.filter === filter ? loaded : null
+  const countries = new Intl.DisplayNames([localeTag(lang)], { type: 'region' })
+  const countryOptions = [...markets].sort((a, b) => (countries.of(a) ?? a).localeCompare(countries.of(b) ?? b, localeTag(lang)))
+  const searchTooShort = view === 'search' && q.trim().length < 2
+  const favoriteCalendars = view === 'favorites' ? data?.events.filter((event) => favorites.some((favorite) => favorite.org === event.org && (
+    favorite.kind === 'event' ? favorite.id === event.id
+      : event.fighters?.some((name) => normalizeFighterName(name) === normalizeFighterName(favorite.name))
+  ))) ?? [] : []
+
+  function favoriteButton(item: MmaLibraryItem) {
+    const saved = favorites.some((favorite) => itemKey(favorite) === itemKey(item))
+    return (
+      <button type="button" className={action} disabled={!favoritesReady || favoriteBusy} aria-pressed={saved}
+        aria-label={`${saved ? L(lang, 'Remover dos favoritos', 'Remove from favorites', 'Retirer des favoris', 'Quitar de favoritos') : L(lang, 'Salvar favorito', 'Save favorite', 'Ajouter aux favoris', 'Guardar favorito')} · ${item.name}`}
+        onClick={() => void toggle(item)}>
+        <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+      </button>
+    )
+  }
+
+  function eventsList(events: MmaAgendaEvent[]) {
+    return (
+      <ul className={`${panel} divide-y divide-[var(--rule)]`}>
+        {events.map((event) => (
+          <li key={`${event.org}:${event.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-3 sm:px-5">
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs font-semibold text-[var(--muted)]">
+                {orgName(event.org)} · {eventDate(event, lang)}
+                {event.upcoming && !event.starts_at ? ` · ${L(lang, 'Horário a confirmar', 'Time TBD', 'Heure à confirmer', 'Hora por confirmar')}` : ''}
+              </p>
+              <Link to={event.path} className="block break-words font-bold hover:underline">{event.name}</Link>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--muted)]">
+                {event.location ? <span>{event.location}</span> : null}
+                {event.upcoming && (event.date || event.starts_at) ? (
+                  <button type="button" onClick={() => downloadEventCalendar(event)} className="min-h-11 underline underline-offset-4">
+                    {event.starts_at
+                      ? L(lang, 'Adicionar ao calendário', 'Add to calendar', 'Ajouter au calendrier', 'Añadir al calendario')
+                      : L(lang, 'Salvar data no calendário', 'Save date to calendar', 'Enregistrer la date', 'Guardar fecha en el calendario')}
+                  </button>
+                ) : null}
+                {event.broadcast_url ? <a href={event.broadcast_url} target="_blank" rel="noreferrer" className="underline">{L(lang, 'Onde assistir', 'Where to watch', 'Où regarder', 'Dónde ver')}</a> : null}
+                {event.source_url ? <a href={event.source_url} target="_blank" rel="noreferrer" className="underline">{L(lang, 'Fonte do card', 'Card source', 'Source de la carte', 'Fuente de la cartelera')}</a> : null}
+              </div>
+            </div>
+            {favoriteButton(eventItem(event))}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  function itemsList(items: MmaLibraryItem[]) {
+    return (
+      <ul className={`${panel} divide-y divide-[var(--rule)]`}>
+        {items.map((item) => (
+          <li key={itemKey(item)} className="flex items-center justify-between gap-3 p-3 sm:px-5">
+            <div className="min-w-0">
+              <Link to={item.path} className="break-words font-bold hover:underline">{item.name}</Link>
+              <p className="text-sm text-[var(--muted)]">
+                {orgName(item.org)} · {item.kind === 'fighter' ? L(lang, 'Lutador', 'Fighter', 'Combattant', 'Peleador') : L(lang, 'Evento', 'Event', 'Événement', 'Evento')}
+                {item.date ? ` · ${item.date}` : ''}
+              </p>
+            </div>
+            {favoriteButton(item)}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  const alertLabels = {
+    result: L(lang, 'Resultado publicado', 'Results available', 'Résultats publiés', 'Resultados publicados'),
+    removed: L(lang, 'Saiu da agenda', 'Removed from schedule', 'Retiré du calendrier', 'Retirado del calendario'),
+    rescheduled: L(lang, 'Data ou horário alterado', 'Date or time changed', 'Date ou heure modifiée', 'Fecha u hora modificada'),
+    card_changed: L(lang, 'Card atualizado', 'Card updated', 'Carte mise à jour', 'Cartelera actualizada'),
+    announced: L(lang, 'Novo card na agenda', 'New card on the schedule', 'Nouvelle carte au calendrier', 'Nueva cartelera en el calendario'),
+  }
+  const sections = [
+    { id: 'agenda', label: L(lang, 'Agenda', 'Schedule', 'Calendrier', 'Calendario'), icon: CalendarDays },
+    { id: 'search', label: L(lang, 'Busca', 'Search', 'Recherche', 'Buscar'), icon: Search },
+    { id: 'research', label: L(lang, 'Pesquisa', 'Research', 'Recherche avancée', 'Investigación'), icon: BarChart3 },
+    { id: 'favorites', label: L(lang, 'Favoritos', 'Favorites', 'Favoris', 'Favoritos'), icon: Bookmark },
+  ]
+  return (
+    <section aria-labelledby="mma-library-heading" className="space-y-4">
+      <header>
+        <h1 id="mma-library-heading" className="text-4xl font-bold">{L(lang, 'Central de MMA', 'MMA hub', 'Centre MMA', 'Central de MMA')}</h1>
+      </header>
+      <nav aria-label={L(lang, 'Central de MMA', 'MMA hub', 'Centre MMA', 'Central de MMA')} className="flex flex-wrap gap-2">
+        {sections.map(({ id, label, icon: Icon }) => (
+          <Link key={id} to={id === 'agenda' ? '/mma' : `/mma?view=${id}`}
+            aria-current={view === id ? 'page' : undefined} onClick={() => { setPage(0); setDraft({ query: '', text: '' }) }}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--rule)] px-3 text-sm font-semibold ${view === id ? 'bg-[var(--panel-hover)]' : 'bg-[var(--panel)]'}`}>
+            <Icon size={17} aria-hidden="true" />{label}
+          </Link>
+        ))}
+      </nav>
+
+      {view !== 'favorites' ? (
+        <div className={`${panel} space-y-3 p-3 sm:p-4`}>
+          <form onSubmit={search} role="search" className="flex flex-wrap gap-2">
+            <input key={q} value={text} onChange={(event) => setDraft({ query: q, text: event.target.value })} maxLength={100}
+              placeholder={view === 'search' ? L(lang, 'Nome do lutador ou evento', 'Fighter or event name', 'Nom du combattant ou de l’événement', 'Nombre del peleador o evento')
+                : L(lang, 'Buscar no calendário', 'Search the schedule', 'Chercher dans le calendrier', 'Buscar en el calendario')}
+              aria-label={L(lang, 'Termo de busca', 'Search term', 'Terme de recherche', 'Término de búsqueda')} className={`${input} flex-1`} />
+            <button type="submit" className={action}><Search size={16} aria-hidden="true" />{L(lang, 'Buscar', 'Search', 'Rechercher', 'Buscar')}</button>
+          </form>
+          <div className="flex flex-wrap gap-2">
+            <select value={org} onChange={(event) => change({ org: event.target.value })} className={input}
+              aria-label={L(lang, 'Organização', 'Organization', 'Organisation', 'Organización')}>
+              <option value="">{L(lang, 'Todas as organizações', 'All organizations', 'Toutes les organisations', 'Todas las organizaciones')}</option>
+              {Object.values(ORGS).map((organization) => <option key={organization.id} value={organization.id}>{organization.shortName}</option>)}
+            </select>
+            {view === 'search' ? (
+              <select value={kind} onChange={(event) => change({ kind: event.target.value })} className={input}
+                aria-label={L(lang, 'Tipo de resultado', 'Result type', 'Type de résultat', 'Tipo de resultado')}>
+                <option value="">{L(lang, 'Lutadores e eventos', 'Fighters and events', 'Combattants et événements', 'Peleadores y eventos')}</option>
+                <option value="fighter">{L(lang, 'Lutadores', 'Fighters', 'Combattants', 'Peleadores')}</option>
+                <option value="event">{L(lang, 'Eventos', 'Events', 'Événements', 'Eventos')}</option>
+              </select>
+            ) : (
+              <>
+                <select value={upcoming ? 'upcoming' : 'past'} onChange={(event) => change({ period: event.target.value })} className={input}
+                  aria-label={L(lang, 'Período', 'Period', 'Période', 'Período')}>
+                  <option value="upcoming">{L(lang, 'Próximos eventos', 'Upcoming events', 'Prochains événements', 'Próximos eventos')}</option>
+                  <option value="past">{L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados')}</option>
+                </select>
+                <select value={country} onChange={(event) => change({ country: event.target.value })} className={input}
+                  aria-label={L(lang, 'País do evento', 'Host country', 'Pays hôte', 'País anfitrión')}>
+                  <option value="">{L(lang, 'Todos os países-sede', 'All host countries', 'Tous les pays hôtes', 'Todos los países anfitriones')}</option>
+                  {countryOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
+                </select>
+                {upcoming ? (
+                  <select value={market} onChange={(event) => {
+                    const next = event.target.value
+                    setMarket(next)
+                    localStorage.setItem('vektor:watch-market', next)
+                  }} className={input} aria-label={L(lang, 'País onde você assiste', 'Your viewing country', 'Votre pays de diffusion', 'Tu país de emisión')}>
+                    <option value="">{L(lang, 'Onde você assiste', 'Where you watch', 'Où regardez-vous', 'Dónde ves los eventos')}</option>
+                    {countryOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
+                  </select>
+                ) : null}
+              </>
+            )}
+          </div>
+          {view === 'agenda' ? (
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="grid gap-1 text-xs text-[var(--muted)]">{L(lang, 'De', 'From', 'Du', 'Desde')}
+                <input type="date" value={start} onChange={(event) => change({ start: event.target.value })} className={input} />
+              </label>
+              <label className="grid gap-1 text-xs text-[var(--muted)]">{L(lang, 'Até', 'Through', 'Au', 'Hasta')}
+                <input type="date" value={end} onChange={(event) => change({ end: event.target.value })} className={input} />
+              </label>
+              {account?.premium
+                ? <button type="button" disabled={exporting || invalidDates} className={action} onClick={() => void exportAgenda()}><Download size={16} aria-hidden="true" />{L(lang, 'Exportar CSV', 'Export CSV', 'Exporter en CSV', 'Exportar CSV')}</button>
+                : <Link className={action} to="/predictor?membership=1&returnMma=1">{L(lang, 'Exportação CSV · Premium', 'CSV export · Premium', 'Export CSV · Premium', 'Exportación CSV · Premium')}</Link>}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {problem ? <p role="alert" className="text-sm">{problem}</p> : null}
+      {invalidDates && view === 'agenda' ? <p role="alert">{L(lang, 'A data final precisa ser igual ou posterior à inicial.', 'End date must be on or after the start date.', 'La date de fin doit être égale ou postérieure à la date de début.', 'La fecha final debe ser igual o posterior a la inicial.')}</p> : null}
+      {!invalidDates && !data && !searchTooShort ? <p role="status" className="text-sm text-[var(--muted)]">{L(lang, 'Carregando…', 'Loading…', 'Chargement…', 'Cargando…')}</p> : null}
+      {data?.error ? <p role="alert">{L(lang, 'Não foi possível carregar os dados. Recarregue a página.', 'Could not load data. Reload the page.', 'Impossible de charger les données. Actualisez la page.', 'No se pudieron cargar los datos. Recarga la página.')}</p> : null}
+      {view === 'favorites' ? (
+        <>
+          {!account?.email ? <p className="text-sm text-[var(--muted)]">
+            {L(lang, 'Seus favoritos ficam neste dispositivo.', 'Favorites are saved on this device.', 'Les favoris sont enregistrés sur cet appareil.', 'Los favoritos se guardan en este dispositivo.')}{' '}
+            <Link className="underline" to="/predictor?membership=1&returnMma=1">{L(lang, 'Entrar para usar favoritos da conta', 'Sign in to use account favorites', 'Connectez-vous pour utiliser les favoris du compte', 'Inicia sesión para usar los favoritos de tu cuenta')}</Link>
+          </p> : null}
+          {alerts.length > 0 ? (
+            <section className={`${panel} p-4`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xl">{L(lang, 'Avisos dos favoritos', 'Favorite alerts', 'Alertes des favoris', 'Avisos de favoritos')}</h2>
+                <button type="button" className={action} disabled={alertsBusy} onClick={() => void clearAlerts()}>{L(lang, 'Marcar como lidos', 'Mark as read', 'Marquer comme lues', 'Marcar como leídos')}</button>
+              </div>
+              <ul className="divide-y divide-[var(--rule)]">
+                {alerts.map(({ kind, event }) => <li key={`${kind}:${event.path}`} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                  <Link to={event.path} className="font-semibold underline underline-offset-4">{event.name}</Link>
+                  <span className="text-[var(--muted)]">{alertLabels[kind]}</span>
+                </li>)}
+              </ul>
+            </section>
+          ) : null}
+          {favorites.length ? itemsList(favorites) : <p>{L(lang, 'Você ainda não tem favoritos aqui.', 'You have no favorites here yet.', 'Vous n’avez pas encore de favoris ici.', 'Todavía no tienes favoritos aquí.')}</p>}
+          {favoriteCalendars.length ? <section className="space-y-2">
+            <h2 className="text-2xl">{L(lang, 'Próximos cards dos favoritos', 'Upcoming cards from favorites', 'Prochaines cartes des favoris', 'Próximas carteleras de favoritos')}</h2>
+            {eventsList(favoriteCalendars)}
+          </section> : null}
+        </>
+      ) : null}
+      {view === 'search' && data?.items.length ? itemsList(data.items) : null}
+      {view === 'agenda' && data?.events.length ? eventsList(data.events) : null}
+      {data && !data.error && (view === 'search' && !data.items.length || view === 'agenda' && !data.events.length) ?
+        <p>{L(lang, 'Nenhum resultado para esses filtros.', 'No matches for these filters.', 'Aucun résultat avec ces filtres.', 'No hay resultados para estos filtros.')}</p> : null}
+      {view === 'agenda' && data && (page > 0 || data.total > size) ? (
+        <div className="flex gap-2">
+          <button type="button" className={action} disabled={page === 0} onClick={() => setPage(page - 1)}>{L(lang, 'Anterior', 'Previous', 'Précédent', 'Anterior')}</button>
+          <button type="button" className={action} disabled={(page + 1) * size >= data.total} onClick={() => setPage(page + 1)}>{L(lang, 'Próxima', 'Next', 'Suivant', 'Siguiente')}</button>
+        </div>
+      ) : null}
+      {view === 'search' ? (
+        <nav aria-label={L(lang, 'Referências de MMA', 'MMA reference', 'Références MMA', 'Referencias de MMA')} className="flex flex-wrap gap-2">
+          <Link className={action} to="/fighters">{L(lang, 'Divisões', 'Weight divisions', 'Catégories de poids', 'Divisiones de peso')}</Link>
+          <Link className={action} to="/rankings">Rankings</Link>
+          <Link className={action} to="/champions">{L(lang, 'Campeões e história dos cinturões', 'Champions and title history', 'Champions et histoire des titres', 'Campeones e historial de títulos')}</Link>
+          <Link className={action} to="/head-to-head">{L(lang, 'Comparar lutadores', 'Compare fighters', 'Comparer les combattants', 'Comparar peleadores')}</Link>
+          <Link className={action} to="/record-book">{L(lang, 'Recordes', 'Records', 'Records', 'Récords')}</Link>
+        </nav>
+      ) : null}
+    </section>
+  )
+}

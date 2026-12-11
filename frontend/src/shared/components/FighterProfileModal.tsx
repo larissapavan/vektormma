@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { motion } from 'framer-motion'
 import { Sparkles, Trophy, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { L, formatDecimal } from '../../i18n/lang'
 import { ModelRecordPanel } from './ModelRecordPanel'
 import { OtherOrganizationsPanel } from './OtherOrganizationsPanel'
-import { getDivisionName } from '../data/divisions'
+import { divisionLimit, getDivisionName } from '../data/divisions'
 import { translateFightMethod, translateHometown, translateStance } from '../data/fightLabels'
 import { athletePath } from '../../seo/athletes'
 import { getFighterImageUrl, normalizeFighterName, useFighterImages } from '../hooks/useFighterImages'
@@ -26,10 +26,12 @@ export function FighterProfileModal({
   name,
   onClose,
   onSelectFighter,
+  titleHistory,
 }: {
   name: string
   onClose: () => void
   onSelectFighter: (name: string) => void
+  titleHistory?: ReactNode
 }) {
   const { i18n } = useTranslation()
   const navigate = useNavigate()
@@ -309,13 +311,13 @@ export function FighterProfileModal({
       }}
     >
       <motion.section
-        className="relative flex h-[min(90vh,880px)] w-full max-w-6xl flex-col overflow-hidden border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
+        className="relative flex h-[min(90dvh,880px)] w-full min-w-0 max-w-6xl flex-col overflow-hidden border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
       >
         {/* Top Controls: Dossiê Pill + Close (✕) */}
-        <div className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 z-30 flex items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-b border-[var(--rule)] bg-[var(--mat)] px-3 py-2 sm:px-5">
           <button
             type="button"
             onClick={() => {
@@ -339,17 +341,15 @@ export function FighterProfileModal({
         </div>
 
         {/* 2 Zonas Fluidas: Superior (Esquerda + Direita) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid-rows-[minmax(0,1fr)]">
-          {/* ZONA ESQUERDA - FOTOGRAFIA & IMPACTO (Visual Anchor, ~40% width) */}
-          <div className="relative min-h-[220px] sm:min-h-[280px] lg:min-h-0 lg:h-full lg:col-span-5 overflow-hidden flex flex-col justify-end p-5 pb-2.5 sm:p-7 sm:pb-4 lg:p-9 select-none">
-            {/* Foto recortada em alta qualidade com gradientes de fusão */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-x-hidden overflow-y-auto lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+          <div className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-start gap-3 border-b border-[var(--rule)] bg-[var(--panel)] p-3 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4 sm:p-5 lg:block lg:overflow-y-auto lg:border-b-0 lg:border-r">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[var(--avatar-bg)] lg:mx-auto lg:max-w-44">
 
               {imageUrl ? (
                 <img
                   src={imageUrl}
                   alt={name}
-                  className="w-full h-full object-cover object-top filter grayscale contrast-110 brightness-100 opacity-95 transition-all duration-700 select-none"
+                  className="h-full w-full object-cover object-top"
                   style={{ imageRendering: '-webkit-optimize-contrast' }}
                   loading="eager"
                   decoding="async"
@@ -358,20 +358,15 @@ export function FighterProfileModal({
                   }}
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center font-display font-black text-8xl text-[var(--muted)]">
+                <div className="w-full h-full flex items-center justify-center font-display font-black text-3xl text-[var(--muted)]">
                   {name.slice(0, 2).toUpperCase()}
                 </div>
               )}
 
-              {/* Transição suave em gradiente para o fundo #08090C */}
-              <div className="absolute inset-0" />
-              <div className="hidden lg:block absolute inset-0" />
+              <PhotoCredit imageUrl={imageUrl} className="left-1 top-1" />
             </div>
 
-            <PhotoCredit imageUrl={imageUrl} className="left-2 top-4" />
-
-            {/* Tipografia Display Monumental, Badges Oficiais e Assinatura */}
-            <div className="relative z-10 space-y-2.5 pb-1">
+            <div className="min-w-0 space-y-2 lg:mt-4">
               <div className="inline-flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-sm bg-[var(--positive)]" />
                 <span className="text-label text-[var(--muted)] font-semibold">
@@ -379,7 +374,7 @@ export function FighterProfileModal({
                 </span>
               </div>
 
-              <h1 className="font-display font-black text-3xl sm:text-4xl lg:text-[2.6rem] text-[var(--ink)] leading-[0.95] break-words">
+              <h1 className="break-words font-display text-2xl font-black leading-tight text-[var(--ink)] sm:text-3xl">
                 {name}
               </h1>
 
@@ -455,7 +450,8 @@ export function FighterProfileModal({
           </div>
 
           {/* ZONA DIREITA - TELEMETRIA EDITORIAL (Sem retângulos fechados, ~60% width) */}
-          <div className="lg:col-span-7 p-5 pt-2 sm:p-7 sm:pt-4 lg:px-10 lg:py-9 flex flex-col justify-start space-y-5 sm:space-y-6 lg:min-h-0 lg:overflow-y-auto no-scrollbar">
+          <div className="min-w-0 space-y-5 p-3 sm:space-y-6 sm:p-5 lg:min-h-0 lg:overflow-y-auto lg:px-7">
+            {titleHistory}
             {loading ? (
               <div className="space-y-6">
                 <div className="h-16 w-32 bg-[var(--panel)]" />
@@ -517,12 +513,14 @@ export function FighterProfileModal({
 
                     <div>
                       <p className="text-label text-[var(--muted)] font-semibold">
-                        {L(i18n.language, 'Peso', 'Weight', 'Poids', 'Peso')}
+                        {profile?.weight_lbs || !profile?.division || !divisionLimit(profile.division, i18n.language)
+                          ? L(i18n.language, 'Peso', 'Weight', 'Poids', 'Peso')
+                          : L(i18n.language, 'Limite da categoria', 'Division limit', 'Limite de catégorie', 'Límite de la división')}
                       </p>
                       <p className="text-sm font-bold text-[var(--ink)] tabular-nums mt-0.5">
                         {profile?.weight_lbs
                           ? `${Math.round(profile.weight_lbs)} lb`
-                          : '—'}
+                          : divisionLimit(profile?.division ?? '', i18n.language) ?? '—'}
                       </p>
                       <p className="text-label text-[var(--muted)]">
                         {profile?.weight_lbs

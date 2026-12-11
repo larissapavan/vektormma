@@ -16,7 +16,6 @@ import { LatestNewsCard } from '../shared/components/LatestNewsCard'
 import { FightMatchupCard } from '../shared/components/FightMatchupCard'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { DataConfidenceNote } from '../shared/components/DataConfidenceNote'
-import { CornerSplit, cornerPhotoClass } from '../shared/components/ui/CornerSplit'
 import { predictionSentence, ProbabilityBand } from '../shared/components/ui/ProbabilityBand'
 import { Eyebrow } from '../shared/components/ui/Eyebrow'
 import { Section, sectionActionClass } from '../shared/components/ui/Section'
@@ -33,6 +32,7 @@ import { useUpcomingEvents } from '../shared/hooks/useUpcomingEvents'
 import { getFighterPerformance } from '../shared/services/api'
 import type { DataConfidence, EventSummary, FighterPerformance, FightResult, MainFactor, UpcomingPick } from '../shared/types/api'
 import { HeroFactors } from './home/HeroFactors'
+import { DetailSection } from '../shared/components/ui/DetailSection'
 import { HomeChampions } from './home/HomeChampions'
 import { ModelHighlights } from './home/ModelHighlights'
 
@@ -99,9 +99,9 @@ export function Home() {
         predicting={predicting}
       />
 
-      <ModelHighlights event={nextEvent} pickFor={pickFor} />
-
       <FullCardSection nextEvent={nextEvent} pickFor={pickFor} />
+
+      <ModelHighlights event={nextEvent} pickFor={pickFor} />
 
       <StatsStrip
         fightsAnalyzed={health?.fights_tracked ?? null}
@@ -192,19 +192,19 @@ function NextFightHero({
   const fight = !loading && !error && nextEvent ? mainEvent : null
   const slug = nextEvent?.slug
   const photo = (name: string) => (
-    <FighterAvatar name={name} imageUrl={getFighterImageUrl(name, imageByName, lookup(name)?.image_url)} className={cornerPhotoClass} />
+    <FighterAvatar name={name} imageUrl={getFighterImageUrl(name, imageByName, lookup(name)?.image_url)} className="landing-fight-portrait h-24 w-full sm:h-32" />
   )
 
   return (
     <section>
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[var(--rule)] pb-4">
         <div className="min-w-0 max-w-[760px]">
           <Eyebrow>
             {fight
               ? t('home.nextCard', 'Upcoming event')
               : L(lang, 'Estatísticas e previsões do UFC', 'UFC stats and predictions', 'Statistiques et pronostics UFC', 'Estadísticas y pronósticos de la UFC')}
           </Eyebrow>
-          <h1 className="mt-1 text-[40px] leading-none sm:text-[52px]">{fight && nextEvent ? nextEvent.name : 'Vektor MMA'}</h1>
+          <h1 className="mt-1 text-[30px] leading-tight tracking-[-0.04em] sm:text-[42px]">{fight && nextEvent ? nextEvent.name : 'Vektor MMA'}</h1>
           {fight && nextEvent ? (
             <p className="mt-2 text-base text-[var(--muted)]">
               {formatFullDate(nextEvent.date, lang)} · {nextEvent.fight_count} {L(lang, 'lutas', 'fights', 'combats', 'peleas')}
@@ -217,20 +217,20 @@ function NextFightHero({
               <Link
                 to={slug ? eventPath(slug) : `/events?q=${encodeURIComponent(nextEvent.name)}`}
                 onClick={() => { if (slug && import.meta.env.PROD) track('Next UFC card opened', { event: slug, source: 'ufc_home' }) }}
-                className="primary-action inline-flex min-h-[52px] items-center justify-center px-7 !text-[17px] max-xs:w-full"
+                className="primary-action inline-flex items-center justify-center px-4"
               >
-                {L(lang, 'Ver palpites do card', 'See card predictions', 'Voir les pronostics de la carte', 'Ver pronósticos de la cartelera')}
+                {L(lang, 'Ver análise do card', 'See card analysis', 'Voir l’analyse de la carte', 'Ver el análisis de la cartelera')}
               </Link>
               <Link
-                to={`/predictor?a=${encodeURIComponent(fight.fighter_1)}&b=${encodeURIComponent(fight.fighter_2)}&event=${encodeURIComponent(nextEvent.name)}`}
-                className="ghost-action inline-flex min-h-[52px] items-center justify-center px-7 !text-[17px] max-xs:w-full"
+                to={`/predictor?a=${encodeURIComponent(fight.fighter_1)}&b=${encodeURIComponent(fight.fighter_2)}&event=${encodeURIComponent(nextEvent.name)}${slug ? `&record=${encodeURIComponent(slug)}` : ''}`}
+                className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline underline-offset-4"
               >
                 {L(lang, 'Previsão da luta principal', 'Main event prediction', 'Pronostic du combat principal', 'Pronóstico de la pelea estelar')}
               </Link>
             </>
           ) : (
             // No card booked: the latest results are the most useful next step.
-            <Link to="/results" className="primary-action inline-flex min-h-[52px] items-center justify-center px-7 !text-[17px] max-xs:w-full">
+            <Link to="/results" className="primary-action inline-flex items-center justify-center px-4">
               {L(lang, 'Ver últimos resultados', 'See the latest results', 'Voir les derniers résultats', 'Ver los últimos resultados')}
             </Link>
           )}
@@ -238,26 +238,29 @@ function NextFightHero({
       </div>
 
       {loading ? (
-        <LoadingSkeleton className="mt-8 h-[460px]" />
+        <LoadingSkeleton className="mt-4 h-[240px]" />
       ) : !fight ? (
         <p className="mt-8 bg-[var(--panel)] px-6 py-10 text-base text-[var(--muted)]">
           {error ?? L(lang, 'Nenhum evento do UFC marcado no momento. Veja os eventos anteriores em Eventos.', 'No UFC event is booked right now. Past cards are under Events.', 'Aucun événement UFC n’est programmé pour le moment. Les cartes passées sont dans Événements.', 'No hay eventos de la UFC programados por ahora. Las carteleras anteriores están en Eventos.')}
         </p>
       ) : (
-        <div className="mt-8">
+        <div className="mt-4 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <p className="text-[17px] font-bold">{t('home.mainEvent', 'Main event')}</p>
             {/* The title badge already names the division. */}
             {fight.weight_class && !fight.title_fight && !fight.interim_title ? <p className="text-base text-[var(--muted)]">{getDivisionName(fight.weight_class, lang)}</p> : null}
             <TitleFightBadge fight={fight} />
           </div>
-          <CornerSplit
-            headingLevel="h2"
-            red={{ name: fight.fighter_1, label: L(lang, 'Canto vermelho', 'Red corner', 'Coin rouge', 'Esquina roja'), photo: photo(fight.fighter_1) }}
-            blue={{ name: fight.fighter_2, label: L(lang, 'Canto azul', 'Blue corner', 'Coin bleu', 'Esquina azul'), photo: photo(fight.fighter_2) }}
-          />
+          <div className="grid grid-cols-2 divide-x divide-[var(--rule)] overflow-hidden rounded-[var(--radius-control)] border border-[var(--rule)] bg-[var(--panel-hover)]">
+            {[fight.fighter_1, fight.fighter_2].map((name) => (
+              <div key={name} className="min-w-0 p-2 text-center">
+                {photo(name)}
+                <h2 className="mt-1 text-base font-semibold sm:text-lg">{name}</h2>
+              </div>
+            ))}
+          </div>
           {predicting ? (
-            <p className="flex h-[84px] items-center bg-[var(--panel)] px-7 text-base text-[var(--muted)]" role="status">
+            <p className="flex min-h-12 items-center text-sm text-[var(--muted)]" role="status">
               {L(lang, 'Calculando a chance de vitória…', 'Working out the win chance…', 'Calcul de la chance de victoire…', 'Calculando la probabilidad de victoria…')}
             </p>
           ) : probabilityA != null ? (
@@ -269,7 +272,13 @@ function NextFightHero({
                   <DataConfidenceNote confidence={confidence} />
                 </div>
               ) : null}
-              <HeroFactors factors={factors} red={fight.fighter_1} blue={fight.fighter_2} />
+              {factors.length ? (
+                <div className="mt-4">
+                  <DetailSection title={L(lang, 'Fatores da previsão', 'Prediction factors', 'Facteurs du pronostic', 'Factores del pronóstico')}>
+                    <HeroFactors factors={factors} red={fight.fighter_1} blue={fight.fighter_2} />
+                  </DetailSection>
+                </div>
+              ) : null}
             </>
           ) : null}
         </div>
@@ -285,15 +294,16 @@ function FullCardSection({
   nextEvent: EventSummary | null
   pickFor: (event: string, fighterA: string, fighterB: string) => UpcomingPick | undefined
 }) {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   if (!nextEvent || nextEvent.fights.length <= 1) return null
 
-  const restOfCard = nextEvent.fights.slice(1)
+  const lang = i18n.language
+  const featuredFights = nextEvent.fights.slice(1, 4).reverse()
 
   return (
     <Section
       icon={ListOrdered}
-      title={t('home.restOfCard', { count: restOfCard.length, defaultValue: `Rest of the card • ${restOfCard.length} fights` })}
+      title={L(lang, 'Mais lutas do card', 'More fights on the card', 'Autres combats de la carte', 'Más peleas de la cartelera')}
       action={
         <Link to={nextEvent.slug ? eventPath(nextEvent.slug) : `/events?q=${encodeURIComponent(nextEvent.name)}`} className={sectionActionClass}>
           {L(i18n.language, 'Ver card completo', 'See the full card', 'Voir la carte complète', 'Ver la cartelera completa')}
@@ -302,7 +312,7 @@ function FullCardSection({
       }
     >
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {restOfCard.map((fight, index) => (
+        {featuredFights.map((fight, index) => (
           <FightMatchupCard
             key={index}
             fight={fight}

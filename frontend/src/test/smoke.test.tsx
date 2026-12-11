@@ -40,7 +40,7 @@ const pages: [string, string, string | RegExp][] = [
   ['Track record', '/track-record', /waiting for the first results/i],
   ['Head-to-head', '/head-to-head', /^head-to-head$/i],
   ['Predict', '/predictor', /fighter/i],
-  ['Matchup (now the predictor)', '/matchup-intelligence', /tale of the tape/i],
+  ['Matchup (now the predictor)', '/matchup-intelligence', /select two fighters to simulate the matchup/i],
   ['About', '/about', /sources and credits/i],
   ['Data', '/data', /from the official site to the prediction/i],
   ['System', '/model', /how the model works/i],
@@ -54,6 +54,14 @@ describe('every page opens and shows its data', () => {
 })
 
 describe('the pages that depend on the API', () => {
+  it('offers Premium beside the free prediction and opens the sign-in form', async () => {
+    renderAt('/predictor?a=Alpha+One&b=Beta+Two')
+    await userEvent.click(await screen.findByText('Unlock the full analysis'))
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Compare 3 and 5 rounds' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /See every factor/ })).not.toBeInTheDocument()
+  })
+
   it('the home page shows the model pick next to the upcoming fights', async () => {
     renderAt('/home')
     expect(
@@ -84,10 +92,10 @@ describe('the pages that depend on the API', () => {
     renderAt('/champions')
     const toggle = await screen.findByRole('button', { name: /lightweight title history/i }, { timeout: 10000 })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByText('Omega Nine')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Lightweight: every champion' })).not.toBeInTheDocument()
     await userEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(await screen.findByText('Omega Nine')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Lightweight: every champion' })).toHaveTextContent('Omega Nine')
     expect(screen.getByText(/1 defense · Lost the belt/)).toBeInTheDocument()
   })
 
@@ -202,7 +210,7 @@ describe('the pages that depend on the API', () => {
       expect(screen.getByText('Model version · prefight2')).toBeInTheDocument()
       expect(screen.getByText('Official result')).toBeInTheDocument()
       expect(screen.getByText('Age difference')).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Simulate today' })).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two')
+      expect(screen.getByRole('link', { name: 'Simulate today' })).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two&record=ufc-900-alpha-vs-beta')
     } finally {
       routes[path] = original
     }
@@ -213,6 +221,7 @@ describe('the pages that depend on the API', () => {
     const path = '/events/ufc-upcoming-test'
     routes[path] = {
       ...existing,
+      slug: 'ufc-upcoming-test',
       name: 'UFC 900: Alpha One vs. Beta Two',
       status: 'upcoming',
       fights: [
@@ -232,7 +241,7 @@ describe('the pages that depend on the API', () => {
       expect(within(card).getByText('Prediction pending')).toBeInTheDocument()
       const simulation = screen.getByRole('link', { name: 'Simulate the main event' })
       expect(screen.queryByRole('link', { name: 'My picks' })).not.toBeInTheDocument()
-      expect(simulation).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two&event=UFC+900%3A+Alpha+One+vs.+Beta+Two')
+      expect(simulation).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two&event=UFC+900%3A+Alpha+One+vs.+Beta+Two&record=ufc-upcoming-test')
       const button = within(card).getByRole('button', { name: 'Why this prediction?' })
       const fight = within(button.closest('li')!)
       expect(fight.getByRole('heading', { name: 'Main event' })).toBeInTheDocument()
@@ -244,7 +253,7 @@ describe('the pages that depend on the API', () => {
       expect(button).toHaveAttribute('aria-expanded', 'true')
       expect(await fight.findByText('Recorded factor')).toBeVisible()
       expect(fight.queryByText('Age difference')).not.toBeInTheDocument()
-      expect(fight.getByRole('link', { name: 'Simulate today' })).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two')
+      expect(fight.getByRole('link', { name: 'Simulate today' })).toHaveAttribute('href', '/predictor?a=Alpha+One&b=Beta+Two&record=ufc-upcoming-test')
       expect(fight.getByRole('link', { name: 'See the fight analysis' })).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two?event=ufc-upcoming-test')
       await userEvent.click(button)
       expect(fight.getByText('Recorded factor')).not.toBeVisible()
@@ -299,7 +308,7 @@ describe('the pages that depend on the API', () => {
 
   it('a shared matchup shows the result before the corners, and says in words what weighed', async () => {
     renderAt('/matchup-intelligence?a=Alpha%20One&b=Beta%20Two')
-    const words = await screen.findByRole('heading', { name: 'In words' }, { timeout: 10000 })
+    const words = await screen.findByRole('heading', { name: 'Main reason' }, { timeout: 10000 })
     expect(screen.getByText(/What weighs most for Alpha One: age difference\. Alpha One is 28; Beta Two is 36\./)).toBeInTheDocument()
     expect(screen.getAllByText('Alpha One is 28; Beta Two is 36.')).toHaveLength(1)
     // The result names the corners too; the corner pickers are the last "Red corner" on the page.
@@ -307,11 +316,20 @@ describe('the pages that depend on the API', () => {
     expect(words.compareDocumentPosition(corner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('with no fight chosen the corners come first', async () => {
+  it('distinguishes a current simulation from the saved event prediction and official result', async () => {
+    renderAt('/predictor?a=Alpha+One&b=Beta+Two&record=ufc-900-alpha-vs-beta')
+    expect(await screen.findByText('Current simulation', undefined, { timeout: 10000 })).toBeInTheDocument()
+    const record = await screen.findByRole('region', { name: 'Event record' })
+    expect(within(record).getByText('Pre-fight prediction')).toBeInTheDocument()
+    expect(within(record).getByText('Official result')).toBeInTheDocument()
+  })
+
+  it('with no fight chosen the two pickers are shown and the result is absent', async () => {
     renderAt('/predictor')
-    const corner = (await screen.findAllByText('Red corner', undefined, { timeout: 10000 }))[0]
-    const result = screen.getByRole('heading', { name: 'Estimated win chance' })
-    expect(corner.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /red corner: search fighter/i }, { timeout: 10000 })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /blue corner: search fighter/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'See the prediction' })).toBeDisabled()
+    expect(screen.queryByRole('heading', { name: 'Estimated win chance' })).not.toBeInTheDocument()
   })
 
   it('a division can be run as a round robin, with the full grid under the standings', async () => {

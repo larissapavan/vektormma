@@ -1,6 +1,7 @@
 {
   "nav": {
-    "predict": "Previsões",
+    "mmaHub": "Central de MMA",
+    "predict": "Simulador",
     "compare": "Comparador",
     "fighters": "Lutadores",
     "events": "Eventos",
@@ -162,8 +163,8 @@
   },
   "trackRecord": {
     "title": "Acertos e histórico",
-    "description": "Cada palpite é salvo antes da luta e auditado com resultados oficiais. Sem ajustes retroativos.",
-    "picksLogged": "Palpites registrados",
+    "description": "As previsões do modelo são registradas antes da luta e conferidas com o resultado oficial.",
+    "picksLogged": "Previsões registradas",
     "settled": "Finalizados",
     "waiting": "Aguardando",
     "liveAccuracy": "Acerto ao vivo",
@@ -173,7 +174,7 @@
     "howMeasured": "Como funciona",
     "recentResults": "Resultados recentes",
     "biggestMisses": "Maiores erros",
-    "biggestMissesNote": "Palpites de maior confiança que erraram."
+    "biggestMissesNote": "Previsões de maior confiança que erraram."
   },
   "headToHead": {
     "title": "Histórico de confrontos diretos",

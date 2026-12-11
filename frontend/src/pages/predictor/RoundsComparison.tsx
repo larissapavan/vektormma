@@ -29,6 +29,8 @@ export function RoundsComparison({ fighterA, fighterB }: { fighterA: string; fig
   const factors = base && alternative ? strongerFactors(base.main_factors, alternative.main_factors) : []
   const baselineOdds = base && formatProbabilityPair(base.fighter_a_probability, base.fighter_b_probability)
   const scenarioOdds = alternative && formatProbabilityPair(alternative.fighter_a_probability, alternative.fighter_b_probability)
+  const sameDisplayedOdds = baselineOdds && scenarioOdds &&
+    baselineOdds[0] === scenarioOdds[0] && baselineOdds[1] === scenarioOdds[1]
   const deltaA = base && alternative ? (alternative.fighter_a_probability - base.fighter_a_probability) * 100 : 0
 
   async function compare() {
@@ -49,15 +51,33 @@ export function RoundsComparison({ fighterA, fighterB }: { fighterA: string; fig
     <section aria-labelledby={titleId} className="rounded-sm border border-[var(--rule)] bg-[var(--panel)]">
       <div className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
         <div>
-          <h2 id={titleId} className="text-2xl">{L(lang, 'Comparar cenários', 'Compare scenarios', 'Comparer les scénarios', 'Comparar escenarios')}</h2>
-          <p className="mt-1 max-w-[68ch] text-sm text-[var(--muted)]">
-            {L(lang,
-              'O que muda na estimativa do modelo se o mesmo confronto tiver três ou cinco rounds?',
-              'How does the model’s estimate change for the same matchup over three or five rounds?',
-              'Comment l’estimation du modèle évolue-t-elle pour le même combat en trois ou cinq rounds ?',
-              '¿Cómo cambia la estimación del modelo para el mismo enfrentamiento a tres o cinco asaltos?',
-            )}
-          </p>
+          <h2 id={titleId} className="text-2xl">
+            {sameDisplayedOdds
+              ? L(lang, '3 ou 5 rounds', '3 or 5 rounds', '3 ou 5 rounds', '3 o 5 asaltos')
+              : L(lang, 'Comparar cenários', 'Compare scenarios', 'Comparer les scénarios', 'Comparar escenarios')}
+          </h2>
+          {comparison ? null : (
+            <p className="mt-1 max-w-[68ch] text-sm text-[var(--muted)]">
+              {L(lang,
+                'O que muda na estimativa do modelo se o mesmo confronto tiver três ou cinco rounds?',
+                'How does the model’s estimate change for the same matchup over three or five rounds?',
+                'Comment l’estimation du modèle évolue-t-elle pour le même combat en trois ou cinq rounds ?',
+                '¿Cómo cambia la estimación del modelo para el mismo enfrentamiento a tres o cinco asaltos?',
+              )}
+            </p>
+          )}
+          {sameDisplayedOdds && baselineOdds ? (
+            <div className="mt-1 space-y-2 text-sm">
+              <p className="text-[var(--muted)]">
+                {L(lang, 'A previsão exibida fica igual nos dois cenários.', 'The displayed prediction is the same in both scenarios.', 'La prévision affichée est identique dans les deux scénarios.', 'La predicción mostrada es la misma en ambos escenarios.')}
+              </p>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 font-semibold tabular-nums">
+                {fighters.map((fighter, index) => (
+                  <li key={fighter}>{fighter} <strong>{baselineOdds[index]}</strong></li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
         {comparison ? null : (
           <button type="button" onClick={() => void compare()} disabled={loading} className="ghost-action inline-flex min-h-11 items-center px-4">
@@ -71,7 +91,7 @@ export function RoundsComparison({ fighterA, fighterB }: { fighterA: string; fig
           {L(lang, 'Os cenários estão indisponíveis no momento. Tente novamente.', 'Round scenarios are unavailable right now. Try again.', 'Les scénarios sont indisponibles pour le moment. Réessayez.', 'Los escenarios no están disponibles por el momento. Vuelve a intentarlo.')}
         </p>
       ) : null}
-      {baselineOdds && scenarioOdds ? (
+      {baselineOdds && scenarioOdds && !sameDisplayedOdds ? (
         <div className="space-y-4 border-t border-[var(--rule)] p-4 sm:p-5">
           <table className="w-full table-fixed text-sm tabular-nums">
             <caption className="sr-only">{L(lang, 'Chance de vitória por cenário', 'Win chance by scenario', 'Chance de victoire par scénario', 'Probabilidad de victoria por escenario')}</caption>
@@ -95,28 +115,23 @@ export function RoundsComparison({ fighterA, fighterB }: { fighterA: string; fig
                   <tr key={fighter} className="border-t border-[var(--rule)]">
                     <th scope="row" className="break-words py-2.5 pr-2 text-left">{fighter}</th>
                     <td className="px-1 text-center text-lg font-bold">{baselineOdds[index]}</td>
-                    <td className="px-1 text-center text-lg font-bold">{scenarioOdds[index]} <span className="block text-xs font-normal text-[var(--muted)] sm:inline">{number.format(delta)} p.p.</span></td>
+                    <td className="px-1 text-center text-lg font-bold">{scenarioOdds[index]} <span className="block text-xs font-semibold text-[var(--ink)] sm:inline">{number.format(delta)} p.p.</span></td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
-          {factors.length ? (
-            <div className="border-t border-[var(--rule)] pt-3 text-sm">
-              <h3 className="font-bold">{L(lang, 'Fatores que ganharam peso em cinco rounds', 'Factors with more weight over five rounds', 'Facteurs qui pèsent davantage en cinq rounds', 'Factores con más peso a cinco asaltos')}</h3>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-[var(--muted)]">
-                {factors.map(({ factor }) => <li key={factor.key ?? factor.feature}>{localizeFeature(factor.feature, lang)} · {factor.impact}</li>)}
-              </ul>
-            </div>
-          ) : (
-            <p className="text-sm text-[var(--muted)]">
-              {L(lang, 'Nenhum fator presente nas duas explicações ganhou peso detectável.', 'No factor shared by both explanations gained measurable weight.', 'Aucun facteur commun aux deux explications n’a gagné de poids mesurable.', 'Ningún factor presente en ambas explicaciones ganó un peso medible.')}
-            </p>
-          )}
-          <p className="text-sm text-[var(--muted)]">
-            {L(lang, 'A diferença em pontos percentuais mostra a sensibilidade do modelo à duração informada.', 'The difference in percentage points shows the model’s sensitivity to the scheduled duration.', 'L’écart en points de pourcentage montre la sensibilité du modèle à la durée annoncée.', 'La diferencia en puntos porcentuales muestra la sensibilidad del modelo a la duración programada.')}
-          </p>
         </div>
+      ) : null}
+      {factors.length > 0 ? (
+        <details className="border-t border-[var(--rule)] px-4 text-sm sm:px-5">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+            {L(lang, 'Fatores que ganharam peso em cinco rounds', 'Factors with more weight over five rounds', 'Facteurs qui pèsent davantage en cinq rounds', 'Factores con más peso a cinco asaltos')}
+          </summary>
+          <ul className="list-disc space-y-1 pb-4 pl-5 text-[var(--muted)]">
+            {factors.map(({ factor }) => <li key={factor.key ?? factor.feature}>{localizeFeature(factor.feature, lang)} · {factor.impact}</li>)}
+          </ul>
+        </details>
       ) : null}
     </section>
   )

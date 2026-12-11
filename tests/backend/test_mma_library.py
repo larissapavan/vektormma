@@ -1,0 +1,85 @@
+from backend.app.routers import mma_library
+from backend.app.services import mma_library as library
+
+
+def test_public_agenda_and_search(client):
+    upcoming = client.get("/mma/agenda?limit=3").json()
+    assert upcoming["total"] >= len(upcoming["events"])
+    assert all(event["upcoming"] and event["path"].startswith("/") for event in upcoming["events"])
+    archive = client.get("/mma/agenda?upcoming=false&country=BR&org=ufc&limit=5").json()
+    assert archive["events"]
+    assert all(event["country"] == "BR" and not event["upcoming"] for event in archive["events"])
+    assert client.get("/mma/agenda?org=unknown").status_code == 404
+    names = client.get("/mma/search", params={"q": "Charles Oliveira", "kind": "fighter"}).json()["items"]
+    assert names[0]["name"] == "Charles Oliveira"
+    assert "fighter=Charles+Oliveira" in names[0]["path"]
+
+
+def test_favorites_are_private_and_export_is_premium(client, monkeypatch, tmp_path):
+    monkeypatch.setenv("MEMBERSHIP_DB", str(tmp_path / "library.sqlite"))
+
+    def account(request, required=False):
+        return {"id": request.headers.get("x-user", "one"), "manual": request.headers.get("x-premium") == "1", "subscription_status": None}
+
+    monkeypatch.setattr(mma_library, "member", account)
+    favorite = {"kind": "fighter", "org": "ufc", "id": "Charles Oliveira", "saved": True}
+    assert client.post("/mma/favorites", json=favorite).status_code == 200
+    assert client.get("/mma/favorites", headers={"x-user": "two"}).json()["items"] == []
+    response = client.get("/mma/favorites")
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert response.json()["items"][0]["name"] == "Charles Oliveira"
+    assert client.get("/mma/favorite-alerts").json()["alerts"] == []
+    assert client.post("/mma/favorite-alerts/acknowledge").status_code == 200
+    assert client.post("/mma/favorites", json={**favorite, "saved": False}).status_code == 200
+    assert client.get("/mma/favorites").json()["items"] == []
+    assert client.get("/mma/export").status_code == 403
+    export = client.get("/mma/export?org=ufc&country=BR", headers={"x-premium": "1"})
+    assert export.status_code == 200
+    assert "text/csv" in export.headers["content-type"]
+    assert "org,name,date,location,country" in export.text
+
+
+def test_only_confirmed_times_and_market_links_are_shown():
+    entry = {"starts_at": "2026-12-12T19:00:00-08:00", "broadcasts": {"BR": "https://example.test/watch"}}
+    assert library._schedule_details(entry, "BR") == {
+        "starts_at": "2026-12-12T19:00:00-08:00", "broadcast_url": "https://example.test/watch",
+    }
+    assert library._schedule_details(entry, "US")["broadcast_url"] is None
+    assert library._schedule_details({"starts_at": "2026-12-12T19:00:00"}, None)["starts_at"] is None
+    assert library.csv_cell("=test") == "'=test"
+
+
+def test_favorite_alerts_detect_matchup_and_schedule_changes():
+    event = {"name": "Example card", "path": "/events/example", "date": "2030-05-18", "starts_at": None,
+             "fighters": ["first fighter", "second fighter"]}
+    before = {"example": event}
+    changed = {"example": {**event, "fighters": ["first fighter", "new opponent"]}}
+    assert library.favorite_changes(before, changed, {})[0]["kind"] == "card_changed"
+    rescheduled = {"example": {**event, "date": "2030-05-25"}}
+    assert library.favorite_changes(before, rescheduled, {})[0]["kind"] == "rescheduled"
+    assert library.favorite_changes(before, {}, {"example": event})[0]["kind"] == "result"
+
+
+def test_history_comparison_gates_results_and_filters_periods(client, monkeypatch):
+    from backend.app.services import mma_library as source
+
+    def account(request, required=False):
+        return {"manual": request.headers.get("x-premium") == "1", "subscription_status": None}
+
+    monkeypatch.setattr(mma_library, "member", account)
+    monkeypatch.setattr(mma_library, "fighter_rows", lambda _org: [{"name": "Example"}])
+    monkeypatch.setattr(source, "research_fights", lambda org, name: [
+        {"date": "2021-01-01", "weight_class": "Lightweight", "result": "win", "method": "KO", "opponent": "One", "event_name": "A"},
+        {"date": "2023-01-01", "weight_class": "Lightweight", "result": "win", "method": "SUB", "opponent": "Two", "event_name": "B"},
+    ])
+    payload = {
+        "first": {"org": "ufc", "name": "Example"}, "second": {"org": "pfl", "name": "Example"},
+        "first_end": "2022-01-01", "method": "submission",
+    }
+    assert client.post("/mma/research", json=payload).status_code == 403
+    response = client.post("/mma/research", headers={"x-premium": "1"}, json=payload)
+    assert response.status_code == 200
+    first, second = response.json()["results"]
+    assert first["wins"] == 0
+    assert second["wins"] == 1
+    assert response.json()["divisions"] == ["Lightweight"]

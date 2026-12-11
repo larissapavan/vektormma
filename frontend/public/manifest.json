@@ -1,15 +1,15 @@
 {
   "name": "Vektor MMA",
   "short_name": "Vektor MMA",
-  "description": "A ciência dos dados aplicada ao combate. Previsões por machine learning, cartéis históricos e estatísticas avançadas.",
+  "description": "Análise e simulação de lutas de MMA com dados públicos.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#0a0a0a",
+  "background_color": "#111720",
+  "theme_color": "#141e2b",
   "icons": [
     {
       "src": "/favicon.png",
-      "sizes": "256x256",
+      "sizes": "192x192",
       "type": "image/png"
     }
   ]

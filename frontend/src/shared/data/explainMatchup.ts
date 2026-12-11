@@ -121,13 +121,11 @@ const METRICS: Record<string, Metric> = {
   },
 }
 
-/** "17-1 in the UFC, Elo 1712", for one fighter. */
 function resultsOf(name: string, results: UfcResults, lang: string): string {
-  const elo = results.elo.toLocaleString(localeTag(lang), { useGrouping: false })
-  if (results.fights === 0) return L(lang, `${name} não tem luta no UFC (Elo inicial, ${elo})`, `${name} has no UFC fight (starting Elo, ${elo})`, `${name} n’a aucun combat à l’UFC (Elo de départ, ${elo})`, `${name} no tiene peleas en la UFC (Elo inicial, ${elo})`)
-  // Word joiners keep the record on one line: it broke as "11-" and "2" on a phone.
+  if (results.fights === 0) return L(lang, `${name} ainda não lutou no UFC`, `${name} has yet to fight in the UFC`, `${name} n’a encore jamais combattu à l’UFC`, `${name} aún no ha peleado en la UFC`)
+  // Word joiners keep the record on one line.
   const record = `${results.wins}⁠-⁠${results.losses}`
-  return L(lang, `${name} tem ${record} no UFC e Elo ${elo}`, `${name} is ${record} in the UFC with an Elo of ${elo}`, `${name} a ${record} à l’UFC et un Elo de ${elo}`, `${name} tiene ${record} en la UFC y un Elo de ${elo}`)
+  return L(lang, `${name} tem cartel de ${record} no UFC`, `${name} is ${record} in the UFC`, `${name} a un bilan de ${record} à l’UFC`, `${name} tiene un récord de ${record} en la UFC`)
 }
 
 const alone = (lang: string, other: string) =>
@@ -166,9 +164,7 @@ export function factorSentence(factor: MainFactor, names: { a: string; b: string
   if (factor.results_a?.fights === 0 && factor.results_b?.fights === 0) return sharedSentence(factor, lang)
   if (factor.results_a && factor.results_b) {
     const [favoured, other] = towardA ? [factor.results_a, factor.results_b] : [factor.results_b, factor.results_a]
-    const said = `${resultsOf(pair.favoured, favoured, lang)}; ${resultsOf(pair.other, other, lang)}.`.replace('; ', lang.startsWith('fr') ? ' ; ' : '; ')
-    const why = L(lang, ' O Elo sobe mais quando a vitória é sobre adversários fortes.', ' Elo rises more for beating strong opponents.', ' L’Elo monte davantage quand on bat des adversaires forts.', ' El Elo sube más cuando se gana a rivales fuertes.')
-    return said + (favoured.elo < other.elo ? alone(lang, pair.other) : why)
+    return `${resultsOf(pair.favoured, favoured, lang)}. ${resultsOf(pair.other, other, lang)}.`
   }
 
   const metric = factor.key ? METRICS[factor.key] : undefined

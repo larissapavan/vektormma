@@ -9,6 +9,7 @@ export type OrgNav = { primary: NavItem[]; more: NavItem[] }
 
 export const NAV_I18N_KEYS: Record<string, string> = {
   Predict: 'nav.predict',
+  MmaHub: 'nav.mmaHub',
   Compare: 'nav.compare',
   Fighters: 'nav.fighters',
   Events: 'nav.events',
@@ -30,11 +31,12 @@ const ufcNav: OrgNav = {
     { to: '/predictor', label: 'Predict', group: ['/predictor', '/fight'], section: true },
   ],
   more: [
+    { to: '/mma', label: 'MmaHub' },
+    { to: '/head-to-head', label: 'Compare' },
     { to: '/rankings', label: 'Rankings' },
+    { to: '/record-book', label: 'RecordBook' },
     { to: '/champions', label: 'Champions' },
     { to: '/gyms', label: 'Gyms', section: true },
-    { to: '/record-book', label: 'RecordBook' },
-    { to: '/head-to-head', label: 'Compare' },
     { to: '/cancelled-fights', label: 'Cancelled' },
     { to: '/career', label: 'Game' },
   ],
@@ -49,6 +51,7 @@ export function orgNav(org: OrgConfig): OrgNav {
       ...(org.hasPredictions ? [{ to: orgPath(org, 'predictor'), label: 'Predict' }] : []),
     ],
     more: [
+      { to: '/mma', label: 'MmaHub' },
       ...(org.hasRankings ? [{ to: orgPath(org, 'rankings'), label: 'Rankings' }] : []),
       ...(org.hasChampions ? [{ to: orgPath(org, 'champions'), label: 'Champions' }] : []),
       { to: orgPath(org, 'gyms'), label: 'Gyms', section: true },

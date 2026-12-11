@@ -15,13 +15,16 @@ from slowapi.middleware import SlowAPIMiddleware
 from backend.app.dependencies import get_prediction_service, set_prediction_service
 from backend.app.rate_limit import limiter
 from backend.app.routers.cancelled_fights import build_cancelled_fights_router
+from backend.app.routers.card_follow import router as card_follow_router
 from backend.app.routers.champions import router as champions_router
 from backend.app.routers.events import router as events_router
 from backend.app.routers.fight_history import router as fight_history_router
 from backend.app.routers.fighters import router as fighters_router
 from backend.app.routers.game import build_game_router
 from backend.app.routers.gyms import router as gyms_router
+from backend.app.routers.membership import router as membership_router
 from backend.app.routers.meta import build_meta_router
+from backend.app.routers.mma_library import router as mma_library_router
 from backend.app.routers.monitor import router as monitor_router
 from backend.app.routers.news import router as news_router
 from backend.app.routers.orgs import router as orgs_router
@@ -166,3 +169,6 @@ app.include_router(gyms_router)
 app.include_router(track_record_router)
 app.include_router(results_router)
 app.include_router(build_prediction_router(get_prediction_service))
+app.include_router(membership_router)
+app.include_router(card_follow_router)
+app.include_router(mma_library_router)

@@ -115,9 +115,7 @@ describe('the page that chooses an organization', () => {
     const section = directory()
     const links = within(section).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/home', '/pfl', '/one', '/bellator', '/rizin', '/ksw', '/lfa', '/cage-warriors', '/oktagon', '/jungle-fight', '/invicta'])
-    expect(within(section).getAllByText('Events and predictions')).toHaveLength(3)  // the UFC, the PFL and ONE
     expect(within(section).getByText(/^Historical archive/)).toHaveTextContent('2009–2023')
-    expect(within(section).getAllByText('Events and results')).toHaveLength(7)
     expect(within(section).getByText(/UFC, PFL, and ONE have the model’s predictions/)).toBeInTheDocument()
   })
 
@@ -542,7 +540,7 @@ describe('the organization switcher', () => {
 
   it('the footer says the data belongs to the organization on screen', async () => {
     renderAt('/pfl/events')
-    expect(await screen.findByText(/Not affiliated with UFC, PFL/, undefined, WAIT)).toBeInTheDocument()
+    expect(await screen.findByText(/Independent project, unaffiliated with the organizations covered/, undefined, WAIT)).toBeInTheDocument()
     expect(await screen.findByText(/Data up to Oct 17, 2026/, undefined, WAIT)).toBeInTheDocument()
   })
 })

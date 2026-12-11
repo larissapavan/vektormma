@@ -11,6 +11,7 @@ import { Landing } from './pages/Landing'
 import { NotFound } from './pages/NotFound'
 
 const Predictor = lazy(() => import('./pages/Predictor').then((module) => ({ default: module.Predictor })))
+const MmaLibrary = lazy(() => import('./pages/MmaLibrary').then((module) => ({ default: module.MmaLibrary })))
 const Home = lazy(() => import('./pages/Home').then((module) => ({ default: module.Home })))
 const Fighters = lazy(() => import('./pages/Fighters').then((module) => ({ default: module.Fighters })))
 const Events = lazy(() => import('./pages/Events').then((module) => ({ default: module.Events })))
@@ -74,6 +75,7 @@ function App() {
           <Suspense fallback={<ServerLoadingState />}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/mma" element={<MmaLibrary />} />
               <Route path="/home" element={<Home />} />
               <Route path="/predictor" element={<Predictor />} />
               <Route path="/head-to-head" element={<HeadToHead />} />

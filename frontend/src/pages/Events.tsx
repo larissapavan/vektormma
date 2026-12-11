@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarClock, CalendarDays, ChevronDown, Hash, MapPin, Search, Swords } from 'lucide-react'
 
 import { L, localeTag } from '../i18n/lang'
-import { cardSegmentLabel, groupByCardSegment } from '../shared/data/cardSegments'
+import { cardSegmentLabel, featuredCardFight, fightsInDisplayOrder, groupByCardSegment, mainEventLabel } from '../shared/data/cardSegments'
 import { eventPreview } from '../shared/data/eventText'
 import { translateHometown } from '../shared/data/fightLabels'
 import { formatMethod as formatMethodLabel } from '../shared/data/orgFormat'
@@ -15,6 +15,7 @@ import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { EventsTabs } from '../shared/components/EventsTabs'
 import { MobileFilters } from '../shared/components/ui/MobileFilters'
 import { PageHeader } from '../shared/components/ui/PageHeader'
+import { FollowedCards } from './event/FollowedCards'
 import { Section } from '../shared/components/ui/Section'
 import { useEvents } from '../shared/hooks/useEvents'
 import { useUpcomingEvents } from '../shared/hooks/useUpcomingEvents'
@@ -222,6 +223,8 @@ export function Events() {
             </MobileFilters>
           </div>
         </PageHeader>
+
+        <FollowedCards lang={i18n.language} />
 
         <UpcomingEventsSection
           events={visibleUpcoming}
@@ -454,6 +457,12 @@ function EventCard({
       )
     : []
 
+  const names = (fight: FightResult) => ({ a: fight.fighter_1, b: fight.fighter_2 })
+  const featured = isOpen ? featuredCardFight(event.name, event.fights, names, Boolean(pickFor) && !partial) : undefined
+  const ordered = isOpen
+    ? fightsInDisplayOrder(event.name, event.fights, names, Boolean(pickFor)).filter((fight) => fight !== featured)
+    : event.fights
+
   return (
     <li className="border-b border-[var(--rule)]">
       <button
@@ -508,7 +517,13 @@ function EventCard({
 
           {event.fights.length ? (
             <div className="grid gap-6">
-              {(groupByCardSegment(event.fights) ?? [{ segment: undefined, fights: event.fights }]).map((group) => (
+              {featured ? (
+                <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3">
+                  <h4 className="mb-2 text-lg font-bold">{mainEventLabel(i18n.language)}</h4>
+                  <FightRow eventName={event.name} fight={featured} pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)} />
+                </section>
+              ) : null}
+              {(groupByCardSegment(ordered) ?? [{ segment: undefined, fights: ordered }]).map((group) => (
                 <section key={group.segment ?? 'all'} aria-label={group.segment !== undefined ? cardSegmentLabel(group.segment, i18n.language) : undefined}>
                   {group.segment !== undefined ? <h4 className="mb-2 font-display text-xl font-extrabold">{cardSegmentLabel(group.segment, i18n.language)}</h4> : null}
                   <div className="grid gap-3">

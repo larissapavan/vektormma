@@ -112,3 +112,59 @@ def test_champions_lists_every_reign_oldest_first_within_each_division(client):
     for division in {reign["division"] for reign in reigns}:
         dates = [reign["date_won"] for reign in reigns if reign["division"] == division]
         assert dates == sorted(dates)
+
+
+def test_yan_merab_title_history_distinguishes_the_rematches(client):
+    body = client.get("/champions").json()
+    fights = body["title_histories"]["Petr Yan"]
+    rematches = {
+        fight["date"]
+        for fight in fights
+        if fight["opponent"] == "Merab Dvalishvili"
+    }
+    assert "2023-03-11" not in rematches
+    assert {"2025-12-06", "2026-10-24"} <= rematches
+
+
+def test_ufc_180_tuf_final_is_not_a_divisional_title_fight(client):
+    histories = client.get("/champions").json()["title_histories"]
+    assert all(fight["opponent"] != "Leonardo Morales" for fight in histories["Yair Rodríguez"])
+    assert any(
+        fight["opponent"] == "Mark Hunt" and fight["role"] == "won_title"
+        for fight in histories["Fabrício Werdum"]
+    )
+
+
+def test_title_timeline_preserves_interim_defenses_and_legacy_divisions(client):
+    histories = client.get("/champions").json()["title_histories"]
+    barao = next(f for f in histories["Renan Barão"] if f["opponent"] == "Michael McDonald")
+    assert (barao["role"], barao["title_type"]) == ("defense", "interim")
+    shamrock = next(f for f in histories["Frank Shamrock"] if f["opponent"] == "Kevin Jackson")
+    assert (shamrock["role"], shamrock["division"]) == ("won_title", "Light Heavyweight")
+    figueiredo = next(f for f in histories["Deiveson Figueiredo"] if f["date"] == "2020-07-18")
+    assert figueiredo["role"] == "won_title"
+
+
+def test_aspinall_gane_ufc_321_was_a_no_contest_for_the_undisputed_title(client):
+    histories = client.get("/champions").json()["title_histories"]
+    bout = next(f for f in histories["Tom Aspinall"] if f["opponent"] == "Ciryl Gane")
+    assert (bout["result"], bout["title_type"]) == ("no_contest", "undisputed")
+
+
+def test_cyborg_entered_ufc_232_as_defending_champion(client):
+    histories = client.get("/champions").json()["title_histories"]
+    cyborg = next(f for f in histories["Cris Cyborg"] if f["opponent"] == "Amanda Nunes")
+    nunes = next(f for f in histories["Amanda Nunes"] if f["source_url"] == cyborg["source_url"])
+    assert cyborg["role"] == "lost_title"
+    assert nunes["role"] == "won_title"
+
+
+def test_lightweight_title_history_begins_with_pulver_uno(client):
+    histories = client.get("/champions").json()["title_histories"]
+    first = min(
+        (fight["date"], fighter, fight["opponent"], fight["role"])
+        for fighter, fights in histories.items()
+        for fight in fights
+        if fight["division"] == "Lightweight"
+    )
+    assert first == ("2001-02-23", "Jens Pulver", "Caol Uno", "won_title")

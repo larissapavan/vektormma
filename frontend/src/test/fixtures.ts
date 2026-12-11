@@ -517,6 +517,9 @@ export const routes: Record<string, unknown> = {
   ],
   '/fighters/Alpha One/opponents': { fighter: 'Alpha One', opponents: [{ name: 'Beta Two', fights: 1, last_date: '2026-06-01' }] },
   '/fighters/Alpha One/performance': performance,
+  '/membership/account': {
+    email: null, premium: false, billing_portal: false, accounts_available: true, billing_available: true,
+  },
   '/predict': {
     predicted_winner: 'Alpha One',
     probability: 0.58,

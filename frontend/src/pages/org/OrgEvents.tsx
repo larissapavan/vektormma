@@ -14,10 +14,11 @@ import { orgEs, orgPt } from '../../shared/data/orgs'
 import { translateHometown } from '../../shared/data/fightLabels'
 import { formatDate } from '../../shared/data/orgFormat'
 import { useOrg } from '../../shared/hooks/useOrg'
+import { featuredCardFight, fightsInChronologicalOrder, mainEventLabel } from '../../shared/data/cardSegments'
 import { useOrgEvents, useOrgUpcomingEvents } from '../../shared/hooks/useOrgData'
 import { useUpcomingPicks } from '../../shared/hooks/useUpcomingPicks'
 import type { UpcomingPick } from '../../shared/types/api'
-import type { OrgEvent } from '../../shared/types/api'
+import type { OrgEvent, OrgFightResult } from '../../shared/types/api'
 
 /** Today's card still counts as to come until its results are in. */
 function isUpcoming(date: string | null) {
@@ -256,6 +257,10 @@ function EventCard({
   pickFor?: (event: string, fighterA: string, fighterB: string) => UpcomingPick | undefined
 }) {
   const { i18n } = useTranslation()
+  const names = (fight: OrgFightResult) => ({ a: fight.fighter_1, b: fight.fighter_2 })
+  const featured = isOpen ? featuredCardFight(event.name, event.fights, names) : undefined
+  const ordered = isOpen ? fightsInChronologicalOrder(event.name, event.fights, names).filter((fight) => fight !== featured) : []
+  const scheduled = isUpcoming(event.date)
   return (
     <article className="surface-card overflow-hidden rounded-sm">
       <button
@@ -291,8 +296,14 @@ function EventCard({
           ) : null}
           {event.fights.length ? (
             <div className="grid gap-3">
-              {event.fights.map((fight, index) => (
-                <OrgFightRow key={fight.fight_url ?? index} org={org} fight={fight} scheduled={isUpcoming(event.date)} pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)} onOpenFighter={onOpenFighter} />
+              {featured ? (
+                <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3">
+                  <h4 className="mb-2 text-lg font-bold">{mainEventLabel(i18n.language)}</h4>
+                  <OrgFightRow org={org} fight={featured} scheduled={scheduled} pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)} onOpenFighter={onOpenFighter} />
+                </section>
+              ) : null}
+              {ordered.map((fight, index) => (
+                <OrgFightRow key={fight.fight_url ?? index} org={org} fight={fight} scheduled={scheduled} pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)} onOpenFighter={onOpenFighter} />
               ))}
             </div>
           ) : (

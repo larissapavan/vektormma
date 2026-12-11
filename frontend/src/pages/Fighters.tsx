@@ -2,32 +2,20 @@ import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import {
-  Bell,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Dumbbell,
   ExternalLink,
-  Flame,
-  Footprints,
-  HandFist,
-  Hammer,
   LayoutGrid,
   List,
   Medal,
   Radio,
   Search,
-  Shield,
   SlidersHorizontal,
-  Swords,
-  Target,
-  Timer,
   Trophy,
-  Zap,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
+import { FighterAvatar } from '../shared/components/FighterAvatar'
 import { L, localeTag, uiLang, type UiLang } from '../i18n/lang'
 import { ChampionBelt } from '../shared/components/ChampionBelt'
 import { FlagList } from '../shared/components/FighterBadges'
@@ -35,9 +23,8 @@ import { BADGES, getBadgeLabel } from '../shared/data/badges'
 import { getDivisionName } from '../shared/data/divisions'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { FighterProfileModal } from '../shared/components/FighterProfileModal'
-import { Eyebrow } from '../shared/components/ui/Eyebrow'
 import { PageHeader } from '../shared/components/ui/PageHeader'
-import { formatPercent, localizeCountryName } from '../shared/data/fightLabels'
+import { localizeCountryName } from '../shared/data/fightLabels'
 import { isKnownActive, isKnownRetired } from '../shared/data/fighterStatusOverrides'
 import {
   compareFighters,
@@ -64,8 +51,6 @@ type DivisionGroup = {
   key: string
   label: string
   limit: string
-  icon: LucideIcon
-  tone: 'red' | 'blue' | 'gold'
   match: (fighter: FighterProfile) => boolean
 }
 
@@ -75,21 +60,19 @@ type DivisionGroup = {
 const ALL_DIVISIONS = 'all'
 
 const divisionGroups: DivisionGroup[] = [
-  { key: 'flyweight', label: 'Flyweight', limit: '125 lb', icon: Zap, tone: 'blue', match: byDivision('flyweight') },
-  { key: 'bantamweight', label: 'Bantamweight', limit: '135 lb', icon: Footprints, tone: 'red', match: byDivision('bantamweight') },
-  { key: 'featherweight', label: 'Featherweight', limit: '145 lb', icon: Target, tone: 'gold', match: byDivision('featherweight') },
-  { key: 'lightweight', label: 'Lightweight', limit: '155 lb', icon: Flame, tone: 'red', match: byDivision('lightweight') },
-  { key: 'welterweight', label: 'Welterweight', limit: '170 lb', icon: Shield, tone: 'blue', match: byDivision('welterweight') },
-  { key: 'middleweight', label: 'Middleweight', limit: '185 lb', icon: Swords, tone: 'gold', match: byDivision('middleweight') },
-  { key: 'light-heavyweight', label: 'Light Heavyweight', limit: '205 lb', icon: HandFist, tone: 'red', match: byDivision('light heavyweight') },
-  { key: 'heavyweight', label: 'Heavyweight', limit: '265 lb', icon: Hammer, tone: 'blue', match: byDivision('heavyweight') },
+  { key: 'flyweight', label: 'Flyweight', limit: '125 lb', match: byDivision('flyweight') },
+  { key: 'bantamweight', label: 'Bantamweight', limit: '135 lb', match: byDivision('bantamweight') },
+  { key: 'featherweight', label: 'Featherweight', limit: '145 lb', match: byDivision('featherweight') },
+  { key: 'lightweight', label: 'Lightweight', limit: '155 lb', match: byDivision('lightweight') },
+  { key: 'welterweight', label: 'Welterweight', limit: '170 lb', match: byDivision('welterweight') },
+  { key: 'middleweight', label: 'Middleweight', limit: '185 lb', match: byDivision('middleweight') },
+  { key: 'light-heavyweight', label: 'Light Heavyweight', limit: '205 lb', match: byDivision('light heavyweight') },
+  { key: 'heavyweight', label: 'Heavyweight', limit: '265 lb', match: byDivision('heavyweight') },
   {
     key: 'w-strawweight',
     label: "Women's Strawweight",
    
     limit: '115 lb',
-    icon: Timer,
-    tone: 'gold',
     match: byDivision("women's strawweight"),
   },
   {
@@ -97,8 +80,6 @@ const divisionGroups: DivisionGroup[] = [
     label: "Women's Flyweight",
    
     limit: '125 lb',
-    icon: Bell,
-    tone: 'blue',
     match: byDivision("women's flyweight"),
   },
   {
@@ -106,8 +87,6 @@ const divisionGroups: DivisionGroup[] = [
     label: "Women's Bantamweight",
    
     limit: '135 lb',
-    icon: Medal,
-    tone: 'red',
     match: byDivision("women's bantamweight"),
   },
   {
@@ -115,8 +94,6 @@ const divisionGroups: DivisionGroup[] = [
     label: 'Open Class / Unclassified',
    
     limit: 'Mixed',
-    icon: Dumbbell,
-    tone: 'blue',
     match: (fighter) => !divisionGroups.slice(0, -1).some((group) => group.match(fighter)),
   },
 ]
@@ -206,8 +183,8 @@ export function Fighters() {
   const [momentFilter, setMomentFilter] = useUrlParam('moment', '', MOMENTS)
   const [activeFilter, setActiveFilter] = useUrlParam('status', 'all', ['all', 'active', 'former'])
   const [activeDivision, setActiveDivision] = useUrlParam('division', 'lightweight', [ALL_DIVISIONS, ...divisionGroups.map((group) => group.key)])
-  // Photos in a grid by default; the list stays one tap away for comparing numbers.
-  const [view, setView] = useUrlParam('view', 'grid', ['grid', 'list'])
+  // The roster starts in comparison view. Shared gallery links still open the photo grid.
+  const [view, setView] = useUrlParam('view', 'list', ['grid', 'list'])
   const clearFilters = useClearUrlParams(EXTRA_FILTERS)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
@@ -296,219 +273,240 @@ export function Fighters() {
   const featuredFighters = groupedFighters.get(featuredGroup.key) ?? []
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-5 sm:space-y-7">
       <PageHeader
         title={t('fighters.division')}
         description={t('fighters.subtitle')}
-        stats={[
-          { label: t('fighters.title'), value: visibleFighters.length.toLocaleString(localeTag(i18n.language)) },
-          { label: t('fighters.division'), value: `${divisionGroups.length}` },
-        ]}
-      >
-        <div className="grid gap-2.5">
-          <div className="flex gap-2">
-            <div className="soft-input flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-3 py-2.5">
-              <Search className="h-4 w-4 shrink-0 text-[var(--text-red)]" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('fighters.search')}
-                aria-label={t('fighters.search')}
-                className="w-full min-w-0 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => setFiltersOpen((current) => !current)}
-              aria-expanded={filtersOpen}
-              aria-controls="fighter-extra-filters"
-              className="ghost-action inline-flex shrink-0 items-center gap-1.5 rounded-sm px-3 text-xs md:hidden"
-            >
-              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              {L(i18n.language, 'Filtros', 'Filters', 'Filtres', 'Filtros')}
-              {extraCount ? (
-                <span className="grid h-5 min-w-5 place-items-center rounded-sm bg-[var(--ink)] px-1 text-label text-[var(--on-ink)]">{extraCount}</span>
-              ) : null}
-            </button>
-          </div>
-          <div id="fighter-extra-filters" className={`${filtersOpen ? 'grid' : 'hidden'} gap-2.5 md:grid md:grid-cols-3 xl:grid-cols-6`}>
-          <select
-            value={stanceFilter}
-            onChange={(event) => setStanceFilter(event.target.value)}
-            aria-label={L(i18n.language, 'Filtrar por base', 'Filter by stance', 'Filtrer par garde', 'Filtrar por guardia')}
-            className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
-          >
-            {stances.map((stance) => (
-              <option key={stance} value={stance}>
-                {stanceLabel(stance, i18n.language)}
-              </option>
-            ))}
-          </select>
-          <select
-            value={countryFilter}
-            onChange={(event) => setCountryFilter(event.target.value)}
-            aria-label={L(i18n.language, 'Filtrar por país', 'Filter by country', 'Filtrer par pays', 'Filtrar por país')}
-            className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
-          >
-            <option value="">{L(i18n.language, 'Todos os países', 'All countries', 'Tous les pays', 'Todos los países')}</option>
-            {countries.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.name} ({country.count.toLocaleString(localeTag(i18n.language))})
-              </option>
-            ))}
-          </select>
-          <select
-            value={badgeFilter}
-            onChange={(event) => setBadgeFilter(event.target.value)}
-            aria-label={L(i18n.language, 'Filtrar por selo ou origem', 'Filter by badge or origin', 'Filtrer par badge ou origine', 'Filtrar por insignia u origen')}
-            className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
-          >
-            <option value="">{L(i18n.language, 'Todos os selos e origens', 'All badges and origins', 'Tous les badges et origines', 'Todas las insignias y orígenes')}</option>
-            {Object.entries(BADGES).map(([key]) => (
-              <option key={key} value={key}>
-                {getBadgeLabel(key, i18n.language)}
-              </option>
-            ))}
-          </select>
-          <select
-            value={ageFilter}
-            onChange={(event) => setAgeFilter(event.target.value)}
-            aria-label={L(i18n.language, 'Filtrar por idade', 'Filter by age', 'Filtrer par âge', 'Filtrar por edad')}
-            className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
-          >
-            <option value="">{L(i18n.language, 'Todas as idades', 'All ages', 'Tous les âges', 'Todas las edades')}</option>
-            <option value="up-to-25">{L(i18n.language, 'Até 25 anos', 'Up to 25', 'Jusqu’à 25 ans', 'Hasta 25 años')}</option>
-            <option value="26-30">{L(i18n.language, '26 a 30 anos', '26 to 30', '26 à 30 ans', '26 a 30 años')}</option>
-            <option value="31-35">{L(i18n.language, '31 a 35 anos', '31 to 35', '31 à 35 ans', '31 a 35 años')}</option>
-            <option value="36-plus">{L(i18n.language, '36 anos ou mais', '36 or older', '36 ans ou plus', '36 años o más')}</option>
-          </select>
-          <select
-            value={styleFilter}
-            onChange={(event) => setStyleFilter(event.target.value)}
-            aria-label={L(i18n.language, 'Filtrar por estilo', 'Filter by style', 'Filtrer par style', 'Filtrar por estilo')}
-            title={L(i18n.language, 'Os 25% com os maiores números da divisão', 'The top 25% of the division', 'Les 25 % les plus élevés de la catégorie', 'El 25 % con los números más altos de la división')}
-            className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
-          >
-            <option value="">{L(i18n.language, 'Todos os estilos', 'All styles', 'Tous les styles', 'Todos los estilos')}</option>
-            {STYLE_TRAITS.map((key) => (
-              <option key={key} value={key}>
-                {traitLabel(key, i18n.language)}
-              </option>
-            ))}
-          </select>
-          <select
-            value={momentFilter}
-            onChange={(event) => setMomentFilter(event.target.value)}
-            aria-label={L(i18n.language, 'Filtrar por momento', 'Filter by moment', 'Filtrer par moment', 'Filtrar por momento')}
-            className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
-          >
-            <option value="">{L(i18n.language, 'Qualquer momento', 'Any moment', 'Tous les moments', 'Cualquier momento')}</option>
-            <option value="booked">{L(i18n.language, 'Com luta marcada', 'Fight booked', 'Combat programmé', 'Con pelea programada')}</option>
-            <option value="newcomer">{L(i18n.language, 'Estreou há menos de 1 ano', 'In the UFC under a year', 'À l’UFC depuis moins d’un an', 'Debutó hace menos de 1 año')}</option>
-            <option value="away">{L(i18n.language, 'Há mais de 1 ano sem lutar', 'Over a year without a fight', 'Plus d’un an sans combattre', 'Más de 1 año sin pelear')}</option>
-          </select>
-          </div>
-        </div>
+      />
 
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div role="group" aria-label={L(i18n.language, 'Status do lutador', 'Fighter status', 'Statut du combattant', 'Estado del peleador')} className="chip-scroll inline-flex max-w-full overflow-x-auto rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
-            <ActiveTabButton active={activeFilter === 'all'} onClick={() => setActiveFilter('all')} count={fighters.length}>
-              {t('fighters.all')}
-            </ActiveTabButton>
-            <ActiveTabButton active={activeFilter === 'active'} onClick={() => setActiveFilter('active')} count={statusCounts.active}>
-              <Radio className="h-3 w-3" /> {t('fighters.activeOnly')}
-            </ActiveTabButton>
-            <ActiveTabButton active={activeFilter === 'former'} onClick={() => setActiveFilter('former')} count={statusCounts.former}>
-              {t('fighters.former')}
-            </ActiveTabButton>
-          </div>
-          {extraCount ? (
-            <button type="button" onClick={clearFilters} className="ghost-action inline-flex min-h-11 cursor-pointer items-center px-4 text-sm">
-              {L(i18n.language, 'Limpar filtros', 'Clear filters', 'Effacer les filtres', 'Quitar filtros')}
-            </button>
-          ) : null}
-          <div className="flex items-center gap-3">
-            <p className="text-sm text-[var(--text-muted)]">
-              <span className="font-semibold tabular-nums text-[var(--text-primary)]">{visibleFighters.length.toLocaleString(localeTag(i18n.language))}</span> {L(i18n.language, 'exibidos', 'shown', 'affichés', 'mostrados')}
-            </p>
-            <div role="group" aria-label={L(i18n.language, 'Modo de exibição', 'Display mode', 'Mode d’affichage', 'Modo de visualización')} className="inline-flex border border-[var(--rule)]">
-              <ViewButton active={view === 'grid'} onClick={() => setView('grid')} icon={LayoutGrid} label={L(i18n.language, 'Grade com fotos', 'Photo grid', 'Grille de photos', 'Cuadrícula con fotos')} />
-              <ViewButton active={view === 'list'} onClick={() => setView('list')} icon={List} label={L(i18n.language, 'Lista', 'List', 'Liste', 'Lista')} />
-            </div>
-          </div>
-        </div>
-      </PageHeader>
-
-      {error ? <p role="alert" className="error-note">{error}</p> : null}
-
-      {loading ? (
-        <section className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <LoadingSkeleton key={index} className="h-[210px]" />
-          ))}
-        </section>
-      ) : hasAnyResults ? (
-        <div className="space-y-6">
-          <WeightClassBar
-            groups={divisionGroups}
-            counts={groupedFighters}
-            allCount={visibleFighters.length}
-            activeKey={shownDivision}
-            onSelect={setActiveDivision}
-          />
-
-          <div className="min-w-0">
-            {showAll ? (
-              // Every division with a match, one after the other, each in its own order and with its own "show more".
-              <div className="space-y-12">
-                {divisionGroups
-                  .filter((group) => (groupedFighters.get(group.key)?.length ?? 0) > 0)
-                  .map((group) => (
-                    <DivisionPanel
-                      key={group.key}
-                      group={group}
-                      fighters={groupedFighters.get(group.key) ?? []}
-                      ranks={ranksOf(ranks, group.label)}
-                      pastOf={historyFor(group)}
-                      imageByName={imageByName}
-                      onSelectFighter={setSelectedFighter}
-                      view={view}
-                      inFullList
-                    />
-                  ))}
-              </div>
-            ) : (
-              <AnimatePresence mode="wait">
-                <DivisionPanel
-                  key={featuredGroup.key}
-                  group={featuredGroup}
-                  fighters={featuredFighters}
-                  ranks={ranksOf(ranks, featuredGroup.label)}
-                  pastOf={historyFor(featuredGroup)}
-                  imageByName={imageByName}
-                  onSelectFighter={setSelectedFighter}
-                  view={view}
+      <div className="grid items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <nav aria-label={L(i18n.language, 'Navegar por divisão', 'Browse divisions', 'Parcourir les catégories', 'Explorar divisiones')} className="hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-2 lg:block">
+          <p className="px-3 pb-2 pt-2 text-xs font-semibold tracking-wide text-[var(--muted)]">{L(i18n.language, 'CATEGORIAS DE PESO', 'WEIGHT CLASSES', 'CATÉGORIES DE POIDS', 'DIVISIONES DE PESO')}</p>
+          <ul>
+            {[{ key: ALL_DIVISIONS, label: L(i18n.language, 'Todas as categorias', 'All divisions', 'Toutes les catégories', 'Todas las divisiones'), count: visibleFighters.length }, ...divisionGroups.map((group) => ({
+              key: group.key,
+              label: getDivisionName(group.label, i18n.language),
+              count: groupedFighters.get(group.key)?.length ?? 0,
+            }))].map(({ key, label, count }) => (
+              <li key={key}>
+                <button
+                  type="button"
+                  aria-pressed={shownDivision === key}
+                  onClick={() => setActiveDivision(key)}
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-sm px-3 py-2 text-left text-sm ${shownDivision === key ? 'bg-[var(--brand-wash)] font-bold' : 'font-medium hover:bg-[var(--panel-hover)]'}`}
+                >
+                  <span>{label}</span>
+                  <span className="text-xs tabular-nums text-[var(--muted)]">{count.toLocaleString(localeTag(i18n.language))}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="min-w-0 space-y-4">
+          <div className="grid gap-2.5">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 lg:flex">
+              <div className="soft-input col-span-2 flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-3 py-2.5">
+                <Search className="h-4 w-4 shrink-0 text-[var(--text-red)]" />
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={t('fighters.search')}
+                  aria-label={t('fighters.search')}
+                  className="w-full min-w-0 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
                 />
-              </AnimatePresence>
-            )}
+              </div>
+              <select
+                aria-label={L(i18n.language, 'Categoria de peso', 'Weight class', 'Catégorie de poids', 'División de peso')}
+                value={shownDivision}
+                onChange={(event) => setActiveDivision(event.target.value)}
+                className="soft-input w-full min-w-0 px-3 text-sm lg:hidden"
+              >
+                <option value={ALL_DIVISIONS}>{L(i18n.language, 'Todas as categorias', 'All divisions', 'Toutes les catégories', 'Todas las divisiones')}</option>
+                {divisionGroups.map((group) => (
+                  <option key={group.key} value={group.key}>{getDivisionName(group.label, i18n.language)}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((current) => !current)}
+                aria-expanded={filtersOpen}
+                aria-controls="fighter-extra-filters"
+                className="ghost-action inline-flex shrink-0 items-center gap-1.5 rounded-sm px-3 text-sm"
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                {L(i18n.language, 'Filtros', 'Filters', 'Filtres', 'Filtros')}
+                {extraCount ? (
+                  <span className="grid h-5 min-w-5 place-items-center rounded-sm bg-[var(--ink)] px-1 text-label text-[var(--on-ink)]">{extraCount}</span>
+                ) : null}
+              </button>
+            </div>
+            <div id="fighter-extra-filters" className={`${filtersOpen ? 'grid' : 'hidden'} gap-2.5 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3 sm:grid-cols-2 lg:grid-cols-3`}>
+            <select
+              value={stanceFilter}
+              onChange={(event) => setStanceFilter(event.target.value)}
+              aria-label={L(i18n.language, 'Filtrar por base', 'Filter by stance', 'Filtrer par garde', 'Filtrar por guardia')}
+              className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
+            >
+              {stances.map((stance) => (
+                <option key={stance} value={stance}>
+                  {stanceLabel(stance, i18n.language)}
+                </option>
+              ))}
+            </select>
+            <select
+              value={countryFilter}
+              onChange={(event) => setCountryFilter(event.target.value)}
+              aria-label={L(i18n.language, 'Filtrar por país', 'Filter by country', 'Filtrer par pays', 'Filtrar por país')}
+              className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
+            >
+              <option value="">{L(i18n.language, 'Todos os países', 'All countries', 'Tous les pays', 'Todos los países')}</option>
+              {countries.map((country) => (
+                <option key={country.code} value={country.code}>
+                  {country.name} ({country.count.toLocaleString(localeTag(i18n.language))})
+                </option>
+              ))}
+            </select>
+            <select
+              value={badgeFilter}
+              onChange={(event) => setBadgeFilter(event.target.value)}
+              aria-label={L(i18n.language, 'Filtrar por selo ou origem', 'Filter by badge or origin', 'Filtrer par badge ou origine', 'Filtrar por insignia u origen')}
+              className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
+            >
+              <option value="">{L(i18n.language, 'Todos os selos e origens', 'All badges and origins', 'Tous les badges et origines', 'Todas las insignias y orígenes')}</option>
+              {Object.entries(BADGES).map(([key]) => (
+                <option key={key} value={key}>
+                  {getBadgeLabel(key, i18n.language)}
+                </option>
+              ))}
+            </select>
+            <select
+              value={ageFilter}
+              onChange={(event) => setAgeFilter(event.target.value)}
+              aria-label={L(i18n.language, 'Filtrar por idade', 'Filter by age', 'Filtrer par âge', 'Filtrar por edad')}
+              className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
+            >
+              <option value="">{L(i18n.language, 'Todas as idades', 'All ages', 'Tous les âges', 'Todas las edades')}</option>
+              <option value="up-to-25">{L(i18n.language, 'Até 25 anos', 'Up to 25', 'Jusqu’à 25 ans', 'Hasta 25 años')}</option>
+              <option value="26-30">{L(i18n.language, '26 a 30 anos', '26 to 30', '26 à 30 ans', '26 a 30 años')}</option>
+              <option value="31-35">{L(i18n.language, '31 a 35 anos', '31 to 35', '31 à 35 ans', '31 a 35 años')}</option>
+              <option value="36-plus">{L(i18n.language, '36 anos ou mais', '36 or older', '36 ans ou plus', '36 años o más')}</option>
+            </select>
+            <select
+              value={styleFilter}
+              onChange={(event) => setStyleFilter(event.target.value)}
+              aria-label={L(i18n.language, 'Filtrar por estilo', 'Filter by style', 'Filtrer par style', 'Filtrar por estilo')}
+              title={L(i18n.language, 'Os 25% com os maiores números da divisão', 'The top 25% of the division', 'Les 25 % les plus élevés de la catégorie', 'El 25 % con los números más altos de la división')}
+              className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
+            >
+              <option value="">{L(i18n.language, 'Todos os estilos', 'All styles', 'Tous les styles', 'Todos los estilos')}</option>
+              {STYLE_TRAITS.map((key) => (
+                <option key={key} value={key}>
+                  {traitLabel(key, i18n.language)}
+                </option>
+              ))}
+            </select>
+            <select
+              value={momentFilter}
+              onChange={(event) => setMomentFilter(event.target.value)}
+              aria-label={L(i18n.language, 'Filtrar por momento', 'Filter by moment', 'Filtrer par moment', 'Filtrar por momento')}
+              className="soft-input rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
+            >
+              <option value="">{L(i18n.language, 'Qualquer momento', 'Any moment', 'Tous les moments', 'Cualquier momento')}</option>
+              <option value="booked">{L(i18n.language, 'Com luta marcada', 'Fight booked', 'Combat programmé', 'Con pelea programada')}</option>
+              <option value="newcomer">{L(i18n.language, 'Estreou há menos de 1 ano', 'In the UFC under a year', 'À l’UFC depuis moins d’un an', 'Debutó hace menos de 1 año')}</option>
+              <option value="away">{L(i18n.language, 'Há mais de 1 ano sem lutar', 'Over a year without a fight', 'Plus d’un an sans combattre', 'Más de 1 año sin pelear')}</option>
+            </select>
+            </div>
           </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div role="group" aria-label={L(i18n.language, 'Status do lutador', 'Fighter status', 'Statut du combattant', 'Estado del peleador')} className="chip-scroll inline-flex max-w-full overflow-x-auto rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
+              <ActiveTabButton active={activeFilter === 'all'} onClick={() => setActiveFilter('all')} count={fighters.length}>
+                {t('fighters.all')}
+              </ActiveTabButton>
+              <ActiveTabButton active={activeFilter === 'active'} onClick={() => setActiveFilter('active')} count={statusCounts.active}>
+                <Radio className="h-3 w-3" /> {t('fighters.activeOnly')}
+              </ActiveTabButton>
+              <ActiveTabButton active={activeFilter === 'former'} onClick={() => setActiveFilter('former')} count={statusCounts.former}>
+                {t('fighters.former')}
+              </ActiveTabButton>
+            </div>
+            {extraCount ? (
+              <button type="button" onClick={clearFilters} className="ghost-action inline-flex min-h-11 cursor-pointer items-center px-4 text-sm">
+                {L(i18n.language, 'Limpar filtros', 'Clear filters', 'Effacer les filtres', 'Quitar filtros')}
+              </button>
+            ) : null}
+            <div className="ml-auto flex items-center gap-3">
+              <div role="group" aria-label={L(i18n.language, 'Modo de exibição', 'Display mode', 'Mode d’affichage', 'Modo de visualización')} className="inline-flex border border-[var(--rule)]">
+                <ViewButton active={view === 'grid'} onClick={() => setView('grid')} icon={LayoutGrid} label={L(i18n.language, 'Grade com fotos', 'Photo grid', 'Grille de photos', 'Cuadrícula con fotos')} />
+                <ViewButton active={view === 'list'} onClick={() => setView('list')} icon={List} label={L(i18n.language, 'Lista', 'List', 'Liste', 'Lista')} />
+              </div>
+            </div>
+          </div>
+
+        {error ? <p role="alert" className="error-note">{error}</p> : null}
+
+        {loading ? (
+          <section className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <LoadingSkeleton key={index} className="h-[210px]" />
+            ))}
+          </section>
+        ) : hasAnyResults ? (
+          <div className="space-y-6">
+            <div className="min-w-0">
+              {showAll ? (
+                // Every division with a match, one after the other, each in its own order and with its own "show more".
+                <div className="space-y-12">
+                  {divisionGroups
+                    .filter((group) => (groupedFighters.get(group.key)?.length ?? 0) > 0)
+                    .map((group) => (
+                      <DivisionPanel
+                        key={group.key}
+                        group={group}
+                        fighters={groupedFighters.get(group.key) ?? []}
+                        ranks={ranksOf(ranks, group.label)}
+                        pastOf={historyFor(group)}
+                        imageByName={imageByName}
+                        onSelectFighter={setSelectedFighter}
+                        view={view}
+                      />
+                    ))}
+                </div>
+              ) : (
+                <AnimatePresence mode="wait">
+                  <DivisionPanel
+                    key={featuredGroup.key}
+                    group={featuredGroup}
+                    fighters={featuredFighters}
+                    ranks={ranksOf(ranks, featuredGroup.label)}
+                    pastOf={historyFor(featuredGroup)}
+                    imageByName={imageByName}
+                    onSelectFighter={setSelectedFighter}
+                    view={view}
+                  />
+                </AnimatePresence>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="px-4 py-12 text-center">
+            <p className="type-display text-2xl text-[var(--text-primary)]">
+              {L(i18n.language, 'Nenhum lutador encontrado', 'No fighters found', 'Aucun combattant trouvé', 'No se encontraron peleadores')}
+            </p>
+            <p className="mt-2 text-sm text-[var(--text-muted)]">
+              {L(
+                i18n.language,
+                'Tente ajustar os termos de busca ou mudar os filtros para encontrar outros lutadores.',
+                'Adjust the search or filter to explore another fighter profile in the database.',
+                'Ajustez la recherche ou les filtres pour trouver un autre profil dans la base.',
+                'Intenta ajustar la búsqueda o los filtros para explorar otro perfil de la base de datos.',
+              )}
+            </p>
+          </div>
+        )}
         </div>
-      ) : (
-        <div className="px-4 py-12 text-center">
-          <p className="type-display text-2xl text-[var(--text-primary)]">
-            {L(i18n.language, 'Nenhum lutador encontrado', 'No fighters found', 'Aucun combattant trouvé', 'No se encontraron peleadores')}
-          </p>
-          <p className="mt-2 text-sm text-[var(--text-muted)]">
-            {L(
-              i18n.language,
-              'Tente ajustar os termos de busca ou mudar os filtros para encontrar outros lutadores.',
-              'Adjust the search or filter to explore another fighter profile in the database.',
-              'Ajustez la recherche ou les filtres pour trouver un autre profil dans la base.',
-              'Intenta ajustar la búsqueda o los filtros para explorar otro perfil de la base de datos.',
-            )}
-          </p>
-        </div>
-      )}
+      </div>
 
       {selectedFighter ? (
         <FighterProfileModal
@@ -544,7 +542,7 @@ function ActiveTabButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors ${
+      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-2 py-1.5 text-xs font-semibold transition-colors xs:px-3 ${
         active
           ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
           : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]'
@@ -559,118 +557,12 @@ function ActiveTabButton({
 function CountPill({ active, children }: { active: boolean; children: React.ReactNode }) {
   return (
     <span
-      className={`inline-flex min-w-[1.6em] items-center justify-center rounded-sm px-1.5 py-px text-label font-bold tabular-nums ${
+      className={`hidden min-w-[1.6em] xs:inline-flex items-center justify-center rounded-sm px-1.5 py-px text-label font-bold tabular-nums ${
         active ? 'bg-[var(--bg-surface)]/20 text-[var(--bg-surface)]' : 'bg-[var(--bg-surface-subtle)] text-[var(--text-muted)]'
       }`}
     >
       {children}
     </span>
-  )
-}
-
-/** Single-line weight class chips: men | women | other, horizontal scroll with edge fades that appear only when there is more to see. */
-function WeightClassBar({
-  groups,
-  counts,
-  allCount,
-  activeKey,
-  onSelect,
-}: {
-  groups: DivisionGroup[]
-  counts: Map<string, FighterProfile[]>
-  allCount: number
-  activeKey: string
-  onSelect: (key: string) => void
-}) {
-  const { i18n } = useTranslation()
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ left: false, right: false })
-
-  const updateEdges = useCallback(() => {
-    const el = scrollRef.current
-    if (!el) return
-    const left = el.scrollLeft > 4
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
-    setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }))
-  }, [])
-
-  useEffect(() => {
-    updateEdges()
-    window.addEventListener('resize', updateEdges)
-    return () => window.removeEventListener('resize', updateEdges)
-  }, [updateEdges])
-
-  // Keep the selected chip in view (e.g. after the list re-renders on narrow screens).
-  useEffect(() => {
-    const chip = scrollRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    chip?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
-  }, [activeKey])
-
-  const scrollByStep = (direction: 1 | -1) =>
-    scrollRef.current?.scrollBy({ left: direction * 250, behavior: 'smooth' })
-
-  const fade = 44
-  const mask = `linear-gradient(to right, ${edges.left ? 'transparent' : '#000'} 0, #000 ${fade}px, #000 calc(100% - ${fade}px), ${edges.right ? 'transparent' : '#000'} 100%)`
-  const sectionOf = (key: string) => (key === 'open-class' ? 2 : key.startsWith('w-') ? 1 : 0)
-
-  return (
-    <nav aria-label={L(i18n.language, 'Filtro por categoria de peso', 'Weight class filter', 'Filtre de catégorie de poids', 'Filtro por división de peso')} className="relative rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-1.5">
-      <ScrollArrow direction="left" visible={edges.left} onClick={() => scrollByStep(-1)} />
-      <ScrollArrow direction="right" visible={edges.right} onClick={() => scrollByStep(1)} />
-      <div
-        ref={scrollRef}
-        onScroll={updateEdges}
-        className="chip-scroll flex items-center gap-1.5 overflow-x-auto whitespace-nowrap px-1.5"
-        style={{ maskImage: mask, WebkitMaskImage: mask }}
-      >
-        <AllDivisionsPill count={allCount} isActive={activeKey === ALL_DIVISIONS} onClick={() => onSelect(ALL_DIVISIONS)} />
-        <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-[var(--border-subtle)]" />
-        {groups.map((group, index) => (
-          <div key={group.key} className="flex shrink-0 items-center gap-1.5">
-            {index > 0 && sectionOf(group.key) !== sectionOf(groups[index - 1].key) ? (
-              <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-[var(--border-subtle)]" />
-            ) : null}
-            <DivisionPill
-              group={group}
-              count={counts.get(group.key)?.length ?? 0}
-              isActive={activeKey === group.key}
-              onClick={() => onSelect(group.key)}
-            />
-          </div>
-        ))}
-      </div>
-    </nav>
-  )
-}
-
-function ScrollArrow({
-  direction,
-  visible,
-  onClick,
-}: {
-  direction: 'left' | 'right'
-  visible: boolean
-  onClick: () => void
-}) {
-  const { i18n } = useTranslation()
-  const Icon = direction === 'left' ? ChevronLeft : ChevronRight
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={!visible}
-      tabIndex={visible ? 0 : -1}
-      aria-label={
-        direction === 'left'
-          ? L(i18n.language, 'Rolar categorias para a esquerda', 'Scroll weight classes left', 'Faire défiler les catégories vers la gauche', 'Desplazar divisiones a la izquierda')
-          : L(i18n.language, 'Rolar categorias para a direita', 'Scroll weight classes right', 'Faire défiler les catégories vers la droite', 'Desplazar divisiones a la derecha')
-      }
-      className={`absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] transition hover:text-[var(--ink)] focus-visible:text-[var(--ink)] focus-visible:outline-none ${
-        direction === 'left' ? 'left-1' : 'right-1'
-      } ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
-    >
-      <Icon className="h-4 w-4" />
-    </button>
   )
 }
 
@@ -681,8 +573,7 @@ function DivisionPanel({
   pastOf,
   imageByName,
   onSelectFighter,
-  view = 'grid',
-  inFullList = false,
+  view = 'list',
 }: {
   group: DivisionGroup
   fighters: FighterProfile[]
@@ -691,8 +582,6 @@ function DivisionPanel({
   imageByName: Map<string, FighterImageRecord>
   onSelectFighter: (name: string) => void
   view?: string
-  /** One of every division on one page: no "selected division" line above the name. */
-  inFullList?: boolean
 }) {
   const { i18n } = useTranslation()
   // Show a page at a time; the list starts over whenever the filters hand it a different set of fighters.
@@ -712,8 +601,7 @@ function DivisionPanel({
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 pb-3">
         <div className="min-w-0">
-          {inFullList ? null : <Eyebrow>{L(i18n.language, 'Categoria selecionada', 'Selected division', 'Catégorie affichée', 'División seleccionada')}</Eyebrow>}
-          <h2 className={`section-title ${inFullList ? '' : 'mt-1'}`}>{groupLabel}</h2>
+          <h2 className="text-xl font-bold leading-tight sm:text-2xl">{groupLabel}</h2>
         </div>
         <p className="text-base text-[var(--muted)]">
           <span className="font-bold tabular-nums text-[var(--ink)]">{fighters.length.toLocaleString(localeTag(i18n.language))}</span>{' '}
@@ -725,7 +613,7 @@ function DivisionPanel({
 
       <div>
         {fighters.length && view === 'grid' ? (
-          <ul className="grid grid-cols-2 gap-3 border-t-[3px] border-[var(--ink)] pt-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-3 border-t border-[var(--rule)] pt-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5">
             {shown.map((fighter) => (
               <FighterTile
                 key={fighter.name}
@@ -739,19 +627,35 @@ function DivisionPanel({
             ))}
           </ul>
         ) : fighters.length ? (
-          <ul className="grid border-t-[3px] border-[var(--ink)] md:grid-cols-2 md:gap-x-8 xl:grid-cols-3">
-            {shown.map((fighter) => (
-              <FighterDivisionCard
-                key={fighter.name}
-                fighter={fighter}
-                rank={rankLabel(fighter, ranks)}
-                past={pastOf(fighter)}
-                womens={group.label.startsWith("Women's")}
-                imageUrl={getFighterImageUrl(fighter.name, imageByName, fighter.image_url)}
-                onSelect={() => onSelectFighter(fighter.name)}
-              />
-            ))}
-          </ul>
+          <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)]">
+            <table className="w-full border-collapse text-left text-sm">
+              <caption className="sr-only">{groupLabel}</caption>
+              <thead className="bg-[var(--panel-hover)] text-xs font-semibold text-[var(--muted)]">
+                <tr>
+                  <th scope="col" className="w-12 px-2 py-3 text-center sm:w-16">{L(i18n.language, 'Pos.', 'Rank', 'Rang', 'Pos.')}</th>
+                  <th scope="col" className="px-1 py-3">{L(i18n.language, 'Lutador', 'Fighter', 'Combattant', 'Peleador')}</th>
+                  <th scope="col" className="w-16 px-1 py-3 text-right sm:w-20">{L(i18n.language, 'Cartel', 'Record', 'Bilan', 'Récord')}</th>
+                  <th scope="col" className="hidden px-3 py-3 text-right md:table-cell">{L(i18n.language, 'Idade', 'Age', 'Âge', 'Edad')}</th>
+                  <th scope="col" className="hidden px-3 py-3 text-right md:table-cell">{L(i18n.language, 'Altura', 'Height', 'Taille', 'Altura')}</th>
+                  <th scope="col" className="hidden px-3 py-3 text-right md:table-cell">{L(i18n.language, 'Envergadura', 'Reach', 'Allonge', 'Alcance')}</th>
+                  <th scope="col" className="w-8 sm:w-12"><span className="sr-only">UFCStats</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((fighter) => (
+                  <FighterDivisionRow
+                    key={fighter.name}
+                    fighter={fighter}
+                    rank={rankLabel(fighter, ranks)}
+                    past={pastOf(fighter)}
+                    womens={group.label.startsWith("Women's")}
+                    imageUrl={getFighterImageUrl(fighter.name, imageByName, fighter.image_url)}
+                    onSelect={() => onSelectFighter(fighter.name)}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <div className="px-4 py-12 text-center">
             <p className="type-display text-xl text-[var(--text-primary)]">
@@ -802,63 +706,6 @@ function DivisionPanel({
   )
 }
 
-/** The first chip: every division on one page. */
-function AllDivisionsPill({ count, isActive, onClick }: { count: number; isActive: boolean; onClick: () => void }) {
-  const { i18n } = useTranslation()
-  const lang = i18n.language
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={isActive}
-      className={[
-        'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors',
-        isActive
-          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-surface)]'
-          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]',
-      ].join(' ')}
-    >
-      <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span className="hidden sm:inline">{L(lang, 'Todas as categorias', 'All divisions', 'Toutes les catégories', 'Todas las divisiones')}</span>
-      <span className="sm:hidden">{L(lang, 'Todas', 'All', 'Toutes', 'Todas')}</span>
-      <CountPill active={isActive}>{count}</CountPill>
-    </button>
-  )
-}
-
-function DivisionPill({
-  group,
-  count,
-  isActive,
-  onClick,
-}: {
-  group: DivisionGroup
-  count: number
-  isActive: boolean
-  onClick: () => void
-}) {
-  const { i18n } = useTranslation()
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={isActive}
-      className={[
-        'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors',
-        isActive
-          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-surface)]'
-          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]',
-      ].join(' ')}
-    >
-      <group.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      {/* The full name on every screen: the bar already scrolls sideways, and the English codes (FLW, BW, WSW) read as
-          jargon in the other languages. */}
-      <span>{getDivisionName(group.label, i18n.language)}</span>
-      <CountPill active={isActive}>{count}</CountPill>
-    </button>
-  )
-}
-
 /** What the fighter did for the division's belt, as a short line under the numbers. */
 function HistoryNote({ past, womens }: { past: HistoryEntry; womens: boolean }) {
   const { i18n } = useTranslation()
@@ -882,85 +729,61 @@ function HistoryNote({ past, womens }: { past: HistoryEntry; womens: boolean }) 
   )
 }
 
-/** One fighter as a compact row: rank, photo, name, record and the key numbers, opening the profile. Two or three sit
- * side by side on wider screens so a division fits in a few screens instead of dozens. */
-function FighterDivisionCard({
-  fighter,
-  rank,
-  past,
-  womens,
-  imageUrl,
-  onSelect,
-}: {
+function FighterDivisionRow({ fighter, rank, past, womens, imageUrl, onSelect }: {
   fighter: FighterProfile
   rank: string | null
   past: HistoryEntry | null
   womens: boolean
-  imageUrl?: string | null
+  imageUrl: string | null
   onSelect: () => void
 }) {
-  const { i18n } = useTranslation()
-  const lang = i18n.language
-  const facts = [
-    fighter.age ? `${Math.floor(fighter.age)} ${L(lang, 'anos', 'yrs', 'ans', 'años')}` : null,
-    fighter.height_cm ? `${Math.round(fighter.height_cm)} cm` : null,
-    fighter.reach_cm ? `${L(lang, 'envergadura', 'reach', 'allonge', 'alcance')} ${fighter.reach_cm.toFixed(0)} cm` : null,
-  ].filter(Boolean)
-  const record = [
-    formatRecord(fighter, lang),
-    fighter.win_rate !== null && fighter.win_rate !== undefined ? `${formatPercent(fighter.win_rate, lang)} ${L(lang, 'vitórias', 'wins', 'victoires', 'victorias')}` : null,
-    fighter.nickname ? `“${fighter.nickname}”` : null,
-  ].filter(Boolean)
+  const { i18n: { language: lang } } = useTranslation()
+  const measure = (value: number | null | undefined, unit = '') => value ? `${Math.round(value)}${unit}` : '—'
+  const record = fighter.wins != null && fighter.losses != null
+    ? `${fighter.wins}–${fighter.losses}${fighter.draws ? `–${fighter.draws}` : ''}`
+    : '—'
 
   return (
-    <li className="border-b border-[var(--rule)]">
-      <div className="flex h-full items-stretch">
+    <tr className="border-t border-[var(--rule)] hover:bg-[var(--panel-hover)]">
+      <td className="px-2 text-center text-sm font-bold tabular-nums text-[var(--muted)]">
+        <span title={rank === 'C' ? L(lang, 'Campeão', 'Champion', 'Champion', 'Campeón') : undefined}>{rank ?? '—'}</span>
+      </td>
+      <th scope="row" className="min-w-0 px-1 font-normal">
         <button
           type="button"
           onClick={onSelect}
           aria-label={L(lang, `${fighter.name}. Ver perfil`, `${fighter.name}. View profile`, `${fighter.name}. Voir le profil`, `${fighter.name}. Ver perfil`)}
-          className="row-link group flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-2 py-3 text-left hover:bg-[var(--panel)]"
+          className="flex min-h-12 w-full items-center gap-2 py-2 text-left underline-offset-4 hover:underline sm:gap-3"
         >
-          <span
-            className={`w-6 shrink-0 text-center font-display text-lg sm:w-8 font-black tabular-nums ${rank ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}
-            title={rank === 'C' ? L(lang, 'Campeão', 'Champion', 'Champion', 'Campeón') : undefined}
-          >
-            {rank ?? '–'}
-          </span>
-          <FighterPortrait fighter={fighter} imageUrl={imageUrl ?? undefined} />
-          <span className="min-w-0 flex-1">
-            <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
-              <FlagList fighter={fighter} />
-              <span className="min-w-0 break-words font-display text-xl font-black leading-tight sm:text-[22px]">{fighter.name}</span>
-              {fighter.belt ? <ChampionBelt /> : null}
-            </span>
-            <span className="block truncate text-sm">
-              {record.join(' · ')}
-            </span>
-            {facts.length ? <span className="block truncate text-sm text-[var(--muted)]">{facts.join(' · ')}</span> : null}
-            {past && !rank ? <HistoryNote past={past} womens={womens} /> : null}
+          <FighterAvatar name={fighter.name} imageUrl={imageUrl} className="h-9 w-9 sm:h-10 sm:w-10" />
+          <span className="min-w-0">
+            <span className="block break-words font-semibold leading-tight">{fighter.name}</span>
             {fighter.next_fight ? (
-              <span title={`${fighter.next_fight.event_name}: vs ${fighter.next_fight.opponent}`} className="mt-1 inline-flex items-center gap-1 text-[13px] font-bold">
-                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="mt-0.5 block text-xs text-[var(--muted)]">
                 {L(lang, 'Luta marcada', 'Fight booked', 'Combat prévu', 'Pelea confirmada')}
               </span>
-            ) : null}
+            ) : past && !rank ? <HistoryNote past={past} womens={womens} /> : null}
           </span>
         </button>
+      </th>
+      <td className="px-1 text-right font-semibold tabular-nums">{record}</td>
+      <td className="hidden px-3 text-right tabular-nums text-[var(--muted)] md:table-cell">{measure(fighter.age)}</td>
+      <td className="hidden px-3 text-right tabular-nums text-[var(--muted)] md:table-cell">{measure(fighter.height_cm, ' cm')}</td>
+      <td className="hidden px-3 text-right tabular-nums text-[var(--muted)] md:table-cell">{measure(fighter.reach_cm, ' cm')}</td>
+      <td className="px-1 text-center">
         {fighter.fighter_url ? (
           <a
             href={fighter.fighter_url}
             target="_blank"
             rel="noreferrer"
             aria-label={L(lang, `${fighter.name} no UFCStats (abre em nova aba)`, `${fighter.name} on UFCStats (opens in a new tab)`, `${fighter.name} sur UFCStats (s’ouvre dans un nouvel onglet)`, `${fighter.name} en UFCStats (se abre en una pestaña nueva)`)}
-            title={L(lang, 'Abrir no UFCStats', 'Open on UFCStats', 'Ouvrir sur UFCStats', 'Abrir en UFCStats')}
-            className="grid w-10 shrink-0 place-items-center text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--ink)]"
+            className="inline-grid h-10 w-8 place-items-center text-[var(--muted)] hover:text-[var(--ink)] sm:w-10"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
         ) : null}
-      </div>
-    </li>
+      </td>
+    </tr>
   )
 }
 
@@ -1017,11 +840,11 @@ function FighterTile({
         type="button"
         onClick={onSelect}
         aria-label={L(lang, `${fighter.name}. Ver perfil`, `${fighter.name}. View profile`, `${fighter.name}. Voir le profil`, `${fighter.name}. Ver perfil`)}
-        className="group flex h-full w-full cursor-pointer flex-col bg-[var(--panel)] text-left hover:bg-[var(--panel-hover)]"
+        className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] text-left hover:bg-[var(--panel-hover)]"
       >
         <span
           title={credit && showImage ? photoRightsText(credit, lang) : undefined}
-          className="relative block aspect-[4/5] w-full overflow-hidden bg-[var(--track)]"
+          className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--track)]"
         >
           {showImage ? (
             <img
@@ -1031,7 +854,7 @@ function FighterTile({
               decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setFailedUrl(imageUrl ?? null)}
-              className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]"
+              className="absolute inset-0 h-full w-full object-contain object-bottom transition-transform duration-200 group-hover:scale-[1.03]"
             />
           ) : (
             <span className="absolute inset-0 grid place-items-center font-display text-4xl font-black text-[var(--muted)]">{initials}</span>
@@ -1069,54 +892,12 @@ function FighterTile({
   )
 }
 
-function FighterPortrait({ fighter, imageUrl }: { fighter: FighterProfile; imageUrl?: string }) {
-  const { i18n } = useTranslation()
-  const credit = usePhotoCredit(imageUrl)
-  const imageKey = `${fighter.name}:${imageUrl ?? ''}`
-  const [imageState, setImageState] = useState({ key: '', failed: false, loaded: false })
-  const imageFailed = imageState.key === imageKey && imageState.failed
-  const imageLoaded = imageState.key === imageKey && imageState.loaded
-  const initials = fighter.name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-  const showImage = Boolean(imageUrl && !imageFailed)
-
-  return (
-    <span title={credit ? photoRightsText(credit, i18n.language) : undefined} className="relative block h-[70px] w-14 shrink-0 overflow-hidden bg-[var(--track)]">
-      {showImage ? (
-        <img
-          src={imageUrl}
-          alt={`${fighter.name} profile`}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onLoad={() => setImageState({ key: imageKey, failed: false, loaded: true })}
-          onError={() => setImageState({ key: imageKey, failed: true, loaded: false })}
-          className={`absolute inset-0 h-full w-full object-cover object-top ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
-        />
-      ) : null}
-      {!showImage || !imageLoaded ? (
-        <span className="absolute inset-0 grid place-items-center font-display text-xl font-black text-[var(--muted)]">{initials}</span>
-      ) : null}
-    </span>
-  )
-}
-
 function byDivision(target: string) {
   return (fighter: FighterProfile) => {
-    const division = getDivisionLabel(fighter)
-    if (target === 'heavyweight' && division.includes('light heavyweight')) {
-      return false
-    }
+    const division = (fighter.division ?? '').toLowerCase()
+    if (target === 'heavyweight' && division.includes('light heavyweight')) return false
     return division.includes(target) && (target.startsWith("women's") || !division.includes("women's"))
   }
-}
-
-function getDivisionLabel(fighter: FighterProfile) {
-  return (fighter.division ?? '').toLowerCase()
 }
 
 function formatRecord(fighter: FighterProfile, language: string | boolean = false) {

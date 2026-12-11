@@ -59,7 +59,7 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1 border-[1.5px] border-[var(--rule)] bg-transparent px-2 text-[15px] text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel-hover)] sm:gap-1.5 sm:px-2.5"
+        className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-md bg-transparent px-2 text-[15px] text-[var(--ink)] hover:bg-[var(--panel-hover)] sm:gap-1.5 sm:px-2.5"
         aria-label={t('language.switch', 'Mudar idioma')}
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -74,7 +74,7 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
         <div
           role="group"
           aria-label={t('language.switch', 'Mudar idioma')}
-          className="absolute right-0 top-full z-50 mt-1 w-44 border-[1.5px] border-[var(--ink)] bg-[var(--panel)] py-1"
+          className="absolute right-0 top-full z-50 mt-1 w-44 rounded-lg border border-[var(--rule)] bg-[var(--panel)] py-1 shadow-lg"
         >
           <div className="space-y-0.5">
             {LANGUAGES.map((language) => {

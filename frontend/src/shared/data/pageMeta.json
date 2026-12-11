@@ -5,10 +5,10 @@
     "image": "/og-image.jpg?v=6"
   },
   "homeTitle": {
-    "pt": "Vektor MMA — Estatísticas e previsões de MMA",
-    "en": "Vektor MMA — MMA stats and predictions",
-    "fr": "Vektor MMA — Stats et pronostics MMA",
-    "es": "Vektor MMA — Estadísticas y pronósticos de MMA"
+    "pt": "Vektor MMA — Agenda, resultados e lutadores de MMA",
+    "en": "Vektor MMA — MMA schedule, results and fighters",
+    "fr": "Vektor MMA — Calendrier, résultats et combattants MMA",
+    "es": "Vektor MMA — Calendario, resultados y peleadores de MMA"
   },
   "defaultDescription": {
     "pt": "Compare lutadores e veja a chance de vitória estimada pelo modelo nas lutas de MMA, com os fatores que mais pesam no resultado.",
@@ -39,6 +39,10 @@
       "/home": {
         "title": "UFC",
         "description": "O próximo card do UFC com os palpites do modelo, quem está em sequência de vitórias e as últimas notícias."
+      },
+      "/mma": {
+        "title": "Central de MMA",
+        "description": "Consulte a agenda internacional, os resultados e os lutadores das organizações de MMA."
       },
       "/predictor": {
         "title": "Previsões",
@@ -314,6 +318,10 @@
         "title": "UFC",
         "description": "The next UFC card with the model's picks, who is on a streak and the latest headlines."
       },
+      "/mma": {
+        "title": "MMA hub",
+        "description": "Browse the international schedule, fight results and fighter profiles across MMA promotions."
+      },
       "/predictor": {
         "title": "Predict a fight",
         "description": "Pick two UFC fighters and see the model’s estimated win chance, with the stats that weighed most."
@@ -588,6 +596,10 @@
         "title": "UFC",
         "description": "La prochaine carte UFC avec les pronostics du modèle, qui enchaîne les victoires, et les derniers titres."
       },
+      "/mma": {
+        "title": "Centre MMA",
+        "description": "Consultez le calendrier international, les résultats et les fiches des combattants de MMA."
+      },
       "/predictor": {
         "title": "Prédire un combat",
         "description": "Choisissez deux combattants UFC et voyez la chance de victoire estimée par le modèle, avec les chiffres qui ont le plus pesé."
@@ -861,6 +873,10 @@
       "/home": {
         "title": "UFC",
         "description": "La próxima cartelera de la UFC con los pronósticos del modelo, quién está en racha y las últimas noticias."
+      },
+      "/mma": {
+        "title": "Central de MMA",
+        "description": "Consulta el calendario internacional, los resultados y las fichas de peleadores de MMA."
       },
       "/predictor": {
         "title": "Pronosticar una pelea",

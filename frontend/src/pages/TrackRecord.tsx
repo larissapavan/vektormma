@@ -5,6 +5,7 @@ import { CalendarClock, Check, Scale, Target, X } from 'lucide-react'
 import { L, formatDecimal, localeTag, uiLang } from '../i18n/lang'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { SurprisesCard } from '../shared/components/SurprisesCard'
+import { DetailSection } from '../shared/components/ui/DetailSection'
 import { PageHeader } from '../shared/components/ui/PageHeader'
 import { localizeApiText } from '../shared/data/apiText'
 import { shownMetrics } from '../shared/data/modelAccuracy'
@@ -47,6 +48,22 @@ export function TrackRecord() {
         <LoadingSkeleton className="h-[220px]" />
       ) : data ? (
         <>
+          {latestRecorded ? (
+            <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--brand-wash)] px-5 py-4">
+              <h2 className="text-lg font-bold">{L(i18n.language, 'Versão mais recente no histórico', 'Latest recorded model', 'Dernier modèle enregistré', 'Último modelo registrado')}</h2>
+              {latestRecorded.resolved ? (
+                <p className="mt-2 font-display text-4xl font-black tabular-nums">
+                  {L(i18n.language,
+                    `${latestRecorded.correct} de ${latestRecorded.resolved} acertos`,
+                    `${latestRecorded.correct} of ${latestRecorded.resolved} right`,
+                    `${latestRecorded.correct} sur ${latestRecorded.resolved} justes`,
+                    `${latestRecorded.correct} de ${latestRecorded.resolved} aciertos`,
+                  )}
+                  <span className="ml-3 font-sans text-base font-semibold text-[var(--muted)]">{percent(latestRecorded.accuracy)}</span>
+                </p>
+              ) : <p className="mt-1 text-[var(--muted)]">{L(i18n.language, 'Aguardando resultados oficiais.', 'Awaiting official results.', 'En attente des résultats officiels.', 'A la espera de resultados oficiales.')}</p>}
+            </section>
+          ) : null}
           <section aria-label={L(i18n.language, 'Resumo de desempenho', 'Summary', 'Résumé', 'Resumen de rendimiento')}>
             <div className="grid gap-x-12 gap-y-10 border-t-[3px] border-[var(--ink)] pt-5 lg:grid-cols-2">
               <RecordColumn
@@ -58,12 +75,6 @@ export function TrackRecord() {
                 correct={data.correct}
                 accuracy={data.accuracy}
                 extra={[
-                  latestRecorded?.resolved ? L(i18n.language,
-                    `Versão mais recente no histórico · ${latestRecorded.correct} de ${latestRecorded.resolved} (${percent(latestRecorded.accuracy)})`,
-                    `Latest recorded model · ${latestRecorded.correct} of ${latestRecorded.resolved} (${percent(latestRecorded.accuracy)})`,
-                    `Dernier modèle enregistré · ${latestRecorded.correct} sur ${latestRecorded.resolved} (${percent(latestRecorded.accuracy)})`,
-                    `Último modelo registrado · ${latestRecorded.correct} de ${latestRecorded.resolved} (${percent(latestRecorded.accuracy)})`,
-                  ) : null,
                   `${data.logged.toLocaleString(localeTag(i18n.language))} ${t('trackRecord.picksLogged').toLowerCase()}`,
                   data.pending ? `${data.pending.toLocaleString(localeTag(i18n.language))} ${t('trackRecord.waiting').toLowerCase()}` : null,
                 ]}
@@ -94,57 +105,60 @@ export function TrackRecord() {
                 {L(i18n.language, 'Como o modelo funciona', 'How the model works', 'Comment marche le modèle', 'Cómo funciona el modelo')}
               </Link>
             </p>
-            <LiveScores data={data} />
+
           </section>
 
           {data.resolved === 0 ? <WaitingCard data={data} /> : null}
 
-          {data.models && data.models.length > 1 ? (
-            [...data.models].reverse().filter((model) => model.bands?.length).map((model) => (
+          <DetailSection title={L(i18n.language, 'Calibração e métricas do modelo', 'Calibration and model metrics', 'Calibration et mesures du modèle', 'Calibración y métricas del modelo')}>
+            <LiveScores data={data} />
+            {data.models && data.models.length > 1 ? (
+              [...data.models].reverse().filter((model) => model.bands?.length).map((model) => (
+                <CalibrationCard
+                  key={model.model}
+                  title={`${L(i18n.language, 'Previsões ao vivo: quando o modelo diz X%, quantas vezes acerta?', 'Live picks: when the model says X%, how often is it right?', 'Pronostics en direct : quand le modèle dit X %, à quelle fréquence a-t-il raison ?', 'Pronósticos en vivo: cuando el modelo dice X %, ¿con qué frecuencia acierta?')} (${modelName(model, i18n.language).toLowerCase()})`}
+                  note={isLatest(model, data.models) ? undefined : L(i18n.language, 'Este modelo não está mais em uso; os palpites dele ficam como foram mostrados.', 'This model is no longer in use; its picks stay as they were shown.', 'Ce modèle n’est plus utilisé ; ses pronostics restent tels qu’ils ont été affichés.', 'Este modelo ya no se usa; sus pronósticos quedan como se mostraron.')}
+                  bands={model.bands ?? []}
+                />
+              ))
+            ) : data.bands.length ? (
+              <CalibrationCard title={L(i18n.language, 'Previsões ao vivo: quando o modelo diz X%, quantas vezes acerta?', 'Live picks: when the model says X%, how often is it right?', 'Pronostics en direct : quand le modèle dit X %, à quelle fréquence a-t-il raison ?', 'Pronósticos en vivo: cuando el modelo dice X %, ¿con qué frecuencia acierta?')} bands={data.bands} />
+            ) : null}
+
+            {data.models && data.models.length > 1 ? <ModelsCard models={data.models} /> : null}
+
+            {modelInfo?.recent_evaluation?.baselines?.length ? <BaselineCard evaluation={modelInfo.recent_evaluation} /> : null}
+
+            {modelInfo?.recent_evaluation?.calibration?.length ? (
               <CalibrationCard
-                key={model.model}
-                title={`${L(i18n.language, 'Palpites ao vivo: quando o modelo diz X%, quantas vezes acerta?', 'Live picks: when the model says X%, how often is it right?', 'Pronostics en direct : quand le modèle dit X %, à quelle fréquence a-t-il raison ?', 'Pronósticos en vivo: cuando el modelo dice X %, ¿con qué frecuencia acierta?')} (${modelName(model, i18n.language).toLowerCase()})`}
-                note={isLatest(model, data.models) ? undefined : L(i18n.language, 'Este modelo não está mais em uso; os palpites dele ficam como foram mostrados.', 'This model is no longer in use; its picks stay as they were shown.', 'Ce modèle n’est plus utilisé ; ses pronostics restent tels qu’ils ont été affichés.', 'Este modelo ya no se usa; sus pronósticos quedan como se mostraron.')}
-                bands={model.bands ?? []}
+                title={L(i18n.language, 'Teste em lutas passadas: quando o modelo diz X%, quantas vezes acerta?', 'Back-test: when the model says X%, how often is it right?', 'Contrôle historique : quand le modèle dit X %, à quelle fréquence a-t-il raison ?', 'Prueba retrospectiva: cuando el modelo dice X %, ¿con qué frecuencia acierta?')}
+                note={L(
+                  i18n.language,
+                  `Validação estatística em ${modelInfo.recent_evaluation.fights.toLocaleString('pt-BR')} combates recentes.`,
+                  `The same check on ${modelInfo.recent_evaluation.fights.toLocaleString('en-US')} recent fights.`,
+                  `Le même contrôle sur ${modelInfo.recent_evaluation.fights.toLocaleString(localeTag(i18n.language))} combats récents.`,
+                  `La misma verificación con ${modelInfo.recent_evaluation.fights.toLocaleString('es-419')} peleas recientes.`,
+                )}
+                bands={modelInfo.recent_evaluation.calibration}
               />
-            ))
-          ) : data.bands.length ? (
-            <CalibrationCard title={L(i18n.language, 'Palpites ao vivo: quando o modelo diz X%, quantas vezes acerta?', 'Live picks: when the model says X%, how often is it right?', 'Pronostics en direct : quand le modèle dit X %, à quelle fréquence a-t-il raison ?', 'Pronósticos en vivo: cuando el modelo dice X %, ¿con qué frecuencia acierta?')} bands={data.bands} />
-          ) : null}
+            ) : null}
 
-          {data.models && data.models.length > 1 ? <ModelsCard models={data.models} /> : null}
+            {modelInfo?.recent_evaluation?.segments?.length ? <SegmentsCard evaluation={modelInfo.recent_evaluation} /> : null}
+          </DetailSection>
 
-          {data.events?.length ? <EventsCard events={data.events} /> : null}
+          <DetailSection title={L(i18n.language, 'Resultados por card e por luta', 'Results by card and fight', 'Résultats par carte et combat', 'Resultados por cartelera y pelea')}>
+            {data.events?.length ? <EventsCard events={data.events} /> : null}
+            <SurprisesCard />
 
-          {modelInfo?.recent_evaluation?.baselines?.length ? <BaselineCard evaluation={modelInfo.recent_evaluation} /> : null}
+            {data.recent.length ? (
+              <FightList title={t('trackRecord.recentResults')} fights={data.recent} />
+            ) : null}
+            {data.biggest_misses.length ? (
+              <FightList title={t('trackRecord.biggestMisses')} note={t('trackRecord.biggestMissesNote')} fights={data.biggest_misses} />
+            ) : null}
+          </DetailSection>
 
-          {modelInfo?.recent_evaluation?.calibration?.length ? (
-            <CalibrationCard
-              title={L(i18n.language, 'Teste em lutas passadas: quando o modelo diz X%, quantas vezes acerta?', 'Back-test: when the model says X%, how often is it right?', 'Contrôle historique : quand le modèle dit X %, à quelle fréquence a-t-il raison ?', 'Prueba retrospectiva: cuando el modelo dice X %, ¿con qué frecuencia acierta?')}
-              note={L(
-                i18n.language,
-                `Validação estatística em ${modelInfo.recent_evaluation.fights.toLocaleString('pt-BR')} combates recentes.`,
-                `The same check on ${modelInfo.recent_evaluation.fights.toLocaleString('en-US')} recent fights.`,
-                `Le même contrôle sur ${modelInfo.recent_evaluation.fights.toLocaleString(localeTag(i18n.language))} combats récents.`,
-                `La misma verificación con ${modelInfo.recent_evaluation.fights.toLocaleString('es-419')} peleas recientes.`,
-              )}
-              bands={modelInfo.recent_evaluation.calibration}
-            />
-          ) : null}
-
-          {modelInfo?.recent_evaluation?.segments?.length ? <SegmentsCard evaluation={modelInfo.recent_evaluation} /> : null}
-
-          <SurprisesCard />
-
-          {data.recent.length ? (
-            <FightList title={t('trackRecord.recentResults')} fights={data.recent} />
-          ) : null}
-          {data.biggest_misses.length ? (
-            <FightList title={t('trackRecord.biggestMisses')} note={t('trackRecord.biggestMissesNote')} fights={data.biggest_misses} />
-          ) : null}
-
-          <section className="border-t-[3px] border-[var(--ink)] pt-4">
-            <h2 className="section-title">{t('trackRecord.howMeasured')}</h2>
+          <DetailSection title={t('trackRecord.howMeasured')}>
             <ul className="mt-2 max-w-[70ch] list-disc space-y-2 pl-5 text-base leading-7">
               <li>{L(i18n.language, 'Cada combate anunciado tem seu palpite e probabilidade registrados antes do card, utilizando apenas os números históricos dos lutadores até aquela data.', "The daily update saves the model's pick and confidence for every announced fight, using each fighter's numbers that day.", 'La mise à jour quotidienne enregistre le choix et la confiance du modèle pour chaque combat annoncé, avec les chiffres de chaque combattant ce jour-là.', 'La actualización diaria guarda el pronóstico y la confianza del modelo para cada pelea anunciada, con los números que tenía cada peleador ese día.')}</li>
               <li>{L(i18n.language, 'Assim que o evento termina, o resultado oficial é confrontado com o palpite prévio. Empates e lutas sem resultado são desconsiderados.', 'After the event the result is matched to the saved pick. Draws and no contests count for neither side.', 'Après l’événement, le résultat est rapproché du choix enregistré. Les nuls et les sans-décision ne comptent pour personne.', 'Después del evento, el resultado se cruza con el pronóstico guardado. Los empates y las peleas sin resultado no cuentan para ningún lado.')}</li>
@@ -167,7 +181,7 @@ export function TrackRecord() {
               {data.earlier_model_note ? <li>{localizeApiText(data.earlier_model_note, i18n.language)}</li> : null}
               {data.model_change_note ? <li>{localizeApiText(data.model_change_note, i18n.language)}</li> : null}
             </ul>
-          </section>
+          </DetailSection>
         </>
       ) : null}
     </div>
@@ -462,7 +476,7 @@ function ModelsCard({ models }: { models: ModelRecord[] }) {
       <div className="flex items-center gap-2">
         <Scale className="h-5 w-5 shrink-0" aria-hidden="true" />
         <h2 className="section-title">
-          {L(lang, 'Palpites ao vivo por modelo', 'Live picks by model', 'Pronostics en direct par modèle', 'Pronósticos en vivo por modelo')}
+          {L(lang, 'Previsões ao vivo por modelo', 'Live picks by model', 'Pronostics en direct par modèle', 'Pronósticos en vivo por modelo')}
         </h2>
       </div>
       <p className="mt-1 max-w-[70ch] text-[15px] text-[var(--muted)]">

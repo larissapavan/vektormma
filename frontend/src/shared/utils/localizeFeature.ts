@@ -25,7 +25,7 @@ const FEATURE_NAMES_PT: Record<string, string> = {
   'Time off difference': 'Diferença no tempo de inatividade',
   'Finish rate difference': 'Diferença na taxa de vitórias antes do limite',
   'Knockout losses difference': 'Diferença de derrotas por nocaute',
-  'Rating (Elo) difference': 'Diferença de pontuação (Elo)',
+  'Performance rating difference': 'Diferença de pontuação de desempenho',
   'UFC results and level of opposition': 'Histórico no UFC e nível dos adversários',
   'Recent form difference': 'Diferença de fase recente',
   'Striking defense gap': 'Diferença na defesa de golpes',
@@ -69,7 +69,7 @@ const FEATURE_NAMES_FR: Record<string, string> = {
   'Time off difference': "Écart de temps d'inactivité",
   'Finish rate difference': 'Écart de taux de victoires avant la limite',
   'Knockout losses difference': 'Écart de défaites par KO',
-  'Rating (Elo) difference': 'Écart de cote (Elo)',
+  'Performance rating difference': 'Écart de cote de performance',
   'UFC results and level of opposition': "Parcours à l'UFC et niveau des adversaires",
   'Recent form difference': 'Écart de forme récente',
   'Striking defense gap': 'Écart de défense en frappe',
@@ -113,7 +113,7 @@ const FEATURE_NAMES_ES: Record<string, string> = {
   'Time off difference': 'Diferencia en el tiempo de inactividad',
   'Finish rate difference': 'Diferencia en el porcentaje de victorias antes del límite',
   'Knockout losses difference': 'Diferencia de derrotas por nocaut',
-  'Rating (Elo) difference': 'Diferencia de puntuación (Elo)',
+  'Performance rating difference': 'Diferencia de puntuación de rendimiento',
   'UFC results and level of opposition': 'Historial en la UFC y nivel de los rivales',
   'Recent form difference': 'Diferencia de forma reciente',
   'Striking defense gap': 'Diferencia en la defensa de golpeo',
@@ -141,6 +141,7 @@ const FEATURE_NAMES: Record<UiLang, Record<string, string> | null> = {
 
 /** Model features the API names from the raw column ("reach_diff" -> "Reach Diff"), mapped to the label they mean. */
 const RAW_NAMES: Record<string, string> = {
+  'Rating (Elo) difference': 'Performance rating difference',
   'Reach Diff': 'Reach difference',
 }
 

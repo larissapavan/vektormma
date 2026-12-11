@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { useSpoilers } from '../hooks/useSpoilers'
 import { Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,15 +28,18 @@ export function OrgFightRow({
   const { i18n } = useTranslation()
   const lookup = useOrgFighterLookup(org)
   const summary = fightSummary(fight, i18n.language)
+  const hideSpoilers = useSpoilers()
+  const [revealed, setRevealed] = useState(false)
+  const hidden = hideSpoilers && !revealed && Boolean(summary || fight.winner)
   const stage = fight.stage && !fight.title_fight ? fight.stage : null
 
   return (
     <article className="metric-tile rounded-sm px-3 py-3 sm:px-4 sm:py-3.5">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-x-1.5 xs:gap-x-2 gap-y-1">
         <FighterAvatar name={fight.fighter_1} imageUrl={lookup(fight.fighter_1)?.image_url ?? null} className="h-10 w-9 sm:h-12 sm:w-10" />
-        <Corner name={fight.fighter_1} align="right" won={fight.winner === fight.fighter_1} onOpen={onOpenFighter} known={lookup(fight.fighter_1) !== undefined} />
+        <Corner name={fight.fighter_1} align="right" won={!hidden && fight.winner === fight.fighter_1} onOpen={onOpenFighter} known={lookup(fight.fighter_1) !== undefined} />
         <span className="broadcast-label px-0.5 text-label text-[var(--text-muted)]">vs</span>
-        <Corner name={fight.fighter_2} align="left" won={fight.winner === fight.fighter_2} onOpen={onOpenFighter} known={lookup(fight.fighter_2) !== undefined} />
+        <Corner name={fight.fighter_2} align="left" won={!hidden && fight.winner === fight.fighter_2} onOpen={onOpenFighter} known={lookup(fight.fighter_2) !== undefined} />
         <FighterAvatar name={fight.fighter_2} imageUrl={lookup(fight.fighter_2)?.image_url ?? null} className="h-10 w-9 sm:h-12 sm:w-10" />
       </div>
 
@@ -65,7 +70,9 @@ export function OrgFightRow({
       ) : null}
 
       <p className="mt-2 text-center text-label leading-4 text-[var(--text-muted)] sm:text-xs">
-        {summary ?? (fight.winner ? L(i18n.language, 'Resultado oficial registrado', 'Result recorded', 'Résultat officiel enregistré', 'Resultado registrado') : scheduled ? (pick ? null : L(i18n.language, 'Luta programada', 'Scheduled', 'Combat programmé', 'Programada')) : L(i18n.language, 'Sem resultado registrado', 'No result recorded', 'Aucun résultat enregistré', 'Sin resultado registrado'))}
+        {hidden ? <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => setRevealed(true)}>
+          {L(i18n.language, 'Revelar resultado', 'Reveal result', 'Révéler le résultat', 'Revelar resultado')}
+        </button> : summary ?? (fight.winner ? L(i18n.language, 'Resultado oficial registrado', 'Result recorded', 'Résultat officiel enregistré', 'Resultado registrado') : scheduled ? (pick ? null : L(i18n.language, 'Luta programada', 'Scheduled', 'Combat programmé', 'Programada')) : L(i18n.language, 'Sem resultado registrado', 'No result recorded', 'Aucun résultat enregistré', 'Sin resultado registrado'))}
       </p>
     </article>
   )
