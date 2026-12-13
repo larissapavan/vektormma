@@ -4,7 +4,7 @@ import csv
 import io
 import json
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
@@ -78,7 +78,7 @@ def favorite_alerts(request: Request, response: Response):
     if not rows:
         return {"alerts": []}
     upcoming = event_rows(True)
-    past_by_org = {}
+    past_by_org: dict[str, dict[str, dict[str, Any]]] = {}
     for row in event_rows(False):
         past_by_org.setdefault(row["org"], {})[row["id"]] = row
     combined = {}
@@ -101,7 +101,10 @@ def acknowledge_alerts(request: Request, response: Response):
         db.executemany(
             "INSERT INTO mma_favorite_snapshots VALUES (?, ?, ?, ?, ?) "
             "ON CONFLICT DO UPDATE SET snapshot=excluded.snapshot",
-            [(account["id"], *row, json.dumps(favorite_schedule(*row, upcoming))) for row in rows],
+            [
+                (account["id"], kind, org, item_id, json.dumps(favorite_schedule(kind, org, item_id, upcoming)))
+                for kind, org, item_id in rows
+            ],
         )
     return {"ok": True}
 
@@ -180,7 +183,7 @@ def research(request: Request, response: Response, query: ResearchRequest):
         (query.second, query.second_start, query.second_end),
     ]
     results = []
-    divisions = set()
+    divisions: set[str] = set()
     for fighter, start, end in selections:
         org = _org(fighter.org)
         if start and end and start > end:

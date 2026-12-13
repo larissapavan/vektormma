@@ -328,10 +328,46 @@ function MmaBrowse() {
   }
   const sections = [
     { id: 'agenda', label: L(lang, 'Agenda', 'Schedule', 'Calendrier', 'Calendario'), icon: CalendarDays },
-    { id: 'search', label: L(lang, 'Busca', 'Search', 'Recherche', 'Buscar'), icon: Search },
-    { id: 'research', label: L(lang, 'Pesquisa', 'Research', 'Recherche avancée', 'Investigación'), icon: BarChart3 },
+    { id: 'search', label: L(lang, 'Buscar lutadores e eventos', 'Find fighters and events', 'Trouver des combattants et événements', 'Buscar peleadores y eventos'), icon: Search },
+    { id: 'research', label: L(lang, 'Pesquisa histórica', 'Historical research', 'Recherche historique', 'Investigación histórica'), icon: BarChart3 },
     { id: 'favorites', label: L(lang, 'Favoritos', 'Favorites', 'Favoris', 'Favoritos'), icon: Bookmark },
   ]
+  const searchForm = (
+    <form onSubmit={search} role="search" className="flex flex-wrap gap-2">
+      <input key={q} value={text} onChange={(event) => setDraft({ query: q, text: event.target.value })} maxLength={100}
+        placeholder={view === 'search' ? L(lang, 'Nome do lutador ou evento', 'Fighter or event name', 'Nom du combattant ou de l’événement', 'Nombre del peleador o evento')
+          : L(lang, 'Buscar no calendário', 'Search the schedule', 'Chercher dans le calendrier', 'Buscar en el calendario')}
+        aria-label={L(lang, 'Termo de busca', 'Search term', 'Terme de recherche', 'Término de búsqueda')} className={`${input} flex-1`} />
+      <button type="submit" className={action}><Search size={16} aria-hidden="true" />{L(lang, 'Buscar', 'Search', 'Rechercher', 'Buscar')}</button>
+    </form>
+  )
+  const activeFilters = [
+    ['org', org ? orgName(org) : ''],
+    ['period', upcoming ? '' : L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados')],
+    ['country', country ? countries.of(country) ?? country : ''],
+    ['start', start ? `${L(lang, 'De', 'From', 'Du', 'Desde')} ${start}` : ''],
+    ['end', end ? `${L(lang, 'Até', 'Through', 'Au', 'Hasta')} ${end}` : ''],
+    ['q', q],
+    ['favorites', onlyFavorites ? L(lang, 'Meus favoritos', 'My favorites', 'Mes favoris', 'Mis favoritos') : ''],
+  ].filter(([, label]) => label)
+  const viewingCountry = (
+    <details className="text-sm">
+      <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+        {L(lang, 'Onde assistir', 'Where to watch', 'Où regarder', 'Dónde ver')}
+        {market ? ` · ${countries.of(market) ?? market}` : ''}
+      </summary>
+      <select value={market} onChange={(event) => {
+        const next = event.target.value
+        setMarket(next)
+        localStorage.setItem('vektor:watch-market', next)
+      }} className={input} aria-label={L(lang, 'País onde você assiste', 'Your viewing country', 'Votre pays de diffusion', 'Tu país de emisión')}>
+        <option value="">{L(lang, 'Onde você assiste', 'Where you watch', 'Où regardez-vous', 'Dónde ves los eventos')}</option>
+        {countryOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
+      </select>
+    </details>
+  )
+  const savedEvents = favorites.filter((favorite) => favorite.kind === 'event')
+  const followedFighters = favorites.filter((favorite) => favorite.kind === 'fighter')
   return (
     <section aria-labelledby="mma-library-heading" className="space-y-4">
       <header>
@@ -349,13 +385,7 @@ function MmaBrowse() {
 
       {view !== 'favorites' ? (
         <div className={`${panel} space-y-3 p-3 sm:p-4`}>
-          <form onSubmit={search} role="search" className="flex flex-wrap gap-2">
-            <input key={q} value={text} onChange={(event) => setDraft({ query: q, text: event.target.value })} maxLength={100}
-              placeholder={view === 'search' ? L(lang, 'Nome do lutador ou evento', 'Fighter or event name', 'Nom du combattant ou de l’événement', 'Nombre del peleador o evento')
-                : L(lang, 'Buscar no calendário', 'Search the schedule', 'Chercher dans le calendrier', 'Buscar en el calendario')}
-              aria-label={L(lang, 'Termo de busca', 'Search term', 'Terme de recherche', 'Término de búsqueda')} className={`${input} flex-1`} />
-            <button type="submit" className={action}><Search size={16} aria-hidden="true" />{L(lang, 'Buscar', 'Search', 'Rechercher', 'Buscar')}</button>
-          </form>
+          {view === 'search' ? searchForm : null}
           <div className="flex flex-wrap gap-2">
             <select value={org} onChange={(event) => change({ org: event.target.value })} className={input}
               aria-label={L(lang, 'Organização', 'Organization', 'Organisation', 'Organización')}>
@@ -376,42 +406,50 @@ function MmaBrowse() {
                   <option value="upcoming">{L(lang, 'Próximos eventos', 'Upcoming events', 'Prochains événements', 'Próximos eventos')}</option>
                   <option value="past">{L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados')}</option>
                 </select>
-                <select value={country} onChange={(event) => change({ country: event.target.value })} className={input}
-                  aria-label={L(lang, 'País do evento', 'Host country', 'Pays hôte', 'País anfitrión')}>
-                  <option value="">{L(lang, 'Todos os países-sede', 'All host countries', 'Tous les pays hôtes', 'Todos los países anfitriones')}</option>
-                  {countryOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
-                </select>
-                {upcoming ? (
-                  <button type="button" className={`${action} ${onlyFavorites ? 'bg-[var(--panel-hover)]' : ''}`}
-                    aria-pressed={onlyFavorites} disabled={!favoritesReady} onClick={() => change({ favorites: onlyFavorites ? '' : '1' })}>
-                    <Bookmark size={16} aria-hidden="true" />
-                    {L(lang, 'Meus favoritos', 'My favorites', 'Mes favoris', 'Mis favoritos')}
-                  </button>
-                ) : null}
-                {upcoming ? (
-                  <select value={market} onChange={(event) => {
-                    const next = event.target.value
-                    setMarket(next)
-                    localStorage.setItem('vektor:watch-market', next)
-                  }} className={input} aria-label={L(lang, 'País onde você assiste', 'Your viewing country', 'Votre pays de diffusion', 'Tu país de emisión')}>
-                    <option value="">{L(lang, 'Onde você assiste', 'Where you watch', 'Où regardez-vous', 'Dónde ves los eventos')}</option>
-                    {countryOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
-                  </select>
-                ) : null}
               </>
             )}
           </div>
           {view === 'agenda' ? (
-            <div className="flex flex-wrap items-end gap-2">
-              <label className="grid gap-1 text-xs text-[var(--muted)]">{L(lang, 'De', 'From', 'Du', 'Desde')}
-                <input type="date" value={start} onChange={(event) => change({ start: event.target.value })} className={input} />
-              </label>
-              <label className="grid gap-1 text-xs text-[var(--muted)]">{L(lang, 'Até', 'Through', 'Au', 'Hasta')}
-                <input type="date" value={end} onChange={(event) => change({ end: event.target.value })} className={input} />
-              </label>
-              {onlyFavorites ? null : account?.premium
-                ? <button type="button" disabled={exporting || invalidDates} className={action} onClick={() => void exportAgenda()}><Download size={16} aria-hidden="true" />{L(lang, 'Exportar CSV', 'Export CSV', 'Exporter en CSV', 'Exportar CSV')}</button>
-                : <Link className={action} to="/predictor?membership=1&returnMma=1">{L(lang, 'Exportação CSV · Premium', 'CSV export · Premium', 'Export CSV · Premium', 'Exportación CSV · Premium')}</Link>}
+            <details className="border-t border-[var(--rule)] pt-1">
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+                {L(lang, 'Mais filtros', 'More filters', 'Plus de filtres', 'Más filtros')}
+              </summary>
+              <div className="space-y-2 pb-2">
+                {searchForm}
+                <div className="flex flex-wrap items-end gap-2">
+                  <select value={country} onChange={(event) => change({ country: event.target.value })} className={input}
+                    aria-label={L(lang, 'País do evento', 'Host country', 'Pays hôte', 'País anfitrión')}>
+                    <option value="">{L(lang, 'Todos os países-sede', 'All host countries', 'Tous les pays hôtes', 'Todos los países anfitriones')}</option>
+                    {countryOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
+                  </select>
+                  {upcoming ? (
+                    <button type="button" className={`${action} ${onlyFavorites ? 'bg-[var(--panel-hover)]' : ''}`}
+                      aria-pressed={onlyFavorites} disabled={!favoritesReady} onClick={() => change({ favorites: onlyFavorites ? '' : '1' })}>
+                      <Bookmark size={16} aria-hidden="true" />
+                      {L(lang, 'Meus favoritos', 'My favorites', 'Mes favoris', 'Mis favoritos')}
+                    </button>
+                  ) : null}
+                  <label className="grid gap-1 text-xs text-[var(--muted)]">{L(lang, 'De', 'From', 'Du', 'Desde')}
+                    <input type="date" value={start} onChange={(event) => change({ start: event.target.value })} className={input} />
+                  </label>
+                  <label className="grid gap-1 text-xs text-[var(--muted)]">{L(lang, 'Até', 'Through', 'Au', 'Hasta')}
+                    <input type="date" value={end} onChange={(event) => change({ end: event.target.value })} className={input} />
+                  </label>
+                  {onlyFavorites ? null : account?.premium
+                    ? <button type="button" disabled={exporting || invalidDates} className={action} onClick={() => void exportAgenda()}><Download size={16} aria-hidden="true" />{L(lang, 'Exportar CSV', 'Export CSV', 'Exporter en CSV', 'Exportar CSV')}</button>
+                    : <Link className={action} to="/predictor?membership=1&returnMma=1">{L(lang, 'Exportação CSV · Premium', 'CSV export · Premium', 'Export CSV · Premium', 'Exportación CSV · Premium')}</Link>}
+                </div>
+              </div>
+            </details>
+          ) : null}
+          {view === 'agenda' && activeFilters.length ? (
+            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--rule)] pt-2">
+              {activeFilters.map(([key, label]) => (
+                <span key={key} className="rounded-md bg-[var(--panel-hover)] px-2 py-1 text-sm">{label}</span>
+              ))}
+              <button type="button" className={action} onClick={() => change({ org: '', period: '', country: '', start: '', end: '', q: '', favorites: '' })}>
+                {L(lang, 'Limpar filtros', 'Clear filters', 'Effacer les filtres', 'Limpiar filtros')}
+              </button>
             </div>
           ) : null}
         </div>
@@ -441,7 +479,21 @@ function MmaBrowse() {
               </ul>
             </section>
           ) : null}
-          {favorites.length ? itemsList(favorites) : <p>{L(lang, 'Você ainda não tem favoritos aqui.', 'You have no favorites here yet.', 'Vous n’avez pas encore de favoris ici.', 'Todavía no tienes favoritos aquí.')}</p>}
+          {savedEvents.length > 0 ? <section className="space-y-2">
+            <h2 className="text-2xl">{L(lang, 'Eventos salvos', 'Saved events', 'Événements enregistrés', 'Eventos guardados')}</h2>
+            {itemsList(savedEvents)}
+          </section> : null}
+          {followedFighters.length > 0 ? <section className="space-y-2">
+            <h2 className="text-2xl">{L(lang, 'Lutadores seguidos', 'Followed fighters', 'Combattants suivis', 'Peleadores seguidos')}</h2>
+            {itemsList(followedFighters)}
+          </section> : null}
+          {favoritesReady && !favorites.length ? <div className={`${panel} space-y-2 p-4`}>
+            <p>{L(lang, 'Você ainda não tem favoritos aqui.', 'You have no favorites here yet.', 'Vous n’avez pas encore de favoris ici.', 'Todavía no tienes favoritos aquí.')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Link className={action} to="/mma">{L(lang, 'Explorar cards', 'Browse cards', 'Explorer les cartes', 'Explorar carteleras')}</Link>
+              <Link className={action} to="/mma?view=search&kind=fighter">{L(lang, 'Buscar lutadores', 'Find fighters', 'Trouver des combattants', 'Buscar peleadores')}</Link>
+            </div>
+          </div> : null}
           {favoriteCalendars.length ? <section className="space-y-2">
             <h2 className="text-2xl">{L(lang, 'Próximos cards dos favoritos', 'Upcoming cards from favorites', 'Prochaines cartes des favoris', 'Próximas carteleras de favoritos')}</h2>
             {eventsList(favoriteCalendars)}
@@ -449,6 +501,7 @@ function MmaBrowse() {
         </>
       ) : null}
       {view === 'search' && data?.items.length ? itemsList(data.items) : null}
+      {view === 'agenda' && upcoming ? viewingCountry : null}
       {view === 'agenda' && agendaEvents.length ? eventsList(agendaEvents) : null}
       {data && !data.error && (view === 'search' && !data.items.length || view === 'agenda' && !agendaEvents.length) ?
         <p>{L(lang, 'Nenhum resultado para esses filtros.', 'No matches for these filters.', 'Aucun résultat avec ces filtres.', 'No hay resultados para estos filtros.')}</p> : null}

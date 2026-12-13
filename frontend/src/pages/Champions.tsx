@@ -258,6 +258,26 @@ function RankBadge({ rank, goat = false }: { rank: number; goat?: boolean }) {
   )
 }
 
+function divisionTitleBouts(division: string | undefined, titleHistories?: Record<string, TitleFight[]>) {
+  const unique = new Map<string, { fighter: string; fight: TitleFight; defendingChampion?: string }>()
+  for (const [fighter, fights] of Object.entries(titleHistories ?? {})) {
+    for (const fight of fights) {
+      if (fight.division !== division) continue
+      const pair = [fighter, fight.opponent].map(normalizeFighterName).sort()
+      const key = fight.source_url || JSON.stringify([fight.date, fight.event, pair])
+      const previous = unique.get(key)
+      const defendingChampion = fight.role === 'defense' || fight.role === 'lost_title' ? fighter : previous?.defendingChampion
+      const display = !previous || fight.result === 'win' ? { fighter, fight } : previous
+      unique.set(key, { ...display, defendingChampion })
+    }
+  }
+  return [...unique.values()].map((bout) => {
+    const { fighter, fight, defendingChampion } = bout
+    if (fight.result !== 'win' || !defendingChampion || defendingChampion === fighter) return bout
+    return { ...bout, fight: { ...fight, opponent: defendingChampion } }
+  }).sort((a, b) => (b.fight.date ?? '').localeCompare(a.fight.date ?? ''))
+}
+
 function CurrentChampionsSection({ reigns, history, titleHistories }: { reigns: TitleReign[]; history: TitleReign[]; titleHistories?: Record<string, TitleFight[]> }) {
   const { t, i18n } = useTranslation()
   const openProfile = useContext(OpenProfileContext)
@@ -273,25 +293,7 @@ function CurrentChampionsSection({ reigns, history, titleHistories }: { reigns: 
   const divisionName = division ? getDivisionName(division, lang) : ''
   const divisionReigns = history.filter((reign) => reign.division === division)
   const selectorLabel = L(lang, 'Categoria de peso', 'Weight class', 'Catégorie de poids', 'División de peso')
-  const bouts = useMemo(() => {
-    const unique = new Map<string, { fighter: string; fight: TitleFight; defendingChampion?: string }>()
-    for (const [fighter, fights] of Object.entries(titleHistories ?? {})) {
-      for (const fight of fights) {
-        if (fight.division !== division) continue
-        const pair = [fighter, fight.opponent].map(normalizeFighterName).sort()
-        const key = fight.source_url || JSON.stringify([fight.date, fight.event, pair])
-        const previous = unique.get(key)
-        const defendingChampion = fight.role === 'defense' || fight.role === 'lost_title' ? fighter : previous?.defendingChampion
-        const display = !previous || fight.result === 'win' ? { fighter, fight } : previous
-        unique.set(key, { ...display, defendingChampion })
-      }
-    }
-    return [...unique.values()].map((bout) => {
-      const { fighter, fight, defendingChampion } = bout
-      if (fight.result !== 'win' || !defendingChampion || defendingChampion === fighter) return bout
-      return { ...bout, fight: { ...fight, opponent: defendingChampion } }
-    }).sort((a, b) => (b.fight.date ?? '').localeCompare(a.fight.date ?? ''))
-  }, [division, titleHistories])
+  const bouts = divisionTitleBouts(division, titleHistories)
 
   if (!division) return null
 

@@ -95,20 +95,6 @@ export function EventPage() {
         </div>
       </header>
 
-      {!hideSpoilers && (past || inProgress) && event.picks_resolved ? (
-        <p className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-          {L(
-            lang,
-            `O modelo acertou ${event.picks_correct} de ${event.picks_resolved} palpites registrados antes do card.`,
-            `The model got ${event.picks_correct} of ${event.picks_resolved} picks right, saved before the card.`,
-            `Le modèle a eu raison sur ${event.picks_correct} des ${event.picks_resolved} pronostics enregistrés avant la carte.`,
-            `El modelo acertó ${event.picks_correct} de ${event.picks_resolved} pronósticos registrados antes de la cartelera.`,
-          )}
-        </p>
-      ) : null}
-
-      {!hideSpoilers && past && summary.length ? <p className="max-w-[70ch] text-base leading-7 sm:text-lg">{summary.join(' ')}</p> : null}
-
       {!past ? (
         <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -139,9 +125,7 @@ export function EventPage() {
       ) : null}
 
       {error ? <p role="alert" className="error-note">{error}</p> : null}
-      <CardRadar key={event.slug} event={event} lang={lang} />
-
-      {!hideSpoilers && past ? <PredictionMisses fights={event.fights} lang={lang} /> : null}
+      {!past ? <CardRadar key={event.slug} event={event} lang={lang} /> : null}
 
       {event.fights.length ? (
         past || inProgress
@@ -150,6 +134,23 @@ export function EventPage() {
       ) : (
         <p className="text-base text-[var(--muted)]">{L(lang, 'As lutas deste card ainda não foram anunciadas.', 'The fights of this card have not been announced yet.', 'Les combats de cette carte n’ont pas encore été annoncés.', 'Las peleas de esta cartelera aún no se han anunciado.')}</p>
       )}
+
+      {past ? <CardRadar key={event.slug} event={event} lang={lang} /> : null}
+      {!hideSpoilers && past ? <PredictionMisses fights={event.fights} lang={lang} /> : null}
+
+      {!hideSpoilers && (past || inProgress) && event.picks_resolved ? (
+        <p className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+          {L(
+            lang,
+            `O modelo acertou ${event.picks_correct} de ${event.picks_resolved} palpites registrados antes do card.`,
+            `The model got ${event.picks_correct} of ${event.picks_resolved} picks right, saved before the card.`,
+            `Le modèle a eu raison sur ${event.picks_correct} des ${event.picks_resolved} pronostics enregistrés avant la carte.`,
+            `El modelo acertó ${event.picks_correct} de ${event.picks_resolved} pronósticos registrados antes de la cartelera.`,
+          )}
+        </p>
+      ) : null}
+
+      {!hideSpoilers && past && summary.length ? <p className="max-w-[70ch] text-base leading-7 sm:text-lg">{summary.join(' ')}</p> : null}
 
       {event.status === 'upcoming' && event.fights.some((fight) => fight.pick) ? (
         <p className="max-w-[70ch] text-[15px] text-[var(--muted)]">

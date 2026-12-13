@@ -27,7 +27,7 @@ export const NAV_I18N_KEYS: Record<string, string> = {
 const agendaItem = (org: OrgConfig): NavItem => ({
   to: '/mma',
   label: 'Agenda',
-  group: org.id === 'ufc' ? ['/mma', '/events', '/results'] : ['/mma', orgPath(org, 'events')],
+  group: org.id === 'ufc' ? ['/mma', '/events'] : ['/mma', orgPath(org, 'events')],
   section: true,
 })
 
@@ -36,11 +36,12 @@ export function orgNav(org: OrgConfig): OrgNav {
   return {
     primary: [
       agendaItem(org),
+      { to: '/results', label: 'Results' },
       ufc ? { to: '/fighters', label: 'Fighters', group: ['/fighters', '/athlete'], section: true }
         : { to: orgPath(org, 'fighters'), label: 'Fighters' },
-      ...(org.hasRankings ? [{ to: orgPath(org, 'rankings'), label: 'Rankings' }] : []),
     ],
     more: [
+      ...(org.hasRankings ? [{ to: orgPath(org, 'rankings'), label: 'Rankings' }] : []),
       ...(org.hasPredictions ? [ufc
         ? { to: '/predictor', label: 'Predict', group: ['/predictor', '/fight'], section: true }
         : { to: orgPath(org, 'predictor'), label: 'Predict' }] : []),

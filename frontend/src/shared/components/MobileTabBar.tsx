@@ -1,4 +1,4 @@
-import { CalendarDays, Ellipsis, ListOrdered, Users, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Ellipsis, ListChecks, Users, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import { useOrg } from '../hooks/useOrg'
 const ICONS: Record<string, LucideIcon> = {
   Agenda: CalendarDays,
   Fighters: Users,
-  Rankings: ListOrdered,
+  Results: ListChecks,
 }
 
 const tabClass = (active: boolean) =>

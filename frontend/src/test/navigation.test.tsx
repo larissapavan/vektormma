@@ -26,16 +26,32 @@ const renderAt = (path: string) =>
   )
 
 describe('the main destinations', () => {
-  it('prioritize Schedule, Fighters and supported Rankings', () => {
-    for (const org of [ORGS.ufc, ORGS.pfl, ORGS.one]) expect(orgNav(org).primary.map((item) => item.label)).toEqual(['Agenda', 'Fighters', 'Rankings'])
-    expect(orgNav(ORGS.rizin).primary.map((item) => item.label)).toEqual(['Agenda', 'Fighters'])
-    expect(orgNav(ORGS.ufc).more.map((item) => item.label)).toEqual(['Predict', 'Events', 'Champions', 'RecordBook', 'Compare', 'Gyms', 'Cancelled', 'Game'])
+  it('keeps advanced agenda filters closed and clears the applied filters', async () => {
+    renderAt('/mma?org=ufc&country=US&period=past')
+    const more = await screen.findByText('More filters')
+    const filters = more.closest('details')!
+    expect(filters).not.toHaveAttribute('open')
+    expect(screen.getByRole('combobox', { name: 'Organization' })).toHaveValue('ufc')
+    await userEvent.click(more)
+    expect(filters).toHaveAttribute('open')
+    expect(within(filters).getByRole('combobox', { name: 'Host country' })).toHaveValue('US')
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByRole('combobox', { name: 'Organization' })).toHaveValue('')
+    expect(within(filters).getByRole('combobox', { name: 'Host country' })).toHaveValue('')
+  })
+
+  it('prioritize Schedule, Results and Fighters', () => {
+    for (const org of [ORGS.ufc, ORGS.pfl, ORGS.one]) expect(orgNav(org).primary.map((item) => item.label)).toEqual(['Agenda', 'Results', 'Fighters'])
+    expect(orgNav(ORGS.rizin).primary.map((item) => item.label)).toEqual(['Agenda', 'Results', 'Fighters'])
+    expect(orgNav(ORGS.ufc).more.map((item) => item.label)).toEqual(['Rankings', 'Predict', 'Events', 'Champions', 'RecordBook', 'Compare', 'Gyms', 'Cancelled', 'Game'])
     expect(orgNav(ORGS.bellator).more.map((item) => item.label)).toEqual(['Events', 'Champions', 'Gyms'])
   })
 
-  it('keep results under Schedule and fight analysis under Predictions', () => {
-    const { primary: [events, fighters], more: [predict] } = orgNav(ORGS.ufc)
-    expect(isItemActive(events, '/results')).toBe(true)
+  it('highlight Results in its own section and fight analysis under Predictions', () => {
+    const { primary: [agenda, results, fighters], more } = orgNav(ORGS.ufc)
+    const predict = more.find((item) => item.label === 'Predict')!
+    expect(isItemActive(agenda, '/results')).toBe(false)
+    expect(isItemActive(results, '/results')).toBe(true)
     expect(isItemActive(fighters, '/athlete/alpha-one')).toBe(true)
     expect(isItemActive(predict, '/fight/alpha-one-vs-beta-two')).toBe(true)
   })
@@ -45,8 +61,8 @@ describe('the main destinations', () => {
     await screen.findByRole('heading', { name: 'PFL fight cards' }, WAIT)
     const [header, bottom] = screen.getAllByRole('navigation', { name: 'Main navigation' })
     const names = (nav: HTMLElement) => [...within(nav).getAllByRole('link').map((link) => link.textContent), ...within(nav).getAllByRole('button').map((button) => button.textContent)]
-    expect(names(header)).toEqual(['Schedule', 'Fighters', 'Rankings', 'More'])
-    expect(names(bottom)).toEqual(['Schedule', 'Fighters', 'Rankings', 'More'])
+    expect(names(header)).toEqual(['Schedule', 'Results', 'Fighters', 'More'])
+    expect(names(bottom)).toEqual(['Schedule', 'Results', 'Fighters', 'More'])
   })
 
   it('put the social networks and GitHub in the footer, not in the header', async () => {
@@ -62,6 +78,7 @@ describe('the main destinations', () => {
     expect(within(tabs).getByRole('link', { name: 'Upcoming' })).toHaveAttribute('href', '/events')
     expect(within(tabs).getByRole('link', { name: 'Results' })).toHaveAttribute('aria-current', 'page')
   })
+
 })
 
 describe('the archive label', () => {
