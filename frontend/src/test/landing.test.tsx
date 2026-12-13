@@ -34,6 +34,20 @@ describe('headToHeadPath', () => {
 })
 
 describe('Landing', () => {
+  it('lists a card with partial published results ahead of older API results', async () => {
+    vi.setSystemTime(new Date('2026-12-13T12:00:00Z'))
+    try {
+      await i18n.changeLanguage('en-US')
+      renderAt('/')
+      const results = screen.getByRole('region', { name: 'Recent results' })
+      const card = await within(results).findByRole('link', { name: /UFC 335: Oliveira vs\. Lopes/ })
+      expect(card).toHaveAttribute('href', '/events/ufc-335-oliveira-vs-lopes')
+      expect(within(results).getAllByRole('link')[0]).toBe(card)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it.each([
     ['pt-BR', '', 'Ver análise da luta'],
     ['en-US', '/en', 'Explore the fight'],

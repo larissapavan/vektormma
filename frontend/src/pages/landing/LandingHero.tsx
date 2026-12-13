@@ -1,11 +1,12 @@
 import { track } from '@vercel/analytics'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { L } from '../../i18n/lang'
 import { athleteSlug, eventDay, fightPath } from '../../seo/athletes'
-import { eventPath } from '../../seo/events'
+import { eventPath, type EventSeo } from '../../seo/events'
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
 import { DIRECTORY_HASH } from '../../shared/data/orgs'
 import { useRecentResults } from '../../shared/hooks/useRecentResults'
@@ -93,10 +94,35 @@ export function LandingHero() {
   )
 }
 
+type RecentCardLink = { slug: string; name: string; date: string }
+
+const RECENT_RESULTS_DAYS = 30
+
 function RecentCards() {
   const { i18n: { language: lang } } = useTranslation()
-  const { data } = useRecentResults(30)
-  const events = data?.events.flatMap((event) => event.org_id === 'ufc' && event.slug && event.decided > 0 ? [{ ...event, slug: event.slug }] : []).slice(0, 3) ?? []
+  const { data } = useRecentResults(RECENT_RESULTS_DAYS)
+  const [publishedCards, setPublishedCards] = useState<RecentCardLink[]>([])
+
+  useEffect(() => {
+    let active = true
+    const today = new Date()
+    const latest = today.toISOString().slice(0, 10)
+    today.setUTCDate(today.getUTCDate() - (RECENT_RESULTS_DAYS - 1))
+    const earliest = today.toISOString().slice(0, 10)
+    void import('../../seo/events.json').then(({ default: index }) => {
+      if (!active) return
+      setPublishedCards((index as EventSeo[]).flatMap(({ slug, name, date, status }) =>
+        date && status !== 'upcoming' && date >= earliest && date <= latest ? [{ slug, name, date }] : [],
+      ))
+    }).catch(() => { /* Results from the API are still available. */ })
+    return () => { active = false }
+  }, [])
+
+  const bySlug = new Map(publishedCards.map((event) => [event.slug, event]))
+  for (const { org_id, slug, name, date, decided } of data?.events ?? []) {
+    if (org_id === 'ufc' && slug && decided > 0) bySlug.set(slug, { slug, name, date })
+  }
+  const events = [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)
 
   return (
     <section aria-labelledby="landing-recent-results" className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-5">

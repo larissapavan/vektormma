@@ -9,7 +9,7 @@ import pandas as pd
 
 from src.ufc_predictor.config import RAW_DATA_DIR
 
-from .bmf_service import BMF_FIGHTS_SOURCE_PATH, is_announced_bmf_bout, is_bmf_title_fight
+from .bmf_service import BMF_FIGHTS_SOURCE_PATH, is_bmf_title_fight, is_listed_bmf_bout
 from .catalog_service import NAME_ALIASES_PATH, canonical_name
 
 EVENT_CARDS_SOURCE_PATH = RAW_DATA_DIR / "event_cards.csv"
@@ -213,7 +213,8 @@ def _surname_tokens(text: str) -> list[str]:
 
 def _named_main_event(event: dict) -> int | None:
     """Index of the bout the card is named after ("UFC 333: Volkanovski vs. Evloev"), or None when no bout matches."""
-    headliners = [_surname_tokens(side) for side in re.split(r"\s+vs\.?\s+", event["name"].split(":", 1)[-1], flags=re.IGNORECASE)]
+    matchup = re.sub(r"\s+\d+\s*$", "", event["name"].split(":", 1)[-1])
+    headliners = [_surname_tokens(side) for side in re.split(r"\s+vs\.?\s+", matchup, flags=re.IGNORECASE)]
     if len(headliners) != 2 or not all(headliners):
         return None
     for index, fight in enumerate(event["fights"]):
@@ -336,6 +337,13 @@ def _format_fight(row: pd.Series, champions: dict[str, set[str]] | None = None) 
         if holders & {str(fighter_1), str(fighter_2)}:
             title_fight = True
 
+    event_date = row.get("event_date_parsed")
+    bmf_title = is_bmf_title_fight(_nullable_string(row.get("fight_url"))) or (
+        pd.notna(event_date) and is_listed_bmf_bout(event_date.date().isoformat(), fighter_1, fighter_2)
+    )
+    if bmf_title and title_fight is None:
+        title_fight = False
+
     return {
         "fighter_1": fighter_1,
         "fighter_2": fighter_2,
@@ -349,7 +357,7 @@ def _format_fight(row: pd.Series, champions: dict[str, set[str]] | None = None) 
         "referee": _nullable_string(row.get("referee")),
         "num_rounds": _to_int(row.get("num_rounds")),
         "title_fight": title_fight,
-        "bmf_title": is_bmf_title_fight(_nullable_string(row.get("fight_url"))) or is_announced_bmf_bout(fighter_1, fighter_2),
+        "bmf_title": bmf_title,
         "interim_title": interim_title,
         "result": _nullable_string(row.get("result")),
         "result_details": _nullable_string(row.get("result_details")),

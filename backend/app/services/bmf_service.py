@@ -16,7 +16,7 @@ from src.ufc_predictor.config import RAW_DATA_DIR
 
 BMF_FIGHTS_SOURCE_PATH = RAW_DATA_DIR / "bmf_title_fights.csv"
 
-_cache: dict = {"signature": "unset", "fight_urls": frozenset(), "pending_pairs": frozenset(), "champion": None, "checked": 0.0}
+_cache: dict = {"signature": "unset", "fight_urls": frozenset(), "bouts_without_urls": frozenset(), "champion": None, "checked": 0.0}
 
 
 def _name_key(value: str) -> str:
@@ -33,20 +33,20 @@ def _load() -> None:
     if _cache["signature"] == signature:
         return
     fight_urls: frozenset[str] = frozenset()
-    pending_pairs: frozenset[frozenset[str]] = frozenset()
+    bouts_without_urls: frozenset[tuple[str, frozenset[str]]] = frozenset()
     champion = None
     if signature is not None:
         fights = pd.read_csv(BMF_FIGHTS_SOURCE_PATH, keep_default_na=False)
         fight_urls = frozenset(url for url in fights["fight_url"].astype(str) if url)
         decided = fights[fights["winner"].astype(str).str.strip().ne("")].sort_values("date")
         champion = str(decided.iloc[-1]["winner"]).strip() if not decided.empty else None
-        pending = fights[fights["winner"].astype(str).str.strip().eq("")]
-        pending_pairs = frozenset(
-            frozenset({_name_key(row.fighter_1), _name_key(row.fighter_2)})
-            for row in pending.itertuples(index=False)
+        missing_url = fights[fights["fight_url"].eq("")]
+        bouts_without_urls = frozenset(
+            (str(row.date), frozenset({_name_key(row.fighter_1), _name_key(row.fighter_2)}))
+            for row in missing_url.itertuples(index=False)
             if str(row.fighter_1).strip() and str(row.fighter_2).strip()
         )
-    _cache.update({"signature": signature, "fight_urls": fight_urls, "pending_pairs": pending_pairs, "champion": champion})
+    _cache.update({"signature": signature, "fight_urls": fight_urls, "bouts_without_urls": bouts_without_urls, "champion": champion})
 
 
 def is_bmf_title_fight(fight_url: str | None) -> bool:
@@ -54,12 +54,12 @@ def is_bmf_title_fight(fight_url: str | None) -> bool:
     return bool(fight_url) and fight_url in _cache["fight_urls"]
 
 
-def is_announced_bmf_bout(fighter_1: str | None, fighter_2: str | None) -> bool:
-    """A booked BMF title fight that has no result yet (the winner cell in the CSV is blank)."""
+def is_listed_bmf_bout(date: str, fighter_1: str | None, fighter_2: str | None) -> bool:
+    """Match a listed BMF bout whose UFC Stats URL is missing."""
     _load()
     if not fighter_1 or not fighter_2:
         return False
-    return frozenset({_name_key(fighter_1), _name_key(fighter_2)}) in _cache["pending_pairs"]
+    return (date, frozenset({_name_key(fighter_1), _name_key(fighter_2)})) in _cache["bouts_without_urls"]
 
 
 def current_bmf_champion() -> str | None:

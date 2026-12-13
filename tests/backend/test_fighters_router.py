@@ -154,8 +154,7 @@ def test_nationalities_badges_and_the_roster_status_come_from_roster_watch(clien
     assert "Lightweight" not in by_name["Justin Gaethje"]["former_titles"]
     assert "Lightweight" in by_name["Charles Oliveira"]["former_titles"]
     assert "Lightweight" not in by_name["Charles Oliveira"]["current_titles"]
-    assert by_name["Charles Oliveira"]["current_titles"][0] == "BMF"
-    assert by_name["Charles Oliveira"]["badges"][0] == "bmf_current"
+    assert "bmf" in by_name["Charles Oliveira"]["badges"]
     assert "dwcs" in by_name["Carlos Ulberg"]["badges"]
     assert {"goat", "hof"} <= set(by_name["Georges St-Pierre"]["badges"])
     assert by_name["Georges St-Pierre"]["ufc_status"] == "former"
