@@ -1,4 +1,4 @@
-import { isPublishedComplete, publishedEvent, recentPublishedResults } from '../data/publishedResults'
+import { isPublishedComplete, publishedEvent, recentPublishedResults, removePublishedUpcoming, withPublishedFighterResults } from '../data/publishedResults'
 import axios from 'axios'
 
 import { apiBaseURL, BUILD_ID } from './apiBase'
@@ -70,7 +70,7 @@ const COLUMNS = { columns: true }
 
 export const getFighters = async () => {
   const response = await api.get<FighterProfile[] | Columns>('/fighters', { params: { ufc_only: true, ...COLUMNS } })
-  return rowsFrom(response.data)
+  return rowsFrom<FighterProfile>(response.data).map(removePublishedUpcoming)
 }
 
 export const getFighterPicker = () =>
@@ -83,7 +83,7 @@ export const getFighterPicker = () =>
 
 export const getFighterProfile = (name: string) => {
   const path = `/fighters/${encodeURIComponent(name)}`
-  return shared(path, async () => (await api.get<FighterProfile>(path)).data)
+  return shared(path, async () => removePublishedUpcoming((await api.get<FighterProfile>(path)).data))
 }
 
 export const getPhotoCredits = () =>
@@ -128,15 +128,15 @@ export const getDivisionMatrix = async (category: string, top = 8) => {
 export const getUpcomingPicks = () =>
   shared('/predict/upcoming', async () => {
     const response = await api.get<UpcomingPick[]>('/predict/upcoming')
-    return response.data
+    return response.data.filter((pick) => !isPublishedComplete({ name: pick.event_name, date: pick.event_date }))
   })
 
-export const getRecentResults = async (days: number) => {
+export const getRecentResults = async (days: number, includePublished = false) => {
   try {
     const response = await api.get<RecentResults>('/results/recent', { params: { days } })
-    return recentPublishedResults(days, response.data) ?? response.data
+    return includePublished ? recentPublishedResults(days, response.data) ?? response.data : response.data
   } catch (error) {
-    const published = recentPublishedResults(days)
+    const published = includePublished ? recentPublishedResults(days) : undefined
     if (published) return published
     throw error
   }
@@ -186,7 +186,7 @@ export const getHeadToHead = async (fighterA: string, fighterB: string) => {
 
 export const getFighterPerformance = async (fighterName: string) => {
   const response = await api.get<FighterPerformance>(`/fighters/${encodeURIComponent(fighterName)}/performance`)
-  return response.data
+  return withPublishedFighterResults(response.data)
 }
 
 export const getOtherOrganizations = async (fighterName: string) => {

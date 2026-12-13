@@ -33,6 +33,7 @@ class ResultFight(BaseModel):
     round: int | None = None
     time: str | None = None
     title_fight: bool | None = None
+    bmf_title: bool = False
     discipline: str | None = None
     card_segment: str | None = None  # "main" | "prelims" | "early_prelims"; None when the source does not say
     pick: ResultPick | None = None

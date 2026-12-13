@@ -14,7 +14,7 @@ export function useRecentResults(days: number) {
   useEffect(() => {
     let ignore = false
     setLoading(true)
-    getRecentResults(days)
+    getRecentResults(days, true)
       .then((result) => {
         if (ignore) return
         setData(result)

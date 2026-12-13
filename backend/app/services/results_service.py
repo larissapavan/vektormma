@@ -59,6 +59,7 @@ def _fight(fight: dict, day: str, picks: dict, include_snapshot: bool = False) -
         "round": fight.get("round"),
         "time": fight.get("time"),
         "title_fight": fight.get("title_fight"),
+        "bmf_title": bool(fight.get("bmf_title")),
         "discipline": fight.get("discipline"),
         "card_segment": fight.get("card_segment"),
         "pick": None,

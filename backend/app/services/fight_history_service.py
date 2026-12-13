@@ -8,7 +8,7 @@ from difflib import SequenceMatcher
 
 import pandas as pd
 
-from backend.app.services.bmf_service import BMF_FIGHTS_SOURCE_PATH, is_bmf_title_fight
+from backend.app.services.bmf_service import BMF_FIGHTS_SOURCE_PATH, is_bmf_title_fight, is_listed_bmf_bout
 from backend.app.services.catalog_service import NAME_ALIASES_PATH, _normalize_name, canonical_name, get_fighter_catalog
 from src.ufc_predictor.config import RAW_DATA_DIR
 
@@ -221,7 +221,9 @@ def get_fights_for_fighter(name: str) -> list[dict]:
                 "referee": _nullable(row.get("referee")),
                 "num_rounds": _to_int(row.get("num_rounds")),
                 "title_fight": _is_title_fight(row, name, opponent_name, pd.notna(winner) and _won_interim(interim_wins, _fold(winner), date_iso, row["event_name"])),
-                "bmf_title": is_bmf_title_fight(_nullable(row.get("fight_url"))),
+                "bmf_title": is_bmf_title_fight(_nullable(row.get("fight_url"))) or (
+                    date_iso is not None and is_listed_bmf_bout(date_iso, name, opponent_name)
+                ),
                 "interim_title": _is_interim_title(name, opponent_name, pd.notna(winner) and _won_interim(interim_wins, _fold(winner), date_iso, row["event_name"])),
                 "interim_title_win": result == "win" and _is_interim_title(name, opponent_name, pd.notna(winner) and _won_interim(interim_wins, _fold(winner), date_iso, row["event_name"])),
                 "outcome": _nullable(row.get("outcome")),

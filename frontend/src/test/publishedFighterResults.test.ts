@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { removePublishedUpcoming, withPublishedFighterResults } from '../shared/data/publishedResults'
+import type { FighterPerformance, UpcomingBout } from '../shared/types/api'
+
+const booked: UpcomingBout = {
+  event_name: 'UFC 335: Oliveira vs. Lopes', event_date: '2026-12-12', opponent: 'Diego Lopes',
+}
+const future: UpcomingBout = { event_name: 'Another card', event_date: '2027-02-01', opponent: 'Another fighter' }
+const stale: FighterPerformance = {
+  fighter: 'Charles Oliveira', total_fights: 37, wins: 25, losses: 11,
+  ufc_record: { total: 37, wins: 25, losses: 11, nc: 1 },
+  complete_record: { total: 49, wins: 37, losses: 11, nc: 1 },
+  method_breakdown: {}, round_distribution: {}, avg_win_time_seconds: null, weight_class_history: [],
+  last_performances: [], career_timeline: [], yearly_trends: [],
+  next_fight: booked, upcoming_fights: [booked, future],
+}
+
+describe('profiles with a published result and a stale API', () => {
+  it('moves the fight from next bout to the 2026 history and updates both records', () => {
+    const updated = withPublishedFighterResults(stale)
+    expect(updated.next_fight).toBe(future)
+    expect(updated.upcoming_fights).toEqual([future])
+    expect(updated.career_timeline.at(-1)).toMatchObject({
+      date: '2026-12-12', opponent: 'Diego Lopes', result: 'loss', method: 'KO/TKO', round: 1,
+      time: '0:58', bmf_title: true,
+    })
+    expect(updated.last_performances[0]).toEqual(updated.career_timeline.at(-1))
+    expect(updated.ufc_record).toMatchObject({ total: 38, wins: 25, losses: 12, nc: 1 })
+    expect(updated.complete_record).toMatchObject({ total: 50, wins: 37, losses: 12 })
+    expect(withPublishedFighterResults(updated)).toEqual(updated)
+  })
+
+  it('leaves no upcoming fight when the last listed fight was on the completed card', () => {
+    expect(removePublishedUpcoming({ next_fight: booked })).toMatchObject({ next_fight: null })
+  })
+
+  it('does not add to either record when the result is already in the live history', () => {
+    const updated = withPublishedFighterResults(stale)
+    const live = { ...updated, last_performances: [] }
+    expect(withPublishedFighterResults(live).ufc_record).toBe(live.ufc_record)
+    expect(withPublishedFighterResults(live).complete_record).toBe(live.complete_record)
+  })
+})

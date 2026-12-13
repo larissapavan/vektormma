@@ -844,6 +844,7 @@ export interface ResultFight {
   round: number | null
   time: string | null
   title_fight: boolean | null
+  bmf_title?: boolean
   discipline: string | null
   pick: ResultPick | null
   /** The part of the card: main card, prelims or early prelims; null when the source does not say. */
