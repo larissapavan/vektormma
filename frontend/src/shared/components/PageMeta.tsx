@@ -7,6 +7,7 @@ import { athleteSlug, athleteText, fightText, type SeoData } from '../../seo/ath
 import { eventText, type EventSeo } from '../../seo/events'
 import { absoluteUrl, HREFLANG } from '../../seo/htmlMeta'
 import pageMeta from '../data/pageMeta.json'
+import shareImages from '../../../public/og/manifest.json'
 
 interface PageText {
   title: string
@@ -167,7 +168,10 @@ export function PageMeta() {
       // An event announced after the build: its name from the address until the next build lists it.
       (eventSlug ? plainEventText(i18n.language, prettyName(eventSlug).replace(/^Ufc\b/, 'UFC').replace(/ Vs /g, ' vs. ')) : undefined)
     const known = path === '/' || page !== undefined
-    const image = seoAthlete ? `/og/athletes/${seoAthlete.slug}.jpg` : seoFight ? `/og/fights/${seoFight.slug}.jpg` : null
+    const eventImage = seoEvent ? `events/${seoEvent.slug}.jpg` : null
+    const image = seoAthlete ? `/og/athletes/${seoAthlete.slug}.jpg`
+      : seoFight ? `/og/fights/${seoFight.slug}.jpg`
+      : eventImage && Object.prototype.hasOwnProperty.call(shareImages, eventImage) ? `/og/${eventImage}` : null
 
     const title = page
       ? `${page.title} · ${SITE}`

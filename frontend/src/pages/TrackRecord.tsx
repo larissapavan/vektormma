@@ -81,7 +81,7 @@ export function TrackRecord() {
               />
               {modelInfo?.recent_evaluation ? (
                 <RecordColumn
-                  title={L(i18n.language, 'Teste histórico', 'Historical test', 'Test historique', 'Prueba histórica')}
+                  title={L(i18n.language, 'Avaliação retrospectiva do modelo', 'Retrospective model evaluation', 'Évaluation rétrospective du modèle', 'Evaluación retrospectiva del modelo')}
                   summary={L(i18n.language, 'Em cada período do teste, o treinamento usou apenas lutas anteriores.', 'For each test period, training used only earlier fights.', 'Pour chaque période de test, l’entraînement a utilisé uniquement les combats antérieurs.', 'Para cada período de prueba, el entrenamiento usó solo peleas anteriores.')}
                   from={modelInfo.recent_evaluation.start}
                   to={modelInfo.recent_evaluation.end}
@@ -96,10 +96,10 @@ export function TrackRecord() {
             <p className="mt-6 max-w-[70ch] text-base leading-relaxed sm:text-lg">
               {L(
                 i18n.language,
-                'Acompanhe o número de lutas ao interpretar o percentual ao vivo. O teste histórico usa uma amostra maior e segue a ordem das datas das lutas.',
-                'Check the number of fights when interpreting the live rate. The historical test uses a larger sample and follows the chronological order of the fights.',
-                'Tenez compte du nombre de combats pour interpréter le taux en direct. Le test historique utilise un échantillon plus grand et suit l’ordre des combats.',
-                'Ten en cuenta el número de peleas al interpretar el porcentaje en vivo. La prueba histórica usa una muestra mayor y sigue el orden de las peleas.',
+                'Cada bloco mostra o período e o número de lutas usados para calcular a taxa de acerto.',
+                'Each block shows the date range and number of fights used to calculate accuracy.',
+                'Chaque bloc indique la période et le nombre de combats utilisés pour calculer le taux de réussite.',
+                'Cada bloque indica el período y el número de peleas que se usaron para calcular la tasa de acierto.',
               )}{' '}
               <Link to="/model" className="font-semibold underline decoration-2 underline-offset-4">
                 {L(i18n.language, 'Como o modelo funciona', 'How the model works', 'Comment marche le modèle', 'Cómo funciona el modelo')}
@@ -146,7 +146,7 @@ export function TrackRecord() {
             {modelInfo?.recent_evaluation?.segments?.length ? <SegmentsCard evaluation={modelInfo.recent_evaluation} /> : null}
           </DetailSection>
 
-          <DetailSection title={L(i18n.language, 'Resultados por card e por luta', 'Results by card and fight', 'Résultats par carte et combat', 'Resultados por cartelera y pelea')}>
+          <DetailSection title={L(i18n.language, 'Registro público por card e por luta', 'Public record by card and fight', 'Registre public par carte et combat', 'Registro público por cartelera y pelea')}>
             {data.events?.length ? <EventsCard events={data.events} /> : null}
             <SurprisesCard />
 
@@ -162,7 +162,6 @@ export function TrackRecord() {
             <ul className="mt-2 max-w-[70ch] list-disc space-y-2 pl-5 text-base leading-7">
               <li>{L(i18n.language, 'Cada combate anunciado tem seu palpite e probabilidade registrados antes do card, utilizando apenas os números históricos dos lutadores até aquela data.', "The daily update saves the model's pick and confidence for every announced fight, using each fighter's numbers that day.", 'La mise à jour quotidienne enregistre le choix et la confiance du modèle pour chaque combat annoncé, avec les chiffres de chaque combattant ce jour-là.', 'La actualización diaria guarda el pronóstico y la confianza del modelo para cada pelea anunciada, con los números que tenía cada peleador ese día.')}</li>
               <li>{L(i18n.language, 'Assim que o evento termina, o resultado oficial é confrontado com o palpite prévio. Empates e lutas sem resultado são desconsiderados.', 'After the event the result is matched to the saved pick. Draws and no contests count for neither side.', 'Après l’événement, le résultat est rapproché du choix enregistré. Les nuls et les sans-décision ne comptent pour personne.', 'Después del evento, el resultado se cruza con el pronóstico guardado. Los empates y las peleas sin resultado no cuentan para ningún lado.')}</li>
-              <li>{L(i18n.language, 'As previsões ao vivo são o teste definitivo de desempenho no mundo real, sem qualquer viés retrospectivo.', 'Live picks are the true measure of predictive skill, evaluated strictly forward in time.', 'Les pronostics en direct sont la vraie mesure du modèle, évalués strictement vers l’avenir.', 'Los pronósticos en vivo son la verdadera medida de la capacidad predictiva, evaluados estrictamente hacia adelante en el tiempo.')}</li>
               <li>{L(i18n.language, 'Quando o modelo muda, os palpites das lutas que ainda não aconteceram são refeitos com o novo, antes da luta. Os das lutas que já passaram ficam como estavam.', 'When the model changes, the picks of fights still to come are made again with the new one, before the fight. Those of past fights stay as they were.', 'Quand le modèle change, les pronostics des combats à venir sont refaits avec le nouveau, avant le combat. Ceux des combats passés restent tels quels.', 'Cuando el modelo cambia, los pronósticos de las peleas que aún no ocurren se rehacen con el nuevo, antes de la pelea. Los de las peleas pasadas quedan como estaban.')}</li>
               {data.voided ? (
                 <li>

@@ -73,6 +73,7 @@ class EventPage(BaseModel):
     name: str
     date: str | None = None
     location: str | None = None
+    source_url: str | None = None
     status: str  # "upcoming" | "in_progress" | "past"
     fights: list[ResultFight]
     decided: int

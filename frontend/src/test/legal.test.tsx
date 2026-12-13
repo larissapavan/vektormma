@@ -86,6 +86,18 @@ describe('the pages on screen', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThanOrEqual(3)
   })
 
+  it('prefills a correction email with the canonical page and title', async () => {
+    render(
+      <MemoryRouter initialEntries={['/contact?correction=UFC+335&page=%2Fevents%2Fufc-335']}>
+        <App />
+      </MemoryRouter>,
+    )
+    const email = await screen.findByRole('link', { name: 'Open correction email' })
+    const href = new URL(email.getAttribute('href')!)
+    expect(href.searchParams.get('subject')).toBe('Suggest a correction · UFC 335')
+    expect(href.searchParams.get('body')).toContain('https://www.vektormma.com/en/events/ufc-335')
+  })
+
   it('has the links to them at the foot of a page', async () => {
     render(
       <MemoryRouter initialEntries={['/privacy']}>

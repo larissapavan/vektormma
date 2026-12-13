@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { motion } from 'framer-motion'
 import { Sparkles, Trophy, X } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +18,7 @@ import { useUpcomingPicks } from '../hooks/useUpcomingPicks'
 import { getFighterPerformance } from '../services/api'
 import type { FighterPerformance, FightRecord, UpcomingBout } from '../types/api'
 import { FinishBreakdown } from './FinishBreakdown'
+import { CorrectionLink, SourceLink } from './DataLinks'
 import { PhotoCredit } from './PhotoCredit'
 import { SeasonFightsPanel } from './SeasonFightsPanel'
 import { SeasonTimeline, type TimelineEra } from './SeasonTimeline'
@@ -35,6 +36,9 @@ export function FighterProfileModal({
 }) {
   const { i18n } = useTranslation()
   const navigate = useNavigate()
+  const dialog = useRef<HTMLElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const headingId = useId()
 
   const { fighters: allFighters } = useFighters()
   const { imageByName: headerImages } = useFighterImages()
@@ -79,6 +83,7 @@ export function FighterProfileModal({
   }, [profile, formerDivisionTitles])
 
   const [performance, setPerformance] = useState<FighterPerformance | null>(null)
+  const [failedPortrait, setFailedPortrait] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedEra, setSelectedEra] = useState<TimelineEra | null>(null)
@@ -114,23 +119,37 @@ export function FighterProfileModal({
   }, [name, i18n.language])
 
   useEffect(() => {
+    const opener = document.activeElement
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedEra((prev) => {
-          if (prev) return null
-          onClose()
-          return null
-        })
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
+    closeButton.current?.focus()
     return () => {
       document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', onKeyDown)
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
     }
-  }, [onClose])
+  }, [])
+
+  function handleDialogKey(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+      if (selectedEra) setSelectedEra(null)
+      else onClose()
+      return
+    }
+    if (event.key !== 'Tab') return
+    const focusable = [...(dialog.current?.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, summary, [tabindex]',
+    ) ?? [])].filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length)
+    const first = focusable[0]
+    const last = focusable.at(-1)
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last?.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first?.focus()
+    }
+  }
 
   // Assinatura discreta: BRASIL • PESO LEVE • #1 P4P
   const signatureLine = useMemo(() => {
@@ -311,6 +330,11 @@ export function FighterProfileModal({
       }}
     >
       <motion.section
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={headingId}
+        onKeyDown={handleDialogKey}
         className="relative flex h-[min(90dvh,880px)] w-full min-w-0 max-w-6xl flex-col overflow-hidden border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -332,8 +356,9 @@ export function FighterProfileModal({
           </button>
           <button
             type="button"
+            ref={closeButton}
             onClick={onClose}
-            className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-sm border border-[var(--rule)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--panel)] hover:border-[var(--rule)] transition cursor-pointer"
+            className="grid h-11 w-11 place-items-center rounded-sm border border-[var(--rule)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--panel)] hover:border-[var(--rule)] transition cursor-pointer"
             aria-label={L(i18n.language, 'Fechar perfil de desempenho', "Close performance profile", 'Fermer le profil de performance', 'Cerrar perfil de rendimiento')}
           >
             <X className="h-4 w-4" />
@@ -345,17 +370,14 @@ export function FighterProfileModal({
           <div className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-start gap-3 border-b border-[var(--rule)] bg-[var(--panel)] p-3 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4 sm:p-5 lg:block lg:overflow-y-auto lg:border-b-0 lg:border-r">
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[var(--avatar-bg)] lg:mx-auto lg:max-w-44">
 
-              {imageUrl ? (
+              {imageUrl && imageUrl !== failedPortrait ? (
                 <img
                   src={imageUrl}
                   alt={name}
-                  className="h-full w-full object-cover object-top"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
+                  className="h-full w-full object-contain object-bottom"
                   loading="eager"
                   decoding="async"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none'
-                  }}
+                  onError={() => setFailedPortrait(imageUrl)}
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center font-display font-black text-3xl text-[var(--muted)]">
@@ -363,7 +385,7 @@ export function FighterProfileModal({
                 </div>
               )}
 
-              <PhotoCredit imageUrl={imageUrl} className="left-1 top-1" />
+              <PhotoCredit imageUrl={imageUrl === failedPortrait ? null : imageUrl} className="left-1 top-1" />
             </div>
 
             <div className="min-w-0 space-y-2 lg:mt-4">
@@ -374,9 +396,13 @@ export function FighterProfileModal({
                 </span>
               </div>
 
-              <h1 className="break-words font-display text-2xl font-black leading-tight text-[var(--ink)] sm:text-3xl">
+              <h1 id={headingId} className="break-words font-display text-2xl font-black leading-tight text-[var(--ink)] sm:text-3xl">
                 {name}
               </h1>
+              <div className="flex flex-wrap gap-x-3">
+                <SourceLink lang={i18n.language} url={profile?.fighter_url || profile?.roster_url} />
+                <CorrectionLink lang={i18n.language} title={name} path={athletePath(name)} />
+              </div>
 
               {/* BADGES OFICIAIS DE CAMPEÃO E HONRAS (Destaque Dourado e Ex-BMF) */}
               <div className="flex flex-wrap items-center gap-2 pt-0.5">

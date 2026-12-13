@@ -89,3 +89,11 @@ def test_an_athlete_image_and_a_fight_image_render_at_the_share_size(monkeypatch
              "pick": {"probability": 0.97, "winnerIsA": True}}
     assert og.draw_fight(fight).size == (og.W, og.H)
     assert og.draw_fight({**fight, "pick": None, "titleFight": False, "position": 5}).size == (og.W, og.H)
+
+
+def test_event_share_image_does_not_depend_on_the_result():
+    event = {"name": "UFC 335: Oliveira vs. Lopes", "date": "2026-12-12", "main": ["Charles Oliveira", "Diego Lopes"]}
+    image = og.draw_event(event)
+    assert image.size == (1200, 630)
+    assert image.tobytes() == og.draw_event({**event, "winner": "Diego Lopes"}).tobytes()
+    assert og.draw_event({"name": event["name"], "date": None, "main": None}).size == image.size

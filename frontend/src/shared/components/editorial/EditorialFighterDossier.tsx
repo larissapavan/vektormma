@@ -13,6 +13,8 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { athletePath } from '../../../seo/athletes'
+import { CorrectionLink, SourceLink } from '../DataLinks'
 import { L, formatDecimal, formatShare, uiLang, type UiLang } from '../../../i18n/lang'
 import { AnimatedCounter } from './AnimatedCounter'
 import { buildCareerPhases, type CareerPhase } from './careerPhases'
@@ -303,7 +305,9 @@ export function EditorialFighterDossier({
                 {profile?.belt ? (
                   <span className="inline-flex items-center gap-1.5 border border-[var(--gold)] bg-[var(--gold-fill)] px-3 py-1 text-label font-bold text-[#10151d]">
                     <Trophy className="h-3.5 w-3.5" />
-                    {L(i18n.language, 'Campeão indiscutível', 'Undisputed champion', 'Champion incontesté', 'Campeón indiscutido')}
+                    {profile.division?.startsWith('Women')
+                      ? L(i18n.language, 'Campeã indiscutível', 'Undisputed champion', 'Championne incontestée', 'Campeona indiscutida')
+                      : L(i18n.language, 'Campeão indiscutível', 'Undisputed champion', 'Champion incontesté', 'Campeón indiscutido')}
                   </span>
                 ) : profile?.ranking ? (
                   <span className="inline-flex items-center gap-1 rounded-sm border border-[var(--rule)] bg-[var(--panel)] px-3 py-1 text-xs font-bold text-[var(--ink)]">
@@ -377,7 +381,7 @@ export function EditorialFighterDossier({
               </div>
 
               {/* Athlete Switcher Trigger */}
-              <div className="pt-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
                 <button
                   type="button"
                   onClick={() => setSelectingCorner('a')}
@@ -386,6 +390,8 @@ export function EditorialFighterDossier({
                   <Search className="h-3.5 w-3.5" />
                   {L(i18n.language, 'Trocar lutador principal', 'Change featured athlete', 'Changer de combattant', 'Cambiar de peleador principal')}
                 </button>
+                <SourceLink url={profile?.fighter_url || profile?.roster_url} lang={i18n.language} />
+                {profile?.name ? <CorrectionLink lang={i18n.language} title={profile.name} path={athletePath(profile.name)} /> : null}
               </div>
             </motion.div>
 
@@ -396,16 +402,15 @@ export function EditorialFighterDossier({
               transition={{ duration: 0.7, delay: 0.2 }}
               className="relative flex min-w-0 justify-center md:justify-end"
             >
-              <div className="relative aspect-[4/3] w-full max-w-60 md:max-w-[272px]">
-                {/* Visual Halo / Glow */}
-                <div className="absolute inset-0 rounded-sm opacity-60" />
+              <div className="relative aspect-[4/3] w-full max-w-56 rounded-sm bg-[var(--avatar-bg)] md:max-w-[272px]">
 
                 <PhotoCredit imageUrl={primaryImageUrl} className="right-0 bottom-1" />
                 {primaryImageUrl ? (
                   <img
                     src={primaryImageUrl}
+                    decoding="async"
                     alt={profile?.name ?? 'Fighter'}
-                    className="relative z-10 h-full w-full object-contain"
+                    className="relative z-10 h-full w-full object-contain object-bottom"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center border border-[var(--rule)] bg-[var(--panel)]">
@@ -430,7 +435,7 @@ export function EditorialFighterDossier({
               <div className="flex items-center gap-4">
                 <div className="h-16 w-16 overflow-hidden border border-[var(--rule)] bg-[var(--panel)] shrink-0">
                   {primaryImageUrl ? (
-                    <img src={primaryImageUrl} alt={activeFighterName} className="h-full w-full object-cover object-top" />
+                    <img src={primaryImageUrl} loading="lazy" decoding="async" alt={activeFighterName} className="h-full w-full object-cover object-top" />
                   ) : null}
                 </div>
                 <div>
@@ -473,7 +478,7 @@ export function EditorialFighterDossier({
                     </div>
                     <div className="h-16 w-16 overflow-hidden border border-[var(--rule)] bg-[var(--panel)] shrink-0">
                       {opponentImageUrl ? (
-                        <img src={opponentImageUrl} alt={opponentProfile.name} className="h-full w-full object-cover object-top" />
+                        <img src={opponentImageUrl} loading="lazy" decoding="async" alt={opponentProfile.name} className="h-full w-full object-cover object-top" />
                       ) : null}
                     </div>
                   </>

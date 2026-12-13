@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
-from backend.app.services.catalog_service import get_fighter_catalog
+from backend.app.services.catalog_service import canonical_name, get_fighter_catalog
 from backend.app.services.event_page_service import slugify, with_slugs
 from backend.app.services.events_service import get_events, get_upcoming_events
 from src.ufc_predictor.config import RAW_DATA_DIR
@@ -23,6 +23,18 @@ _COUNTRIES = {
     "czech republic": "CZ", "czechia": "CZ", "slovakia": "SK", "croatia": "HR", "sweden": "SE",
     "argentina": "AR", "chile": "CL", "russia": "RU", "new zealand": "NZ", "denmark": "DK",
 }
+
+
+_SEARCH_NICKNAMES = {"do bronx": "Charles Oliveira", "volka": "Alexander Volkanovski"}
+
+
+def _lineup(fights):
+    return sorted({
+        tuple(sorted(names))
+        for fight in fights
+        if len(names := [search_key(name) for name in (fight.get("fighter_1"), fight.get("fighter_2"))
+                         if name and name.upper() not in {"TBA", "TBD"}]) == 2
+    })
 
 
 def search_key(value):
@@ -64,7 +76,7 @@ def _schedule_details(entry, markets):
     }
 
 
-def event_rows(upcoming, market=None):
+def event_rows(upcoming, market=None, *, include_lineup=False):
     metadata = _event_metadata() if upcoming else {}
     providers = [("ufc", with_slugs(get_upcoming_events() if upcoming else get_events()))]
     providers.extend((org.id, get_org_upcoming_events(org.id) if upcoming else get_org_events(org.id)) for org in list_orgs())
@@ -82,6 +94,8 @@ def event_rows(upcoming, market=None):
                 "path": f'/events/{event["slug"]}' if org == "ufc" else f'/{org}/events?' + urlencode({"q": event["name"]}),
             }
             if upcoming:
+                if include_lineup:
+                    row["lineup"] = _lineup(event["fights"])
                 details = metadata.get(f'{org}:{event["slug"]}', {})
                 row.update(_schedule_details(details if isinstance(details, dict) else {}, market))
                 row["fighters"] = sorted({
@@ -110,25 +124,27 @@ def item(kind, org, entry):
 
 
 def search_library(query, org=None):
-    query = search_key(query)
+    query = re.sub(r"\bufc(?=\d)", "ufc ", search_key(query))
     if len(query) < 2:
         return []
     tokens = query.split()
+    canonical = search_key(_SEARCH_NICKNAMES.get(query) or canonical_name(query) or query)
     results = []
     for provider in (["ufc", *[org.id for org in list_orgs()]] if org is None else [org]):
         for row in fighter_rows(provider):
             name = search_key(row["name"])
             nickname = search_key(str(row.get("nickname") or ""))
-            if all(token in f"{name} {nickname}" for token in tokens):
-                rank = 0 if query == name else 1 if name.startswith(query) else 2
+            if canonical == name or all(token in f"{name} {nickname}" for token in tokens):
+                rank = 0 if canonical == name or query == nickname else 1 if name.startswith(query) else 2
                 results.append((rank, item("fighter", provider, row)))
     events = {(row["org"], row["id"]): row for row in [*event_rows(False), *event_rows(True)]}
     for row in events.values():
         if org and row["org"] != org:
             continue
         name = search_key(row["name"])
-        if all(token in name for token in tokens):
-            results.append((0 if query == name else 1 if name.startswith(query) else 2, item("event", row["org"], row)))
+        if all(token in name.split() if token.isdecimal() else token in name for token in tokens):
+            rank = 0 if query == name or name.startswith(f"{query} ") and tokens[-1].isdecimal() else 1 if name.startswith(query) else 2
+            results.append((rank, item("event", row["org"], row)))
     results.sort(key=lambda entry: (entry[0], entry[1]["org"] != "ufc", entry[1]["name"].casefold()))
     return [row for _, row in results]
 
@@ -149,34 +165,67 @@ def csv_cell(value):
     text = str(value if value is not None else "")
     return "'" + text if re.match(r"^[\s\x00]*[=+@-]|^[\r\n\t]", text) else text
 
+
+def _numbered_ufc_card(slug):
+    match = re.match(r"^(ufc-\d+)(?:-|$)", slug)
+    return match.group(1) if match else None
+
+
+def same_event_slug(first, second):
+    number = _numbered_ufc_card(first)
+    return first == second or (number is not None and number == _numbered_ufc_card(second))
+
+
 def favorite_schedule(kind, org, item_id, upcoming):
     return {
         row["id"]: {
             "name": row["name"], "path": row["path"], "date": row["date"], "starts_at": row.get("starts_at"),
             "fighters": sorted(search_key(name) for name in row.get("fighters", [])),
+            "lineup": [list(pair) for pair in row.get("lineup", [])
+                       if kind == "event" or search_key(item_id) in pair],
         }
         for row in upcoming if row["org"] == org and (
-            row["id"] == item_id if kind == "event" else
+            same_event_slug(item_id, row["id"]) if kind == "event" else
             any(search_key(name) == search_key(item_id) for name in row.get("fighters", []))
         )
     }
 
 
-def favorite_changes(before, after, completed):
+def _lineup_changes(previous, current):
+    if "lineup" not in previous or "lineup" not in current:
+        return ["card_changed"] if current["fighters"] != previous["fighters"] else []
+    old, new = (set(map(tuple, entry["lineup"])) for entry in (previous, current))
+    removed, added = old - new, new - old
+    # An opponent change requires one unambiguous shared fighter. In a reshuffled
+    # card, report the individual additions and removals instead.
+    if len(removed) == len(added) == 1 and set(next(iter(removed))) & set(next(iter(added))):
+        return ["opponent_changed"]
+    return [kind for kind, pairs in (("fight_removed", removed), ("fight_added", added)) if pairs]
+
+
+def favorite_changes(before, after, completed, still_scheduled=()):
     alerts = []
+    matched = set()
     for key, previous in before.items():
-        current = after.get(key)
+        current_key = key if key in after else next((slug for slug in after if same_event_slug(key, slug)), key)
+        matched.add(current_key)
+        current = after.get(current_key)
         if current is None:
-            result = completed.get(key)
+            result = completed.get(key) or next((event for slug, event in completed.items() if same_event_slug(key, slug)), None)
             if result:
-                alerts.append({"kind": "result", "event": result})
+                # A completed event title may contain a winner. Use the saved card title.
+                alerts.append({"kind": "result", "event": {
+                    "name": previous["name"], "path": result["path"], "date": result["date"],
+                }})
+            elif any(same_event_slug(key, slug) for slug in still_scheduled):
+                alerts.append({"kind": "fight_removed", "event": previous})
             elif not previous["date"] or previous["date"] >= date.today().isoformat():
                 alerts.append({"kind": "removed", "event": previous})
-        elif current["date"] != previous["date"] or current["starts_at"] != previous["starts_at"]:
+            continue
+        if current["date"] != previous["date"] or current["starts_at"] != previous["starts_at"]:
             alerts.append({"kind": "rescheduled", "event": current})
-        elif current["fighters"] != previous["fighters"]:
-            alerts.append({"kind": "card_changed", "event": current})
-    alerts.extend({"kind": "announced", "event": event} for key, event in after.items() if key not in before)
+        alerts.extend({"kind": kind, "event": current} for kind in _lineup_changes(previous, current))
+    alerts.extend({"kind": "announced", "event": event} for key, event in after.items() if key not in matched)
     return alerts
 
 

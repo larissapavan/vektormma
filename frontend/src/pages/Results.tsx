@@ -12,6 +12,7 @@ import { PageHeader } from '../shared/components/ui/PageHeader'
 import { sectionActionClass } from '../shared/components/ui/Section'
 import { fightPath } from '../seo/athletes'
 import { cardSegmentLabel, featuredCardFight, fightsInDisplayOrder, groupByCardSegment, mainEventLabel } from '../shared/data/cardSegments'
+import { translateHometown } from '../shared/data/fightLabels'
 import { getDivisionName } from '../shared/data/divisions'
 import { eventRecap } from '../shared/data/eventText'
 import { formatProbability } from '../shared/data/probability'
@@ -23,9 +24,9 @@ import type { ResultEvent, ResultFight } from '../shared/types/api'
 const WINDOWS = [7, 14, 30] as const
 
 function dayLabel(date: string, lang: string) {
-  const parsed = new Date(`${date}T00:00:00`)
+  const parsed = new Date(`${date}T00:00:00Z`)
   if (Number.isNaN(parsed.getTime())) return date
-  const label = parsed.toLocaleDateString(localeTag(lang), { weekday: 'long', day: 'numeric', month: 'long' })
+  const label = parsed.toLocaleDateString(localeTag(lang), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
   return label.charAt(0).toLocaleUpperCase(localeTag(lang)) + label.slice(1)
 }
 
@@ -117,7 +118,7 @@ export function Results() {
           ) : (
             byDay(events).map((day) => (
               <section key={day.date} className="space-y-6">
-                <h2 className="section-title">{dayLabel(day.date, lang)}</h2>
+                <h2 className="section-title"><time dateTime={day.date}>{dayLabel(day.date, lang)}</time></h2>
                 {day.events.map((event) => (
                   <EventBlock key={`${event.org_id}-${event.name}-${event.date}`} event={event} />
                 ))}
@@ -156,10 +157,10 @@ function EventBlock({ event }: { event: ResultEvent }) {
     })),
   )
   return (
-    <article>
+    <article className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6">
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pb-3">
         <div className="min-w-0">
-          <h3 className="font-display text-[28px] font-extrabold leading-none sm:text-[32px]">
+          <h3 className="break-words font-display text-[28px] font-extrabold leading-none sm:text-[32px]">
             {event.slug ? (
               <Link to={`/events/${event.slug}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">
                 {event.name}
@@ -168,7 +169,7 @@ function EventBlock({ event }: { event: ResultEvent }) {
               event.name
             )}
           </h3>
-          {event.location ? <p className="mt-1 text-[15px] text-[var(--muted)]">{event.location}</p> : null}
+          {event.location ? <p className="mt-1 text-[15px] text-[var(--muted)]">{translateHometown(event.location, lang)}</p> : null}
         </div>
         <p className="text-[15px] text-[var(--muted)]">
           {event.decided === event.total
@@ -183,13 +184,28 @@ function EventBlock({ event }: { event: ResultEvent }) {
 }
 
 /** The official result beside the saved pick. On an event page, each pair links to its fight analysis. */
-export function ResultsTable({ fights, eventSlug, eventName }: { fights: ResultFight[]; eventSlug?: string; eventName: string }) {
+export function ResultsTable({ fights, eventSlug, eventName, showSections = false }: {
+  fights: ResultFight[]; eventSlug?: string; eventName: string; showSections?: boolean
+}) {
   const { i18n } = useTranslation()
   const lang = i18n.language
   const names = (fight: ResultFight) => ({ a: fight.fighter_1, b: fight.fighter_2 })
   const featured = featuredCardFight(eventName, fights, names)
   const ordered = fightsInDisplayOrder(eventName, fights, names).filter((fight) => fight !== featured)
+  const groups = groupByCardSegment(ordered) ?? [{ segment: undefined, fights: ordered }]
+  const shortcuts = groups.flatMap(({ segment }) => segment === undefined ? [] : [
+    { id: `fight-card-${segment ?? 'other'}`, label: cardSegmentLabel(segment, lang) },
+  ])
+  if (featured) shortcuts.unshift({ id: 'fight-card-headliner', label: mainEventLabel(lang) })
   return (
+    <>
+    {showSections && shortcuts.length > 0 ? (
+      <nav aria-label={L(lang, 'Partes do card', 'Card sections', 'Sections de la carte', 'Secciones de la cartelera')} className="flex flex-wrap gap-2">
+        {shortcuts.map(({ id, label }) => (
+          <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center border border-[var(--rule)] px-3 text-sm font-bold hover:bg-[var(--panel)]">{label}</a>
+        ))}
+      </nav>
+    ) : null}
     <table className="w-full border-t-[3px] border-[var(--ink)] text-left">
       <thead className="max-md:sr-only">
         <tr className="border-b border-[var(--rule)] text-[15px]">
@@ -201,16 +217,16 @@ export function ResultsTable({ fights, eventSlug, eventName }: { fights: ResultF
       {featured ? (
         <tbody className="bg-[var(--panel)]">
           <tr>
-            <th colSpan={3} scope="rowgroup" className="py-3 font-display text-xl font-bold max-md:block">{mainEventLabel(lang)}</th>
+            <th id={showSections ? 'fight-card-headliner' : undefined} colSpan={3} scope="rowgroup" className="scroll-mt-24 py-3 font-display text-xl font-bold max-md:block">{mainEventLabel(lang)}</th>
           </tr>
           <FightRow key={`${featured.fighter_1}-${featured.fighter_2}`} fight={featured} eventSlug={eventSlug} />
         </tbody>
       ) : null}
-      {(groupByCardSegment(ordered) ?? [{ segment: undefined, fights: ordered }]).map((group) => (
+      {groups.map((group) => (
         <tbody key={group.segment ?? 'all'}>
           {group.segment !== undefined ? (
             <tr>
-              <th colSpan={3} scope="rowgroup" className="pb-1 pt-6 font-display text-xl font-extrabold max-md:block">
+              <th id={showSections ? `fight-card-${group.segment ?? 'other'}` : undefined} colSpan={3} scope="rowgroup" className="scroll-mt-24 pb-1 pt-6 font-display text-xl font-extrabold max-md:block">
                 {cardSegmentLabel(group.segment, lang)}
               </th>
             </tr>
@@ -221,6 +237,7 @@ export function ResultsTable({ fights, eventSlug, eventName }: { fights: ResultF
         </tbody>
       ))}
     </table>
+    </>
   )
 }
 

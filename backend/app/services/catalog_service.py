@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 FIGHTERS_SOURCE_PATH = RAW_DATA_DIR / "fighters.csv"
 FIGHTS_SOURCE_PATH = RAW_DATA_DIR / "fights.csv"
+COMPLETED_CARDS_PATH = RAW_DATA_DIR / "event_cards.csv"
 CAREER_STATS_SOURCE_PATH = RAW_DATA_DIR / "fighter_career_stats.csv"
 HISTORICAL_PHOTOS_SOURCE_PATH = BASE_DIR / "lutadores_historicos.csv"
 HISTORICAL_PHOTOS_URL_PREFIX = "/fighter-photos/"
@@ -86,6 +87,18 @@ def _build_catalog() -> pd.DataFrame:
     catalog["rank_signal"] = catalog["belt"].map(lambda value: "Champion" if value else "Contender")
 
     catalog = catalog.merge(_load_roster(), on="fighter_url", how="left")
+    if COMPLETED_CARDS_PATH.exists():
+        cards = pd.read_csv(COMPLETED_CARDS_PATH, usecols=["event_date", "fighter_1", "fighter_2", "winner", "method"])
+        decided_cards = cards[cards["winner"].notna() | cards["method"].notna()]
+        names = decided_cards.melt(id_vars="event_date", value_vars=["fighter_1", "fighter_2"], value_name="name").dropna(subset=["name"])
+        names["profile_key"] = names["name"].map(canonical_name).map(_normalize_name)
+        names["date"] = pd.to_datetime(names["event_date"], format="%B %d, %Y", errors="coerce")
+        latest_cards = names.groupby("profile_key")["date"].max()
+        latest = pd.concat([
+            pd.to_datetime(catalog["ufc_last_fight"], errors="coerce"),
+            catalog["profile_key"].map(latest_cards),
+        ], axis=1).max(axis=1)
+        catalog["ufc_last_fight"] = latest.dt.strftime("%Y-%m-%d")
     # No UFC fight on record (debutants): the division roster.watch lists, with the profile weight to pick between two.
     debut_division = pd.Series(
         [
@@ -433,6 +446,7 @@ def _source_signature() -> tuple:
     paths = [
         FIGHTERS_SOURCE_PATH,
         FIGHTS_SOURCE_PATH,
+        COMPLETED_CARDS_PATH,
         CAREER_STATS_SOURCE_PATH,
         HISTORICAL_PHOTOS_SOURCE_PATH,
         PHOTOS_MANIFEST_PATH,

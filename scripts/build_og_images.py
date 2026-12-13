@@ -1,11 +1,11 @@
-"""Draw the share images (Open Graph, 1200x630): the site card and one per athlete and announced fight with a static page.
+"""Draw the share images (Open Graph, 1200x630): the site card and cards for athletes, announced fights and recent or upcoming events.
 
     python -m scripts.build_og_images
 
 Link previews (WhatsApp, X, LinkedIn, Discord) show this image when someone shares /athlete/jon-jones or
 /fight/waldo-cortes-acosta-vs-johnny-walker. It reads frontend/src/seo/athletes.json (scripts/build_seo_athletes.py) and
 the photos in frontend/public/fighter-photos, and writes frontend/public/og/athletes/<slug>.jpg and og/fights/<slug>.jpg,
-plus frontend/public/og-image.jpg, the card of every other page.
+and og/events/<slug>.jpg, plus frontend/public/og-image.jpg as the fallback.
 The build (seoPages in frontend/vite.config.ts) points each page's og:image at its file when it exists.
 
 Only new or changed cards are drawn: frontend/public/og/manifest.json keeps a hash of what each card was drawn from.
@@ -29,6 +29,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "frontend" / "src" / "seo" / "athletes.json"
+EVENTS_PATH = DATA_PATH.with_name("events.json")
+EVENT_MARK = ROOT / "frontend" / "public" / "favicon.png"
 PHOTOS = ROOT / "frontend" / "public" / "fighter-photos"
 OUT = ROOT / "frontend" / "public" / "og"
 SITE_CARD = ROOT / "frontend" / "public" / "og-image.jpg"
@@ -243,6 +245,32 @@ def draw_fight(f: dict) -> Image.Image:
     return img
 
 
+def draw_event(event: dict) -> Image.Image:
+    img = background()
+    with Image.open(EVENT_MARK) as mark_image:
+        icon = mark_image.convert("RGBA").resize((44, 44), Image.Resampling.LANCZOS)
+    img.paste(icon, (M, 40), icon)
+    d = ImageDraw.Draw(img)
+    d.text((M + 56, 62), "Vektor MMA", font=display(40), fill=INK, anchor="lm")
+    width = W - 2 * M
+    if event["date"]:
+        day = date.fromisoformat(event["date"]).strftime("%d %b %Y").lstrip("0")
+        d.text((M, 155), day, font=text(38, 700), fill=MUTED, anchor="la")
+    name = event["name"]
+    headliner = event["main"]
+    # A UFC event title may already contain the two surnames.
+    # Use the numbered event or series for the first line when a main bout is available.
+    heading = name.partition(":")[0] if headliner else name
+    d.text((M, 224), heading, font=fit(heading, width, display, 92, 32), fill=INK, anchor="la")
+    if headliner:
+        for index, fighter in enumerate(headliner):
+            label = fighter if index == 0 else f"vs. {fighter}"
+            d.text((M, 346 + 91 * index), label, font=fit(label, width, display, 78, 32), fill=INK, anchor="la")
+    d.rectangle([M, H - 53, W // 2 - 3, H - 39], fill=RED)
+    d.rectangle([W // 2 + 3, H - 53, W - M, H - 39], fill=BLUE)
+    return img
+
+
 def draw_site_card() -> Image.Image:
     """The card of every page without one of its own: the mark, the name and what the site does."""
     img = background()
@@ -283,6 +311,19 @@ def main() -> bool:
     for fight in data["fights"]:
         wanted[f"fights/{fight['slug']}.jpg"] = (fight, [fight["a"].get("photo"), fight["b"].get("photo")], draw_fight)
 
+    events = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
+    completed = sorted(
+        (event for event in events if event["status"] == "past"),
+        key=lambda event: event["date"] or "",
+        reverse=True,
+    )[:30]
+    event_mark_signature = hashlib.sha1(EVENT_MARK.read_bytes()).hexdigest()[:12]
+    for event in completed + [event for event in events if event["status"] != "past"]:
+        # Result updates must not change the artwork or reveal a winner.
+        payload = {key: event[key] for key in ("name", "date", "main")}
+        payload["mark_signature"] = event_mark_signature
+        wanted[f"events/{event['slug']}.jpg"] = (payload, [], draw_event)
+
     drawn = 0
     next_manifest: dict[str, str] = {"og-image.jpg": site_sig}
     for key, (payload, photos, draw) in wanted.items():
@@ -296,7 +337,7 @@ def main() -> bool:
         drawn += 1
 
     removed = 0
-    for sub in ("athletes", "fights"):
+    for sub in ("athletes", "fights", "events"):
         for stale in (OUT / sub).glob("*.jpg") if (OUT / sub).exists() else []:
             if f"{sub}/{stale.name}" not in wanted:
                 stale.unlink()

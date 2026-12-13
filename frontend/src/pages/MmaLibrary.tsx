@@ -1,15 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { BarChart3, Bookmark, CalendarDays, Download, ExternalLink, MapPin, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { track } from '@vercel/analytics'
+import { mmaAccountPath } from '../shared/data/mmaReturn'
 import { useTranslation } from 'react-i18next'
 
 import { L, localeTag } from '../i18n/lang'
+import { translateHometown } from '../shared/data/fightLabels'
+import { useSpoilers } from '../shared/hooks/useSpoilers'
 import { downloadEventCalendar } from '../shared/data/eventCalendar'
 import { ORGS, type OrgId } from '../shared/data/orgs'
 import { normalizeFighterName } from '../shared/hooks/useFighterImages'
 import {
   acknowledgeMmaFavoriteAlerts, downloadMmaAgenda, getMembershipAccount, getMmaAgenda, getMmaFavoriteAlerts, getMmaFavorites,
-  hasMembershipSession, saveMmaFavorite, searchMmaLibrary,
+  saveMmaFavorite, searchMmaLibrary,
 } from '../shared/services/api'
 import type { MmaAgendaEvent, MmaFavoriteAlert, MmaLibraryItem } from '../shared/types/api'
 
@@ -23,6 +27,9 @@ const favoritesKey = 'vektor:mma-favorites'
 const markets = 'AE AR AT AU BE BR CA CH CL CN CO CZ DE DK ES FI FR GB HR IE IN IT JP KR MX NL NO NZ PH PL PT QA RU SA SE SG SK TH US ZA'.split(' ')
 const orgName = (id: string) => ORGS[id as OrgId]?.shortName ?? id
 const itemKey = (item: MmaLibraryItem) => JSON.stringify([item.kind, item.org, item.id])
+const sameFavorite = (first: MmaLibraryItem, second: MmaLibraryItem) =>
+  first.org === second.org && first.kind === second.kind &&
+  (first.id === second.id || first.kind === 'event' && first.path === second.path)
 const eventItem = (event: MmaAgendaEvent): MmaLibraryItem => ({ ...event, kind: 'event' })
 
 function deviceFavorites(): MmaLibraryItem[] {
@@ -42,7 +49,7 @@ function eventDayKey(event: MmaAgendaEvent) {
 }
 
 function matchFavorite(event: MmaAgendaEvent, favorite: MmaLibraryItem) {
-  return favorite.org === event.org && (favorite.kind === 'event' ? favorite.id === event.id
+  return favorite.org === event.org && (favorite.kind === 'event' ? sameFavorite(eventItem(event), favorite)
     : event.fighters?.some((name) => normalizeFighterName(name) === normalizeFighterName(favorite.name)))
 }
 
@@ -54,6 +61,8 @@ export function MmaLibrary() {
 function MmaBrowse() {
   const { i18n: { language: lang } } = useTranslation()
   const [params, setParams] = useSearchParams()
+  const agendaState = { mmaQuery: params.toString() }
+  const accountPath = mmaAccountPath(agendaState.mmaQuery)
   const section = params.get('view')
   const view = section === 'search' || section === 'favorites' ? section : 'agenda'
   const q = params.get('q')?.slice(0, 100) ?? ''
@@ -70,10 +79,12 @@ function MmaBrowse() {
   const [page, setPage] = useState(0)
   const [favorites, setFavorites] = useState(deviceFavorites)
   const [account, setAccount] = useState<{ email: string | null; premium: boolean } | null>(null)
-  const [favoritesReady, setFavoritesReady] = useState(() => !hasMembershipSession())
+  const [favoritesReady, setFavoritesReady] = useState(false)
   const [favoriteBusy, setFavoriteBusy] = useState(false)
+  const hideSpoilers = useSpoilers()
   const [alerts, setAlerts] = useState<MmaFavoriteAlert[]>([])
   const [alertsBusy, setAlertsBusy] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [exporting, setExporting] = useState(false)
   const [problem, setProblem] = useState('')
   const [loaded, setLoaded] = useState<{
@@ -85,7 +96,6 @@ function MmaBrowse() {
   const invalidDates = Boolean(start && end && start > end)
 
   useEffect(() => {
-    if (!hasMembershipSession()) return
     let current = true
     void getMembershipAccount().then(async (member) => {
       const items = member.email ? await getMmaFavorites() : deviceFavorites()
@@ -95,7 +105,10 @@ function MmaBrowse() {
         setFavoritesReady(true)
       }
     }).catch(() => {
-      if (current) setProblem(L(lang, 'Não foi possível sincronizar seus favoritos.', 'Could not sync favorites.', 'Impossible de synchroniser vos favoris.', 'No se pudieron sincronizar los favoritos.'))
+      if (current) {
+        setFavoritesReady(true)
+        setProblem(L(lang, 'Não foi possível sincronizar seus favoritos.', 'Could not sync favorites.', 'Impossible de synchroniser vos favoris.', 'No se pudieron sincronizar los favoritos.'))
+      }
     })
     return () => { current = false }
   }, [lang])
@@ -108,7 +121,10 @@ function MmaBrowse() {
       try {
         if (view === 'search') {
           const items = await searchMmaLibrary({ q, ...(org && { org }), ...(kind && { kind }) }, controller.signal)
-          if (!controller.signal.aborted) setLoaded({ filter, items, events: [], total: 0, error: false })
+          if (!controller.signal.aborted) {
+            setLoaded({ filter, items, events: [], total: 0, error: false })
+            if (import.meta.env.PROD && !items.length) track('MMA search no results', { kind: kind || 'all', org: org || 'all' })
+          }
         } else {
           const response = view === 'favorites' ? await getMmaAgenda({ upcoming: true, limit: size }, controller.signal)
             : await getMmaAgenda({
@@ -131,7 +147,7 @@ function MmaBrowse() {
     }
     void load()
     return () => controller.abort()
-  }, [filter, view, q, org, kind, upcoming, country, start, end, market, invalidDates, requestPage, size, onlyFavorites])
+  }, [filter, view, q, org, kind, upcoming, country, start, end, market, invalidDates, requestPage, size, onlyFavorites, loadAttempt])
 
   useEffect(() => {
     if (view !== 'favorites' || !account?.email) return
@@ -177,14 +193,15 @@ function MmaBrowse() {
   }
 
   async function toggle(item: MmaLibraryItem) {
-    const saved = favorites.some((favorite) => itemKey(favorite) === itemKey(item))
-    const next = saved ? favorites.filter((favorite) => itemKey(favorite) !== itemKey(item)) : [...favorites, item]
+    const saved = favorites.find((favorite) => sameFavorite(favorite, item))
+    const next = saved ? favorites.filter((favorite) => !sameFavorite(favorite, item)) : [...favorites, item]
     setFavoriteBusy(true)
     setProblem('')
     try {
-      if (account?.email) await saveMmaFavorite(item, !saved)
+      if (account?.email) await saveMmaFavorite(saved ?? item, !saved)
       else localStorage.setItem(favoritesKey, JSON.stringify(next))
       setFavorites(next)
+      if (!saved && import.meta.env.PROD) track('MMA favorite saved', { kind: item.kind, org: item.org })
       if (onlyFavorites) setPage(0)
     } catch {
       setProblem(L(lang, 'Não foi possível atualizar o favorito.', 'Could not update the favorite.', 'Impossible de modifier le favori.', 'No se pudo actualizar el favorito.'))
@@ -198,6 +215,7 @@ function MmaBrowse() {
     setProblem('')
     try {
       await downloadMmaAgenda({ upcoming, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(start && { start }), ...(end && { end }) })
+      if (import.meta.env.PROD) track('MMA agenda exported')
     } catch {
       setProblem(L(lang, 'Não foi possível exportar a agenda.', 'Could not export the schedule.', 'Impossible d’exporter le calendrier.', 'No se pudo exportar el calendario.'))
     } finally {
@@ -217,7 +235,7 @@ function MmaBrowse() {
   const agendaTotal = onlyFavorites ? agendaFavorites.length : data?.total ?? 0
 
   function favoriteButton(item: MmaLibraryItem, compact = false) {
-    const saved = favorites.some((favorite) => itemKey(favorite) === itemKey(item))
+    const saved = favorites.some((favorite) => sameFavorite(favorite, item))
     return (
       <button type="button" className={compact ? `${cardAction} w-11 justify-center` : action} disabled={!favoritesReady || favoriteBusy} aria-pressed={saved}
         aria-label={`${saved ? L(lang, 'Remover dos favoritos', 'Remove from favorites', 'Retirer des favoris', 'Quitar de favoritos') : L(lang, 'Salvar favorito', 'Save favorite', 'Ajouter aux favoris', 'Guardar favorito')} · ${item.name}`}
@@ -248,7 +266,7 @@ function MmaBrowse() {
             </h3>
             <ul className="divide-y divide-[var(--rule)]">
             {groups.get(day)?.map((event) => (
-          <li key={`${event.org}:${event.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5 sm:px-5 md:grid-cols-[minmax(0,1fr)_auto_auto]">
+          <li key={`${event.org}:${event.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5 sm:px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)_auto]">
             <div className="min-w-0 space-y-0.5">
               <p className="text-xs font-semibold text-[var(--muted)]">
                 {orgName(event.org)}
@@ -256,17 +274,17 @@ function MmaBrowse() {
                   {new Date(event.starts_at).toLocaleTimeString(localeTag(lang), { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}
                 </time> : event.upcoming ? <span className="ml-2 font-normal">{L(lang, 'Horário a confirmar', 'Time TBD', 'Heure à confirmer', 'Hora por confirmar')}</span> : null}
               </p>
-              <Link to={event.path} className="block break-words font-bold leading-snug hover:underline">{event.name}</Link>
+              <Link to={event.path} state={agendaState} className="block break-words font-bold leading-snug hover:underline">{event.name}</Link>
               {event.location ? (
                 <p className="flex items-baseline gap-1.5 break-words text-sm text-[var(--muted)]">
                   <MapPin size={14} className="shrink-0 self-center" aria-hidden="true" />
-                  <span className="min-w-0">{event.location.replace(/\s+,/g, ',')}</span>
+                  <span className="min-w-0">{translateHometown(event.location.replace(/\s+,/g, ','), lang)}</span>
                 </p>
               ) : null}
             </div>
-            <div className="col-start-2 row-start-1 md:col-start-3">{favoriteButton(eventItem(event), true)}</div>
+            <div className="col-start-2 row-start-1 lg:col-start-3">{favoriteButton(eventItem(event), true)}</div>
             {event.upcoming && (event.date || event.starts_at) || event.broadcast_url || event.source_url ? (
-              <div className="col-span-2 flex flex-wrap items-center gap-x-1 md:col-span-1 md:col-start-2 md:row-start-1 md:justify-end">
+              <div className="col-span-2 flex flex-wrap items-center gap-x-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-end">
                 {event.upcoming && (event.date || event.starts_at) ? (
                   <button type="button" onClick={() => downloadEventCalendar(event)} className={cardAction}
                     aria-label={event.starts_at
@@ -306,7 +324,7 @@ function MmaBrowse() {
         {items.map((item) => (
           <li key={itemKey(item)} className="flex items-center justify-between gap-3 p-3 sm:px-5">
             <div className="min-w-0">
-              <Link to={item.path} className="break-words font-bold hover:underline">{item.name}</Link>
+              <Link to={item.path} state={agendaState} className="break-words font-bold hover:underline">{item.name}</Link>
               <p className="text-sm text-[var(--muted)]">
                 {orgName(item.org)} · {item.kind === 'fighter' ? L(lang, 'Lutador', 'Fighter', 'Combattant', 'Peleador') : L(lang, 'Evento', 'Event', 'Événement', 'Evento')}
                 {item.date ? ` · ${item.date}` : ''}
@@ -324,6 +342,9 @@ function MmaBrowse() {
     removed: L(lang, 'Saiu da agenda', 'Removed from schedule', 'Retiré du calendrier', 'Retirado del calendario'),
     rescheduled: L(lang, 'Data ou horário alterado', 'Date or time changed', 'Date ou heure modifiée', 'Fecha u hora modificada'),
     card_changed: L(lang, 'Card atualizado', 'Card updated', 'Carte mise à jour', 'Cartelera actualizada'),
+    fight_added: L(lang, 'Nova luta anunciada', 'New fight announced', 'Nouveau combat annoncé', 'Nueva pelea anunciada'),
+    fight_removed: L(lang, 'Luta retirada do card', 'Fight removed from card', 'Combat retiré de la carte', 'Pelea retirada de la cartelera'),
+    opponent_changed: L(lang, 'Mudança de adversário', 'Opponent changed', 'Changement d’adversaire', 'Cambio de rival'),
     announced: L(lang, 'Novo card na agenda', 'New card on the schedule', 'Nouvelle carte au calendrier', 'Nueva cartelera en el calendario'),
   }
   const sections = [
@@ -366,7 +387,19 @@ function MmaBrowse() {
       </select>
     </details>
   )
-  const savedEvents = favorites.filter((favorite) => favorite.kind === 'event')
+  const alertEvents = new Map<string, { event: MmaFavoriteAlert['event']; kinds: Set<MmaFavoriteAlert['kind']> }>()
+  for (const { event, kind } of account?.email ? alerts : []) {
+    const entry = alertEvents.get(event.path) ?? { event, kinds: new Set() }
+    entry.kinds.add(kind)
+    alertEvents.set(event.path, entry)
+  }
+  const changedEvents = [...alertEvents.values()].sort((a, b) =>
+    Number(b.kinds.has('result')) - Number(a.kinds.has('result')) ||
+    (b.event.date ?? '').localeCompare(a.event.date ?? ''),
+  )
+  const savedEvents = favorites.filter((favorite) => favorite.kind === 'event').sort((a, b) =>
+    Number(alertEvents.has(b.path)) - Number(alertEvents.has(a.path)),
+  )
   const followedFighters = favorites.filter((favorite) => favorite.kind === 'fighter')
   return (
     <section aria-labelledby="mma-library-heading" className="space-y-4">
@@ -437,7 +470,7 @@ function MmaBrowse() {
                   </label>
                   {onlyFavorites ? null : account?.premium
                     ? <button type="button" disabled={exporting || invalidDates} className={action} onClick={() => void exportAgenda()}><Download size={16} aria-hidden="true" />{L(lang, 'Exportar CSV', 'Export CSV', 'Exporter en CSV', 'Exportar CSV')}</button>
-                    : <Link className={action} to="/predictor?membership=1&returnMma=1">{L(lang, 'Exportação CSV · Premium', 'CSV export · Premium', 'Export CSV · Premium', 'Exportación CSV · Premium')}</Link>}
+                    : <Link className={action} to={accountPath}>{L(lang, 'Exportação CSV · Premium', 'CSV export · Premium', 'Export CSV · Premium', 'Exportación CSV · Premium')}</Link>}
                 </div>
               </div>
             </details>
@@ -458,23 +491,32 @@ function MmaBrowse() {
       {problem ? <p role="alert" className="text-sm">{problem}</p> : null}
       {invalidDates && view === 'agenda' ? <p role="alert">{L(lang, 'A data final precisa ser igual ou posterior à inicial.', 'End date must be on or after the start date.', 'La date de fin doit être égale ou postérieure à la date de début.', 'La fecha final debe ser igual o posterior a la inicial.')}</p> : null}
       {!invalidDates && !data && !searchTooShort ? <p role="status" className="text-sm text-[var(--muted)]">{L(lang, 'Carregando…', 'Loading…', 'Chargement…', 'Cargando…')}</p> : null}
-      {data?.error ? <p role="alert">{L(lang, 'Não foi possível carregar os dados. Recarregue a página.', 'Could not load data. Reload the page.', 'Impossible de charger les données. Actualisez la page.', 'No se pudieron cargar los datos. Recarga la página.')}</p> : null}
+      {data?.error ? <div className="flex flex-wrap items-center gap-2">
+        <p role="alert">{L(lang, 'Não foi possível carregar os dados.', 'Could not load data.', 'Impossible de charger les données.', 'No se pudieron cargar los datos.')}</p>
+        <button className={action} type="button" onClick={() => { setLoaded(null); setLoadAttempt((attempt) => attempt + 1) }}>
+          {L(lang, 'Tentar novamente', 'Try again', 'Réessayer', 'Reintentar')}
+        </button>
+      </div> : null}
       {view === 'favorites' ? (
         <>
           {!account?.email ? <p className="text-sm text-[var(--muted)]">
             {L(lang, 'Seus favoritos ficam neste dispositivo.', 'Favorites are saved on this device.', 'Les favoris sont enregistrés sur cet appareil.', 'Los favoritos se guardan en este dispositivo.')}{' '}
-            <Link className="underline" to="/predictor?membership=1&returnMma=1">{L(lang, 'Entrar para usar favoritos da conta', 'Sign in to use account favorites', 'Connectez-vous pour utiliser les favoris du compte', 'Inicia sesión para usar los favoritos de tu cuenta')}</Link>
+            <Link className="underline" to={accountPath}>{L(lang, 'Entrar para usar favoritos da conta', 'Sign in to use account favorites', 'Connectez-vous pour utiliser les favoris du compte', 'Inicia sesión para usar los favoritos de tu cuenta')}</Link>
           </p> : null}
-          {alerts.length > 0 ? (
+          {changedEvents.length > 0 ? (
             <section className={`${panel} p-4`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl">{L(lang, 'Avisos dos favoritos', 'Favorite alerts', 'Alertes des favoris', 'Avisos de favoritos')}</h2>
+                <h2 className="text-xl">{L(lang, 'Novidades nos favoritos', 'Updates to favorites', 'Nouveautés des favoris', 'Novedades en tus favoritos')}</h2>
                 <button type="button" className={action} disabled={alertsBusy} onClick={() => void clearAlerts()}>{L(lang, 'Marcar como lidos', 'Mark as read', 'Marquer comme lues', 'Marcar como leídos')}</button>
               </div>
               <ul className="divide-y divide-[var(--rule)]">
-                {alerts.map(({ kind, event }) => <li key={`${kind}:${event.path}`} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
-                  <Link to={event.path} className="font-semibold underline underline-offset-4">{event.name}</Link>
-                  <span className="text-[var(--muted)]">{alertLabels[kind]}</span>
+                {changedEvents.map(({ kinds, event }) => <li key={event.path} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                  <Link to={event.path} state={agendaState} className="font-semibold underline underline-offset-4">
+                    {hideSpoilers && kinds.has('result') ? alertLabels.result : event.name}
+                  </Link>
+                  <span className="text-[var(--muted)]">
+                    {[...kinds].filter((kind) => kind !== 'result' || !hideSpoilers).map((kind) => alertLabels[kind]).join(' · ')}
+                  </span>
                 </li>)}
               </ul>
             </section>

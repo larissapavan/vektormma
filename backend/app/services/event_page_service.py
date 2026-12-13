@@ -95,6 +95,9 @@ def get_event_page(slug: str, picks: dict | None = None) -> dict | None:
         "name": event["name"],
         "date": event.get("date"),
         "location": event.get("location"),
+        "source_url": event.get("source_url") or event.get("event_url") or next(
+            (fight["fight_url"] for fight in event["fights"] if fight.get("fight_url")), None,
+        ),
         "status": "upcoming" if not decided else "past" if decided == len(fights) else "in_progress",
         "fights": fights,
         "decided": decided,

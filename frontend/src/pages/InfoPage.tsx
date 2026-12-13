@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ExternalLink } from 'lucide-react'
 
-import { L, uiLang } from '../i18n/lang'
+import { L, langPath, uiLang } from '../i18n/lang'
 import { CONTACT_EMAIL, infoPage, updatedLabel, type InfoLink, type InfoPageId } from '../shared/data/legal'
+
+import { correctionLabel } from '../shared/components/DataLinks'
 
 const EMAIL = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined)?.trim() || CONTACT_EMAIL
 
@@ -37,6 +39,16 @@ export function InfoPage({ id }: { id: InfoPageId }) {
   const { i18n } = useTranslation()
   const lang = uiLang(i18n.language)
   const page = infoPage(id, lang, EMAIL)
+  const [params] = useSearchParams()
+  const title = params.get('correction')?.replace(/\s+/g, ' ').trim().slice(0, 200)
+  const path = params.get('page') ?? ''
+  const correctionUrl = id === 'contact' && title && /^\/(?:events|athlete)\/[a-z0-9-]+$/.test(path)
+    ? new URL(langPath(lang, path), 'https://www.vektormma.com').href
+    : null
+  const correctionEmail = correctionUrl ? new URLSearchParams({
+    subject: `${correctionLabel(lang)} · ${title}`,
+    body: `${correctionUrl}\n\n${L(lang, 'O que precisa ser corrigido?', 'What needs correcting?', 'Que faut-il corriger ?', '¿Qué hay que corregir?')}\n`,
+  }).toString().replaceAll('+', '%20') : null
 
   return (
     <div className="max-w-[70ch] space-y-8">
@@ -48,6 +60,19 @@ export function InfoPage({ id }: { id: InfoPageId }) {
         <p className="mt-3 text-lg leading-relaxed">{page.intro}</p>
         {id === 'privacy' || id === 'terms' ? <p className="mt-2 text-[15px] text-[var(--muted)]">{updatedLabel(lang)}</p> : null}
       </header>
+
+      {correctionEmail ? (
+        <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6">
+          <h2 className="section-title">{correctionLabel(lang)}</h2>
+          <p className="mt-1 break-words">{title}</p>
+          <div className="mt-3">
+            <LinkItem link={{
+              label: L(lang, 'Abrir e-mail de correção', 'Open correction email', 'Ouvrir l’e-mail de correction', 'Abrir correo de corrección'),
+              href: `mailto:${EMAIL}?${correctionEmail}`,
+            }} />
+          </div>
+        </section>
+      ) : null}
 
       {page.sections.map((section, index) => (
         <section key={section.heading} className="border-t-[3px] border-[var(--ink)] pt-5" aria-labelledby={`${id}-s${index}`}>

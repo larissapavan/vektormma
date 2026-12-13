@@ -877,6 +877,7 @@ export interface EventPage {
   name: string
   date: string | null
   location: string | null
+  source_url?: string | null
   status: 'upcoming' | 'in_progress' | 'past'
   fights: ResultFight[]
   decided: number
@@ -943,7 +944,7 @@ export interface MmaAgendaEvent extends Omit<MmaLibraryItem, 'kind'> {
 }
 
 export interface MmaFavoriteAlert {
-  kind: 'result' | 'removed' | 'rescheduled' | 'card_changed' | 'announced'
+  kind: 'result' | 'removed' | 'rescheduled' | 'card_changed' | 'announced' | 'fight_added' | 'fight_removed' | 'opponent_changed'
   event: { name: string; path: string; date: string | null }
 }
 

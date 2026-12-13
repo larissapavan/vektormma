@@ -83,3 +83,40 @@ def test_history_comparison_gates_results_and_filters_periods(client, monkeypatc
     assert first["wins"] == 0
     assert second["wins"] == 1
     assert response.json()["divisions"] == ["Lightweight"]
+
+
+def test_search_common_fan_names_and_numbered_cards(client):
+    for query, name in (("Do Bronx", "Charles Oliveira"), ("Volka", "Alexander Volkanovski")):
+        assert client.get("/mma/search", params={"q": query, "kind": "fighter"}).json()["items"][0]["name"] == name
+    cards = client.get("/mma/search", params={"q": "UFC335", "kind": "event"}).json()["items"]
+    assert cards and all(card["name"].startswith("UFC 335") for card in cards)
+
+
+def test_lineup_changes_include_removals_and_opponent_changes_alongside_rescheduling():
+    event = {"name": "Example card", "path": "/events/example", "date": "2030-05-18", "starts_at": None,
+             "fighters": ["fighter a", "fighter b"], "lineup": [["fighter a", "fighter b"]]}
+    before = {"example": event}
+    rescheduled = {"example": {**event, "date": "2030-05-25", "lineup": [["fighter a", "fighter c"]]}}
+    assert [alert["kind"] for alert in library.favorite_changes(before, rescheduled, {})] == [
+        "rescheduled", "opponent_changed",
+    ]
+    assert library.favorite_changes(before, {"example": {**event, "lineup": []}}, {})[0]["kind"] == "fight_removed"
+    assert library.favorite_changes(before, {}, {}, {"example"})[0]["kind"] == "fight_removed"
+    assert library.favorite_changes({"example": {**event, "lineup": []}}, before, {})[0]["kind"] == "fight_added"
+    published = {"example": {**event, "name": "Fighter A wins", "winner": "Fighter A"}}
+    assert library.favorite_changes(before, {}, published) == [
+        {"kind": "result", "event": {"name": event["name"], "path": event["path"], "date": event["date"]}},
+    ]
+
+
+
+def test_numbered_ufc_card_rename_keeps_the_favorite_connected():
+    before = {"ufc-335-a-vs-b": {"name": "UFC 335", "path": "/events/ufc-335-a-vs-b",
+                               "date": "2030-05-18", "starts_at": None, "fighters": [], "lineup": [["a", "b"]]}}
+    renamed = {**before["ufc-335-a-vs-b"], "id": "ufc-335-a-vs-c", "org": "ufc",
+               "path": "/events/ufc-335-a-vs-c", "lineup": [["a", "c"]]}
+    after = library.favorite_schedule("event", "ufc", "ufc-335-a-vs-b", [renamed])
+    alerts = library.favorite_changes(before, after, {})
+    assert [(alert["kind"], alert["event"]["path"]) for alert in alerts] == [
+        ("opponent_changed", "/events/ufc-335-a-vs-c"),
+    ]

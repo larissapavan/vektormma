@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from backend.app.rate_limit import limiter
 from backend.app.services.membership import database, has_premium, member
-from backend.app.services.mma_library import csv_cell, event_rows, favorite_changes, favorite_schedule, fighter_rows, filter_events, item, search_library
+from backend.app.services.mma_library import csv_cell, event_rows, favorite_changes, favorite_schedule, fighter_rows, filter_events, item, same_event_slug, search_library
 from backend.app.services.org_service import list_orgs
 
 router = APIRouter(prefix="/mma", tags=["mma"])
@@ -63,8 +63,11 @@ def favorites(request: Request, response: Response):
     for row in saved:
         kind, org, key = row
         entry = events.get((org, key)) if kind == "event" else {"name": key}
+        if kind == "event" and entry is None:
+            entry = next((event for (provider, slug), event in events.items()
+                          if provider == org and same_event_slug(key, slug)), None)
         if entry:
-            result.append(item(kind, org, entry))
+            result.append({**item(kind, org, entry), "id": key})
     return {"items": result}
 
 
@@ -77,14 +80,17 @@ def favorite_alerts(request: Request, response: Response):
         rows = db.execute("SELECT * FROM mma_favorite_snapshots WHERE member_id = ?", (account["id"],)).fetchall()
     if not rows:
         return {"alerts": []}
-    upcoming = event_rows(True)
+    upcoming = event_rows(True, include_lineup=True)
     past_by_org: dict[str, dict[str, dict[str, Any]]] = {}
     for row in event_rows(False):
         past_by_org.setdefault(row["org"], {})[row["id"]] = row
+    scheduled_by_org: dict[str, set[str]] = {}
+    for event in upcoming:
+        scheduled_by_org.setdefault(event["org"], set()).add(event["id"])
     combined = {}
     for row in rows:
         current = favorite_schedule(row["kind"], row["org"], row["item_id"], upcoming)
-        for alert in favorite_changes(json.loads(row["snapshot"]), current, past_by_org.get(row["org"], {})):
+        for alert in favorite_changes(json.loads(row["snapshot"]), current, past_by_org.get(row["org"], {}), scheduled_by_org.get(row["org"], set())):
             combined[(alert["kind"], alert["event"]["path"])] = alert
     return {"alerts": list(combined.values())}
 
@@ -94,7 +100,7 @@ def favorite_alerts(request: Request, response: Response):
 def acknowledge_alerts(request: Request, response: Response):
     response.headers["Cache-Control"] = "private, no-store"
     account = member(request, required=True)
-    upcoming = event_rows(True)
+    upcoming = event_rows(True, include_lineup=True)
     with database() as db:
         db.execute("BEGIN IMMEDIATE")
         rows = db.execute("SELECT kind, org, item_id FROM mma_favorites WHERE member_id = ?", (account["id"],)).fetchall()
@@ -123,7 +129,7 @@ def save_favorite(request: Request, response: Response, value: Favorite):
         )
         if not valid:
             raise HTTPException(404, "Item not found")
-    snapshot = json.dumps(favorite_schedule(value.kind, org, value.id, event_rows(True))) if value.saved else None
+    snapshot = json.dumps(favorite_schedule(value.kind, org, value.id, event_rows(True, include_lineup=True))) if value.saved else None
     with database() as db:
         if value.saved:
             db.execute("INSERT INTO mma_favorites VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING", key)

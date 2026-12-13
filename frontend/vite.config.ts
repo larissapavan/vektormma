@@ -61,7 +61,7 @@ function seoPages(): Plugin {
       const paths = Object.keys(data.pages.pt)
 
       // The share images are drawn ahead of the build (scripts/build_og_images.py); a page without one keeps the site image.
-      const imageFor = (kind: 'athletes' | 'fights', slug: string) => {
+      const imageFor = (kind: 'athletes' | 'fights' | 'events', slug: string) => {
         const path = `/og/${kind}/${slug}.jpg`
         return existsSync(resolve(root, `public${path}`)) ? path : undefined
       }
@@ -123,7 +123,7 @@ function seoPages(): Plugin {
           const fights = eventFights[event.slug] ?? []
           const jsonLd = eventJsonLd(data.site.url, lang, event, fights, fightTrail)
           const body = eventBody(lang, event, fights, athleteSlugs, { previous: events[index - 1], next: events[index + 1] })
-          write(lang, path, routeHtml(template, data.site, path, eventText(lang, event), bodyHtml(body, nav), { lang, siteDescription, jsonLd }))
+          write(lang, path, routeHtml(template, data.site, path, eventText(lang, event), bodyHtml(body, nav), { lang, siteDescription, jsonLd, image: imageFor('events', event.slug) }))
         })
       }
 

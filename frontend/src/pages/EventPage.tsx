@@ -1,15 +1,18 @@
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Swords } from 'lucide-react'
 
 import { L, localeTag } from '../i18n/lang'
+import { CorrectionLink, SourceLink } from '../shared/components/DataLinks'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { eventPreview, eventRecap, headliner } from '../shared/data/eventText'
 import { translateHometown } from '../shared/data/fightLabels'
 import { fightSummary } from '../shared/data/orgFormat'
+import { mmaPath } from '../shared/data/mmaReturn'
 import { formatProbability } from '../shared/data/probability'
-import { useSpoilers } from '../shared/hooks/useSpoilers'
+import { setHideSpoilers, useSpoilers } from '../shared/hooks/useSpoilers'
 import { useEventPage } from '../shared/hooks/useEventPage'
+import { useDataInfo } from '../shared/hooks/useDataInfo'
 import type { EventLink, ResultFight } from '../shared/types/api'
 import { NotFound } from './NotFound'
 import { ResultsTable } from './Results'
@@ -22,7 +25,10 @@ import { UpcomingCard } from './event/UpcomingCard'
  */
 export function EventPage() {
   const { slug = '' } = useParams<{ slug: string }>()
+  const { state } = useLocation()
+  const agendaReturn = typeof state?.mmaQuery === 'string' ? mmaPath(state.mmaQuery) : null
   const { event, loading, error, refreshedAt, refresh, refreshing } = useEventPage(slug, true)
+  const { dataInfo } = useDataInfo()
   const hideSpoilers = useSpoilers()
   const { i18n: { language: lang } } = useTranslation()
 
@@ -55,19 +61,21 @@ export function EventPage() {
 
   return (
     <article className="space-y-5 sm:space-y-7">
-      <Link to={past ? '/results' : '/events'} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--ink)]">
+      <Link to={agendaReturn ?? (past ? '/results' : '/events')} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--ink)]">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {past ? L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados') : L(lang, 'Eventos', 'Events', 'Événements', 'Eventos')}
+        {agendaReturn ? L(lang, 'Voltar à agenda', 'Back to schedule', 'Retour au calendrier', 'Volver a la agenda')
+          : past ? L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados') : L(lang, 'Eventos', 'Events', 'Événements', 'Eventos')}
       </Link>
 
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6">
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6">
         <div className="min-w-0">
-          {past || inProgress ? <p className="text-sm font-bold text-[var(--muted)]">
+          <p className="text-sm font-bold text-[var(--muted)]">
             {inProgress
               ? L(lang, `Resultados parciais · ${event.decided} de ${event.total} lutas decididas`, `Partial results · ${event.decided} of ${event.total} fights decided`, `Résultats partiels · ${event.decided} combats sur ${event.total} terminés`, `Resultados parciales · ${event.decided} de ${event.total} peleas decididas`)
-              : L(lang, 'Card encerrado', 'Card completed', 'Carte terminée', 'Cartelera finalizada')}
-          </p> : null}
-          <h1 className="mt-1 max-w-[30ch] text-balance font-display text-[28px] font-black leading-tight sm:text-[42px]">{event.name}</h1>
+              : past ? L(lang, 'Card encerrado', 'Card completed', 'Carte terminée', 'Cartelera finalizada')
+              : L(lang, 'Card anunciado', 'Card announced', 'Carte annoncée', 'Cartelera anunciada')}
+          </p>
+          <h1 className="mt-1 max-w-[30ch] break-words text-balance font-display text-[28px] font-black leading-tight sm:text-[42px]">{event.name}</h1>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--muted)]">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
@@ -84,8 +92,22 @@ export function EventPage() {
               {event.total === 1 ? L(lang, '1 luta', '1 fight', '1 combat', '1 pelea') : L(lang, `${event.total} lutas`, `${event.total} fights`, `${event.total} combats`, `${event.total} peleas`)}
             </span>
           </p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-[var(--muted)]">
+            <SourceLink url={event.source_url} lang={lang} />
+            <CorrectionLink lang={lang} title={event.name} path={`/events/${event.slug}`} />
+            {dataInfo?.last_updated ? (
+              <span>{L(lang, 'Base atualizada em', 'Data updated on', 'Base mise à jour le', 'Base actualizada el')}{' '}
+                <time dateTime={dataInfo.last_updated}>{formatDate(dataInfo.last_updated, lang)}</time>
+              </span>
+            ) : null}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {event.decided > 0 ? (
+            <button type="button" aria-pressed={hideSpoilers} onClick={() => setHideSpoilers(!hideSpoilers)} className="ghost-action min-h-11 px-3 text-sm">
+              {L(lang, 'Ocultar resultados', 'Hide results', 'Masquer les résultats', 'Ocultar resultados')}
+            </button>
+          ) : null}
           {simulation ? (
             <Link to={`/predictor?${simulation}`} className="primary-action inline-flex min-h-11 items-center gap-2 px-4">
               <Swords className="h-4 w-4" aria-hidden="true" />
@@ -125,17 +147,15 @@ export function EventPage() {
       ) : null}
 
       {error ? <p role="alert" className="error-note">{error}</p> : null}
-      {!past ? <CardRadar key={event.slug} event={event} lang={lang} /> : null}
-
       {event.fights.length ? (
         past || inProgress
-          ? <ResultsTable fights={event.fights} eventSlug={slug} eventName={event.name} />
+          ? <ResultsTable fights={event.fights} eventSlug={slug} eventName={event.name} showSections />
           : <UpcomingCard key={slug} fights={event.fights} mainEvent={mainEvent} eventSlug={slug} summary={summary.join(' ')} />
       ) : (
         <p className="text-base text-[var(--muted)]">{L(lang, 'As lutas deste card ainda não foram anunciadas.', 'The fights of this card have not been announced yet.', 'Les combats de cette carte n’ont pas encore été annoncés.', 'Las peleas de esta cartelera aún no se han anunciado.')}</p>
       )}
 
-      {past ? <CardRadar key={event.slug} event={event} lang={lang} /> : null}
+      <CardRadar key={event.slug} event={event} lang={lang} />
       {!hideSpoilers && past ? <PredictionMisses fights={event.fights} lang={lang} /> : null}
 
       {!hideSpoilers && (past || inProgress) && event.picks_resolved ? (
@@ -242,6 +262,6 @@ function EventNeighbours({ previous, next }: { previous: EventLink | null; next:
 
 function formatDate(date: string | null, lang: string): string {
   if (!date) return L(lang, 'Data a confirmar', 'Date to be confirmed', 'Date à confirmer', 'Fecha por confirmar')
-  const parsed = new Date(`${date}T00:00:00`)
-  return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString(localeTag(lang), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  const parsed = new Date(`${date}T00:00:00Z`)
+  return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString(localeTag(lang), { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 }

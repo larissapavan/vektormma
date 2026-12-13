@@ -239,3 +239,10 @@ def test_large_responses_are_gzipped(client):
     plain = client.get("/fighters", headers={"Accept-Encoding": "identity"})
     assert "content-encoding" not in plain.headers
     assert compressed.json() == plain.json()
+
+
+def test_completed_card_updates_the_profile_last_ufc_fight(client):
+    for name in ("Diego Lopes", "Charles Oliveira"):
+        response = client.get(f"/fighters/{name}")
+        assert response.status_code == 200
+        assert response.json()["ufc_last_fight"] >= "2026-12-12"
