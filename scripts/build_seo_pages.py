@@ -12,7 +12,7 @@ frontend/src/seo/pages.ts. Only the build reads it, so the app never downloads i
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from backend.app.services.cancelled_fights_service import get_cancelled_fights
@@ -31,6 +31,7 @@ OUTPUT_PATH = Path(__file__).resolve().parent.parent / "frontend" / "src" / "seo
 # Every UFC event page (/events/<slug>): a small index the app reads for the tab title, and the fights, read by the build only.
 EVENTS_PATH = OUTPUT_PATH.parent / "events.json"
 EVENT_DETAILS_PATH = OUTPUT_PATH.parent / "eventDetails.json"
+RECENT_RESULTS_PATH = OUTPUT_PATH.parent / "recentResults.json"
 
 UPCOMING_EVENTS = 6
 RESULT_EVENTS = 5
@@ -303,8 +304,26 @@ def build_events() -> tuple[list[dict], dict[str, list[dict]]]:
     return index, details
 
 
+def write_recent_results() -> None:
+    """Keep a compact copy of official cards for the public site while the API redeploys."""
+    dates = [event["date"] for event in get_events() if event.get("date")]
+    cutoff = (date.fromisoformat(max(dates)) - timedelta(days=30)).isoformat() if dates else ""
+    picks = _picks_by_fight(load_log())
+    pages = []
+    for (_, day), slug in event_slugs().items():
+        if not day or day < cutoff:
+            continue
+        page = get_event_page(slug, picks)
+        if page and page["decided"]:
+            pages.append(page)
+    RECENT_RESULTS_PATH.write_text(
+        json.dumps(pages, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8",
+    )
+
+
 def write_events() -> Path:
     index, details = build_events()
     EVENTS_PATH.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     EVENT_DETAILS_PATH.write_text(json.dumps(details, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    write_recent_results()
     return EVENTS_PATH

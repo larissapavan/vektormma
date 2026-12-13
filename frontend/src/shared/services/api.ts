@@ -1,3 +1,4 @@
+import { isPublishedComplete, publishedEvent, recentPublishedResults } from '../data/publishedResults'
 import axios from 'axios'
 
 import { apiBaseURL, BUILD_ID } from './apiBase'
@@ -98,15 +99,17 @@ export const getEvents = async () => {
 
 export const getUpcomingEvents = async () => {
   const response = await api.get<EventSummary[]>('/events/upcoming')
-  return response.data
+  return response.data.filter((event) => !isPublishedComplete(event))
 }
 
 /** One UFC event; null when the address names none. */
 export const getEventPage = async (slug: string, fresh = false): Promise<EventPage | null> => {
+  const published = publishedEvent(slug)
   try {
     const response = await api.get<EventPage>(`/events/${encodeURIComponent(slug)}`, fresh ? { params: { refresh: Date.now() } } : undefined)
-    return response.data
+    return published && (!response.data || published.decided > response.data.decided) ? published : response.data
   } catch (error) {
+    if (published) return published
     if ((error as { response?: { status?: number } })?.response?.status === 404) return null
     throw error
   }
@@ -129,8 +132,14 @@ export const getUpcomingPicks = () =>
   })
 
 export const getRecentResults = async (days: number) => {
-  const response = await api.get<RecentResults>('/results/recent', { params: { days } })
-  return response.data
+  try {
+    const response = await api.get<RecentResults>('/results/recent', { params: { days } })
+    return recentPublishedResults(days, response.data) ?? response.data
+  } catch (error) {
+    const published = recentPublishedResults(days)
+    if (published) return published
+    throw error
+  }
 }
 
 export const getTrackRecord = async () => {
@@ -285,7 +294,11 @@ export async function compareMmaHistory(payload: MmaResearchRequest) {
 }
 
 export async function getMmaAgenda(params: Record<string, string | boolean | number>, signal?: AbortSignal) {
-  return (await api.get<{ events: MmaAgendaEvent[]; total: number }>('/mma/agenda', { params, signal })).data
+  const { data } = await api.get<{ events: MmaAgendaEvent[]; total: number }>('/mma/agenda', { params, signal })
+  if (params.upcoming !== true) return data
+  const events = data.events.filter((event) => event.org !== 'ufc' || !isPublishedComplete({ ...event, slug: event.id }))
+  const atEnd = Number(params.offset ?? 0) + data.events.length >= data.total
+  return { events, total: atEnd ? data.total - (data.events.length - events.length) : data.total }
 }
 
 export async function searchMmaLibrary(params: Record<string, string>, signal?: AbortSignal) {

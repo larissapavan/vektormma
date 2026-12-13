@@ -1,17 +1,32 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
 import { respond } from './fixtures'
+import { getUpcomingEvents } from '../shared/services/api'
 
 const requested: string[] = []
+let staleApi = false
+afterEach(() => { staleApi = false })
 
 vi.mock('axios', () => {
   const instance = {
     get: async (url: string, options?: { params?: { days?: number } }) => {
       if (url === '/results/recent') requested.push(`days=${options?.params?.days}`)
+      if (staleApi && url === '/results/recent') {
+        return { data: { since: '2026-12-07', until: '2026-12-13', events: [], picks_resolved: 0, picks_correct: 0 } }
+      }
+      if (staleApi && url === '/events/upcoming') {
+        return { data: [
+          { name: 'UFC 335: Oliveira vs. Lopes', date: '2026-12-12', slug: 'ufc-335-oliveira-vs-lopes' },
+          { name: 'Upcoming card', date: '2027-01-16' },
+        ] }
+      }
+      if (staleApi && url === '/events/ufc-335-oliveira-vs-lopes') {
+        return { data: { status: 'upcoming', decided: 0, total: 15 } }
+      }
       return { data: respond(url) }
     },
     post: async () => ({ data: respond('/predict') }),
@@ -28,6 +43,20 @@ function renderResults() {
 }
 
 describe('the recent results page', () => {
+  it('shows all 13 published UFC 335 results even when the API still lists the card as upcoming', async () => {
+    staleApi = true
+    renderResults()
+    const user = userEvent.setup()
+    const name = 'UFC 335: Oliveira vs. Lopes'
+    const card = await screen.findByRole('link', { name }, { timeout: 10000 })
+    expect(screen.getByText('13 fights')).toBeInTheDocument()
+    expect(await getUpcomingEvents()).toEqual([{ name: 'Upcoming card', date: '2027-01-16' }])
+    await user.click(card)
+    expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument()
+    expect(screen.getByText('Card completed')).toBeInTheDocument()
+    expect(screen.getByText('13 fights')).toBeInTheDocument()
+  })
+
   it('lists each event with its fights, how they ended and how the model did', async () => {
     renderResults()
     expect(await screen.findByText('UFC 900: Alpha vs. Beta', undefined, { timeout: 10000 })).toBeInTheDocument()
