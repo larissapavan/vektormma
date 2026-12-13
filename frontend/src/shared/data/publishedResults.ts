@@ -1,8 +1,29 @@
 import recentResults from '../../seo/recentResults.json'
 import { normalizeFighterName } from '../hooks/useFighterImages'
-import type { EventPage, FightRecord, FighterPerformance, RecentResults, RecordSummary, ResultEvent, UpcomingBout } from '../types/api'
+import type { EventPage, FightRecord, FighterPerformance, FighterProfile, RecentResults, RecordSummary, ResultEvent, UpcomingBout } from '../types/api'
 
 const published = recentResults as EventPage[]
+
+const latestBmf = [...published].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+  .flatMap((card) => card.fights.filter((fight) => fight.bmf_title && fight.winner)
+    .map((fight) => ({ date: card.date, winner: normalizeFighterName(fight.winner!) })))[0]
+
+export function withPublishedBmf(profile: FighterProfile): FighterProfile {
+  if (!latestBmf?.date || (profile.ufc_last_fight ?? '') > latestBmf.date) return profile
+  const currentTitles = profile.current_titles ?? []
+  const badges = profile.badges ?? []
+  const isBmf = (title: string) => title.toUpperCase() === 'BMF'
+  const current = normalizeFighterName(profile.name) === latestBmf.winner
+  const held = badges.includes('bmf_current') || badges.includes('bmf') || currentTitles.some(isBmf)
+  if (!current && !held) return profile
+  const otherBadges = badges.filter((badge) => badge !== 'bmf' && badge !== 'bmf_current')
+  const otherCurrentTitles = currentTitles.filter((title) => !isBmf(title))
+  return {
+    ...profile,
+    badges: [current ? 'bmf_current' : 'bmf', ...otherBadges],
+    current_titles: current ? [...otherCurrentTitles, 'BMF'] : otherCurrentTitles,
+  }
+}
 
 export function publishedEvent(slug: string): EventPage | undefined {
   return published.find((event) => event.slug === slug)

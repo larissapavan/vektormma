@@ -1,4 +1,4 @@
-import { isPublishedComplete, publishedEvent, recentPublishedResults, removePublishedUpcoming, withPublishedFighterResults } from '../data/publishedResults'
+import { isPublishedComplete, publishedEvent, recentPublishedResults, removePublishedUpcoming, withPublishedBmf, withPublishedFighterResults } from '../data/publishedResults'
 import axios from 'axios'
 
 import { apiBaseURL, BUILD_ID } from './apiBase'
@@ -70,7 +70,7 @@ const COLUMNS = { columns: true }
 
 export const getFighters = async () => {
   const response = await api.get<FighterProfile[] | Columns>('/fighters', { params: { ufc_only: true, ...COLUMNS } })
-  return rowsFrom<FighterProfile>(response.data).map(removePublishedUpcoming)
+  return rowsFrom<FighterProfile>(response.data).map((profile) => withPublishedBmf(removePublishedUpcoming(profile)))
 }
 
 export const getFighterPicker = () =>
@@ -83,7 +83,7 @@ export const getFighterPicker = () =>
 
 export const getFighterProfile = (name: string) => {
   const path = `/fighters/${encodeURIComponent(name)}`
-  return shared(path, async () => removePublishedUpcoming((await api.get<FighterProfile>(path)).data))
+  return shared(path, async () => withPublishedBmf(removePublishedUpcoming((await api.get<FighterProfile>(path)).data)))
 }
 
 export const getPhotoCredits = () =>

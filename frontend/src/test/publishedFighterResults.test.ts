@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { removePublishedUpcoming, withPublishedFighterResults } from '../shared/data/publishedResults'
-import type { FighterPerformance, UpcomingBout } from '../shared/types/api'
+import { removePublishedUpcoming, withPublishedBmf, withPublishedFighterResults } from '../shared/data/publishedResults'
+import type { FighterPerformance, FighterProfile, UpcomingBout } from '../shared/types/api'
 
 const booked: UpcomingBout = {
   event_name: 'UFC 335: Oliveira vs. Lopes', event_date: '2026-12-12', opponent: 'Diego Lopes',
@@ -40,4 +40,18 @@ describe('profiles with a published result and a stale API', () => {
     expect(withPublishedFighterResults(live).ufc_record).toBe(live.ufc_record)
     expect(withPublishedFighterResults(live).complete_record).toBe(live.complete_record)
   })
+})
+
+it('moves the BMF badge from Charles Oliveira to Diego Lopes when the API still shows the previous champion', () => {
+  const charles = {
+    name: 'Charles Oliveira', ufc_last_fight: '2026-03-07', badges: ['bmf_current'],
+    current_titles: ['BMF'], former_titles: ['Lightweight'],
+  } as FighterProfile
+  const diego = { name: 'Diego Lopes', ufc_last_fight: '2026-06-14', badges: ['dwcs'] } as FighterProfile
+  expect(withPublishedBmf(charles)).toMatchObject({
+    badges: ['bmf'], current_titles: [], former_titles: ['Lightweight'],
+  })
+  expect(withPublishedBmf(diego)).toMatchObject({ badges: ['bmf_current', 'dwcs'], current_titles: ['BMF'] })
+  const later = { ...charles, ufc_last_fight: '2027-01-01' }
+  expect(withPublishedBmf(later)).toBe(later)
 })
