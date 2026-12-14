@@ -324,13 +324,12 @@ export function FighterProfileModal({
         aria-modal="true"
         aria-labelledby={headingId}
         onKeyDown={handleDialogKey}
-        className="relative flex h-[min(92dvh,800px)] w-full min-w-0 max-w-6xl flex-col overflow-hidden border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
+        className="relative flex max-h-[94dvh] w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-xl shadow-2xl border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
       >
-        {/* Top Controls: Dossiê Pill + Close (✕) */}
-        <div className="flex shrink-0 items-center justify-end gap-2 border-b border-[var(--rule)] bg-[var(--mat)] px-3 py-2 sm:px-5">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-b border-[var(--rule)] bg-[var(--panel)] px-3 py-1.5 sm:px-5">
           <button
             type="button"
             onClick={() => {
@@ -354,11 +353,9 @@ export function FighterProfileModal({
           </button>
         </div>
 
-        {/* 2 Zonas Fluidas: Superior (Esquerda + Direita) */}
-        <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-x-hidden overflow-y-auto lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
-          <div className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-start gap-3 border-b border-[var(--rule)] bg-[var(--panel)] p-3 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4 sm:p-5 lg:block lg:overflow-y-auto lg:border-b-0 lg:border-r">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[var(--avatar-bg)] lg:mx-auto lg:max-w-32">
-
+        <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain">
+          <header className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-4 border-b border-[var(--rule)] bg-gradient-to-br from-[var(--avatar-bg)] to-[var(--panel)] px-4 py-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6 sm:px-6">
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--avatar-bg)]">
               {imageUrl && imageUrl !== failedPortrait ? (
                 <img
                   src={imageUrl}
@@ -374,10 +371,10 @@ export function FighterProfileModal({
                 </div>
               )}
 
-              <PhotoCredit imageUrl={imageUrl === failedPortrait ? null : imageUrl} className="left-1 top-1" />
+              <PhotoCredit imageUrl={imageUrl === failedPortrait ? null : imageUrl} horizontal className="bottom-1 left-1 rounded-sm" />
             </div>
 
-            <div className="min-w-0 space-y-2 lg:mt-4">
+            <div className="min-w-0 space-y-2">
               <div className="inline-flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-sm bg-[var(--positive)]" />
                 <span className="text-label text-[var(--muted)] font-semibold">
@@ -385,13 +382,10 @@ export function FighterProfileModal({
                 </span>
               </div>
 
-              <h1 id={headingId} className="break-words font-display text-2xl font-black leading-tight text-[var(--ink)] sm:text-3xl">
+              <h1 id={headingId} className="break-words font-display text-2xl font-black leading-tight text-[var(--ink)] sm:text-5xl">
                 {name}
               </h1>
-              <div className="flex flex-wrap gap-x-3">
-                <SourceLink lang={i18n.language} url={profile?.fighter_url || profile?.roster_url} />
-                <CorrectionLink lang={i18n.language} title={name} path={athletePath(name)} />
-              </div>
+              <p className="text-xs font-medium text-[var(--muted)] sm:text-sm">{signatureLine}</p>
 
               {/* BADGES OFICIAIS DE CAMPEÃO E HONRAS (Destaque Dourado e Ex-BMF) */}
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -458,15 +452,10 @@ export function FighterProfileModal({
                 ))}
               </div>
 
-              <p className="text-xs sm:text-[13px] text-[var(--muted)] font-medium">
-                {signatureLine}
-              </p>
             </div>
-          </div>
+          </header>
 
-          {/* ZONA DIREITA - TELEMETRIA EDITORIAL (Sem retângulos fechados, ~60% width) */}
-          <div className="min-w-0 space-y-5 p-3 sm:space-y-4 sm:p-4 lg:min-h-0 lg:overflow-y-auto lg:px-5">
-            {titleHistory}
+          <div className="min-w-0 space-y-5 px-4 py-4 sm:px-6">
             {loading ? (
               <div className="space-y-6">
                 <div className="h-16 w-32 bg-[var(--panel)]" />
@@ -486,7 +475,7 @@ export function FighterProfileModal({
                   <FighterRecords profile={profile} performance={performance} lang={i18n.language} />
 
                   {/* Atributos Físicos & Biometria Oficial */}
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 p-3 border border-[var(--rule)] bg-[var(--panel)]">
+                  <div className="grid grid-cols-2 gap-3 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-3 sm:grid-cols-5">
                     <div>
                       <p className="text-label text-[var(--muted)] font-semibold">
                         {L(i18n.language, 'Altura', 'Height', 'Taille', 'Estatura')}
@@ -662,15 +651,6 @@ export function FighterProfileModal({
                     <p className="text-label text-[var(--muted)] font-semibold">
                       {L(i18n.language, 'Próxima luta: ainda não marcada', 'Next fight: not booked yet', 'Prochain combat : pas encore programmé', 'Próxima pelea: aún no programada')}
                     </p>
-                    <p className="font-sans text-xs text-[var(--muted)] leading-relaxed">
-                      {L(
-                        i18n.language,
-                        'Atleta ativo no plantel do UFC, ainda sem luta marcada.',
-                        'Active on the UFC roster, with no fight booked yet.',
-                        'Combattant actif de l’UFC, sans combat programmé pour l’instant.',
-                        'Peleador activo en el plantel de la UFC, aún sin pelea programada.'
-                      )}
-                    </p>
                   </div>
                 )}
 
@@ -701,46 +681,56 @@ export function FighterProfileModal({
                     </p>
                   </div>
                 </div>
+              </>
+            )}
+          </div>
+
+          <div className="min-w-0 border-y border-[var(--rule)] bg-[var(--panel)] px-4 py-4 sm:px-6">
+            <div className="flex items-center justify-between text-label text-[var(--muted)] mb-2 font-semibold">
+              <h2 className="font-display text-xl font-bold text-[var(--ink)]">{L(i18n.language, 'Carreira ano a ano', 'Career year by year', 'Carrière année par année', 'Carrera año por año')}</h2>
+              <span className="hidden sm:inline text-[var(--muted)] font-medium">
+                {L(i18n.language, 'Escolha um ano para ver as lutas', 'Pick a year to see the fights', 'Choisissez une année pour voir les combats', 'Elige un año para ver las peleas')}
+              </span>
+            </div>
+
+            {timelineEras.length === 0 ? (
+              <p className="font-sans text-xs text-[var(--muted)] py-2">
+                {L(i18n.language, 'Sem histórico de temporadas registrado.', 'No seasonal career history recorded.', 'Aucun historique de saisons enregistré.', 'No hay historial de temporadas registrado.')}
+              </p>
+            ) : (
+              <SeasonTimeline
+                eras={timelineEras}
+                selectedYear={selectedEra?.year ?? null}
+                lang={i18n.language}
+                onSelect={(era) => setSelectedEra((prev) => (prev?.year === era.year ? null : era))}
+              />
+            )}
+          </div>
+          <SeasonFightsPanel
+            inline
+            era={selectedEra}
+            eras={timelineEras}
+            onSelectEra={setSelectedEra}
+            onSelectFighter={onSelectFighter}
+            fallbackDivision={profile?.division}
+            defaultOrganization="UFC"
+            methodLabel={(fight) => translateFightMethod(fight.method, i18n.language)}
+          />
+
+          <div className="space-y-4 px-4 py-4 sm:px-6">
+            {titleHistory}
+            {!loading && !error && (
+              <>
                 <OtherOrganizationsPanel name={name} />
                 <ModelRecordPanel name={name} />
               </>
             )}
           </div>
-        </div>
+          <footer className="flex flex-wrap gap-x-4 border-t border-[var(--rule)] px-4 py-2 text-xs sm:px-6">
+            <SourceLink lang={i18n.language} url={profile?.fighter_url || profile?.roster_url} />
+            <CorrectionLink lang={i18n.language} title={name} path={athletePath(name)} />
+          </footer>
 
-        <SeasonFightsPanel
-          era={selectedEra}
-          eras={timelineEras}
-          onSelectEra={setSelectedEra}
-          onSelectFighter={onSelectFighter}
-          fallbackDivision={profile?.division}
-          defaultOrganization="UFC"
-          methodLabel={(fight) => translateFightMethod(fight.method, i18n.language)}
-        />
-
-        {/* ZONA INFERIOR - RÉGUA CRONOLÓGICA (Horizontal Timeline) */}
-        <div className="relative border-t border-[var(--rule)] bg-[var(--mat)] px-4 sm:px-8 py-2.5 sm:py-3.5 shrink-0 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-label text-[var(--muted)] mb-2 font-semibold">
-            <span>{L(i18n.language, 'Carreira ano a ano', 'Career year by year', 'Carrière année par année', 'Carrera año por año')}</span>
-            <span className="hidden sm:inline text-[var(--muted)] font-medium">
-              {selectedEra
-                ? `${L(i18n.language, 'Temporada', 'Season', 'Saison', 'Temporada')} ${selectedEra.year} ${L(i18n.language, 'aberta. Clique de novo para fechar', 'open. Click again to close', 'ouverte. Cliquez à nouveau pour fermer', 'abierta. Haz clic de nuevo para cerrar')}`
-                : L(i18n.language, 'Escolha um ano para ver as lutas', 'Pick a year to see the fights', 'Choisissez une année pour voir les combats', 'Elige un año para ver las peleas')}
-            </span>
-          </div>
-
-          {timelineEras.length === 0 ? (
-            <p className="font-sans text-xs text-[var(--muted)] py-2">
-              {L(i18n.language, 'Sem histórico de temporadas registrado.', 'No seasonal career history recorded.', 'Aucun historique de saisons enregistré.', 'No hay historial de temporadas registrado.')}
-            </p>
-          ) : (
-            <SeasonTimeline
-              eras={timelineEras}
-              selectedYear={selectedEra?.year ?? null}
-              lang={i18n.language}
-              onSelect={(era) => setSelectedEra((prev) => (prev?.year === era.year ? null : era))}
-            />
-          )}
         </div>
       </motion.section>
     </motion.div>,
