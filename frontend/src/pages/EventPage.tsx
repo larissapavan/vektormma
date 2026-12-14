@@ -14,7 +14,7 @@ import { useEventPage } from '../shared/hooks/useEventPage'
 import { fightPath } from '../seo/athletes'
 import type { EventLink, EventPage as EventPageData } from '../shared/types/api'
 import { NotFound } from './NotFound'
-import { ResultsTable } from './Results'
+import { EventResults } from './Results'
 import { CardRadar } from './event/CardRadar'
 import { UpcomingCard } from './event/UpcomingCard'
 
@@ -143,7 +143,7 @@ export function EventPage() {
       {error ? <p role="alert" className="error-note">{error}</p> : null}
       {event.fights.length ? (
         past || inProgress
-          ? <ResultsTable fights={event.fights} eventSlug={slug} eventName={event.name} showSections />
+          ? <EventResults fights={event.fights} eventSlug={slug} eventName={event.name} />
           : <UpcomingCard key={slug} fights={event.fights} mainEvent={mainEvent} eventSlug={slug} summary={summary.join(' ')} />
       ) : (
         <p className="text-base text-[var(--muted)]">{L(lang, 'As lutas deste card ainda não foram anunciadas.', 'The fights of this card have not been announced yet.', 'Les combats de cette carte n’ont pas encore été annoncés.', 'Las peleas de esta cartelera aún no se han anunciado.')}</p>

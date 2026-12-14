@@ -50,6 +50,10 @@ describe('the recent results page', () => {
     const name = 'UFC 335: Oliveira vs. Lopes'
     const card = await screen.findByRole('link', { name }, { timeout: 10000 })
     expect(screen.getByText('13 fights')).toBeInTheDocument()
+    const otherFights = screen.getByText('See the other fights', { exact: true })
+    expect(otherFights.closest('details')).not.toHaveAttribute('open')
+    await user.click(otherFights)
+    expect(screen.getByRole('region', { name: 'Prelims' })).toBeVisible()
     expect(await getUpcomingEvents()).toEqual([{ name: 'Upcoming card', date: '2027-01-16' }])
     await user.click(card)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument()
@@ -62,7 +66,7 @@ describe('the recent results page', () => {
     expect(await screen.findByText('UFC 900: Alpha vs. Beta', undefined, { timeout: 10000 })).toBeInTheDocument()
     expect(screen.getByText('Knockout (Punches) · R1 · 2:10', { exact: false })).toBeInTheDocument()
     expect(screen.getByText('2 of 3 fights decided')).toBeInTheDocument() // one bout has no result yet
-    expect(screen.getByText(/No result yet/)).toBeInTheDocument()
+    expect(screen.getByText(/No result yet/)).toBeVisible()
     // The period's numbers sit in the page header, beside the title.
     const summary = screen.getByRole('heading', { level: 1, name: 'Recent results' }).closest('header')!
     expect(within(summary).getByText('50%')).toBeInTheDocument()
@@ -81,8 +85,8 @@ describe('the recent results page', () => {
   it('marks the model pick as right or wrong once the fight has a winner', async () => {
     renderResults()
     await screen.findByText('UFC 900: Alpha vs. Beta', undefined, { timeout: 10000 })
-    expect(screen.getByText('right')).toBeInTheDocument()
-    expect(screen.getByText('wrong')).toBeInTheDocument()
+    expect(screen.getByText('right')).toBeVisible()
+    expect(screen.getByText('wrong')).toBeVisible()
   })
 
   it('asks for a wider window when the visitor picks one', async () => {
