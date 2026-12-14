@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { setHideSpoilers, useSpoilers } from '../shared/hooks/useSpoilers'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +12,7 @@ import { useFighterLookup } from '../shared/hooks/useFighterLookup'
 import { EventsTabs } from '../shared/components/EventsTabs'
 import { PageHeader } from '../shared/components/ui/PageHeader'
 import { sectionActionClass } from '../shared/components/ui/Section'
-import { fightPath } from '../seo/athletes'
+import { athletePath, fightPath } from '../seo/athletes'
 import { cardSegmentLabel, featuredCardFight, fightsInDisplayOrder, groupByCardSegment, mainEventLabel } from '../shared/data/cardSegments'
 import { translateHometown, translateTechnique } from '../shared/data/fightLabels'
 import { getDivisionName } from '../shared/data/divisions'
@@ -242,6 +242,16 @@ function EventFightCards({ featured, groups, eventSlug, overview }: {
   )
 }
 
+function FighterCorner({ name, className, children }: { name: string; className: string; children: ReactNode }) {
+  if (!name.trim() || /^(TBA|TBD|A definir)$/i.test(name.trim())) return <div className={className}>{children}</div>
+  return (
+    <Link to={athletePath(name)} aria-label={name}
+      className={`${className} group hover:[&_.fighter-corner-name]:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ink)]`}>
+      {children}
+    </Link>
+  )
+}
+
 function BoutResultCard({ fight, eventSlug, photos }: {
   fight: ResultFight; eventSlug?: string; photos: [string | null, string | null]
 }) {
@@ -256,20 +266,20 @@ function BoutResultCard({ fight, eventSlug, photos }: {
         {[fight.fighter_1, fight.fighter_2].map((name, index) => {
           const won = !hidden && fight.winner === name
           return (
-            <div key={name} className={`flex min-w-0 flex-col gap-1.5 border-t-[3px] px-3 py-3 sm:gap-3 ${index
+            <FighterCorner key={name} name={name} className={`flex min-w-0 flex-col gap-1.5 border-t-[3px] px-3 py-3 sm:gap-3 ${index
               ? 'items-end border-[var(--blue-deep)] bg-[color-mix(in_srgb,var(--blue-deep)_8%,var(--panel))] pl-4 text-right sm:flex-row-reverse sm:items-center'
               : 'items-start border-[var(--red-deep)] bg-[color-mix(in_srgb,var(--red-deep)_8%,var(--panel))] pr-4 sm:flex-row sm:items-center'}`}>
               {photos[index] ? <FighterAvatar name={name} imageUrl={photos[index]} className="h-9 w-9 sm:h-11 sm:w-11" /> : null}
               <div className="min-w-0">
-                <p className="break-words font-display text-xl font-bold leading-tight">{name}</p>
+                <p className="fighter-corner-name break-words font-display text-xl font-bold leading-tight underline-offset-4">{name}</p>
                 {won ? <p className="inline-flex items-center gap-1 text-xs font-bold text-[var(--positive)]">
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />{L(lang, 'Vitória', 'Winner', 'Victoire', 'Victoria')}
                 </p> : null}
               </div>
-            </div>
+            </FighterCorner>
           )
         })}
-        <span aria-hidden="true" className="absolute left-1/2 top-1/2 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--rule)] bg-[var(--panel)] text-[10px] font-bold text-[var(--muted)]">VS</span>
+        <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--rule)] bg-[var(--panel)] text-[10px] font-bold text-[var(--muted)]">VS</span>
       </div>
       <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 border-y border-[var(--rule)] p-3 text-sm">
         <div className="min-w-0">
@@ -341,14 +351,14 @@ function FeaturedResult({ fight, eventSlug, overview }: { fight: ResultFight; ev
         {[fight.fighter_1, fight.fighter_2].map((name, index) => {
           const won = !hidden && fight.winner === name
           return (
-            <div key={name} className={`min-w-0 border-t-4 px-3 py-4 sm:px-6 sm:py-6 ${index
+            <FighterCorner key={name} name={name} className={`min-w-0 border-t-4 px-3 py-4 sm:px-6 sm:py-6 ${index
               ? 'border-[var(--blue-deep)] bg-[color-mix(in_srgb,var(--blue-deep)_10%,var(--panel))] text-right'
               : 'border-[var(--red-deep)] bg-[color-mix(in_srgb,var(--red-deep)_10%,var(--panel))]'}`}>
               <div className={`flex h-full min-w-0 flex-col gap-3 sm:items-center sm:gap-5 ${index
                 ? 'items-end sm:flex-row-reverse' : 'items-start sm:flex-row'}`}>
                 <FighterAvatar name={name} imageUrl={lookup(name)?.image_url ?? null} className="h-16 w-16 sm:h-24 sm:w-24 lg:h-28 lg:w-28" />
                 <div className="min-w-0">
-                  <p className="break-words font-display text-2xl font-extrabold leading-tight sm:text-4xl">{name}</p>
+                  <p className="fighter-corner-name break-words font-display text-2xl font-extrabold leading-tight underline-offset-4 sm:text-4xl">{name}</p>
                   {won ? (
                     <span className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-[var(--positive)]">
                       <Check className="h-4 w-4" aria-hidden="true" />{L(lang, 'Vitória', 'Winner', 'Victoire', 'Victoria')}
@@ -356,10 +366,10 @@ function FeaturedResult({ fight, eventSlug, overview }: { fight: ResultFight; ev
                   ) : null}
                 </div>
               </div>
-            </div>
+            </FighterCorner>
           )
         })}
-        <span aria-hidden="true" className="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--rule)] bg-[var(--panel)] text-xs font-bold text-[var(--muted)]">VS</span>
+        <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--rule)] bg-[var(--panel)] text-xs font-bold text-[var(--muted)]">VS</span>
       </div>
       <footer className="grid items-center gap-3 bg-[var(--mat)] px-4 py-4 sm:px-6 md:grid-cols-[1fr_1fr_auto]">
         <div className="min-w-0">

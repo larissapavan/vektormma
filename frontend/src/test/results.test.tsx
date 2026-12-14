@@ -50,10 +50,12 @@ describe('the recent results page', () => {
     const name = 'UFC 335: Oliveira vs. Lopes'
     const card = await screen.findByRole('link', { name }, { timeout: 10000 })
     expect(screen.getByText('13 fights')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Charles Oliveira' })).toHaveAttribute('href', '/athlete/charles-oliveira')
     const otherFights = screen.getByText('See the other fights', { exact: true })
     expect(otherFights.closest('details')).not.toHaveAttribute('open')
     await user.click(otherFights)
     expect(screen.getByRole('region', { name: 'Prelims' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Alex Pereira' })).toHaveAttribute('href', '/athlete/alex-pereira')
     expect(await getUpcomingEvents()).toEqual([{ name: 'Upcoming card', date: '2027-01-16' }])
     await user.click(card)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument()
