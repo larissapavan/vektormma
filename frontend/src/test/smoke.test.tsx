@@ -141,16 +141,17 @@ describe('the pages that depend on the API', () => {
   it('an event page shows the results next to the saved picks, how many were right, and the events around it', async () => {
     renderAt('/events/ufc-900-alpha-vs-beta')
     expect(await screen.findByRole('heading', { level: 1, name: 'UFC 900: Alpha vs. Beta' }, { timeout: 10000 })).toBeInTheDocument()
-    expect(screen.getByText('The model got 1 of 2 picks right, saved before the card.')).toBeInTheDocument()
+    const recap = screen.getByRole('region', { name: 'Card recap' })
+    expect(within(recap).getByText('1 of 2 scored picks')).toBeInTheDocument()
     expect(screen.getByText('Card completed')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Where the model missed' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Main card', 'Prelims', 'Other fights'])
+    expect(within(recap).queryByText('Biggest surprise for the model')).not.toBeInTheDocument()
+    for (const name of ['Main card', 'Prelims', 'Other fights']) expect(screen.getByRole('region', { name })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'See the pre-fight prediction' })[0]).toHaveAttribute('href', '/fight/alpha-one-vs-beta-two?event=ufc-900-alpha-vs-beta')
     expect(screen.getByRole('link', { name: /Previous event.*UFC 899: Older/ })).toHaveAttribute('href', '/events/ufc-899-older')
     expect(screen.getByRole('link', { name: /Next event.*UFC 901: Next/ })).toHaveAttribute('href', '/events/ufc-901-next')
   })
 
-  it('highlights only high-confidence misses with a winner, strongest forecast first', async () => {
+  it('highlights the strongest high-confidence miss with a winner', async () => {
     const original = routes['/events/ufc-900-alpha-vs-beta'] as EventPage
     const [main, prelim, pending] = original.fights
     const path = '/events/ufc-misses-test'
@@ -164,13 +165,11 @@ describe('the pages that depend on the API', () => {
     }
     try {
       renderAt(path)
-      const review = await screen.findByRole('region', { name: 'Where the model missed' })
-      const rows = within(review).getAllByRole('listitem')
-      expect(rows).toHaveLength(2)
-      expect(rows[0]).toHaveTextContent('Gamma Three · 82%')
-      expect(rows[0]).toHaveTextContent('Delta Four · Unanimous decision')
-      expect(rows[1]).toHaveTextContent('Beta Two · 70%')
-      expect(rows[1]).toHaveTextContent('Alpha One')
+      const review = await screen.findByRole('region', { name: 'Card recap' })
+      expect(within(review).getByText('Biggest surprise for the model')).toBeInTheDocument()
+      expect(within(review).getByRole('link', { name: 'Delta Four beat Gamma Three' })).toBeInTheDocument()
+      expect(within(review).getByText('Pick · Gamma Three (82%)')).toBeInTheDocument()
+      expect(within(review).queryByText(/Beta Two \(70%\)/)).not.toBeInTheDocument()
     } finally {
       delete routes[path]
     }

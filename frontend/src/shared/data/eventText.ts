@@ -43,9 +43,9 @@ export function headliner<T extends CardFight>(eventName: string, fights: T[], f
 }
 
 const METHOD_ALIASES: Record<string, string> = { SUB: 'Submission', DEC: 'Decision', CNC: 'Overturned', 'NO CONTEST': 'Overturned' }
-const isDecision = (method: string | null | undefined) => !!method && (method === 'DEC' || method.endsWith('-DEC'))
-const isKnockout = (method: string | null | undefined) => method === 'KO/TKO'
-const isSubmission = (method: string | null | undefined) => method === 'SUB' || method === 'Submission'
+export const isDecision = (method: string | null | undefined) => !!method && (method === 'DEC' || method.endsWith('-DEC'))
+export const isKnockout = (method: string | null | undefined) => method === 'KO/TKO'
+export const isSubmission = (method: string | null | undefined) => method === 'SUB' || method === 'Submission'
 
 function loserOf(fight: CardFight): string {
   return fight.winner === fight.a ? fight.b : fight.a

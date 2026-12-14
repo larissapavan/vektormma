@@ -1,18 +1,20 @@
 import { useState } from 'react'
-import { useSpoilers } from '../shared/hooks/useSpoilers'
+import { setHideSpoilers, useSpoilers } from '../shared/hooks/useSpoilers'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Check, X } from 'lucide-react'
+import { ArrowUpRight, Check, Eye, EyeOff, X } from 'lucide-react'
 import { track } from '@vercel/analytics'
 
 import { L, localeTag } from '../i18n/lang'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
+import { FighterAvatar } from '../shared/components/FighterAvatar'
+import { useFighterLookup } from '../shared/hooks/useFighterLookup'
 import { EventsTabs } from '../shared/components/EventsTabs'
 import { PageHeader } from '../shared/components/ui/PageHeader'
 import { sectionActionClass } from '../shared/components/ui/Section'
 import { fightPath } from '../seo/athletes'
 import { cardSegmentLabel, featuredCardFight, fightsInDisplayOrder, groupByCardSegment, mainEventLabel } from '../shared/data/cardSegments'
-import { translateHometown } from '../shared/data/fightLabels'
+import { translateHometown, translateTechnique } from '../shared/data/fightLabels'
 import { getDivisionName } from '../shared/data/divisions'
 import { eventRecap } from '../shared/data/eventText'
 import { formatProbability } from '../shared/data/probability'
@@ -193,22 +195,14 @@ export function ResultsTable({ fights, eventSlug, eventName, showSections = fals
   const featured = featuredCardFight(eventName, fights, names)
   const ordered = fightsInDisplayOrder(eventName, fights, names).filter((fight) => fight !== featured)
   const groups = groupByCardSegment(ordered) ?? [{ segment: undefined, fights: ordered }]
-  const shortcuts = groups.flatMap(({ segment }) => segment === undefined ? [] : [
-    { id: `fight-card-${segment ?? 'other'}`, label: cardSegmentLabel(segment, lang) },
-  ])
-  if (featured) shortcuts.unshift({ id: 'fight-card-headliner', label: mainEventLabel(lang) })
+  if (showSections && eventSlug) {
+    return <EventFightCards key={eventSlug} featured={featured} groups={groups} eventSlug={eventSlug} />
+  }
+
   return (
-    <>
-    {showSections && shortcuts.length > 0 ? (
-      <nav aria-label={L(lang, 'Partes do card', 'Card sections', 'Sections de la carte', 'Secciones de la cartelera')} className="flex flex-wrap gap-2">
-        {shortcuts.map(({ id, label }) => (
-          <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center border border-[var(--rule)] px-3 text-sm font-bold hover:bg-[var(--panel)]">{label}</a>
-        ))}
-      </nav>
-    ) : null}
     <table className="w-full border-t-[3px] border-[var(--ink)] text-left">
       <thead className="max-md:sr-only">
-        <tr className="border-b border-[var(--rule)] text-[15px]">
+        <tr className="border-b border-[var(--rule)] text-sm">
           <th className="py-3 pr-4 font-bold">{L(lang, 'Luta', 'Fight', 'Combat', 'Pelea')}</th>
           <th className="py-3 pr-4 font-bold">{L(lang, 'Resultado oficial', 'Official result', 'Résultat officiel', 'Resultado oficial')}</th>
           <th className="py-3 font-bold">{L(lang, 'Palpite do modelo', 'Model’s pick', 'Pronostic du modèle', 'Pronóstico del modelo')}</th>
@@ -217,7 +211,7 @@ export function ResultsTable({ fights, eventSlug, eventName, showSections = fals
       {featured ? (
         <tbody className="bg-[var(--panel)]">
           <tr>
-            <th id={showSections ? 'fight-card-headliner' : undefined} colSpan={3} scope="rowgroup" className="scroll-mt-24 py-3 font-display text-xl font-bold max-md:block">{mainEventLabel(lang)}</th>
+            <th colSpan={3} scope="rowgroup" className="scroll-mt-24 py-3 font-display text-xl font-bold max-md:block">{mainEventLabel(lang)}</th>
           </tr>
           <FightRow key={`${featured.fighter_1}-${featured.fighter_2}`} fight={featured} eventSlug={eventSlug} />
         </tbody>
@@ -226,7 +220,7 @@ export function ResultsTable({ fights, eventSlug, eventName, showSections = fals
         <tbody key={group.segment ?? 'all'}>
           {group.segment !== undefined ? (
             <tr>
-              <th id={showSections ? `fight-card-${group.segment ?? 'other'}` : undefined} colSpan={3} scope="rowgroup" className="scroll-mt-24 pb-1 pt-6 font-display text-xl font-extrabold max-md:block">
+              <th colSpan={3} scope="rowgroup" className="pb-1 pt-6 font-display text-xl font-extrabold max-md:block">
                 {cardSegmentLabel(group.segment, lang)}
               </th>
             </tr>
@@ -237,7 +231,197 @@ export function ResultsTable({ fights, eventSlug, eventName, showSections = fals
         </tbody>
       ))}
     </table>
+  )
+}
+
+function EventFightCards({ featured, groups, eventSlug }: {
+  featured?: ResultFight | null
+  groups: { segment?: ResultFight['card_segment']; fights: ResultFight[] }[]
+  eventSlug: string
+}) {
+  const { i18n: { language: lang } } = useTranslation()
+  const lookup = useFighterLookup()
+  const hideSpoilers = useSpoilers()
+  const SpoilerIcon = hideSpoilers ? EyeOff : Eye
+  const hasResults = (featured != null && featured.outcome !== 'pending') || groups.some(({ fights }) => fights.some(({ outcome }) => outcome !== 'pending'))
+  const sections = groups.filter((group) => group.fights.length).map(({ segment, fights }) => ({
+    id: `fight-card-${segment ?? 'other'}`,
+    label: segment === undefined
+      ? L(lang, 'Demais lutas', 'Other fights', 'Autres combats', 'Otras peleas')
+      : cardSegmentLabel(segment, lang),
+    fights,
+  }))
+  const shortcuts = featured ? [{ id: 'fight-card-headliner', label: mainEventLabel(lang) }, ...sections] : sections
+  return (
+    <>
+      {shortcuts.length > 1 || hasResults ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {shortcuts.length > 1 ? (
+            <nav aria-label={L(lang, 'Partes do card', 'Card sections', 'Sections de la carte', 'Secciones de la cartelera')} className="flex flex-wrap gap-2">
+              {shortcuts.map(({ id, label }) => (
+                <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center border border-[var(--rule)] px-3 text-sm font-bold hover:bg-[var(--panel)]">{label}</a>
+              ))}
+            </nav>
+          ) : null}
+          {hasResults ? (
+            <button type="button" aria-pressed={hideSpoilers} onClick={() => setHideSpoilers(!hideSpoilers)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--rule)] px-3 text-sm font-semibold hover:bg-[var(--panel)] aria-pressed:border-[var(--ink)] aria-pressed:bg-[var(--brand-wash)]">
+              <SpoilerIcon className="h-4 w-4" aria-hidden="true" />
+              {L(lang, 'Ocultar resultados', 'Hide results', 'Masquer les résultats', 'Ocultar resultados')}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {featured ? <FeaturedResult fight={featured} eventSlug={eventSlug} /> : null}
+      {sections.map(({ id, label, fights }) => (
+        <section key={id} id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24 space-y-3 pt-2">
+          <h3 id={`${id}-heading`} className="border-b border-[var(--rule)] pb-2 font-display text-2xl font-extrabold sm:text-3xl">{label}</h3>
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {fights.map((fight) => (
+              <BoutResultCard key={`${fight.fighter_1}-${fight.fighter_2}`} fight={fight} eventSlug={eventSlug}
+                photos={[lookup(fight.fighter_1)?.image_url ?? null, lookup(fight.fighter_2)?.image_url ?? null]} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </>
+  )
+}
+
+function BoutResultCard({ fight, eventSlug, photos }: {
+  fight: ResultFight; eventSlug: string; photos: [string | null, string | null]
+}) {
+  const { i18n: { language: lang } } = useTranslation()
+  const hideSpoilers = useSpoilers()
+  const [revealed, setRevealed] = useState(false)
+  const hidden = hideSpoilers && !revealed && fight.outcome !== 'pending'
+  const facts = fightFacts(fight, lang)
+  return (
+    <li className="flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)]">
+      <div className="relative grid grid-cols-2">
+        {[fight.fighter_1, fight.fighter_2].map((name, index) => {
+          const won = !hidden && fight.winner === name
+          return (
+            <div key={name} className={`flex min-w-0 flex-col gap-1.5 border-t-[3px] px-3 py-3 sm:gap-3 ${index
+              ? 'items-end border-[var(--blue-deep)] bg-[color-mix(in_srgb,var(--blue-deep)_8%,var(--panel))] pl-4 text-right sm:flex-row-reverse sm:items-center'
+              : 'items-start border-[var(--red-deep)] bg-[color-mix(in_srgb,var(--red-deep)_8%,var(--panel))] pr-4 sm:flex-row sm:items-center'}`}>
+              {photos[index] ? <FighterAvatar name={name} imageUrl={photos[index]} className="h-9 w-9 sm:h-11 sm:w-11" /> : null}
+              <div className="min-w-0">
+                <p className="break-words font-display text-xl font-bold leading-tight">{name}</p>
+                {won ? <p className="inline-flex items-center gap-1 text-xs font-bold text-[var(--positive)]">
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />{L(lang, 'Vitória', 'Winner', 'Victoire', 'Victoria')}
+                </p> : null}
+              </div>
+            </div>
+          )
+        })}
+        <span aria-hidden="true" className="absolute left-1/2 top-1/2 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--rule)] bg-[var(--panel)] text-[10px] font-bold text-[var(--muted)]">VS</span>
+      </div>
+      <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 border-y border-[var(--rule)] p-3 text-sm">
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-semibold text-[var(--muted)]">{L(lang, 'Resultado oficial', 'Official result', 'Résultat officiel', 'Resultado oficial')}</p>
+          {hidden ? <button type="button" className="min-h-11 text-left font-semibold underline underline-offset-4" onClick={() => setRevealed(true)}>
+            {L(lang, 'Revelar resultado', 'Reveal result', 'Révéler le résultat', 'Revelar resultado')}
+          </button> : <p className="font-semibold">{resultSummary(fight, lang) || L(lang, 'Sem resultado ainda', 'No result yet', 'Pas encore de résultat', 'Sin resultado todavía')}</p>}
+        </div>
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-semibold text-[var(--muted)]">{L(lang, 'Palpite do modelo', 'Model’s pick', 'Pronostic du modèle', 'Pronóstico del modelo')}</p>
+          {fight.pick ? <Pick pick={hidden ? { ...fight.pick, correct: null } : fight.pick} showLabel={false} /> : <span className="text-[var(--muted)]">{L(lang, 'Sem palpite', 'No pick', 'Pas de pronostic', 'Sin pronóstico')}</span>}
+        </div>
+      </div>
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2">
+        {facts ? <p className="text-xs font-semibold text-[var(--muted)]">{facts}</p> : null}
+        <ResultAnalysisLink fight={fight} eventSlug={eventSlug} />
+      </div>
+    </li>
+  )
+}
+
+function resultSummary(fight: ResultFight, lang: string) {
+  const method_detail = fight.method_detail ? translateTechnique(fight.method_detail, lang) : null
+  return fightSummary({ ...fight, method_detail }, lang)
+}
+
+function fightFacts(fight: ResultFight, lang: string) {
+  return [
+    fight.bmf_title ? L(lang, 'Cinturão BMF', 'BMF title', 'Titre BMF', 'Cinturón BMF')
+      : fight.title_fight ? L(lang, 'Luta pelo cinturão', 'Title fight', 'Combat pour le titre', 'Pelea por el título') : null,
+    fight.weight_class ? getDivisionName(fight.weight_class, lang) : null,
+  ].filter(Boolean).join(' · ')
+}
+
+function ResultAnalysisLink({ fight, eventSlug, featured = false }: { fight: ResultFight; eventSlug: string; featured?: boolean }) {
+  const { i18n: { language: lang } } = useTranslation()
+  return (
+    <Link
+      to={fightPath(fight.fighter_1, fight.fighter_2, eventSlug)}
+      onClick={() => { if (import.meta.env.PROD) track('UFC fight analysis opened', { event: eventSlug }) }}
+      className={featured
+        ? 'inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 text-sm font-semibold hover:bg-[var(--brand-wash)]'
+        : 'text-sm font-semibold underline decoration-[var(--rule)] underline-offset-4 hover:decoration-current'}
+    >
+      {fight.outcome === 'pending'
+        ? L(lang, 'Ver a análise da luta', 'See the fight analysis', 'Voir l’analyse du combat', 'Ver el análisis de la pelea')
+        : L(lang, 'Ver previsão pré-luta', 'See the pre-fight prediction', 'Voir le pronostic d’avant-combat', 'Ver la predicción previa')}
+      {featured ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
+    </Link>
+  )
+}
+
+function FeaturedResult({ fight, eventSlug }: { fight: ResultFight; eventSlug: string }) {
+  const { i18n: { language: lang } } = useTranslation()
+  const lookup = useFighterLookup()
+  const hideSpoilers = useSpoilers()
+  const [revealed, setRevealed] = useState(false)
+  const hidden = hideSpoilers && !revealed && fight.outcome !== 'pending'
+  const facts = fightFacts(fight, lang)
+
+  return (
+    <section id="fight-card-headliner" aria-labelledby="headliner-heading" className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)]">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 sm:px-6">
+        <h3 id="headliner-heading" className="font-display text-2xl font-extrabold">{mainEventLabel(lang)}</h3>
+        {facts ? <p className="text-sm font-semibold text-[var(--muted)]">{facts}</p> : null}
+      </header>
+      <div className="relative grid grid-cols-2 border-y border-[var(--rule)]">
+        {[fight.fighter_1, fight.fighter_2].map((name, index) => {
+          const won = !hidden && fight.winner === name
+          return (
+            <div key={name} className={`min-w-0 border-t-4 px-3 py-4 sm:px-6 sm:py-6 ${index
+              ? 'border-[var(--blue-deep)] bg-[color-mix(in_srgb,var(--blue-deep)_10%,var(--panel))] text-right'
+              : 'border-[var(--red-deep)] bg-[color-mix(in_srgb,var(--red-deep)_10%,var(--panel))]'}`}>
+              <div className={`flex h-full min-w-0 flex-col gap-3 sm:items-center sm:gap-5 ${index
+                ? 'items-end sm:flex-row-reverse' : 'items-start sm:flex-row'}`}>
+                <FighterAvatar name={name} imageUrl={lookup(name)?.image_url ?? null} className="h-16 w-16 sm:h-24 sm:w-24 lg:h-28 lg:w-28" />
+                <div className="min-w-0">
+                  <p className="break-words font-display text-2xl font-extrabold leading-tight sm:text-4xl">{name}</p>
+                  {won ? (
+                    <span className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-[var(--positive)]">
+                      <Check className="h-4 w-4" aria-hidden="true" />{L(lang, 'Vitória', 'Winner', 'Victoire', 'Victoria')}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+        <span aria-hidden="true" className="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--rule)] bg-[var(--panel)] text-xs font-bold text-[var(--muted)]">VS</span>
+      </div>
+      <footer className="grid items-center gap-3 bg-[var(--mat)] px-4 py-4 sm:px-6 md:grid-cols-[1fr_1fr_auto]">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-[var(--muted)]">{L(lang, 'Resultado oficial', 'Official result', 'Résultat officiel', 'Resultado oficial')}</p>
+          {hidden ? (
+            <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => setRevealed(true)}>
+              {L(lang, 'Revelar resultado', 'Reveal result', 'Révéler le résultat', 'Revelar resultado')}
+            </button>
+          ) : <p className="mt-1 font-bold">{resultSummary(fight, lang) || L(lang, 'Sem resultado ainda', 'No result yet', 'Pas encore de résultat', 'Sin resultado todavía')}</p>}
+        </div>
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-semibold text-[var(--muted)]">{L(lang, 'Palpite do modelo', 'Model’s pick', 'Pronostic du modèle', 'Pronóstico del modelo')}</p>
+          {fight.pick ? <Pick pick={hidden ? { ...fight.pick, correct: null } : fight.pick} showLabel={false} /> : <span className="text-sm text-[var(--muted)]">{L(lang, 'Sem palpite', 'No pick', 'Pas de pronostic', 'Sin pronóstico')}</span>}
+        </div>
+        <div><ResultAnalysisLink fight={fight} eventSlug={eventSlug} featured /></div>
+      </footer>
+    </section>
   )
 }
 
@@ -248,7 +432,7 @@ function FightRow({ fight, eventSlug }: { fight: ResultFight; eventSlug?: string
   const [revealed, setRevealed] = useState(false)
   const hidden = hideSpoilers && !revealed && fight.outcome !== 'pending'
   const name = (value: string) => (!hidden && fight.winner === value ? <strong className="font-bold">{value}</strong> : <span className="text-[var(--muted)]">{value}</span>)
-  const facts = [fight.title_fight ? L(lang, 'Luta pelo cinturão', 'Title fight', 'Combat pour le titre', 'Pelea por el título') : null, fight.weight_class ? getDivisionName(fight.weight_class, lang) : null].filter(Boolean).join(' · ')
+  const facts = fightFacts(fight, lang)
 
   return (
     <tr className="border-b border-[var(--rule)] align-top max-md:grid max-md:gap-1 max-md:py-3.5">
@@ -256,23 +440,13 @@ function FightRow({ fight, eventSlug }: { fight: ResultFight; eventSlug?: string
         <p className="text-base">
           {name(fight.fighter_1)} <span className="text-[var(--muted)]">vs</span> {name(fight.fighter_2)}
         </p>
-        {eventSlug ? (
-          <Link
-            to={fightPath(fight.fighter_1, fight.fighter_2, eventSlug)}
-            onClick={() => { if (import.meta.env.PROD) track('UFC fight analysis opened', { event: eventSlug }) }}
-            className="text-[15px] font-semibold underline decoration-2 underline-offset-4"
-          >
-            {fight.outcome === 'pending'
-              ? L(lang, 'Ver a análise da luta', 'See the fight analysis', 'Voir l’analyse du combat', 'Ver el análisis de la pelea')
-              : L(lang, 'Ver previsão pré-luta', 'See the pre-fight prediction', 'Voir le pronostic d’avant-combat', 'Ver la predicción previa')}
-          </Link>
-        ) : null}
+        {eventSlug ? <ResultAnalysisLink fight={fight} eventSlug={eventSlug} /> : null}
         {facts ? <p className="text-[15px] text-[var(--muted)]">{facts}</p> : null}
       </td>
       <td className="py-3.5 pr-4 text-base max-md:py-0">
         {hidden ? <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => setRevealed(true)}>
           {L(lang, 'Revelar resultado', 'Reveal result', 'Révéler le résultat', 'Revelar resultado')}
-        </button> : fight.outcome === 'pending' ? <span className="text-[var(--muted)]">{L(lang, 'Sem resultado ainda', 'No result yet', 'Pas encore de résultat', 'Sin resultado todavía')}</span> : fightSummary(fight, lang)}
+        </button> : fight.outcome === 'pending' ? <span className="text-[var(--muted)]">{L(lang, 'Sem resultado ainda', 'No result yet', 'Pas encore de résultat', 'Sin resultado todavía')}</span> : resultSummary(fight, lang)}
       </td>
       <td className="py-3.5 text-base max-md:py-0">{fight.pick ? <Pick pick={hidden ? { ...fight.pick, correct: null } : fight.pick} /> : <span className="text-[var(--muted)]">{L(lang, 'Sem palpite', 'No pick', 'Pas de pronostic', 'Sin pronóstico')}</span>}</td>
     </tr>
@@ -280,13 +454,13 @@ function FightRow({ fight, eventSlug }: { fight: ResultFight; eventSlug?: string
 }
 
 /** The model's pick, its estimated chance and whether it was right: an icon and a word, never a colour alone. */
-function Pick({ pick }: { pick: NonNullable<ResultFight['pick']> }) {
+function Pick({ pick, showLabel = true }: { pick: NonNullable<ResultFight['pick']>; showLabel?: boolean }) {
   const { i18n } = useTranslation()
   const lang = i18n.language
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2">
       <span className="max-md:font-semibold">
-        <span className="md:sr-only">{L(lang, 'Palpite: ', 'Pick: ', 'Pronostic : ', 'Pronóstico: ')}</span>
+        {showLabel ? <span className="md:sr-only">{L(lang, 'Palpite: ', 'Pick: ', 'Pronostic : ', 'Pronóstico: ')}</span> : null}
         {pick.predicted_winner} ({formatProbability(pick.confidence)})
       </span>
       {pick.correct == null ? null : pick.correct ? (
