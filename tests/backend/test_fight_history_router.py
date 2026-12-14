@@ -160,3 +160,49 @@ def test_a_bout_espn_spelled_differently_is_on_the_fighters_profile():
     turman = {fight["date"]: fight for fight in get_fights_for_fighter("Wellington Turman")}
     assert turman["2026-11-07"]["opponent"] == "Seokhyeon Ko" and turman["2026-11-07"]["result"] == "loss"
     assert any(fight["opponent"] == "Alice Pereira" for fight in get_fights_for_fighter("Daria Zhelezniakova"))
+
+
+def test_cached_career_totals_include_the_official_ufc_335_results(client):
+    for fighter, pro, ufc in (
+        ("Charles Oliveira", (37, 12, 1), (25, 12, 1)),
+        ("Diego Lopes", (29, 8, 0), (8, 4, 0)),
+    ):
+        response = client.get(f"/fighters/{fighter}/performance")
+        assert response.status_code == 200
+        data = response.json()
+        for key, expected in (("complete_record", pro), ("ufc_record", ufc)):
+            record = data[key]
+            assert all(record[field] >= minimum for field, minimum in zip(("wins", "losses", "nc"), expected))
+            assert record["total"] == sum(record[field] for field in ("wins", "losses", "draws", "nc"))
+
+
+
+def test_latest_card_is_reflected_once_in_records_and_removed_from_bookings():
+    from backend.app.services.events_service import get_events
+    from backend.app.services.fight_history_service import get_fighter_performance
+    from backend.app.services.results_service import _outcome, _pair
+
+    card = next(event for event in get_events() if event["date"] and any(_outcome(fight) != "pending" for fight in event["fights"]))
+    for fight in card["fights"]:
+        outcome = _outcome(fight)
+        if outcome == "pending":
+            continue
+        for fighter, opponent in ((fight["fighter_1"], fight["fighter_2"]), (fight["fighter_2"], fight["fighter_1"])):
+            performance = get_fighter_performance(fighter)
+            key = _pair(fighter, opponent)
+            history = [
+                row for row in performance["career_timeline"]
+                if row["date"] == card["date"] and row.get("is_ufc", True) and _pair(fighter, row["opponent"]) == key
+            ]
+            assert len(history) == 1, (fighter, card["name"], history)
+            if outcome == "win":
+                assert history[0]["result"] == ("win" if fight["winner"] == fighter else "loss")
+            assert all(
+                bout["event_date"] != card["date"] or _pair(fighter, bout["opponent"]) != key
+                for bout in performance["upcoming_fights"]
+            ), (fighter, card["name"])
+            for field in ("ufc_record", "complete_record"):
+                record = performance[field]
+                assert record["total"] == sum(record[name] for name in ("wins", "losses", "draws", "nc"))
+                if outcome == "win":
+                    assert record["wins" if history[0]["result"] == "win" else "losses"] >= 1

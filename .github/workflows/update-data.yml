@@ -49,7 +49,7 @@ jobs:
       - name: Check that the API works with the refreshed data
         run: |
           python -m scripts.smoke_api
-          python -m pytest -q tests/backend/test_record_book_router.py
+          python -m pytest -q tests/backend/test_record_book_router.py tests/backend/test_fight_history_router.py
 
       - name: Prepare data update
         id: candidate

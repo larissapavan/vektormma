@@ -11,13 +11,15 @@ import {
   Trophy,
   X,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
+import { eventPath, type EventSeo } from '../../../seo/events'
 import { athletePath } from '../../../seo/athletes'
 import { CorrectionLink, SourceLink } from '../DataLinks'
 import { L, formatDecimal, formatShare, uiLang, type UiLang } from '../../../i18n/lang'
 import { AnimatedCounter } from './AnimatedCounter'
-import { buildCareerPhases, type CareerPhase } from './careerPhases'
+import { buildCareerPhases, careerBoutNote, type CareerPhase } from './careerPhases'
 import { divisionLimit, getDivisionName } from '../../data/divisions'
 import { translateFightMethod, translateHometown, translateStance } from '../../data/fightLabels'
 import { getFighterImageUrl, useFighterImages } from '../../hooks/useFighterImages'
@@ -25,6 +27,7 @@ import { useFighters } from '../../hooks/useFighters'
 import { getFighterPerformance, predictFight } from '../../services/api'
 import type { FighterPerformance, FighterProfile, PredictionResponse } from '../../types/api'
 import { ModelRecordPanel } from '../ModelRecordPanel'
+import { FighterRecords, fighterRecords, formatFighterRecord } from '../FighterRecords'
 import { PhotoCredit } from '../PhotoCredit'
 
 const NO_DATA: Record<UiLang, string> = {
@@ -39,7 +42,8 @@ const NO_DATA: Record<UiLang, string> = {
  * here is estimated or filled in with a typical value.
  */
 function dossierMetrics(profile: FighterProfile | null | undefined, performance: FighterPerformance | null | undefined) {
-  const totalWins = profile?.wins ?? performance?.wins ?? null
+  const { professional, ufc } = fighterRecords(profile, performance)
+  const totalWins = ufc?.wins ?? performance?.wins ?? null
   let koSub: number | null = null
   if (performance?.method_breakdown) {
     koSub = 0
@@ -50,7 +54,7 @@ function dossierMetrics(profile: FighterProfile | null | undefined, performance:
   }
   const slpm = profile?.sig_strikes_landed_per_min ?? null
   const sapm = profile?.sig_strikes_absorbed_per_min ?? null
-  const fights = (profile?.wins ?? 0) + (profile?.losses ?? 0) + (profile?.draws ?? 0)
+  const fights = professional?.total ?? 0
 
   return {
     finishRate: koSub != null && totalWins ? Math.min(100, Math.round((koSub / totalWins) * 100)) : null,
@@ -59,8 +63,8 @@ function dossierMetrics(profile: FighterProfile | null | undefined, performance:
     sapm,
     strikeDiff: slpm != null && sapm != null ? Number((slpm - sapm).toFixed(2)) : null,
     tdd: profile?.takedown_defense != null ? Math.round(profile.takedown_defense * 100) : null,
-    winRate: profile?.win_rate ?? null,
-    wins: profile?.wins ?? null,
+    winRate: professional && fights ? professional.wins / fights : null,
+    wins: professional?.wins ?? null,
     fights,
   }
 }
@@ -70,49 +74,6 @@ interface EditorialFighterDossierProps {
   initialOpponentName?: string
   onClose?: () => void
   onSelectFighter?: (name: string) => void
-}
-
-const BADGES: Record<Exclude<UiLang, 'en'>, Record<string, string>> = {
-  pt: {
-    'DEBUT ERA': 'ESTREIA NO OCTÓGONO',
-    'CONTENDER RUN': 'CORRIDA AO TÍTULO',
-    CHAMPIONSHIP: 'DISPUTA DE CINTURÃO',
-    'ELITE WARS': 'BATALHAS DA ELITE',
-    'UNDISPUTED REIGN': 'REINADO ABSOLUTO',
-    'POUND-FOR-POUND': 'ELITE PESO POR PESO',
-    'UNDISPUTED CHAMPION': 'CAMPEÃO INDISCUTÍVEL',
-    'TOP CONTENDER': 'DESAFIANTE PRINCIPAL',
-    CHAMPION: 'CAMPEÃO',
-  },
-  fr: {
-    'DEBUT ERA': 'DÉBUTS À L’OCTOGONE',
-    'CONTENDER RUN': 'COURSE AU TITRE',
-    CHAMPIONSHIP: 'CHAMPIONNAT',
-    'ELITE WARS': 'GUERRES D’ÉLITE',
-    'UNDISPUTED REIGN': 'RÈGNE ABSOLU',
-    'POUND-FOR-POUND': 'ÉLITE LIVRE POUR LIVRE',
-    'UNDISPUTED CHAMPION': 'CHAMPION INCONTESTÉ',
-    'TOP CONTENDER': 'ASPIRANT PRINCIPAL',
-    CHAMPION: 'CHAMPION',
-  },
-  es: {
-    'DEBUT ERA': 'DEBUT EN EL OCTÁGONO',
-    'CONTENDER RUN': 'CARRERA HACIA EL TÍTULO',
-    CHAMPIONSHIP: 'PELEA POR EL CINTURÓN',
-    'ELITE WARS': 'BATALLAS DE ÉLITE',
-    'UNDISPUTED REIGN': 'REINADO ABSOLUTO',
-    'POUND-FOR-POUND': 'ÉLITE LIBRA POR LIBRA',
-    'UNDISPUTED CHAMPION': 'CAMPEÓN INDISCUTIDO',
-    'TOP CONTENDER': 'ASPIRANTE PRINCIPAL',
-    CHAMPION: 'CAMPEÓN',
-  },
-}
-
-function translateBadge(badge: string | undefined, language: string): string {
-  if (!badge) return ''
-  const lang = uiLang(language)
-  if (lang === 'en') return badge
-  return BADGES[lang][badge.toUpperCase()] ?? badge
 }
 
 export function EditorialFighterDossier({
@@ -200,6 +161,15 @@ export function EditorialFighterDossier({
     [opponentName, imageByName, opponentProfile],
   )
 
+  const [eventIndex, setEventIndex] = useState<Map<string, string>>(() => new Map())
+  useEffect(() => {
+    let current = true
+    void import('../../../seo/events.json').then(({ default: events }) => {
+      if (current) setEventIndex(new Map((events as EventSeo[]).map(({ name, date, slug }) => [`${date}:${name}`, slug])))
+    }).catch(() => { /* Event links are optional while the index is unavailable. */ })
+    return () => { current = false }
+  }, [])
+
   // Career Storytelling Phases
   const careerPhases: CareerPhase[] = useMemo(() => {
     if (!profile) return []
@@ -207,6 +177,8 @@ export function EditorialFighterDossier({
     return buildCareerPhases(profile, fights)
   }, [profile, performance])
 
+  const primaryRecord = fighterRecords(profile, performance).professional
+  const secondaryRecord = fighterRecords(opponentProfile, opponentPerformance).professional
   const metricsA = useMemo(() => dossierMetrics(profile, performance), [profile, performance])
   const metricsB = useMemo(
     () => (opponentProfile ? dossierMetrics(opponentProfile, opponentPerformance) : null),
@@ -234,17 +206,12 @@ export function EditorialFighterDossier({
 
   return (
     <div className="relative w-full bg-[var(--bg-app)] text-[var(--text-primary)] selection:bg-[var(--ink)] selection:text-[var(--on-ink)]">
-      <div className="relative z-10 w-full pt-3 sm:pt-4">
+      <div className="relative z-10 w-full pt-1">
         {/* Top Editorial Nav / Stamp Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-2.5 w-2.5 rounded-sm bg-[var(--ink)]" />
-            <div className="flex flex-col">
-              <span className="text-label font-bold text-[var(--muted)]">
-                {L(i18n.language, 'Dossiê do lutador', 'Fighter dossier', 'Dossier du combattant', 'Dosier del peleador')}
-              </span>
-            </div>
-          </div>
+        <header className="flex flex-wrap items-center justify-between gap-2 pb-2">
+          <span className="text-sm font-semibold text-[var(--muted)]">
+            {L(i18n.language, 'Dossiê do lutador', 'Fighter dossier', 'Dossier du combattant', 'Dosier del peleador')}
+          </span>
 
           <div className="flex items-center gap-2">
             {/* View Mode Toggle: Solo vs Comparison */}
@@ -252,7 +219,7 @@ export function EditorialFighterDossier({
               <button
                 type="button"
                 onClick={() => setComparisonMode(false)}
-                className={`min-h-11 border-b-[3px] px-3.5 text-sm font-semibold transition-colors cursor-pointer ${
+                className={`min-h-10 border-b-[3px] px-3 text-sm font-semibold transition-colors cursor-pointer ${
                   !comparisonMode
                     ? 'border-[var(--ink)] text-[var(--ink)]'
                     : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
@@ -266,7 +233,7 @@ export function EditorialFighterDossier({
                   setComparisonMode(true)
                   if (!opponentName) setSelectingCorner('b')
                 }}
-                className={`flex min-h-11 items-center gap-1.5 border-b-[3px] px-3.5 text-sm font-semibold transition-colors cursor-pointer ${
+                className={`flex min-h-10 items-center gap-1.5 border-b-[3px] px-3 text-sm font-semibold transition-colors cursor-pointer ${
                   comparisonMode
                     ? 'border-[var(--ink)] text-[var(--ink)]'
                     : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
@@ -291,14 +258,14 @@ export function EditorialFighterDossier({
         </header>
 
         {/* HERO SECTION: ATHLETE HEADER */}
-        <section className="relative mt-4 overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6">
-          <div className="relative z-10 grid grid-cols-[minmax(0,1fr)] items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
+        <section className="relative overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3 sm:p-5">
+          <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center lg:grid-cols-[minmax(0,1fr)_13rem]">
             {/* Left / Info Column */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="min-w-0 space-y-3"
+              className="min-w-0 space-y-2"
             >
               {/* Badges Bar */}
               <div className="flex flex-wrap items-center gap-2">
@@ -334,7 +301,7 @@ export function EditorialFighterDossier({
               </div>
 
               {/* Biography and Key Attributes */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm text-[var(--muted)]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--muted)]">
                 {profile?.hometown && (
                   <span className="inline-flex items-center gap-1.5">
                     <Globe2 className="h-4 w-4 text-[var(--muted)]" />
@@ -362,37 +329,6 @@ export function EditorialFighterDossier({
                 )}
               </div>
 
-              {/* Official Record Big Badge */}
-              <div className="pt-2">
-                <div className="inline-flex max-w-full flex-wrap items-baseline gap-x-3 gap-y-1.5 border border-[var(--rule)] bg-[var(--panel)] px-4 py-3 sm:px-5">
-                  <span className="whitespace-nowrap text-xs text-[var(--muted)]">
-                    {L(i18n.language, 'Cartel oficial', 'Official record', 'Palmarès', 'Récord oficial')}
-                  </span>
-                  <span className="whitespace-nowrap font-black text-2xl sm:text-3xl text-[var(--ink)]">
-                    {profile?.wins ?? 0}
-                    <span className="text-[var(--muted)] font-normal">{L(i18n.language, 'V', 'W', 'V', 'V')}</span> — {profile?.losses ?? 0}
-                    <span className="text-[var(--muted)] font-normal">{L(i18n.language, 'D', 'L', 'D', 'D')}</span>
-                    {profile?.draws ? ` — ${profile.draws}${L(i18n.language, 'E', 'D', 'N', 'E')}` : ''}
-                  </span>
-                  <span className="whitespace-nowrap rounded-sm border-[1.5px] border-[var(--positive)] px-2 py-0.5 text-xs font-bold text-[var(--positive)]">
-                    {Math.round((profile?.win_rate ?? 0) * 100)}% {L(i18n.language, 'vitórias', 'wins', 'victoires', 'victorias')}
-                  </span>
-                </div>
-              </div>
-
-              {/* Athlete Switcher Trigger */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectingCorner('a')}
-                  className="inline-flex items-center gap-2 border border-[var(--rule)] bg-[var(--panel)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)] hover:text-[var(--ink)] transition cursor-pointer"
-                >
-                  <Search className="h-3.5 w-3.5" />
-                  {L(i18n.language, 'Trocar lutador principal', 'Change featured athlete', 'Changer de combattant', 'Cambiar de peleador principal')}
-                </button>
-                <SourceLink url={profile?.fighter_url || profile?.roster_url} lang={i18n.language} />
-                {profile?.name ? <CorrectionLink lang={i18n.language} title={profile.name} path={athletePath(profile.name)} /> : null}
-              </div>
             </motion.div>
 
             {/* Right / Hero Cutout Photo Column */}
@@ -400,11 +336,11 @@ export function EditorialFighterDossier({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="relative flex min-w-0 justify-center md:justify-end"
+              className="relative flex min-w-0 justify-center sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:justify-end"
             >
-              <div className="relative aspect-[4/3] w-full max-w-56 rounded-sm bg-[var(--avatar-bg)] md:max-w-[272px]">
+              <div className="relative aspect-square w-full overflow-hidden rounded-md bg-[var(--avatar-bg)] sm:aspect-[4/3]">
 
-                <PhotoCredit imageUrl={primaryImageUrl} className="right-0 bottom-1" />
+                <PhotoCredit imageUrl={primaryImageUrl} className="bottom-0 right-0" horizontal />
                 {primaryImageUrl ? (
                   <img
                     src={primaryImageUrl}
@@ -424,8 +360,38 @@ export function EditorialFighterDossier({
                 )}
               </div>
             </motion.div>
+            <div className="col-span-2 space-y-2 sm:col-span-1 sm:col-start-1 sm:row-start-2">
+            <div id="fighter-records" className="max-w-xl scroll-mt-24">
+              <FighterRecords profile={profile} performance={performance} lang={i18n.language} />
+            </div>
+
+            {/* Athlete Switcher Trigger */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <button
+                type="button"
+                onClick={() => setSelectingCorner('a')}
+                className="inline-flex items-center gap-2 border border-[var(--rule)] bg-[var(--panel)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)] hover:text-[var(--ink)] transition cursor-pointer"
+              >
+                <Search className="h-3.5 w-3.5" />
+                {L(i18n.language, 'Trocar lutador', 'Change fighter', 'Changer de combattant', 'Cambiar de peleador')}
+              </button>
+              <details className="text-sm text-[var(--muted)]">
+                <summary className="cursor-pointer font-semibold">{L(i18n.language, 'Fontes e correções', 'Sources and corrections', 'Sources et corrections', 'Fuentes y correcciones')}</summary>
+                <div className="flex flex-wrap gap-x-3">
+                  <SourceLink url={profile?.fighter_url || profile?.roster_url} lang={i18n.language} />
+                  {profile?.name ? <CorrectionLink lang={i18n.language} title={profile.name} path={athletePath(profile.name)} /> : null}
+                </div>
+              </details>
+            </div>
+            </div>
           </div>
         </section>
+
+        <nav aria-label={L(lang, 'Seções do dossiê', 'Dossier sections', 'Sections du dossier', 'Secciones del dosier')} className="mt-3 flex flex-wrap gap-2">
+          <a className="ghost-action inline-flex min-h-11 items-center px-3 text-sm font-semibold" href="#fighter-records">{L(lang, 'Cartel', 'Record', 'Palmarès', 'Récord')}</a>
+          <a className="ghost-action inline-flex min-h-11 items-center px-3 text-sm font-semibold" href="#fighter-stats">{L(lang, 'Estatísticas', 'Stats', 'Statistiques', 'Estadísticas')}</a>
+          {careerPhases.length ? <a className="ghost-action inline-flex min-h-11 items-center px-3 text-sm font-semibold" href="#fighter-career">{L(lang, 'Trajetória', 'Career', 'Parcours', 'Trayectoria')}</a> : null}
+        </nav>
 
         {/* COMPARISON BAR (IF OPPONENT SELECTED) */}
         {comparisonMode && (
@@ -444,7 +410,7 @@ export function EditorialFighterDossier({
                   </span>
                   <h3 className="text-xl font-black text-[var(--ink)]">{activeFighterName}</h3>
                   <p className="text-xs text-[var(--muted)]">
-                    {profile?.wins}{L(i18n.language, 'V', 'W', 'V', 'V')} — {profile?.losses}{L(i18n.language, 'D', 'L', 'D', 'D')}
+                    {primaryRecord ? formatFighterRecord(primaryRecord, lang) : '—'}
                   </p>
                 </div>
               </div>
@@ -473,7 +439,7 @@ export function EditorialFighterDossier({
                       </span>
                       <h3 className="text-xl font-black text-[var(--ink)]">{opponentProfile.name}</h3>
                       <p className="text-xs text-[var(--muted)]">
-                        {opponentProfile.wins}{L(i18n.language, 'V', 'W', 'V', 'V')} — {opponentProfile.losses}{L(i18n.language, 'D', 'L', 'D', 'D')}
+                        {secondaryRecord ? formatFighterRecord(secondaryRecord, lang) : '—'}
                       </p>
                     </div>
                     <div className="h-16 w-16 overflow-hidden border border-[var(--rule)] bg-[var(--panel)] shrink-0">
@@ -498,14 +464,11 @@ export function EditorialFighterDossier({
         )}
 
         {/* SECTION 2: EDITORIAL GIGANTIC STAT CARDS */}
-        <section className="mt-6 sm:mt-8">
+        <section id="fighter-stats" className="mt-6 scroll-mt-24 sm:mt-8">
           <div className="mb-6 flex items-baseline justify-between border-b border-[var(--rule)] pb-3">
             <div>
-              <p className="text-label font-bold text-[var(--ink)]">
-                {L(i18n.language, 'Métricas vitais de impacto', 'Vital impact metrics', 'Métriques d’impact', 'Métricas clave de impacto')}
-              </p>
               <h2 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
-                {L(i18n.language, 'Anatomia estatística do atleta', 'Statistical anatomy', 'Anatomie statistique', 'Anatomía estadística')}
+                {L(i18n.language, 'Estatísticas do atleta', 'Fighter stats', 'Statistiques du combattant', 'Estadísticas del peleador')}
               </h2>
             </div>
             <span className="text-xs text-[var(--muted)]">
@@ -681,53 +644,33 @@ export function EditorialFighterDossier({
         ) : null}
 
         {/* SECTION 3: STORYTELLING TIMELINE (PHASES) */}
-        <section className="mt-16 sm:mt-20">
-          <div className="mb-8 border-b border-[var(--rule)] pb-4">
-            <span className="text-label font-bold text-[var(--ink)]">
-              {L(i18n.language, 'Linha do tempo editorial // Narrativa', 'Editorial timeline // Storytelling', 'Chronologie éditoriale // Récit', 'Línea de tiempo editorial // Narrativa')}
-            </span>
-            <h2 className="mt-1 text-3xl sm:text-4xl font-black text-[var(--ink)]">
-              {L(i18n.language, 'A trajetória em quatro atos', 'The journey in four acts', 'Le parcours en quatre actes', 'La trayectoria en cuatro actos')}
-            </h2>
-            <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
-              {L(
-                i18n.language,
-                'Evolução tática, grandes desafios e momentos decisivos que moldaram o atleta no octógono.',
-                'Tactical evolution, defining challenges and pivotal victories that forged the athlete inside the Octagon.',
-                'Évolution tactique, défis majeurs et victoires clés qui ont forgé le combattant.',
-                'Evolución táctica, grandes desafíos y victorias decisivas que forjaron al atleta dentro del octágono.',
-              )}
-            </p>
-          </div>
+        {careerPhases.length ? <section id="fighter-career" className="mt-8 scroll-mt-24 sm:mt-12">
+          <h2 className="mb-4 border-b border-[var(--rule)] pb-3 text-2xl font-black sm:text-3xl">
+            {L(i18n.language, 'Trajetória no UFC', 'UFC career', 'Parcours à l’UFC', 'Trayectoria en la UFC')}
+          </h2>
+
+          {careerPhases.length > 1 ? (
+            <nav aria-label={L(lang, 'Fases da carreira', 'Career phases', 'Étapes du parcours', 'Etapas de la carrera')} className="mb-4 flex flex-wrap gap-2">
+              {careerPhases.map((phase) => (
+                <a key={phase.id} href={`#career-${phase.id}`} aria-label={`${phase.period} · ${phase.title[lang]}`}
+                  className="ghost-action inline-flex min-h-11 items-center px-3 text-sm font-semibold">{phase.period}</a>
+              ))}
+            </nav>
+          ) : null}
 
           <div className="space-y-6">
             {careerPhases.map((phase, index) => (
               <motion.article
                 key={phase.id}
+                id={`career-${phase.id}`}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group relative overflow-hidden border border-[var(--rule)] bg-[var(--panel)] p-6 sm:p-8 transition-colors hover:border-[var(--ink)]"
+                className="group relative scroll-mt-24 overflow-hidden border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6"
               >
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-                  {/* Chapter number & period */}
-                  <div className="lg:col-span-3 flex lg:flex-col justify-between items-baseline lg:items-start border-b lg:border-b-0 lg:border-r border-[var(--rule)] pb-4 lg:pb-0 lg:pr-6">
-                    <div>
-                      <span className="text-xs font-bold text-[var(--ink)]">
-                        {L(i18n.language, `CAPÍTULO ${phase.chapterNumber}`, `CHAPTER ${phase.chapterNumber}`, `CHAPITRE ${phase.chapterNumber}`, `CAPÍTULO ${phase.chapterNumber}`)}
-                      </span>
-                      <p className="mt-1 text-2xl font-black text-[var(--ink)]">
-                        {phase.period.replace('PRESENT', L(i18n.language, 'Atual', 'Present', 'Présent', 'Actual'))}
-                      </p>
-                    </div>
-
-                    {phase.highlightBadge && (
-                      <span className="mt-2 inline-flex items-center rounded-sm border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-0.5 text-label font-bold text-[var(--ink)]">
-                        {translateBadge(phase.highlightBadge, i18n.language)}
-                      </span>
-                    )}
-                  </div>
+                  <p className="font-display text-2xl font-bold lg:col-span-3">{phase.period}</p>
 
                   {/* Narrative text & details */}
                   <div className="lg:col-span-6 space-y-3">
@@ -744,24 +687,24 @@ export function EditorialFighterDossier({
                         <span className="text-label font-bold text-[var(--muted)]">
                           {L(i18n.language, 'Lutas marcantes desta fase', 'Notable bouts in this era', 'Combats marquants', 'Peleas destacadas de esta etapa')}
                         </span>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {phase.keyBouts.map((bout, bIdx) => (
-                            <div
-                              key={bIdx}
-                              className="inline-flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1 text-xs"
-                            >
-                              <span className={bout.result === 'win' ? 'text-[var(--positive)] dark:text-[#4ade80] font-bold' : 'text-[var(--ink)] dark:text-[var(--ink)]'}>
-                                {bout.result === 'win' ? L(i18n.language, 'V', 'W', 'V', 'V') : L(i18n.language, 'D', 'L', 'D', 'D')}
-                              </span>
-                              <span className="text-[var(--ink)] font-medium">{bout.opponent}</span>
-                              {bout.method && (
-                                <span className="text-[var(--muted)] text-label">
-                                  ({translateFightMethod(bout.method, i18n.language)})
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
+                        <ul className="mt-2 divide-y divide-[var(--rule)]">
+                          {phase.keyBouts.map((bout) => {
+                            const note = careerBoutNote(activeFighterName, bout)?.[lang]
+                            const slug = eventIndex.get(`${bout.date}:${bout.event_name}`)
+                            const method = translateFightMethod(bout.method, lang)
+                            const result = bout.result === 'win' ? L(lang, 'Vitória', 'Win', 'Victoire', 'Victoria')
+                              : bout.result === 'loss' ? L(lang, 'Derrota', 'Loss', 'Défaite', 'Derrota') : null
+                            return (
+                              <li key={`${bout.date}:${bout.opponent}`} className="py-2 text-sm">
+                                <p className="font-semibold">
+                                  {slug ? <Link to={eventPath(slug)} className="underline underline-offset-4">{bout.opponent}</Link> : bout.opponent}
+                                </p>
+                                <p className="text-xs text-[var(--muted)]">{[bout.event_name, result, method].filter(Boolean).join(' · ')}</p>
+                                {note ? <p className="mt-0.5 text-xs">{note}</p> : null}
+                              </li>
+                            )
+                          })}
+                        </ul>
                       </div>
                     )}
                   </div>
@@ -779,9 +722,9 @@ export function EditorialFighterDossier({
 
                     <div>
                       <span className="text-label text-[var(--muted)]">
-                        {L(i18n.language, 'Taxa de finalização', 'Finish rate', 'Avant la limite', 'Tasa de finalización')}
+                        {L(i18n.language, 'Vitórias por KO ou finalização', 'Wins by KO or submission', 'Victoires par KO ou soumission', 'Victorias por KO o sumisión')}
                       </span>
-                      <p className="text-xl font-black text-[var(--gold)]">{phase.finishRate}%</p>
+                      <p className="text-xl font-black text-[var(--gold)]">{phase.finishRate == null ? '—' : `${phase.finishRate}%`}</p>
                     </div>
 
                     <div className="col-span-2 pt-1 border-t border-[var(--rule)]">
@@ -789,7 +732,7 @@ export function EditorialFighterDossier({
                         {L(i18n.language, 'Total de combates', 'Total fights', 'Total combats', 'Total de peleas')}
                       </span>
                       <p className="text-sm font-bold text-[var(--ink)]">
-                        {phase.wins + phase.losses} {L(i18n.language, 'confrontos disputados', 'bouts logged', 'combats disputés', 'peleas disputadas')}
+                        {phase.total}
                       </p>
                     </div>
                   </div>
@@ -797,7 +740,7 @@ export function EditorialFighterDossier({
               </motion.article>
             ))}
           </div>
-        </section>
+        </section> : null}
       </div>
 
       {/* ATHLETE SELECTION MODAL */}

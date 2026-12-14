@@ -19,6 +19,7 @@ import { getFighterPerformance } from '../services/api'
 import type { FighterPerformance, FightRecord, UpcomingBout } from '../types/api'
 import { FinishBreakdown } from './FinishBreakdown'
 import { CorrectionLink, SourceLink } from './DataLinks'
+import { FighterRecords } from './FighterRecords'
 import { PhotoCredit } from './PhotoCredit'
 import { SeasonFightsPanel } from './SeasonFightsPanel'
 import { SeasonTimeline, type TimelineEra } from './SeasonTimeline'
@@ -182,19 +183,7 @@ export function FighterProfileModal({
     return parts.join(' • ')
   }, [profile, i18n.language])
 
-  // Cartel Oficial do UFC e Cartel Completo Pro MMA (Todas as Organizações)
-  const ufcRecord = performance?.ufc_record ?? {
-    total: performance?.total_fights ?? profile?.total_fights ?? 0,
-    wins: performance?.wins ?? profile?.wins ?? 0,
-    losses: performance?.losses ?? profile?.losses ?? 0,
-    draws: profile?.draws ?? 0,
-    nc: 0,
-    win_rate: performance?.total_fights ? Math.round(((performance?.wins ?? 0) / performance.total_fights) * 100) : 0,
-  }
-
-  const completeRecord = performance?.complete_record ?? ufcRecord
-  const organizations = performance?.organizations ?? ['UFC']
-  const wins = ufcRecord.wins
+  const wins = performance?.ufc_record?.wins ?? performance?.wins ?? 0
 
   // DNA de Finalização
   const dna = useMemo(() => {
@@ -335,7 +324,7 @@ export function FighterProfileModal({
         aria-modal="true"
         aria-labelledby={headingId}
         onKeyDown={handleDialogKey}
-        className="relative flex h-[min(90dvh,880px)] w-full min-w-0 max-w-6xl flex-col overflow-hidden border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
+        className="relative flex h-[min(92dvh,800px)] w-full min-w-0 max-w-6xl flex-col overflow-hidden border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
@@ -366,9 +355,9 @@ export function FighterProfileModal({
         </div>
 
         {/* 2 Zonas Fluidas: Superior (Esquerda + Direita) */}
-        <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-x-hidden overflow-y-auto lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+        <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-x-hidden overflow-y-auto lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
           <div className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-start gap-3 border-b border-[var(--rule)] bg-[var(--panel)] p-3 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4 sm:p-5 lg:block lg:overflow-y-auto lg:border-b-0 lg:border-r">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[var(--avatar-bg)] lg:mx-auto lg:max-w-44">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[var(--avatar-bg)] lg:mx-auto lg:max-w-32">
 
               {imageUrl && imageUrl !== failedPortrait ? (
                 <img
@@ -476,7 +465,7 @@ export function FighterProfileModal({
           </div>
 
           {/* ZONA DIREITA - TELEMETRIA EDITORIAL (Sem retângulos fechados, ~60% width) */}
-          <div className="min-w-0 space-y-5 p-3 sm:space-y-6 sm:p-5 lg:min-h-0 lg:overflow-y-auto lg:px-7">
+          <div className="min-w-0 space-y-5 p-3 sm:space-y-4 sm:p-4 lg:min-h-0 lg:overflow-y-auto lg:px-5">
             {titleHistory}
             {loading ? (
               <div className="space-y-6">
@@ -493,31 +482,8 @@ export function FighterProfileModal({
               </div>
             ) : (
               <>
-                {/* 1. Cartéis: UFC em Grande Destaque + Cartel Pro MMA Completo Junto */}
                 <div className="space-y-3">
-                  {/* Cartel no UFC em Destaque Monumental */}
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-sm bg-[var(--ink)]" />
-                      <p className="text-label text-[var(--muted)] font-bold">
-                        {L(i18n.language, 'Cartel no octógono (UFC)', 'UFC Octagon record', 'Palmarès dans l’octogone (UFC)', 'Récord en el octágono (UFC)')}
-                      </p>
-                    </div>
-
-                    <div className="flex items-baseline gap-3 sm:gap-5 flex-wrap">
-                      <span className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[var(--ink)] tabular-nums leading-none">
-                        {ufcRecord.total}
-                      </span>
-                      <div className="space-y-0.5">
-                        <p className="text-xs sm:text-sm font-bold text-[var(--ink)]">
-                          {ufcRecord.wins} {L(i18n.language, 'vitórias', 'wins', 'victoires', 'victorias')} • {ufcRecord.losses} {L(i18n.language, 'derrotas', 'losses', 'défaites', 'derrotas')}{ufcRecord.nc ? ` • ${ufcRecord.nc} NC` : ''}
-                        </p>
-                        <p className="font-sans text-label text-[var(--muted)]">
-                          {L(i18n.language, `${ufcRecord.win_rate}% de aproveitamento oficial no octógono`, `${ufcRecord.win_rate}% official UFC win rate`, `${ufcRecord.win_rate} % de victoires à l’UFC`, `${ufcRecord.win_rate} % de victorias oficiales en la UFC`)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  <FighterRecords profile={profile} performance={performance} lang={i18n.language} />
 
                   {/* Atributos Físicos & Biometria Oficial */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 p-3 border border-[var(--rule)] bg-[var(--panel)]">
@@ -602,37 +568,6 @@ export function FighterProfileModal({
                     </div>
                   </div>
 
-                  {/* Cartel Completo Pro MMA (Todas as Organizações) */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 border border-[var(--rule)] bg-[var(--panel)]">
-                    <div className="space-y-0.5">
-                      <p className="text-label text-[var(--gold)] font-bold">
-                        {L(i18n.language, 'Cartel profissional completo (pro MMA)', 'Pro MMA complete career record', 'Palmarès professionnel complet (MMA)', 'Récord profesional completo (MMA)')}
-                      </p>
-                      <p className="text-xs sm:text-sm font-bold text-[var(--ink)] tabular-nums">
-                        {completeRecord.total} {L(i18n.language, 'Lutas', 'Bouts', 'Combats', 'Peleas')} • {completeRecord.wins}V - {completeRecord.losses}D{completeRecord.nc ? ` - ${completeRecord.nc}NC` : ''}
-                        <span className="text-[var(--muted)] font-normal text-xs ml-1.5 font-sans">
-                          ({completeRecord.win_rate}% {L(i18n.language, 'geral', 'overall', 'global', 'general')})
-                        </span>
-                      </p>
-                    </div>
-
-                    {organizations.length > 1 && (
-                      <div className="flex items-center gap-1 flex-wrap">
-                        {organizations.map((org: string) => (
-                          <span
-                            key={org}
-                            className={`px-1.5 py-0.5 text-label font-semibold ${
-                              org === 'UFC'
-                                ? 'bg-[var(--ink)] text-[var(--on-ink)] border border-[var(--ink)]'
-                                : 'bg-[var(--panel)] text-[var(--ink)] border border-[var(--rule)]'
-                            }`}
-                          >
-                            {org}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
                 </div>
 
                 {/* 2. How the wins came */}

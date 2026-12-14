@@ -75,14 +75,29 @@ function matchingFight(a: FightRecord, b: FightRecord): boolean {
   return a.date === b.date && normalizeFighterName(a.opponent) === normalizeFighterName(b.opponent)
 }
 
-function updatedRecord(record: RecordSummary | null | undefined, fights: FightRecord[]) {
-  if (!record || !fights.length) return record
-  const wins = record.wins + fights.filter((fight) => fight.result === 'win').length
-  const losses = record.losses + fights.filter((fight) => fight.result === 'loss').length
-  const draws = (record.draws ?? 0) + fights.filter((fight) => fight.outcome === 'D').length
-  const nc = (record.nc ?? 0) + fights.filter((fight) => fight.outcome === 'NC').length
+function updatedRecord(record: RecordSummary | null | undefined, fights: FightRecord[], timeline: FightRecord[]) {
+  if (!record) return record
+  const count = (rows: FightRecord[]) => ({
+    wins: rows.filter((fight) => fight.result === 'win').length,
+    losses: rows.filter((fight) => fight.result === 'loss').length,
+    draws: rows.filter((fight) => /^d(raw)?$/i.test(fight.outcome ?? fight.result ?? fight.method ?? '')).length,
+    nc: rows.filter((fight) => /^(?:nc|cnc|no[ _]contest|overturned)$/i.test(fight.outcome ?? fight.result ?? fight.method ?? '')).length,
+  })
+  const delta = count(fights)
+  const merged = {
+    wins: record.wins + delta.wins,
+    losses: record.losses + delta.losses,
+    draws: (record.draws ?? 0) + delta.draws,
+    nc: (record.nc ?? 0) + delta.nc,
+  }
   const total = record.total + fights.length
-  return { total, wins, losses, draws, nc, win_rate: Math.round(100 * wins / total) }
+  const known = count(timeline)
+  const knownTotal = Object.values(known).reduce((sum, value) => sum + value, 0)
+  if (knownTotal > total && knownTotal === timeline.length) {
+    return { ...known, total: knownTotal, win_rate: Math.round(100 * known.wins / knownTotal) }
+  }
+  if (!fights.length) return record
+  return { ...merged, total, win_rate: Math.round(100 * merged.wins / total) }
 }
 
 export function withPublishedFighterResults(performance: FighterPerformance): FighterPerformance {
@@ -124,8 +139,8 @@ export function withPublishedFighterResults(performance: FighterPerformance): Fi
     total_fights: profile.total_fights + added.length,
     wins: profile.wins + added.filter((fight) => fight.result === 'win').length,
     losses: profile.losses + added.filter((fight) => fight.result === 'loss').length,
-    ufc_record: updatedRecord(profile.ufc_record, added),
-    complete_record: updatedRecord(profile.complete_record, added),
+    ufc_record: updatedRecord(profile.ufc_record, added, timeline.filter((fight) => fight.is_ufc !== false)),
+    complete_record: updatedRecord(profile.complete_record, added, timeline),
     career_timeline: timeline.map(markTitle),
     last_performances: recent.map(markTitle),
   }

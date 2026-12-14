@@ -356,6 +356,31 @@ def _resolve_display_names(profile_keys: list[str]) -> list[str]:
     return [lookup.get(key, key) for key in profile_keys]
 
 
+def _record_counts(fights: list[dict]) -> dict[str, int]:
+    counts = dict.fromkeys(("wins", "losses", "draws", "nc"), 0)
+    for fight in fights:
+        result = fight.get("result")
+        if result in ("win", "loss"):
+            counts["wins" if result == "win" else "losses"] += 1
+            continue
+        outcome = (fight.get("outcome") or fight.get("method") or "").strip().lower()
+        if result == "draw" or outcome in {"draw", "d"}:
+            counts["draws"] += 1
+        elif result in {"nc", "no_contest"} or outcome in {"nc", "cnc", "no contest", "no_contest", "overturned"}:
+            counts["nc"] += 1
+    return counts
+
+
+def _refresh_career_record(timeline: list[dict], cached: list[dict], record: dict | None) -> dict:
+    counts = _record_counts(timeline)
+    if record:
+        before = _record_counts(cached)
+        for key, value in counts.items():
+            counts[key] = max(0, record.get(key, before[key]) + value - before[key])
+    total = sum(counts.values())
+    return {**counts, "total": total, "win_rate": round(100 * counts["wins"] / total) if total else 0}
+
+
 def get_fighter_performance(name: str) -> dict:
     fights = get_fights_for_fighter(name)
     wins = [fight for fight in fights if fight["result"] == "win"]
@@ -398,8 +423,10 @@ def get_fighter_performance(name: str) -> dict:
 
     if career_data and career_data.get("fights"):
         timeline = _merge_career_timeline(fights, career_data["fights"])
-        ufc_rec = career_data.get("ufc_record")
-        comp_rec = career_data.get("complete_record")
+        cached_ufc = [fight for fight in career_data["fights"] if fight.get("is_ufc", True)]
+        timeline_ufc = [fight for fight in timeline if fight.get("is_ufc", True)]
+        ufc_rec = _refresh_career_record(timeline_ufc, cached_ufc, career_data.get("ufc_record"))
+        comp_rec = _refresh_career_record(timeline, career_data["fights"], career_data.get("complete_record"))
         orgs = career_data.get("organizations", ["UFC"])
     else:
         ufc_fights_chronological = list(reversed(fights))
@@ -407,16 +434,7 @@ def get_fighter_performance(name: str) -> dict:
             f["is_ufc"] = True
             f["organization"] = "UFC"
         timeline = ufc_fights_chronological
-        nc_count = sum(1 for f in fights if f.get("result") is None)
-        win_rate = round((len(wins) / len(fights) * 100)) if fights else 0
-        ufc_rec = {
-            "total": len(fights),
-            "wins": len(wins),
-            "losses": len(losses),
-            "draws": 0,
-            "nc": nc_count,
-            "win_rate": win_rate,
-        }
+        ufc_rec = _refresh_career_record(timeline, [], None)
         comp_rec = ufc_rec
         orgs = ["UFC"]
 

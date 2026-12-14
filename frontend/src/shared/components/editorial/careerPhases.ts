@@ -1,178 +1,131 @@
 import type { ByLang } from '../../../i18n/lang'
-import { getDivisionName } from '../../data/divisions'
+import { isKnockout, isSubmission } from '../../data/eventText'
+import { normalizeFighterName } from '../../hooks/useFighterImages'
 import type { FighterProfile, FightRecord } from '../../types/api'
+import { careerMilestones, copy } from './careerMilestones'
 
 export interface CareerPhase {
   id: string
-  chapterNumber: string
   period: string
   title: ByLang
   story: ByLang
   wins: number
   losses: number
-  finishes: number
-  finishRate: number
+  total: number
+  finishRate: number | null
   keyBouts: FightRecord[]
-  highlightBadge?: string
 }
 
-export function buildCareerPhases(
-  profile: FighterProfile,
-  fights: FightRecord[],
-): CareerPhase[] {
-  // Sort fights chronologically (oldest to newest)
-  const sorted = [...fights].sort((a, b) => {
-    if (!a.date) return -1
-    if (!b.date) return 1
-    return new Date(a.date).getTime() - new Date(b.date).getTime()
-  })
+function titleFight(fight: FightRecord) {
+  return Boolean(fight.title_fight || fight.interim_title || fight.bmf_title)
+}
 
-  const total = sorted.length
+function describeFight(name: string, fight: FightRecord): ByLang {
+  const { opponent, event_name: event, result } = fight
+  if (result === 'win') return copy(
+    `${name} venceu ${opponent} no ${event}.`,
+    `${name} beat ${opponent} at ${event}.`,
+    `${name} a battu ${opponent} à l’événement ${event}.`,
+    `${name} venció a ${opponent} en ${event}.`,
+  )
+  if (result === 'loss') return copy(
+    `${name} perdeu para ${opponent} no ${event}.`,
+    `${name} lost to ${opponent} at ${event}.`,
+    `${name} a perdu contre ${opponent} à l’événement ${event}.`,
+    `${name} perdió ante ${opponent} en ${event}.`,
+  )
+  return copy(
+    `${name} enfrentou ${opponent} no ${event}.`,
+    `${name} fought ${opponent} at ${event}.`,
+    `${name} a affronté ${opponent} à l’événement ${event}.`,
+    `${name} se enfrentó a ${opponent} en ${event}.`,
+  )
+}
 
-  // The division in every language, so each story names it in its own words.
-  const divisionName = (lang: keyof ByLang, fallback: string) => (profile.division ? getDivisionName(profile.division, lang) : fallback)
-  const division: ByLang = {
-    en: divisionName('en', 'division'),
-    pt: divisionName('pt', 'categoria'),
-    fr: divisionName('fr', 'catégorie').toLowerCase(),
-    es: divisionName('es', 'división'),
-  }
+const boutNotes: Partial<Record<string, ByLang>> = {
+  '2010-08-01:darren elkins': copy('Estreia no UFC, com finalização no primeiro round.', 'UFC debut, won by first-round submission.', 'Débuts à l’UFC, avec une soumission au premier round.', 'Debut en la UFC, con victoria por sumisión en el primer asalto.'),
+  '2021-05-15:michael chandler': copy('Conquista do cinturão vago dos leves.', 'Won the vacant lightweight belt.', 'Conquête du titre vacant des poids légers.', 'Conquista del título vacante del peso ligero.'),
+  '2021-12-11:dustin poirier': copy('Primeira defesa do cinturão dos leves.', 'First lightweight title defense.', 'Première défense du titre des poids légers.', 'Primera defensa del título del peso ligero.'),
+  '2026-03-07:max holloway': copy('Vitória na revanche e conquista do BMF.', 'Won the rematch and the BMF belt.', 'Victoire lors de la revanche et conquête du titre BMF.', 'Victoria en la revancha y conquista del cinturón BMF.'),
+  '2026-12-12:diego lopes': copy('Perdeu o cinturão BMF no UFC 335.', 'Lost the BMF belt at UFC 335.', 'Perte de la ceinture BMF à l’UFC 335.', 'Perdió el cinturón BMF en UFC 335.'),
+}
 
-  if (total === 0) {
-    const wins = profile.wins ?? 0
-    const losses = profile.losses ?? 0
-    return [
-      {
-        id: 'overview',
-        chapterNumber: '01',
-        period: `${profile.ufc_debut?.slice(0, 4) ?? '2020'} — PRESENT`,
-        title: {
-          en: 'Ascent to Combat Mastery',
-          pt: 'Ascensão ao Domínio no Combate',
-          fr: 'Ascension vers la maîtrise du combat',
-          es: 'Ascenso al dominio del combate',
-        },
-        story: {
-          en: `${profile.name} established dominance inside the cage, competing across the highest echelons of the UFC ${division.en}.`,
-          pt: `${profile.name} consolidou seu domínio dentro do octógono, competindo no mais alto escalão do ${division.pt} do UFC.`,
-          fr: `${profile.name} a imposé sa domination dans l’octogone, évoluant au plus haut niveau des ${division.fr} de l’UFC.`,
-          es: `${profile.name} consolidó su dominio dentro del octágono, compitiendo en lo más alto del ${division.es} de la UFC.`,
-        },
-        wins,
-        losses,
-        finishes: Math.round(wins * 0.7),
-        finishRate: 70,
-        keyBouts: [],
-        highlightBadge: profile.belt ? 'CHAMPION' : 'TOP CONTENDER',
-      },
-    ]
-  }
+function editorialNote(fighter: string, bout: FightRecord) {
+  return normalizeFighterName(fighter) === 'charles oliveira'
+    ? boutNotes[`${bout.date}:${normalizeFighterName(bout.opponent)}`] : undefined
+}
 
-  // Segment fights into 3 or 4 chronological eras
-  const numPhases = total >= 12 ? 4 : total >= 6 ? 3 : 2
-  const chunkSize = Math.ceil(total / numPhases)
-  const chunks: FightRecord[][] = []
+export function careerBoutNote(fighter: string, bout: FightRecord): ByLang | undefined {
+  return editorialNote(fighter, bout) ?? (bout.bmf_title
+    ? copy('Disputa pelo cinturão BMF.', 'BMF title bout.', 'Combat pour la ceinture BMF.', 'Pelea por el cinturón BMF.')
+    : bout.interim_title
+      ? copy('Disputa pelo cinturão interino.', 'Interim title bout.', 'Combat pour le titre intérimaire.', 'Pelea por el título interino.')
+      : bout.title_fight
+        ? copy('Disputa de cinturão.', 'Title bout.', 'Combat pour le titre.', 'Pelea por el título.')
+        : undefined)
+}
 
-  for (let i = 0; i < total; i += chunkSize) {
-    chunks.push(sorted.slice(i, i + chunkSize))
-  }
+export function buildCareerPhases(profile: FighterProfile, fights: FightRecord[]): CareerPhase[] {
+  const sorted = fights.filter((fight) => fight.is_ufc !== false && fight.date)
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
+  if (!sorted.length) return []
 
-  const phaseMeta = [
-    {
-      title: {
-        en: 'The Genesis & Octagon Arrival',
-        pt: 'A Gênese & Chegada ao Octógono',
-        fr: 'La genèse et l’entrée dans l’octogone',
-        es: 'El génesis y la llegada al octágono',
-      },
-      badge: 'DEBUT ERA',
-      story: (name: string, div: ByLang, count: number, wins: number, koSub: number): ByLang => ({
-        en: `The initial trial by fire. Across ${count} grueling matchups, ${name} laid down their technical foundation, collecting ${wins} victories with ${koSub} devastating finishes that signaled a dangerous new presence in the ${div.en}.`,
-        pt: `O teste de fogo inicial. Ao longo de ${count} combates intensos, ${name} estabeleceu sua base técnica e acumulou ${wins} vitórias com ${koSub} finalizações contundentes, anunciando uma nova força no ${div.pt}.`,
-        fr: `L’épreuve du feu initiale. À travers ${count} combats acharnés, ${name} a forgé ses fondations martiales, signant ${wins} victoires dont ${koSub} avant la limite, éclatantes, chez les ${div.fr}.`,
-        es: `La prueba de fuego inicial. A lo largo de ${count} combates exigentes, ${name} sentó sus bases técnicas y sumó ${wins} victorias, con ${koSub} finalizaciones contundentes que anunciaban una nueva fuerza en el ${div.es}.`,
-      }),
-    },
-    {
-      title: {
-        en: 'The Contender Crucible',
-        pt: 'A Forja dos Desafiantes',
-        fr: 'L’épreuve des prétendants',
-        es: 'El crisol de los aspirantes',
-      },
-      badge: 'CONTENDER RUN',
-      story: (name: string, _div: ByLang, _count: number, wins: number, _koSub: number): ByLang => ({
-        en: `Entering the ranked waters. Tested against seasoned veterans, ${name} demonstrated elite composure and tactical maturity, amassing ${wins} key triumphs on the road to title contention.`,
-        pt: `A entrada nas águas profundas dos ranqueados. Testado contra veteranos condecorados, ${name} demonstrou frieza e maturidade tática, conquistando ${wins} triunfos cruciais rumo ao topo.`,
-        fr: `L’entrée dans l’élite du classement. Opposé à des vétérans chevronnés, ${name} a fait preuve d’un sang-froid et d’une rigueur tactique remarquables, cumulant ${wins} victoires déterminantes vers le sommet.`,
-        es: `La entrada a las aguas del ranking. Puesto a prueba ante veteranos curtidos, ${name} mostró temple y madurez táctica, y acumuló ${wins} triunfos clave rumbo a la disputa por el título.`,
-      }),
-    },
-    {
-      title: {
-        en: 'Championship Peaks & Defining Wars',
-        pt: 'O Ápice do Cinturão & Grandes Batalhas',
-        fr: 'Sommets mondiaux et combats mythiques',
-        es: 'Las cumbres del cinturón y las grandes batallas',
-      },
-      badge: profile.belt ? 'CHAMPIONSHIP' : 'ELITE WARS',
-      story: (name: string, _div: ByLang, _count: number, _wins: number, _koSub: number): ByLang => ({
-        en: `The clash of titans. At the highest level of combat athletics, ${name} went toe-to-toe with world champions and hall-of-fame caliber opponents, delivering career-defining moments.`,
-        pt: `O embate entre titãs. No mais alto nível dos esportes de combate, ${name} enfrentou campeões mundiais e oponentes de calibre lendário, consolidando performances memoráveis.`,
-        fr: `Le choc des titans. Au pinacle des sports de combat, ${name} a défié des champions d’exception, livrant des prestations mémorables qui ont marqué l’histoire de la catégorie.`,
-        es: `El choque de titanes. En lo más alto de los deportes de combate, ${name} se midió con campeones mundiales y rivales de calibre legendario, y firmó actuaciones memorables.`,
-      }),
-    },
-    {
-      title: {
-        en: 'Modern Reign & Legacy',
-        pt: 'Reinado Moderno & Legado',
-        fr: 'Règne moderne et héritage',
-        es: 'Reinado moderno y legado',
-      },
-      badge: profile.belt ? 'UNDISPUTED REIGN' : 'POUND-FOR-POUND',
-      story: (_name: string, _div: ByLang, _count: number, _wins: number, _koSub: number): ByLang => ({
-        en: 'The era of mastery. Standing firm among the pound-for-pound elite, every walk to the Octagon is a testament to strategic longevity, supreme physical conditioning, and lethal execution.',
-        pt: 'A era do domínio supremo. Firme entre a elite peso por peso mundial, cada caminhada ao octógono é uma aula de longevidade tática, condicionamento e execução letal.',
-        fr: "L’ère de la consécration. Bien ancré dans l’élite mondiale livre pour livre, chaque entrée dans l’octogone témoigne d’une longévité stratégique et d’une précision chirurgicale.",
-        es: 'La era del dominio supremo. Firme entre la élite libra por libra, cada caminata hacia el octágono es una lección de longevidad táctica, preparación física y ejecución letal.',
-      }),
-    },
-  ]
+  const authored = new Map((careerMilestones[normalizeFighterName(profile.name)] ?? []).flatMap((milestone) => {
+    const index = sorted.findIndex((fight) => fight.date === milestone.date &&
+      normalizeFighterName(fight.opponent) === normalizeFighterName(milestone.opponent) && fight.result === 'win')
+    return index < 0 ? [] : [[index, milestone] as const]
+  }))
+  const firstTitle = sorted.findIndex(titleFight)
+  const firstBmf = sorted.findIndex((fight) => fight.bmf_title)
+  const starts = new Set([0, ...authored.keys()])
+  if (firstTitle > 0) starts.add(firstTitle)
+  if (firstBmf > 0) starts.add(firstBmf)
+  if (starts.size === 1 && sorted.length >= 6) starts.add(3)
+  const boundaries = [...starts].sort((a, b) => a - b)
 
-  return chunks.map((chunk, idx) => {
-    const metaIdx = Math.min(idx, phaseMeta.length - 1)
-    const meta = phaseMeta[metaIdx]
-    const wins = chunk.filter((f) => f.result === 'win').length
-    const losses = chunk.filter((f) => f.result === 'loss').length
-    const finishes = chunk.filter((f) => {
-      const m = (f.method || '').toLowerCase()
-      return f.result === 'win' && (m.includes('ko') || m.includes('tko') || m.includes('sub'))
-    }).length
-    const finishRate = wins > 0 ? Math.round((finishes / wins) * 100) : 0
+  return boundaries.map((start, index) => {
+    const chunk = sorted.slice(start, boundaries[index + 1])
+    const first = chunk[0]
+    const startYear = first.date?.slice(0, 4)
+    const endYear = chunk.at(-1)?.date?.slice(0, 4)
+    const wins = chunk.filter((fight) => fight.result === 'win')
+    const featured = [...new Set([
+      first, ...chunk.filter((fight) => editorialNote(profile.name, fight)),
+      ...chunk.filter(titleFight), ...chunk.slice(-2).reverse(),
+    ])].slice(0, 3)
+    const editorial = authored.get(start)
+    const title = first.bmf_title
+      ? copy('Disputas pelo BMF', 'BMF title fights', 'Combats pour le titre BMF', 'Peleas por el título BMF')
+      : titleFight(first)
+        ? copy('Disputas de título', 'Title fights', 'Combats pour le titre', 'Peleas por el título')
+        : start === 0
+          ? copy('Primeiras lutas registradas', 'First recorded UFC fights', 'Premiers combats recensés', 'Primeras peleas registradas')
+          : copy('Outras lutas no UFC', 'Later UFC fights', 'Combats suivants à l’UFC', 'Otras peleas en la UFC')
 
-    const startDate = chunk[0]?.date?.slice(0, 4) || '—'
-    const endDate = chunk[chunk.length - 1]?.date?.slice(0, 4) || 'PRESENT'
-    const period = startDate === endDate ? startDate : `${startDate} — ${endDate}`
+    const opening = editorial?.story ?? describeFight(profile.name, first)
+    const last = chunk.at(-1)
+    const closing = last && last !== first && (!editorial || first.bmf_title)
+      ? describeFight(profile.name, last)
+      : null
+    const story = closing ? copy(
+      `${opening.pt} ${closing.pt}`,
+      `${opening.en} ${closing.en}`,
+      `${opening.fr} ${closing.fr}`,
+      `${opening.es} ${closing.es}`,
+    ) : opening
 
     return {
-      id: `phase-${idx + 1}`,
-      chapterNumber: `0${idx + 1}`,
-      period,
-      title: meta.title,
-      story: meta.story(
-        profile.name,
-        division,
-        chunk.length,
-        wins,
-        finishes,
-      ),
-      wins,
-      losses,
-      finishes,
-      finishRate,
-      keyBouts: chunk.slice(-3).reverse(),
-      highlightBadge: idx === chunks.length - 1 && profile.belt ? 'UNDISPUTED CHAMPION' : meta.badge,
+      id: `${first.date}-${index}`,
+      period: startYear === endYear ? startYear ?? '' : `${startYear}–${endYear}`,
+      title: editorial?.title ?? title,
+      story,
+      wins: wins.length,
+      losses: chunk.filter((fight) => fight.result === 'loss').length,
+      total: chunk.length,
+      finishRate: wins.length ? Math.round(100 * wins.filter((fight) =>
+        isKnockout(fight.method) || isSubmission(fight.method) || /^(?:KO|TKO|Finalização|Submission)\b/i.test(fight.method ?? ''),
+      ).length / wins.length) : null,
+      keyBouts: featured.slice(0, 3),
     }
   })
 }

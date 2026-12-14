@@ -55,3 +55,17 @@ it('moves the BMF badge from Charles Oliveira to Diego Lopes when the API still 
   const later = { ...charles, ufc_last_fight: '2027-01-01' }
   expect(withPublishedBmf(later)).toBe(later)
 })
+
+it('repairs a stale total when the official result already appears in a complete timeline', () => {
+  const repaired = withPublishedFighterResults(stale)
+  const finalFight = repaired.career_timeline.at(-1)!
+  const history = [
+    ...Array.from({ length: 25 }, (_, n) => ({ ...finalFight, date: '2025-01-01', opponent: `Win ${n}`, result: 'win' as const })),
+    ...Array.from({ length: 11 }, (_, n) => ({ ...finalFight, date: '2025-01-01', opponent: `Loss ${n}` })),
+    { ...finalFight, date: '2025-01-01', opponent: 'No contest', result: null, outcome: 'NC' },
+    finalFight,
+  ]
+  const next = withPublishedFighterResults({ ...stale, career_timeline: history, last_performances: [finalFight] })
+  expect(next.ufc_record).toMatchObject({ total: 38, wins: 25, losses: 12, nc: 1 })
+  expect(next.career_timeline).toHaveLength(38)
+})
