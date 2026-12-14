@@ -1,3 +1,4 @@
+import {findPerson,useDirectory,searchPeople} from '../data/unified'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Search, X } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -42,7 +43,13 @@ export function FighterSearch() {
   const inputRef = useRef<HTMLInputElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
-  const results = useMemo(() => searchFighters(fighters, text), [fighters, text])
+  const directory=useDirectory(open)
+  const results = useMemo(() => {
+    const local=searchFighters(fighters,text)
+    if(!directory||!text.trim())return local
+    const hits=new Set(searchPeople(directory,text,org.id).map(slug=>directory[slug].names[org.id]))
+    return [...new Set([...local,...fighters.filter(f=>hits.has(f.name))])].slice(0,8)
+  }, [fighters,text,directory,org.id])
 
   const close = useCallback(() => {
     setOpenAt(null)
@@ -80,6 +87,8 @@ export function FighterSearch() {
 
   const pick = (fighter: SearchableFighter) => {
     close()
+    const match=findPerson(directory,org.id,fighter.name)
+    if(match)return navigate('/fighters/'+match[0])
     navigate(`${orgPath(org, 'fighters')}?fighter=${encodeURIComponent(fighter.name)}`)
   }
 

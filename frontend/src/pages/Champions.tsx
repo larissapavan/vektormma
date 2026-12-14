@@ -1,3 +1,4 @@
+import { listGrid, sidebar, option } from '../shared/components/ui/listLayout'
 import { createContext, useContext, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -51,15 +52,14 @@ export function Champions() {
   ]
   const sectionLabel = L(i18n.language, 'Seções', 'Sections', 'Sections', 'Secciones')
   const recordLabel = L(i18n.language, 'Categorias de recordes', 'Record categories', 'Catégories de records', 'Categorías de récords')
-  const sidebar = 'rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-2'
-  const option = (active: boolean) => `flex min-h-11 w-full cursor-pointer items-center rounded-sm px-2 py-2 text-left text-xs sm:px-3 sm:text-sm ${active ? 'bg-[var(--brand-wash)] font-bold' : 'font-medium hover:bg-[var(--panel-hover)]'}`
+
 
   return (
     <OpenProfileContext.Provider value={setProfileName}>
       <div className="space-y-6">
         <PageHeader title={t('champions.title')} description={t('champions.description')} />
 
-        <div className="grid items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <div className={listGrid}>
           <nav aria-label={sectionLabel} className={sidebar}>
             <div role="tablist" aria-label={sectionLabel} className="grid grid-cols-3 gap-1 lg:grid-cols-1">
               {views.map(({ key, label }) => (

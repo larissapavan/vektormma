@@ -51,7 +51,7 @@ describe('organization paths', () => {
     expect(switchOrgPath(ORGS.pfl, '/events')).toBe('/pfl/events')
     expect(switchOrgPath(ORGS.pfl, '/rankings')).toBe('/pfl/rankings')
     expect(switchOrgPath(ORGS.ufc, '/pfl/fighters')).toBe('/fighters')
-    expect(switchOrgPath(ORGS.pfl, '/predictor')).toBe('/pfl/predictor')
+    expect(switchOrgPath(ORGS.pfl, '/predictor')).toBe('/pfl')
     expect(switchOrgPath(ORGS.bellator, '/predictor')).toBe('/bellator')  // an archive: no predictor
     expect(switchOrgPath(ORGS.rizin, '/predictor')).toBe('/rizin')  // no predictor there: its home page
     expect(switchOrgPath(ORGS.ufc, '/pfl')).toBe('/home')
@@ -115,8 +115,7 @@ describe('the page that chooses an organization', () => {
     const section = directory()
     const links = within(section).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/home', '/pfl', '/one', '/bellator', '/rizin', '/ksw', '/lfa', '/cage-warriors', '/oktagon', '/jungle-fight', '/invicta'])
-    expect(within(section).getByText(/^Historical archive/)).toHaveTextContent('2009–2023')
-    expect(within(section).getByText(/UFC, PFL, and ONE have the model’s predictions/)).toBeInTheDocument()
+    expect(within(section).getByRole('link', { name: 'Bellator' })).toHaveAttribute('href', '/bellator')
   })
 
   it('has no switcher, section menu or fighter search until an organization is chosen', async () => {
@@ -480,21 +479,14 @@ describe('the organization switcher', () => {
     expect(links).toContain('/pfl/fighters')
     expect(links).toContain('/pfl/rankings')
     expect(links).toContain('/pfl/champions')
-    expect(links).toContain('/pfl/predictor')
+    expect(links).not.toContain('/pfl/predictor')
     expect(links).not.toContain('/predictor')
     expect(links).not.toContain('/champions')
   })
 
-  it.each([
-    { path: '/pfl/predictor', short: 'PFL', eased: true, archive: false },
-    { path: '/one/predictor', short: 'ONE', eased: true, archive: false },
-  ])('the $short predictor says the model comes from UFC fights, and what is different here', async ({ path, short, eased, archive }) => {
+  it.each(['/pfl/predictor', '/one/predictor'])('retires the simulator at %s', async (path) => {
     renderAt(path)
-    const notice = await screen.findByRole('complementary', { name: 'About these predictions' }, WAIT)
-    expect(within(notice).getByText(/trained on UFC fights and has only been validated on them/)).toBeInTheDocument()
-    expect(await within(notice).findByText(new RegExp(`The ${short} data has record, age and measurements, but no striking or takedown accuracy`), undefined, WAIT)).toBeInTheDocument()
-    expect(/halfway between the model's output and 50%/.test(notice.textContent ?? '')).toBe(eased)
-    expect(/every matchup here is hypothetical/.test(notice.textContent ?? '')).toBe(archive)
+    expect(await screen.findByRole('heading', { name: /page not found/i }, WAIT)).toBeInTheDocument()
   })
 
   it('the Bellator archive has no predictor page and no predictor in its menu', async () => {

@@ -11,8 +11,10 @@ import { Landing } from './pages/Landing'
 import { NotFound } from './pages/NotFound'
 
 const Predictor = lazy(() => import('./pages/Predictor').then((module) => ({ default: module.Predictor })))
+const Movements = lazy(() => import("./pages/Movements"))
 const MmaLibrary = lazy(() => import('./pages/MmaLibrary').then((module) => ({ default: module.MmaLibrary })))
 const Home = lazy(() => import('./pages/Home').then((module) => ({ default: module.Home })))
+const UnifiedProfile = lazy(() => import("./pages/UnifiedProfile"))
 const Fighters = lazy(() => import('./pages/Fighters').then((module) => ({ default: module.Fighters })))
 const Events = lazy(() => import('./pages/Events').then((module) => ({ default: module.Events })))
 const Results = lazy(() => import('./pages/Results').then((module) => ({ default: module.Results })))
@@ -50,7 +52,6 @@ const OrgFighters = lazy(() => import('./pages/org/OrgFighters').then((module) =
 const OrgEvents = lazy(() => import('./pages/org/OrgEvents').then((module) => ({ default: module.OrgEvents })))
 const OrgRankings = lazy(() => import('./pages/org/OrgRankings').then((module) => ({ default: module.OrgRankings })))
 const OrgChampions = lazy(() => import('./pages/org/OrgChampions').then((module) => ({ default: module.OrgChampions })))
-const OrgPredictor = lazy(() => import('./pages/org/OrgPredictor').then((module) => ({ default: module.OrgPredictor })))
 
 const aboutTabs: SectionTab[] = [
   { to: '/about', label: 'About', labelKey: 'nav.about' },
@@ -76,6 +77,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/mma" element={<MmaLibrary />} />
+              <Route path="/movements" element={<Movements />} />
               <Route path="/home" element={<Home />} />
               <Route path="/predictor" element={<Predictor />} />
               <Route path="/head-to-head" element={<HeadToHead />} />
@@ -84,6 +86,7 @@ function App() {
               <Route path="/my-card" element={<MyCard />} />
               <Route path="/career" element={<Career />} />
               <Route path="/fighters" element={<Fighters />} />
+              <Route path="/fighters/:slug" element={<UnifiedProfile />} />
               <Route path="/athlete" element={<AthleteDossier />} />
               <Route path="/athlete/:name" element={<AthleteDossier />} />
               <Route path="/fight/:pair" element={<FightPage />} />
@@ -112,7 +115,6 @@ function App() {
                   <Route path="events" element={<OrgEvents />} />
                   {org.hasRankings ? <Route path="rankings" element={<OrgRankings />} /> : null}
                   {org.hasChampions ? <Route path="champions" element={<OrgChampions />} /> : null}
-                  {org.hasPredictions ? <Route path="predictor" element={<OrgPredictor />} /> : null}
                   <Route path="gyms" element={<Gyms />} />
                   <Route path="gyms/:slug" element={<GymDetail />} />
                 </Route>

@@ -105,6 +105,8 @@ def org_upcoming_events(request: Request, response: Response, org_id: str) -> li
 @limiter.limit("30/minute")
 def org_upcoming_predictions(request: Request, response: Response, org_id: str) -> list[UpcomingPick]:
     org = _known_org(org_id)
+    if org in {"pfl", "one"}:
+        raise HTTPException(status_code=404, detail="Predictions are unavailable for this organization.")
     response.headers["Cache-Control"] = "public, max-age=600"
     service = get_prediction_service()
     if service is None:

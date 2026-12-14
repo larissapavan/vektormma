@@ -1,3 +1,4 @@
+import { listGrid, sidebar, option } from '../../shared/components/ui/listLayout'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -101,7 +102,7 @@ export function OrgFighters() {
         (fighter) =>
           !term ||
           normalizeFighterName(fighter.name).includes(term) ||
-          normalizeFighterName(fighter.nickname ?? '').includes(term) ||
+          term.split(' ').every(word=>normalizeFighterName(fighter.name+' '+(fighter.nickname??'')).includes(word)) ||
           normalizeFighterName(fighter.camp ?? '').includes(term) ||
           normalizeFighterName(fighter.division ?? '').includes(term),
       )
@@ -161,8 +162,21 @@ export function OrgFighters() {
                 : { label: L(i18n.language, 'Em atividade', 'Active', 'En activité', 'En actividad'), value: activeCount.toLocaleString(localeTag(i18n.language)) },
               { label: L(i18n.language, 'Categorias', 'Divisions', 'Catégories', 'Divisiones'), value: `${divisions.length}` },
             ]}
-      >
-        {/* Search & Status Bar */}
+      />
+      <div className={listGrid}>
+        <nav className={`hidden lg:block ${sidebar}`} aria-label={L(i18n.language, 'Navegar por divisão', 'Browse divisions', 'Parcourir les catégories', 'Explorar divisiones')}>
+          <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+            {L(i18n.language, 'Categorias de peso', 'Weight classes', 'Catégories de poids', 'Divisiones de peso')}
+          </p>
+          {['ALL', ...divisions].map(key => (
+            <button key={key} type="button" aria-pressed={division === key} className={option(division === key)}
+              onClick={() => { setDivision(key); reset() }}>
+              <span>{key === 'ALL' ? L(i18n.language,'Todas as categorias','All divisions','Toutes les catégories','Todas las divisiones') : getDivisionName(key, i18n.language)}</span>
+              <span className="ml-auto pl-2 text-xs tabular-nums text-[var(--muted)]">{key === 'ALL' ? fighters.length : divisionCounts.get(key)}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="min-w-0 space-y-4">
         <div className="grid gap-2.5 md:grid-cols-[1fr_auto]">
           <div className="soft-input flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-3 py-2.5">
             <Search className="h-4 w-4 shrink-0 text-[var(--text-red)]" />
@@ -239,7 +253,7 @@ export function OrgFighters() {
             </div>
           ) : null}
         </div>
-      </PageHeader>
+
 
       {error ? (
         <p role="alert" className="error-note">
@@ -292,7 +306,7 @@ export function OrgFighters() {
 
       {/* Fighters Grid */}
       {loading ? (
-        <section className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+        <section className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 8 }).map((_, index) => (
             <LoadingSkeleton key={index} className="h-[240px] rounded-sm" />
           ))}
@@ -309,7 +323,7 @@ export function OrgFighters() {
             )}
           </p>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {matches.slice(0, shown).map((fighter) => (
               <FighterCard
                 key={fighter.name}
@@ -368,6 +382,8 @@ export function OrgFighters() {
         </div>
       )}
 
+        </div>
+      </div>
       {profileName ? (
         <OrgFighterModal
           key={profileName}
@@ -433,7 +449,7 @@ function OrgWeightClassBar({
   }
 
   return (
-    <div className="relative">
+    <div className="relative lg:hidden">
       <EdgeFade side="left" visible={edges.left} />
       <EdgeFade side="right" visible={edges.right} />
       <ScrollButton direction="left" visible={edges.left} onClick={() => scrollBy(-240)} />
@@ -571,7 +587,7 @@ function FighterCard({
     >
       <div className={`h-1 w-full ${fighter.belt ? 'bg-[var(--gold-fill)]' : 'bg-[var(--ink)]'}`} />
       <div className="flex flex-1 flex-col p-4">
-        <div className="grid grid-cols-1 content-start justify-items-center gap-3 text-center sm:min-h-[160px] sm:grid-cols-[72px_1fr] sm:justify-items-stretch sm:text-left">
+        <div className="grid grid-cols-1 content-start justify-items-center gap-3 text-center sm:min-h-[160px] sm:grid-cols-[72px_minmax(0,1fr)] sm:justify-items-stretch sm:text-left">
           <FighterAvatar
             name={fighter.name}
             imageUrl={fighter.image_url}

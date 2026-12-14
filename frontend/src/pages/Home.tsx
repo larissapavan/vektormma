@@ -1,3 +1,4 @@
+import { LatestCard } from '../shared/components/Watch'
 import { ArrowRight, ListOrdered, ShieldAlert, TrendingUp, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { track } from '@vercel/analytics'
@@ -119,6 +120,7 @@ export function Home() {
         <RankingsCard category={p4pRankings} loading={rankingsLoading} error={rankingsError} onOpenProfile={setProfileName} />
       </div>
 
+      <LatestCard/>
       <HomeChampions onOpenProfile={setProfileName} />
 
       <LatestNewsCard quiet />

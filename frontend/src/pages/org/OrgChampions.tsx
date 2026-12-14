@@ -1,3 +1,4 @@
+import { listGrid, sidebar, option } from '../../shared/components/ui/listLayout'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -153,10 +154,10 @@ export function OrgChampions() {
                     )
                   : L(
                       i18n.language,
-                      'Detentores atuais de cinturão da PFL, linhagem histórica de todas as disputas de título e os atletas mais vitoriosos em lutas de campeonato.',
-                      'Current PFL belt holders, complete championship lineage by weight class, and the most decorated title-fight winners in league history.',
-                      'Détenteurs actuels de ceinture de la PFL, lignée historique par catégorie et les combattants les plus titrés.',
-                      'Los poseedores actuales de cinturón de la PFL, el linaje completo de campeonatos por división y los ganadores de más peleas por el título en la historia de la liga.',
+                      'Campeões atuais e histórico de títulos por categoria.',
+                      'Current champions and title history by division.',
+                      'Champions en titre et historique des ceintures par catégorie.',
+                      'Campeones actuales e historial de títulos por categoría.',
                     )
               }
               stats={[
@@ -181,11 +182,13 @@ export function OrgChampions() {
                   note: L(i18n.language, 'bem-sucedidas', 'successful', 'réussies', 'exitosas'),
                 },
               ]}
-      >
+      />
+      <div className={listGrid}>
+        <div className={sidebar}>
             <div
               role="tablist"
               aria-label={L(i18n.language, 'Escolha a visualização de campeões', 'Choose champions view', 'Choisir la vue des champions', 'Elige la vista de campeones')}
-              className="chip-scroll inline-flex max-w-full overflow-x-auto rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+              className="grid grid-cols-3 gap-1 lg:grid-cols-1"
             >
               {views.map((item) => (
                 <button
@@ -197,18 +200,15 @@ export function OrgChampions() {
                   aria-selected={view === item.key}
                   aria-controls="org-champions-panel"
                   onClick={() => chooseView(item.key)}
-                  className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-sm px-4 text-sm font-semibold transition-colors ${
-                    view === item.key
-                      ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]'
-                  }`}
+                  className={option(view === item.key)}
                 >
                   <span className="sm:hidden">{item.short}</span>
                   <span className="hidden sm:inline">{item.label}</span>
                 </button>
               ))}
             </div>
-      </PageHeader>
+        </div>
+        <div className="min-w-0">
 
       {isLoading ? (
         <section className="grid gap-3 md:grid-cols-2">
@@ -301,6 +301,8 @@ export function OrgChampions() {
         </div>
       )}
 
+        </div>
+      </div>
       {profileName ? (
         <OrgFighterModal
           key={profileName}

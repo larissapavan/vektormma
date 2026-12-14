@@ -22,6 +22,7 @@ export function searchFighters<T extends SearchableFighter>(fighters: T[], text:
     else if (name.split(' ').some((part) => part.startsWith(term))) rank = 1
     else if (name.includes(term)) rank = 2
     else if (nickname.includes(term)) rank = 3
+    else if(nickname && term.split(' ').every(t=>(name+' '+nickname).includes(t)))rank=4
     if (rank >= 0) scored.push({ fighter, rank })
   }
   return scored

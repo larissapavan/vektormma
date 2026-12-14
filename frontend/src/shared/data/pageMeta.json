@@ -40,6 +40,10 @@
         "title": "UFC",
         "description": "O próximo card do UFC com os palpites do modelo, quem está em sequência de vitórias e as últimas notícias."
       },
+      "/movements": {
+        "title": "Movimentações",
+        "description": "Acompanhe estreias, transferências e lutas marcadas ou canceladas."
+      },
       "/mma": {
         "title": "Central de MMA",
         "description": "Consulte a agenda internacional, os resultados e os lutadores das organizações de MMA."
@@ -167,14 +171,6 @@
       "/one/rankings": {
         "title": "Rankings do ONE Championship",
         "description": "Rankings oficiais do ONE Championship por categoria e peso por peso."
-      },
-      "/one/predictor": {
-        "title": "Previsões do ONE Championship",
-        "description": "Escolha dois atletas do ONE Championship e veja a chance de vitória estimada pelo modelo, com os números que mais pesaram."
-      },
-      "/pfl/predictor": {
-        "title": "Previsões da PFL",
-        "description": "Escolha dois atletas da PFL e veja a chance de vitória estimada pelo modelo, que é treinado com lutas do UFC."
       },
       "/one/champions": {
         "title": "Campeões do ONE Championship",
@@ -318,6 +314,10 @@
         "title": "UFC",
         "description": "The next UFC card with the model's picks, who is on a streak and the latest headlines."
       },
+      "/movements": {
+        "title": "Roster and fight updates",
+        "description": "Track debuts, roster moves, bookings and cancellations."
+      },
       "/mma": {
         "title": "MMA hub",
         "description": "Browse the international schedule, fight results and fighter profiles across MMA promotions."
@@ -445,14 +445,6 @@
       "/one/rankings": {
         "title": "ONE Championship rankings",
         "description": "Official ONE Championship divisional and pound-for-pound rankings."
-      },
-      "/one/predictor": {
-        "title": "Predict a ONE Championship fight",
-        "description": "Pick two ONE Championship fighters and see the model’s estimated win chance, with the stats that weighed most."
-      },
-      "/pfl/predictor": {
-        "title": "Predict a PFL fight",
-        "description": "Pick two PFL fighters and see the model’s estimated win chance; the model is trained on UFC fights."
       },
       "/one/champions": {
         "title": "ONE Championship champions",
@@ -596,6 +588,10 @@
         "title": "UFC",
         "description": "La prochaine carte UFC avec les pronostics du modèle, qui enchaîne les victoires, et les derniers titres."
       },
+      "/movements": {
+        "title": "Mouvements et combats",
+        "description": "Suivez les débuts, les transferts et les combats programmés ou annulés."
+      },
       "/mma": {
         "title": "Centre MMA",
         "description": "Consultez le calendrier international, les résultats et les fiches des combattants de MMA."
@@ -723,14 +719,6 @@
       "/one/rankings": {
         "title": "Classements ONE Championship",
         "description": "Classements officiels ONE Championship par catégorie et livre pour livre."
-      },
-      "/one/predictor": {
-        "title": "Prédire un combat ONE Championship",
-        "description": "Choisissez deux combattants ONE Championship et voyez la chance de victoire estimée par le modèle, avec les chiffres qui ont le plus pesé."
-      },
-      "/pfl/predictor": {
-        "title": "Prédire un combat PFL",
-        "description": "Choisissez deux combattants PFL et voyez la chance de victoire estimée par le modèle, entraîné sur des combats UFC."
       },
       "/one/champions": {
         "title": "Champions ONE Championship",
@@ -874,6 +862,10 @@
         "title": "UFC",
         "description": "La próxima cartelera de la UFC con los pronósticos del modelo, quién está en racha y las últimas noticias."
       },
+      "/movements": {
+        "title": "Movimientos",
+        "description": "Consulta debuts, fichajes y peleas programadas o canceladas."
+      },
       "/mma": {
         "title": "Central de MMA",
         "description": "Consulta el calendario internacional, los resultados y las fichas de peleadores de MMA."
@@ -1001,14 +993,6 @@
       "/one/rankings": {
         "title": "Ranking de ONE Championship",
         "description": "Ranking oficial de ONE Championship por división y libra por libra."
-      },
-      "/one/predictor": {
-        "title": "Pronosticar una pelea de ONE Championship",
-        "description": "Elige a dos peleadores de ONE Championship y mira la probabilidad de victoria estimada por el modelo, con los números que más pesaron."
-      },
-      "/pfl/predictor": {
-        "title": "Pronosticar una pelea de la PFL",
-        "description": "Elige a dos peleadores de la PFL y mira la probabilidad de victoria estimada por el modelo, entrenado con peleas de la UFC."
       },
       "/one/champions": {
         "title": "Campeones de ONE Championship",

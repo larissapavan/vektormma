@@ -234,7 +234,7 @@ export function Fighters() {
       const matchesName =
         !term ||
         foldText(fighter.name).includes(term) ||
-        (fighter.nickname ? foldText(fighter.nickname).includes(term) : false)
+        (fighter.nickname ? term.split(/\s+/).every(word=>foldText(fighter.name+' '+fighter.nickname).includes(word)) : false)
       const matchesStance = stanceFilter === 'All stances' || fighter.stance === stanceFilter
       const matchesBadge = !badgeFilter || (fighter.badges ?? []).includes(badgeFilter)
       const matchesStatus = activeFilter === 'all' || statusOf(fighter) === activeFilter

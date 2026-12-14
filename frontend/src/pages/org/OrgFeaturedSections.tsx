@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, ListOrdered, TrendingUp, Trophy } from 'lucide-react'
+import { ArrowRight, ListOrdered, TrendingUp, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -6,22 +6,15 @@ import { FighterAvatar } from '../../shared/components/FighterAvatar'
 import { FlagIcon } from '../../shared/components/FlagIcon'
 import { LoadingSkeleton } from '../../shared/components/LoadingSkeleton'
 import { OrgFightRow, OrgSportTag, OrgTitleBadge } from '../../shared/components/OrgFightRow'
-import { WinProbabilityBar } from '../../shared/components/WinProbabilityBar'
 import { Eyebrow } from '../../shared/components/ui/Eyebrow'
 import { Section, sectionActionClass } from '../../shared/components/ui/Section'
 import { Stat } from '../../shared/components/ui/Stat'
 import { L, localeTag } from '../../i18n/lang'
 import { getDivisionName } from '../../shared/data/divisions'
 import { formatDate } from '../../shared/data/orgFormat'
-import { orgEs, orgFr, orgPath, orgPt, type OrgConfig } from '../../shared/data/orgs'
+import { orgEs, orgPath, orgPt, type OrgConfig } from '../../shared/data/orgs'
 import { useOrgFighterLookup } from '../../shared/hooks/useOrgFighterLookup'
 import type { OrgEvent, OrgFighter, OrgRankingCategory, UpcomingPick } from '../../shared/types/api'
-
-/**
- * The home page of an organization that has predictions, laid out like the UFC home page: a hero with the next event and
- * the model's pick for its main event, an open row with the catalog's size, who is trending, the pound-for-pound top and
- * the rest of the card.
- */
 
 type PickFor = (event: string, fighterA: string, fighterB: string) => UpcomingPick | undefined
 
@@ -34,121 +27,38 @@ function shortDate(date: string | null, lang: string) {
   return new Date(`${date}T00:00:00`).toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' })
 }
 
-/** The top of the page: the next event on the left, its main event and the model's pick on the right. */
-export function FeaturedHero({
-  org,
-  loading,
-  event,
-  pickFor,
-  onOpenFighter,
-}: {
+export function FeaturedHero({ org, event, onOpenFighter }: {
   org: OrgConfig
-  loading: boolean
   event: OrgEvent | null
-  pickFor: PickFor
   onOpenFighter: (name: string) => void
 }) {
-  const { i18n } = useTranslation()
-  const lang = i18n.language
-  const main = !loading && event ? (event.fights[0] ?? null) : null
-  const pick = event && main ? pickFor(event.name, main.fighter_1, main.fighter_2) : undefined
-  const probabilityA = pick ? pick.fighter_1_probability : null
-
+  const { t, i18n: { language: lang } } = useTranslation()
+  const main = event?.fights[0]
+  if (!event || !main) return null
   return (
-    <section className="overflow-hidden rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-      <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="flex flex-col justify-center p-5 sm:p-8">
-          <Eyebrow tone="accent">
-            {main
-              ? L(lang, `Próximo evento ${orgPt(org, 'de')}`, `Upcoming ${org.shortName} event`, `Prochain événement ${org.shortName}`, `Próximo evento de ${orgEs(org)}`)
-              : L(lang, `Estatísticas e previsões ${orgPt(org, 'de')}`, `${org.shortName} stats and predictions`, `Statistiques et pronostics ${org.shortName}`, `Estadísticas y pronósticos de ${orgEs(org)}`)}
-          </Eyebrow>
-          <h1 className="mt-2 text-3xl text-[var(--text-primary)] [text-wrap:balance] sm:text-4xl xl:text-5xl">{main && event ? event.name : 'Vektor MMA'}</h1>
-          {main && event ? (
-            <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)]">
-              <CalendarDays className="h-4 w-4 shrink-0" />
-              {formatDate(event.date, true, lang)} • {event.fight_count} {L(lang, 'lutas', 'fights', 'combats', 'peleas')}
-            </p>
-          ) : null}
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-            {L(
-              lang,
-              `O que vem a seguir ${orgPt(org, 'em')}: a próxima luta principal, o palpite do modelo, o momento dos lutadores e os líderes do ranking peso por peso.`,
-              `What's next in ${org.shortName}: the upcoming main event, the model's pick for it, how the fighters are trending and the top of the pound-for-pound ranking.`,
-              `La suite ${orgFr(org, 'à')} : le prochain combat principal, le choix du modèle, la forme des combattants et le haut du classement livre pour livre.`,
-              `Lo que viene en ${orgEs(org)}: la próxima pelea estelar, el pronóstico del modelo, cómo vienen los peleadores y la cima del ranking libra por libra.`,
-            )}
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[var(--rule)] pb-4">
+        <div className="min-w-0 max-w-[760px]">
+          <Eyebrow>{L(lang, 'Próximo evento', 'Upcoming event', 'Prochain événement', 'Próximo evento')} · {org.shortName}</Eyebrow>
+          <h1 className="mt-1 text-[30px] leading-tight tracking-[-0.04em] sm:text-[42px]">{event.name}</h1>
+          <p className="mt-2 text-base text-[var(--muted)]">
+            {formatDate(event.date, true, lang)} · {event.fight_count} {t('events.fights')}
           </p>
-
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            {event ? (
-              <Link
-                to={`${orgPath(org, 'events')}?q=${encodeURIComponent(event.name)}`}
-                className="primary-action inline-flex min-h-11 items-center justify-center gap-2 px-5 max-xs:w-full"
-              >
-                {L(lang, 'Ver card completo', 'See the full card', 'Voir la carte complète', 'Ver la cartelera completa')}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            ) : null}
-            {main ? (
-              <Link
-                to={`${orgPath(org, 'predictor')}?a=${encodeURIComponent(main.fighter_1)}&b=${encodeURIComponent(main.fighter_2)}`}
-                className="ghost-action inline-flex min-h-11 items-center justify-center gap-2 px-5 max-xs:w-full"
-              >
-                {L(lang, 'Previsão da luta principal', 'Main event prediction', 'Pronostic du combat principal', 'Pronóstico de la pelea estelar')}
-              </Link>
-            ) : (
-              <Link to={orgPath(org, 'events')} className={`${event ? 'ghost-action' : 'primary-action'} inline-flex min-h-11 items-center justify-center gap-2 px-5 max-xs:w-full`}>
-                {L(lang, 'Ver eventos', 'See events', 'Voir les événements', 'Ver eventos')}
-              </Link>
-            )}
-          </div>
         </div>
-
-        <div className="flex flex-col justify-center border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-5 sm:p-8 lg:border-l lg:border-t-0">
-          {loading ? (
-            <LoadingSkeleton className="h-[260px]" />
-          ) : !main ? (
-            <p className="py-8 text-center text-sm leading-6 text-[var(--text-muted)]">
-              {L(
-                lang,
-                `Nenhum evento ${orgPt(org, 'de')} agendado no momento.`,
-                `No upcoming ${org.shortName} events are scheduled right now.`,
-                `Aucun événement ${org.shortName} n’est programmé pour le moment.`,
-                `No hay eventos de ${orgEs(org)} programados por ahora.`,
-              )}
-            </p>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <Eyebrow>{L(lang, 'Luta principal', 'Main event', 'Combat principal', 'Pelea estelar')}</Eyebrow>
-                {/* The title badge already names the division. */}
-                {main.weight_class && !main.title_fight ? <Eyebrow as="span">• {getDivisionName(main.weight_class, lang)}</Eyebrow> : null}
-                {main.title_fight ? <OrgTitleBadge weightClass={main.weight_class} /> : null}
-                <OrgSportTag discipline={main.discipline} />
-              </div>
-
-              <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-4">
-                <MainEventName org={org} name={main.fighter_1} onOpen={onOpenFighter} />
-                <span className="mt-10 text-label font-semibold text-[var(--text-muted)] sm:mt-12">VS</span>
-                <MainEventName org={org} name={main.fighter_2} onOpen={onOpenFighter} />
-              </div>
-
-              {pick && probabilityA != null ? (
-                <div className="mt-6">
-                  <WinProbabilityBar
-                    showNames={false}
-                    nameA={main.fighter_1}
-                    nameB={main.fighter_2}
-                    probabilityA={probabilityA}
-                    probabilityB={1 - probabilityA}
-                    predictedWinner={pick.predicted_winner}
-                  />
-                </div>
-              ) : null}
-            </>
-          )}
-        </div>
+        <Link to={`${orgPath(org, 'events')}?q=${encodeURIComponent(event.name)}`} className="primary-action inline-flex items-center gap-2 px-5">
+          {L(lang, 'Ver card completo', 'See the full card', 'Voir la carte complète', 'Ver la cartelera completa')}
+          <ArrowRight className="size-4" />
+        </Link>
+      </div>
+      <div className="my-3 flex flex-wrap items-center gap-3">
+        <p className="text-[17px] font-bold">{t('home.mainEvent', 'Main event')}</p>
+        {main.weight_class && !main.title_fight && <span>{getDivisionName(main.weight_class, lang)}</span>}
+        {main.title_fight && <OrgTitleBadge weightClass={main.weight_class} />}
+        <OrgSportTag discipline={main.discipline} />
+      </div>
+      <div className="grid grid-cols-2 divide-x divide-[var(--rule)] overflow-hidden rounded-[var(--radius-control)] border border-[var(--rule)] bg-[var(--panel-hover)]">
+        <MainEventName org={org} name={main.fighter_1} onOpen={onOpenFighter} />
+        <MainEventName org={org} name={main.fighter_2} onOpen={onOpenFighter} />
       </div>
     </section>
   )
@@ -159,12 +69,12 @@ function MainEventName({ org, name, onOpen }: { org: OrgConfig; name: string; on
 
   const body = (
     <>
-      <FighterAvatar name={name} imageUrl={profile?.image_url ?? null} highlight className="h-24 w-20 sm:h-28 sm:w-24" />
+      <FighterAvatar name={name} imageUrl={profile?.image_url ?? null} className="landing-fight-portrait h-24 w-full sm:h-32" />
       <span className="type-display block w-full break-words text-base leading-tight text-[var(--text-primary)] sm:text-xl">{name}</span>
       {profile?.country_code ? <FlagIcon code={profile.country_code} country={profile.country} /> : null}
     </>
   )
-  const layout = 'flex min-w-0 flex-col items-center gap-2.5 text-center'
+  const layout = 'flex min-w-0 flex-col items-center gap-1 p-2 text-center'
 
   return profile ? (
     <button type="button" onClick={() => onOpen(name)} aria-label={name} className={`${layout} cursor-pointer text-inherit hover:opacity-90`}>
@@ -222,8 +132,8 @@ export function CatalogStrip({
       <div className={column}>
         <Stat label={L(lang, 'Dados até', 'Data through', 'Données jusqu’au', 'Datos hasta')} value={shortDate(lastUpdated, lang)} />
       </div>
-      <Link to="/model" className={`${sectionActionClass} col-span-2 lg:col-span-1`}>
-        {L(lang, 'Como o modelo funciona', 'How the model works', 'Comment fonctionne le modèle', 'Cómo funciona el modelo')}
+      <Link to={orgPath(org, 'fighters')} className={`${sectionActionClass} col-span-2 lg:col-span-1`}>
+        {L(lang, 'Ver lutadores', 'View fighters', 'Voir les combattants', 'Ver peleadores')}
         <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </section>
@@ -367,8 +277,8 @@ export function RestOfCardSection({ org, event, pickFor, onOpenFighter }: { org:
       icon={ListOrdered}
       title={
         rest.length === 1
-          ? L(lang, 'Card completo • 1 Luta', 'Rest of the card • 1 fight', 'Reste de la carte • 1 combat', 'Resto de la cartelera • 1 pelea')
-          : L(lang, `Card completo • ${rest.length} lutas`, `Rest of the card • ${rest.length} fights`, `Reste de la carte • ${rest.length} combats`, `Resto de la cartelera • ${rest.length} peleas`)
+          ? L(lang, 'Outra luta do card', 'Rest of the card • 1 fight', 'Reste de la carte • 1 combat', 'Resto de la cartelera • 1 pelea')
+          : L(lang, `Demais lutas • ${rest.length} lutas`, `Rest of the card • ${rest.length} fights`, `Reste de la carte • ${rest.length} combats`, `Resto de la cartelera • ${rest.length} peleas`)
       }
       action={
         <Link to={orgPath(org, 'events')} className={sectionActionClass}>

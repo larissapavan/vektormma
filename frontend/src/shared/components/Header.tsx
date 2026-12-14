@@ -1,3 +1,4 @@
+import {FormatSettings} from './FormatSettings'
 import { ChevronDown, Menu, Moon, Search, Settings2, Sun, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -115,7 +116,7 @@ function HeaderSettings({ eventShortcut }: { eventShortcut: boolean }) {
         <Settings2 className="hidden h-5 w-5 lg:block" aria-hidden="true" />
       </button>
       {open ? (
-        <div id="header-settings" className="absolute right-0 top-full z-50 w-52 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-2 text-sm shadow-lg">
+        <div id="header-settings" className="absolute right-0 top-full z-50 max-h-[75vh] overflow-y-auto w-60 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-2 text-sm shadow-lg">
           <Link to={accountPath} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-[var(--panel-hover)] lg:hidden">
             <UserRound className="h-4 w-4" aria-hidden="true" />
             {L(lang, 'Conta', 'Account', 'Compte', 'Cuenta')}
@@ -124,6 +125,7 @@ function HeaderSettings({ eventShortcut }: { eventShortcut: boolean }) {
             <span>{L(lang, 'Idioma', 'Language', 'Langue', 'Idioma')}</span>
             <LanguageSwitcher />
           </div>
+          <FormatSettings lang={lang}/>
           <button type="button" onClick={toggleTheme} className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left hover:bg-[var(--panel-hover)]">
             {isLight ? <Moon className="h-4 w-4" aria-hidden="true" /> : <Sun className="h-4 w-4" aria-hidden="true" />}
             {t('header.switchTheme', { theme: isLight ? t('header.themeDark') : t('header.themeLight') })}
@@ -149,7 +151,7 @@ export function Header() {
   const { primary, more } = orgNav(org)
   const path = splitLangPath(pathname).path.replace(/\/$/, '')
   const eventRoute = orgPath(org, 'events')
-  const eventShortcut = path === eventRoute || path.startsWith(`${eventRoute}/`) || path === '/results'
+  const eventShortcut = path === eventRoute || path.startsWith(`${eventRoute}/`) || path === '/results' || path.startsWith('/fighters/') || path === '/mma'
   const itemLabel = (item: NavItem) => t(NAV_I18N_KEYS[item.label] ?? item.label, item.label)
   const mainNavLabel = L(lang, 'Navegação principal', 'Main navigation', 'Navigation principale', 'Navegación principal')
 

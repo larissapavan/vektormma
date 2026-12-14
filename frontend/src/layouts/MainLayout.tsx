@@ -1,3 +1,6 @@
+import { L, splitLangPath } from '../i18n/lang'
+import { useSpoilers, setHideSpoilers } from '../shared/hooks/useSpoilers'
+import { OrgNav } from '../shared/components/Watch'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -29,6 +32,15 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const [apiState, setApiState] = useState<'pending' | 'ready' | 'down'>('pending')
   const org = useOrg()
   const { pathname } = useLocation()
+  const hidden = useSpoilers()
+  const path = splitLangPath(pathname).path
+  const protectedView =
+    hidden &&
+    ((/\/(rankings|champions|record-book|track-record|head-to-head|predictor|career|athlete|fight|gyms|my-card|movements|home|model|data|matchup-intelligence|fighters)(\/|$)/.test(
+      path,
+    ) &&
+      !path.startsWith('/fighters/')) ||
+      (org.basePath && path.replace(/\/$/, '') === org.basePath))
   const landing = isLandingPath(pathname)
   // The landing screen and the text pages need nothing from the API, so they open at once.
   const opensAtOnce = landing || isStaticPath(pathname)
@@ -44,7 +56,14 @@ export function MainLayout({ children }: { children: ReactNode }) {
     if (org.id === 'ufc') return
     let active = true
     getOrgDataInfo(org.id)
-      .then((info) => active && setOrgDataDate({ org: org.id, date: info.last_updated ? formatDataDate(info.last_updated, locale) : null }))
+      .then(
+        (info) =>
+          active &&
+          setOrgDataDate({
+            org: org.id,
+            date: info.last_updated ? formatDataDate(info.last_updated, locale) : null,
+          }),
+      )
       .catch(() => active && setOrgDataDate({ org: org.id, date: null }))
     return () => {
       active = false
@@ -64,7 +83,13 @@ export function MainLayout({ children }: { children: ReactNode }) {
       })
   }, [locale])
 
-  const footerDate = landing ? null : org.id === 'ufc' ? dataDate : orgDataDate?.org === org.id ? orgDataDate.date : null
+  const footerDate = landing
+    ? null
+    : org.id === 'ufc'
+      ? dataDate
+      : orgDataDate?.org === org.id
+        ? orgDataDate.date
+        : null
 
   return (
     <div
@@ -95,7 +120,10 @@ export function MainLayout({ children }: { children: ReactNode }) {
         <PageMeta />
         {apiState === 'down' && !opensAtOnce ? (
           <p role="alert" className="error-note mt-3">
-            {t('common.serverDown', 'The server is not answering right now. Give it a minute and reload the page.')}
+            {t(
+              'common.serverDown',
+              'The server is not answering right now. Give it a minute and reload the page.',
+            )}
           </p>
         ) : null}
         <main
@@ -107,13 +135,43 @@ export function MainLayout({ children }: { children: ReactNode }) {
           }
         >
           {/* The chooser needs no data, so it opens at once while the API answers in the background. */}
-          {showLoading ? <ServerLoadingState /> : children}
+          {showLoading ? (
+            <ServerLoadingState />
+          ) : (
+            <>
+              <OrgNav />
+              {protectedView ? (
+                <section className="mx-auto max-w-xl space-y-4 py-12 text-center">
+                  <h1 className="text-2xl">
+                    {L(
+                      locale,
+                      'Esta página pode revelar resultados',
+                      'This page may reveal results',
+                      'Cette page peut révéler des résultats',
+                      'Esta página puede revelar resultados',
+                    )}
+                  </h1>
+                  <button className="ghost-action px-3" onClick={() => setHideSpoilers(false)}>
+                    {L(
+                      locale,
+                      'Desativar o modo sem spoilers',
+                      'Turn off spoiler protection',
+                      'Désactiver le mode sans spoilers',
+                      'Desactivar el modo sin spoilers',
+                    )}
+                  </button>
+                </section>
+              ) : (
+                children
+              )}
+            </>
+          )}
         </main>
         <SiteFooter
           dataDate={footerDate}
-          className={landing
-            ? 'mx-4 mt-4 sm:mx-6 lg:mx-auto lg:w-[calc(100%-6rem)] lg:max-w-[1280px]'
-            : 'mt-3 sm:mt-4'}
+          className={
+            landing ? 'mx-4 mt-4 sm:mx-6 lg:mx-auto lg:w-[calc(100%-6rem)] lg:max-w-[1280px]' : 'mt-3 sm:mt-4'
+          }
         />
       </div>
       <MobileTabBar />

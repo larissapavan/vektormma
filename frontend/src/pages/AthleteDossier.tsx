@@ -1,3 +1,5 @@
+import { Navigate } from 'react-router-dom'
+import {findPerson,useDirectory} from '../shared/data/unified'
 import { useEffect, useMemo } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -52,7 +54,10 @@ export function AthleteDossier() {
 
   const opponentName = useMemo(() => searchParams.get('b') || searchParams.get('vs') || undefined, [searchParams])
 
-  if (fighterName === null) return <LoadingSkeleton className="min-h-screen w-full" label="Loading" />
+  const directory=useDirectory()
+  const match=fighterName&&findPerson(directory,'ufc',fighterName)
+  if(match&&!opponentName)return <Navigate replace to={'/fighters/'+match[0]+'?tab=analysis'}/>
+  if (fighterName === null||directory===undefined) return <LoadingSkeleton className="min-h-screen w-full" label="Loading" />
 
   return (
     <EditorialFighterDossier

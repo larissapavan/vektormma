@@ -337,3 +337,8 @@ def test_season_stats_come_with_the_fighter_newest_first_and_a_page_without_stat
     assert ana[0]["strikes"] == "76/144" and ana[0]["max_punch_speed_mph"] == "17.55" and ana[0]["arm_strikes"] == "27/53"
     assert ana[1]["max_punch_speed_mph"] is None and ana[1]["takedowns"] == "0/0"
     assert by_name["Bia Costa"]["season_stats"] == [] and by_name["Caio Dias"]["season_stats"] == []
+
+
+@pytest.mark.parametrize("org_id", ["pfl", "one"])
+def test_retired_org_predictions_return_not_found(client, org_id):
+    assert client.get(f"/orgs/{org_id}/predict/upcoming").status_code == 404

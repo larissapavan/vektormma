@@ -139,6 +139,18 @@ def test_manual_fights_create_an_event_the_news_announced_before_espn(monkeypatc
     assert base[0]["fights"] and len(base) == 1  # the cached list is never modified
 
 
+def test_manual_announcement_preserves_title_rounds_and_card_segment(monkeypatch):
+    from backend.app.services import events_service as service
+
+    monkeypatch.setattr(service, "_current_champions", lambda: {})
+    row = {**manual_row(), "title_fight": "true", "num_rounds": "5", "card_segment": "main"}
+    event = service._merge_manual_fights([], [row], today="2026-11-01")[0]
+    fight = event["fights"][0]
+    assert fight["title_fight"] is True
+    assert fight["num_rounds"] == 5
+    assert fight["card_segment"] == "main"
+
+
 def test_a_manual_fight_retires_once_espn_lists_the_pairing_or_the_date_passes(monkeypatch):
     from backend.app.services import events_service as service
 

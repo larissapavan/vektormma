@@ -1,0 +1,277 @@
+"""Build a public identity directory, without copying statistics into the prediction data."""
+
+import csv
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from backend.app.services import crossorg_service as cross
+from backend.app.services import org_service as orgs
+from backend.app.services import career_fights_service as careers
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data/raw"
+OUT = ROOT / "frontend/public/profiles.json"
+
+# Explicit links across providers whose IDs cannot be compared.
+REVIEWED = {
+    "https://pflmma.com/superfights-fighter/francis-ngannou": "Francis Ngannou",
+    "https://pflmma.com/regular-fighter/kayla-harrison": "Kayla Harrison",
+    "https://www.onefc.com/athletes/demetrious-johnson/": "Demetrious Johnson",
+    "https://pflmma.com/superfights-fighter/cris-cyborg": "Cristiane Justino",
+    "https://www.espn.com/mma/fighter/_/id/2354564": "Cristiane Justino",
+    "https://www.sherdog.com/fighter/Cristiane-Justino-14477": "Cristiane Justino",
+}
+MCKEE = {
+    "https://www.espn.com/mma/fighter/_/id/3821379",
+    "https://pflmma.com/superfights-fighter/aj-mckee",
+    "https://www.sherdog.com/fighter/AJ-McKee-194637",
+}
+
+
+def key(name):
+    return orgs._name_key(name.replace(".", ""))
+
+
+def bouts(fights):
+    return {
+        (f["date"], key(f["opponent"]))
+        for f in fights
+        if f.get("date") and f.get("opponent") and (f.get("method") or f.get("result"))
+    }
+
+
+def confirmed(name, url, local, history, page, dob, other_dob):
+    their_page = cross._sherdog_id(url)
+    if dob and other_dob and dob != other_dob:
+        return False
+    if their_page and page:
+        return their_page == page
+    return bool(
+        (dob and dob == other_dob)
+        or REVIEWED.get(url) == name
+        or local.intersection(history)
+    )
+
+
+def generate():
+    with (RAW / "roster_watch.csv").open() as f:
+        dates = {r["name"]: r["dob"] for r in csv.DictReader(f)}
+    records = {}
+    for source in (
+        "pfl",
+        "bellator",
+        "lfa",
+        "ksw",
+        "rizin",
+        "invicta",
+        "cage-warriors",
+        "jungle-fight",
+        "oktagon",
+    ):
+        path = RAW / source / "fighters.csv"
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                if (
+                    row.get("career_record")
+                    and row.get("wins", "").isdigit()
+                    and row.get("losses", "").isdigit()
+                ):
+                    records[(source, row["name"])] = {
+                        "wins": int(row["wins"]),
+                        "losses": int(row["losses"]),
+                        "draws": int(row.get("draws") or 0),
+                        "nc": int(row.get("no_contests") or 0),
+                        "checked": row.get("checked") or "",
+                        "source": source,
+                    }
+    with (RAW / "fighters.csv").open() as f:
+        for row in csv.DictReader(f):
+            name = (row["first_name"] + " " + row["last_name"]).strip()
+            if row["wins"].isdigit() and row["losses"].isdigit():
+                records[("ufc", name)] = {
+                    "wins": int(row["wins"]),
+                    "losses": int(row["losses"]),
+                    "draws": int(row["draws"] or 0),
+                    "nc": 0,
+                    "source": "ufc",
+                    "checked": "",
+                }
+    groups = defaultdict(dict)
+    aliases = defaultdict(list)
+    reigns = defaultdict(list)
+    with (RAW / "title_reigns.csv").open() as f:
+        for row in csv.DictReader(f):
+            reigns[key(row["champion"])].append(
+                [
+                    row["date_won"],
+                    row["division"],
+                    int(row["defenses_count"] or 0),
+                    row["title_type"],
+                ]
+            )
+    images = {}
+    by_name = cross._ufc_index()
+    pages = cross._sherdog_ids()
+    histories = {}
+    catalog = {}
+    for row in cross.get_fighter_catalog().to_dict("records"):
+        if orgs._name_key(row["name"]) in by_name:
+            catalog["ufc", row["name"]] = row
+    for org in orgs.ORGS:
+        data = orgs._data(org)
+        for fighter in data["fighters"]:
+            name = fighter["name"]
+            catalog[org, name] = fighter
+            url = fighter["profile_url"] or ""
+            normalized = orgs._name_key(name)
+            candidate = by_name.get(
+                orgs._name_key(cross.canonical_name(name) or name)
+            ) or by_name.get(normalized)
+            person = (
+                url
+                if url.startswith(
+                    (
+                        "https://www.espn.com/mma/fighter/_/id/",
+                        "https://www.sherdog.com/fighter/",
+                    )
+                )
+                else None
+            )
+            if url in MCKEE:
+                person = "aj-mckee"
+            if candidate:
+                ufc = candidate[0]
+                if ufc not in histories:
+                    histories[ufc] = bouts(
+                        (careers.get_career_history(ufc) or {}).get("fights", [])
+                    )
+                if confirmed(
+                    ufc,
+                    url,
+                    bouts(data["history"].get(normalized, [])),
+                    histories[ufc],
+                    pages.get(orgs._name_key(ufc)),
+                    dates.get(ufc),
+                    fighter.get("dob"),
+                ):
+                    person = "ufc:" + ufc
+                    groups[person]["ufc"] = ufc
+                    images[person] = cross.ufc_photo(ufc)
+            if not person:
+                continue
+            if org in groups[person] and groups[person][org] != name:
+                aliases[person].append([org, name])
+            else:
+                groups[person][org] = name
+            if not images.get(person):
+                images[person] = fighter["image_url"]
+    old = json.loads(OUT.read_text()) if OUT.exists() else {}
+    ids = {
+        (org, name): slug
+        for slug, row in old.items()
+        for org, name in [*row["names"].items(), *row.get("aliases", [])]
+    }
+    result = {}
+    for person, names in sorted(
+        groups.items(), key=lambda pair: not pair[0].startswith("ufc:")
+    ):
+        if len(names) < 2:
+            continue
+        name = next(iter(names.values()))
+        members = [*names.items(), *(tuple(item) for item in aliases[person])]
+        prior = {ids[item] for item in members if item in ids}
+        if len(prior) > 1:
+            raise ValueError(f"Check conflicting profile IDs: {sorted(prior)}")
+        slug = next(iter(prior), key(name).replace(" ", "-"))
+        if not slug:
+            continue
+        if slug in result or (slug in old and not prior):
+            slug += "-" + next(iter(names))
+        if slug in result:
+            raise ValueError(f"Ambiguous profile {slug}")
+        result[slug] = {"names": names, "photo": images.get(person)}
+        options = [records[item] for item in names.items() if item in records]
+        if options:
+            result[slug]["records"] = options
+        if aliases[person]:
+            result[slug]["aliases"] = aliases[person]
+        if "ufc" in names and key(name) in reigns:
+            result[slug]["reigns"] = reigns[key(name)]
+    linked = {
+        tuple(item)
+        for person in result.values()
+        for item in [*person["names"].items(), *person.get("aliases", [])]
+    }
+    for (org, name), row in catalog.items():
+        if (org, name) in linked or not key(name):
+            continue
+        slug = ids.get((org, name)) or key(name).replace(" ", "-") + (
+            "" if org == "ufc" else "-" + org
+        )
+        if slug in result or (slug in old and ids.get((org, name)) != slug):
+            slug += "-" + org
+        if slug in result:
+            raise ValueError(f"Ambiguous address {slug}")
+        result[slug] = {
+            "names": {org: name},
+            "photo": row.get("image_url")
+            if isinstance(row.get("image_url"), str)
+            else None,
+        }
+        if (org, name) in records:
+            result[slug]["records"] = [records[org, name]]
+        if org == "ufc" and key(name) in reigns:
+            result[slug]["reigns"] = reigns[key(name)]
+    with (RAW / "roster_watch.csv").open() as f:
+        hall = {r["name"] for r in csv.DictReader(f) if "hof" in r["badges"].split("|")}
+    leaders = defaultdict(list)
+    with (RAW / "stat_leaders.csv").open() as f:
+        for r in csv.DictReader(f):
+            if r["rank"] == "1":
+                leaders[r["fighter"]].append([r["stat_key"], r["stat"], r["value"]])
+    spellings = defaultdict(list)
+    with (RAW / "name_aliases.csv").open() as f:
+        for row in csv.DictReader(f):
+            spellings[row["canonical"]].append(row["alias"])
+    for profile in result.values():
+        members = [catalog[item] for item in profile["names"].items()]
+        nicks = sorted(
+            {
+                r["nickname"]
+                for r in members
+                if isinstance(r.get("nickname"), str) and r["nickname"]
+            }
+        )
+        if nicks:
+            profile["nick"] = nicks
+        for field in ("height_cm", "weight_lbs", "reach_cm"):
+            for row in members:
+                v = row.get(field)
+                if isinstance(v, (float, int)) and 0 < v < 1000:
+                    profile[field] = v
+                    break
+        ufc = profile["names"].get("ufc")
+        if ufc in spellings:
+            profile["spellings"] = spellings[ufc]
+        if ufc in hall:
+            profile["hof"] = True
+        if ufc in leaders:
+            profile["leaders"] = leaders[ufc]
+    OUT.write_text(
+        "{\n"
+        + ",\n".join(
+            json.dumps(slug)
+            + ":"
+            + json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+            for slug, row in sorted(result.items())
+        )
+        + "\n}\n"
+    )
+    print(len(result), "profiles")
+
+
+if __name__ == "__main__":
+    generate()

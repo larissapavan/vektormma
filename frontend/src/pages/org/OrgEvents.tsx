@@ -1,3 +1,4 @@
+import { Changes } from '../../shared/components/Personal'
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CalendarClock, CalendarDays, ChevronDown, MapPin, Search, Swords } from 'lucide-react'
@@ -201,7 +202,7 @@ export function OrgEvents() {
                     <Swords className="h-4 w-4 shrink-0 text-[var(--text-red)]" />
                     <span>{year}</span>
                     <span className="font-sans text-sm font-medium text-[var(--text-muted)]">({yearEvents.length})</span>
-                    <ChevronDown className={`ml-auto h-4 w-4 shrink-0 text-[var(--text-muted)] transition ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`ml-auto ml-auto h-7 w-7 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                 </h2>
                 {isOpen ? (
@@ -262,16 +263,16 @@ function EventCard({
   const ordered = isOpen ? fightsInChronologicalOrder(event.name, event.fights, names).filter((fight) => fight !== featured) : []
   const scheduled = isUpcoming(event.date)
   return (
-    <article className="surface-card overflow-hidden rounded-sm">
+    <article className="border-b border-[var(--rule)]">
       <button
         type="button"
         onClick={onToggle}
-        className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--bg-surface-hover)]"
+        className="row-link flex w-full cursor-pointer flex-wrap items-center gap-x-8 gap-y-2 px-3 py-5 text-left hover:bg-[var(--panel)]"
         aria-expanded={isOpen}
       >
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base leading-tight text-[var(--text-primary)]">{event.name}</h3>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--text-muted)]">
+        <div className="contents">
+          <h3 className="min-w-0 flex-[1.4_1_320px] font-display text-[30px] font-black leading-none sm:text-[40px]">{event.name}</h3>
+          <div className="flex flex-[1_1_240px] flex-wrap items-center gap-x-4 gap-y-1 text-base text-[var(--muted)]">
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="h-3.5 w-3.5" />
               {formatDate(event.date, true, i18n.language)}
@@ -283,11 +284,12 @@ function EventCard({
             {event.circuit && event.circuit !== 'PFL' ? <span className="selector-chip !px-1.5 !py-0 text-label text-[var(--text-primary)]">{event.circuit}</span> : null}
           </div>
         </div>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`ml-auto h-7 w-7 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen ? (
         <div className="border-t border-[var(--border-subtle)] px-4 py-4">
+          <Changes org={org} name={event.name} date={event.date}/>
           {event.location ? (
             <p className="mb-2.5 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
               <MapPin className="h-3.5 w-3.5" />

@@ -1,0 +1,356 @@
+"""Publish dated observations. A missing listing alone never establishes a release or cancellation."""
+
+import csv
+import json
+import os
+import unicodedata
+from collections import Counter
+from datetime import datetime, timezone, timedelta, date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data/raw"
+PUBLIC = ROOT / "frontend/public"
+SOURCES = {
+    "ufc": "espn",
+    "pfl": "pfl",
+    "one": "one",
+    "bellator": None,
+    "oktagon": "oktagon",
+    "cage-warriors": "espn_orgs",
+    **dict.fromkeys(["lfa", "ksw", "rizin", "invicta", "jungle-fight"], "sherdog_orgs"),
+}
+
+
+def rows(path):
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def day(value):
+    return (
+        value
+        if "," not in value
+        else datetime.strptime(value, "%B %d, %Y").date().isoformat()
+    )
+
+
+def observe(history, key, value, today):
+    series = history.setdefault(key, [])
+    if not series or series[-1][1] != value:
+        if series and series[-1][0] == today:
+            series.pop()
+        series.append([today, value])
+        del series[:-12]
+
+
+def audit(fights, people, photos, issues=None):
+    counts = Counter()
+
+    def flag(kind, name):
+        counts[kind] += 1
+        if issues is not None:
+            issues.setdefault(kind, set()).add(name)
+
+    totals = Counter()
+    last_dates = {}
+    for fight in fights:
+        pair = [fight["fighter_1"], fight["fighter_2"]]
+        winner = fight["winner"]
+        if winner and winner not in pair:
+            flag("winner", " × ".join(pair))
+            continue
+        for name in pair:
+            if fight.get("event_date"):
+                last_dates[name] = max(
+                    last_dates.get(name, ""), day(fight["event_date"])
+                )
+            if name not in people:
+                flag("profile", name)
+            if winner:
+                totals[name, "wins" if winner == name else "losses"] += 1
+    for name, person in people.items():
+        latest = person.get("last_fight") or person.get("last_fight_date")
+        if latest and latest < last_dates.get(name, ""):
+            flag("stale", name)
+        if person["status"] == "active" and name not in photos:
+            flag("photo", name)
+        if any(
+            person[field].isdigit() and int(person[field]) < totals[name, field]
+            for field in ("wins", "losses")
+        ):
+            flag("record", name)
+    return counts
+
+
+def check_bookings(expected, completed, cancelled, today):
+    """Keep missing bouts for review, allowing for cards crossing midnight."""
+    missing = []
+    pending = {}
+    for identity, label in expected.items():
+        org, when, a, b = identity.split("|", 3)
+        if (org, when, a, b) in cancelled:
+            continue
+        age = (date.fromisoformat(today) - date.fromisoformat(when)).days
+        if age > 30 or any(
+            (org, (date.fromisoformat(when) + timedelta(days=n)).isoformat(), a, b)
+            in completed
+            for n in (-1, 0, 1)
+        ):
+            continue
+        pending[identity] = label
+        if age >= 2:
+            missing.append(identity)
+    return pending, missing
+
+
+def profile_issues(profiles):
+    index = {}
+    conflicting = []
+    for slug, person in profiles.items():
+        for name in person["names"].values():
+            key = "".join(
+                c for c in unicodedata.normalize("NFKD", name.casefold()) if c.isalnum()
+            )
+            if key:
+                index.setdefault(key, set()).add(slug)
+        records = {}
+        for r in person.get("records", []):
+            if r.get("checked"):
+                records.setdefault(r["checked"], set()).add(
+                    tuple(r.get(k) for k in ("wins", "losses", "draws", "nc"))
+                )
+        if any(len(values) > 1 for values in records.values()):
+            conflicting.append(slug)
+    return {
+        "possible_duplicates": [sorted(ids) for ids in index.values() if len(ids) > 1],
+        "record_conflicts": conflicting,
+    }
+
+
+def generate(today):
+    refresh = json.loads((RAW / "refresh_status.json").read_text())
+    history_file = RAW / "ranking_observations.json"
+    history = json.loads(history_file.read_text()) if history_file.exists() else {}
+    feed, info, latest = [], {}, {}
+    output = PUBLIC / "mma-updates.json"
+    old = json.loads(output.read_text()) if output.exists() else {}
+    previous = old.get("seen", {})
+    changes = []
+    now = (
+        datetime.now(timezone.utc)
+        .isoformat(timespec="milliseconds")
+        .replace("+00:00", "Z")
+    )
+    state_path = RAW / "mma_checks.json"
+    state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    expected = state.get("expected", {})
+    for d, o, k, p, label in old.get("feed", []):
+        if k == "bout":
+            expected["|".join([o, d, *sorted(p.split(" × "))])] = label
+    completed = set()
+    cancelled = set()
+    roster = {}
+    for f in rows(RAW / "cancelled_fights.csv"):
+        cancelled.add(
+            ("ufc", f["event_date"], *sorted([f["fighter_1"], f["fighter_2"]]))
+        )
+    seen_dates = {}
+    report = {}
+    for org, source in SOURCES.items():
+        ufc = org == "ufc"
+        folder = RAW if ufc else RAW / org
+        people = {
+            p["name"]: p
+            for p in rows(folder / ("roster_watch.csv" if ufc else "fighters.csv"))
+        }
+        photos = (
+            {p["name"] for p in rows(folder / "fighter_photos.csv") if p["image_url"]}
+            if ufc
+            else {
+                name
+                for name, p in people.items()
+                if p["image_url"] or p["headshot_url"]
+            }
+        )
+        fights = rows(folder / ("event_cards.csv" if ufc else "fights.csv"))
+        past = [f for f in fights if f["method"] or f["winner"]]
+        completed.update(
+            (org, day(f["event_date"]), *sorted([f["fighter_1"], f["fighter_2"]]))
+            for f in past
+            if f["event_date"]
+        )
+        roster[org] = {name: p["status"] for name, p in people.items() if p["status"]}
+        if past:
+            last = max(past, key=lambda f: day(f["event_date"]))
+            latest[org] = [day(last["event_date"]), last["event_name"]]
+        future = (
+            rows(folder / "upcoming_events.csv")
+            if ufc
+            else fights + rows(folder / "announced_fights.csv")
+        )
+        issues = {}
+        checks = audit(
+            [f for f in past if f.get("discipline", "").lower() in ("", "mma")],
+            people,
+            photos,
+            issues,
+        )
+        for r in rows(folder / "rankings.csv"):
+            if r["is_p4p"].lower() == "true":
+                continue
+            observe(
+                history, "|".join([org, r["fighter"], r["category"]]), r["rank"], today
+            )
+            if r["rank"] == "0" and r["fighter"] not in people:
+                checks["champion"] += 1
+                issues.setdefault("champion", set()).add(r["fighter"])
+        if ufc:
+            belts = rows(RAW / "bmf_title_fights.csv")
+            for belt in belts:
+                for fight in past:
+                    if (
+                        fight["event_name"] == belt["event_name"]
+                        and {fight["fighter_1"], fight["fighter_2"]}
+                        == {belt["fighter_1"], belt["fighter_2"]}
+                        and fight["winner"] != belt["winner"]
+                    ):
+                        checks["belt"] += 1
+                        issues.setdefault("belt", set()).add(belt["event_name"])
+            for p in people.values():
+                if p["debut"] and p["debut"] <= today and p["status"] == "active":
+                    feed.append([p["debut"], org, "debut", p["name"], "UFC"])
+            for p in rows(RAW / "status_overrides.csv"):
+                if p["status"] == "former":
+                    kind = (
+                        "retired"
+                        if "retired" in p["note"]
+                        else "released"
+                        if "released" in p["note"]
+                        else "former"
+                    )
+                    feed.append(["", org, kind, p["name"], "UFC"])
+            future += rows(RAW / "manual_fights.csv")
+        seen = set()
+        for f in future:
+            d = day(f["event_date"])
+            a, b = f["fighter_1"], f["fighter_2"]
+            key = (d, *sorted([a, b]))
+            if (
+                d < today
+                or key in seen
+                or f.get("method")
+                or f.get("winner")
+                or not a
+                or not b
+            ):
+                continue
+            seen.add(key)
+            identity = "|".join([org, d, *sorted([a, b])])
+            if (org, *key) in cancelled:
+                continue
+            expected[identity] = f["event_name"]
+            seen_dates[identity] = previous.get(
+                identity,
+                datetime.now(timezone.utc)
+                .isoformat(timespec="milliseconds")
+                .replace("+00:00", "Z"),
+            )
+            feed.append([d, org, "bout", f"{a} × {b}", f["event_name"]])
+        info[org] = (refresh.get(source, {}).get("last_success") or "")[:10]
+        if checks:
+            report[org] = {key: sorted(names) for key, names in issues.items()}
+            print(org, dict(checks))
+            if "GITHUB_ACTIONS" in os.environ:
+                print(f"::warning::Review {org} data {dict(checks)}")
+    for f in rows(RAW / "cancelled_fights.csv"):
+        feed.append(
+            [
+                f["event_date"],
+                "ufc",
+                "cancelled",
+                f"{f['fighter_1']} × {f['fighter_2']}",
+                f["event_name"],
+            ]
+        )
+    for f in rows(RAW / "confirmed_moves.csv"):
+        if (
+            f["org"] not in SOURCES
+            or not f["source"]
+            or f["kind"]
+            not in {"signing", "transfer", "retired", "released", "replacement"}
+        ):
+            raise ValueError("Invalid or unsourced confirmed move")
+        feed.append([f["date"], f["org"], f["kind"], f["name"], f["detail"]])
+    for key, observations in history.items():
+        if len(observations) < 2:
+            continue
+        d, rank = observations[-1]
+        if d < (date.fromisoformat(today) - timedelta(days=30)).isoformat():
+            continue
+        org, name, division = key.split("|", 2)
+        changes.append([d, org, "ranking", name, division])
+    for d, o, k, p, _label in feed + changes:
+        if k in {"cancelled", "replacement", "ranking"}:
+            identity = "|".join([o, k, d, p])
+            seen_dates[identity] = previous.get(
+                identity, now if d >= today or state else d + "T00:00:00Z"
+            )
+    expected, missing = check_bookings(expected, completed, cancelled, today)
+    report.update(profile_issues(json.loads((PUBLIC / "profiles.json").read_text())))
+    report["missing_results"] = missing
+    report["roster_changes"] = []
+    for org, current in roster.items():
+        before = state.get("roster", {}).get(org, {})
+        if before and current:
+            for name in sorted(before.keys() | current.keys()):
+                if before.get(name) != current.get(name):
+                    report["roster_changes"].append(
+                        [org, name, before.get(name), current.get(name)]
+                    )
+        elif not current:
+            roster[org] = before
+    state_path.write_text(
+        json.dumps(
+            {"expected": expected, "roster": roster},
+            ensure_ascii=False,
+            sort_keys=True,
+            indent=1,
+        )
+        + "\n"
+    )
+    for key in [
+        "possible_duplicates",
+        "record_conflicts",
+        "missing_results",
+        "roster_changes",
+    ]:
+        if report[key]:
+            print(f"::warning::Review {len(report[key])} {key} in mma-review.json")
+    if os.getenv("RUNNER_TEMP"):
+        (Path(os.environ["RUNNER_TEMP"]) / "mma-review.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2)
+        )
+    history_file.write_text(
+        json.dumps(history, ensure_ascii=False, sort_keys=True, indent=1) + "\n"
+    )
+    output.write_text(
+        json.dumps(
+            {
+                "feed": feed,
+                "changes": changes,
+                "info": info,
+                "history": history,
+                "seen": seen_dates,
+                "latest": latest,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+    )
+
+
+if __name__ == "__main__":
+    generate(datetime.now(timezone.utc).date().isoformat())

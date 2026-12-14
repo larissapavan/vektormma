@@ -79,7 +79,7 @@ export function OrgSwitcher({ className = '', onNavigate }: { className?: string
                     >
                       <span className="font-bold">{org.shortName}</span>
                       <span aria-hidden="true" className="text-right text-sm text-[var(--muted)]">
-                        {orgCoverageLabel(org, lang)}
+                        {org.archived ? null : orgCoverageLabel(org, lang)}
                       </span>
                     </Link>
                   </li>

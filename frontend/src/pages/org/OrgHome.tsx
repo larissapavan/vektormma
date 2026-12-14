@@ -11,7 +11,7 @@ import { OrgFighterModal } from '../../shared/components/OrgFighterModal'
 import { SectionHeading } from '../../shared/components/SectionHeading'
 import { sectionActionClass } from '../../shared/components/ui/Section'
 import { Stat } from '../../shared/components/ui/Stat'
-import { fightsInChronologicalOrder } from '../../shared/data/cardSegments'
+import { fightsInChronologicalOrder, featuredCardFight } from '../../shared/data/cardSegments'
 import { L, localeTag } from '../../i18n/lang'
 import { getDivisionName } from '../../shared/data/divisions'
 import { buildDivisionReigns } from '../../shared/data/orgChampions'
@@ -45,10 +45,15 @@ export function OrgHome() {
   const [selectedDivision, setSelectedDivision] = useState<string>('')
 
   const isArchived = Boolean(org.archived)
-  // An organization with predictions gets the same page as the UFC home: main event with the model's pick, trending, P4P.
-  const featured = org.hasPredictions && !isArchived
   const p4p = useMemo(() => rankings.find((category) => category.is_p4p) ?? null, [rankings])
-  const nextEvent = upcoming.events[0] ?? null
+  const nextEvent = useMemo(() => {
+    const event = upcoming.events[0]
+    if (!event) return null
+    const main = featuredCardFight(event.name, event.fights, fight => ({ a: fight.fighter_1, b: fight.fighter_2 }))
+    if (!main || main === event.fights[0]) return event
+    return { ...event, fights: [main, ...event.fights.filter(fight => fight !== main)] }
+  }, [upcoming.events])
+  const featured = !isArchived && Boolean(nextEvent?.fights.length)
   const latestEvent = past.events[0] ?? null
   const fightCount = useMemo(() => past.events.reduce((sum, event) => sum + event.fight_count, 0), [past.events])
   const activeCount = useMemo(() => fighters.filter((fighter) => fighter.is_active).length, [fighters])
@@ -109,7 +114,7 @@ export function OrgHome() {
   return (
     <div className="space-y-6 sm:space-y-8">
       {featured ? (
-        <FeaturedHero org={org} loading={upcoming.loading} event={nextEvent} pickFor={pickFor} onOpenFighter={setProfileName} />
+        <FeaturedHero org={org} event={nextEvent} onOpenFighter={setProfileName} />
       ) : (
       <header>
         <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between xl:gap-10">
@@ -183,9 +188,9 @@ export function OrgHome() {
             active={activeCount}
             lastUpdated={dataInfo?.last_updated ?? null}
           />
-          <section className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+          <section className={p4p ? "grid gap-8 lg:grid-cols-2 lg:gap-10" : ""}>
             <TrendingCard org={org} event={nextEvent} onOpenFighter={setProfileName} />
-            <PoundForPoundCard org={org} category={p4p} loading={rankingsLoading} onOpenFighter={setProfileName} />
+            {p4p && <PoundForPoundCard org={org} category={p4p} loading={rankingsLoading} onOpenFighter={setProfileName} />}
           </section>
           <RestOfCardSection org={org} event={nextEvent} pickFor={pickFor} onOpenFighter={setProfileName} />
         </>

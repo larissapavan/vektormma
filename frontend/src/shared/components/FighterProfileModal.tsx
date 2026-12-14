@@ -1,3 +1,6 @@
+import { Navigate,useLocation } from 'react-router-dom'
+import { findPerson,useDirectory } from '../data/unified'
+import { CareerBrief } from './Watch'
 import axios from 'axios'
 import { motion } from 'framer-motion'
 import { Sparkles, Trophy, X } from 'lucide-react'
@@ -24,7 +27,16 @@ import { PhotoCredit } from './PhotoCredit'
 import { SeasonFightsPanel } from './SeasonFightsPanel'
 import { SeasonTimeline, type TimelineEra } from './SeasonTimeline'
 
-export function FighterProfileModal({
+export function FighterProfileModal(props: Parameters<typeof LegacyProfile>[0]){
+ const directory=useDirectory()
+ const match=findPerson(directory,'ufc',props.name)
+ const location=useLocation()
+ if(directory===undefined)return null
+ if(match)return <Navigate to={'/fighters/'+match[0]} replace={new URLSearchParams(location.search).has('fighter')}/>
+ return <LegacyProfile {...props}/>
+}
+
+function LegacyProfile({
   name,
   onClose,
   onSelectFighter,
@@ -473,6 +485,7 @@ export function FighterProfileModal({
               <>
                 <div className="space-y-3">
                   <FighterRecords profile={profile} performance={performance} lang={i18n.language} />
+                  <CareerBrief org="ufc" name={name} fights={performance?.career_timeline ?? []}/>
 
                   {/* Atributos Físicos & Biometria Oficial */}
                   <div className="grid grid-cols-2 gap-3 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-3 sm:grid-cols-5">

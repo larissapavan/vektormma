@@ -1,3 +1,8 @@
+import {findPerson,searchPeople,useDirectory} from '../shared/data/unified'
+import {preferredDate,useFormats} from '../shared/data/measurements'
+import { RecentVisits, Countdown, Changes } from '../shared/components/Personal'
+import { Follow, Notices } from '../shared/components/Watch'
+import { follows, useWatch } from '../shared/data/watch'
 import { useEffect, useState, type FormEvent } from 'react'
 import { BarChart3, Bookmark, CalendarDays, Download, ExternalLink, MapPin, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -77,6 +82,8 @@ function MmaBrowse() {
   const [draft, setDraft] = useState({ query: q, text: q })
   const text = draft.query === q ? draft.text : q
   const [page, setPage] = useState(0)
+  const {current:formats}=useFormats()
+  const {saved: watching, matched} = useWatch()
   const [favorites, setFavorites] = useState(deviceFavorites)
   const [account, setAccount] = useState<{ email: string | null; premium: boolean } | null>(null)
   const [favoritesReady, setFavoritesReady] = useState(false)
@@ -131,8 +138,8 @@ function MmaBrowse() {
               upcoming, limit: onlyFavorites ? 200 : size, offset: requestPage * size, ...(q && { q }), ...(org && { org }),
               ...(country && { country }), ...(start && { start }), ...(end && { end }), ...(market && { market }),
             }, controller.signal)
-          if (onlyFavorites) {
-            const agendaFilters = { upcoming: true, limit: 200, ...(q && { q }), ...(org && { org }), ...(country && { country }),
+          if (onlyFavorites || view === 'favorites') {
+            const agendaFilters = view === 'favorites' ? {upcoming:true,limit:200} : { upcoming: true, limit: 200, ...(q && { q }), ...(org && { org }), ...(country && { country }),
               ...(start && { start }), ...(end && { end }), ...(market && { market }) }
             for (let offset = 200; offset < response.total; offset += 200) {
               const next = await getMmaAgenda({ ...agendaFilters, offset }, controller.signal)
@@ -227,10 +234,21 @@ function MmaBrowse() {
   const countries = new Intl.DisplayNames([localeTag(lang)], { type: 'region' })
   const countryOptions = [...markets].sort((a, b) => (countries.of(a) ?? a).localeCompare(countries.of(b) ?? b, localeTag(lang)))
   const searchTooShort = view === 'search' && q.trim().length < 2
+  const directory=useDirectory(view==='search'&&!searchTooShort)
+  const commonHits=new Set<string>()
+  const items=(data?.items??[]).filter(item=>{
+    if(item.kind!=='fighter')return true
+    const match=findPerson(directory,item.org,item.name)
+    if(!match)return true
+    if(commonHits.has(match[0]))return false
+    commonHits.add(match[0])
+    return true
+  })
+  const extra=view==='search'&&!searchTooShort&&kind!=='event'?searchPeople(directory,q,org).filter(slug=>!commonHits.has(slug)):[]
   const favoriteCalendars = view === 'favorites'
-    ? data?.events.filter((event) => favorites.some((favorite) => matchFavorite(event, favorite))) ?? []
+    ? data?.events.filter((event) => follows(matched,event.org,event.fighters ?? []) || favorites.some((favorite) => matchFavorite(event, favorite))) ?? []
     : []
-  const agendaFavorites = onlyFavorites ? data?.events.filter((event) => favorites.some((favorite) => matchFavorite(event, favorite))) ?? [] : []
+  const agendaFavorites = onlyFavorites ? data?.events.filter((event) => follows(matched,event.org,event.fighters ?? []) || favorites.some((favorite) => matchFavorite(event, favorite))) ?? [] : []
   const agendaEvents = onlyFavorites ? agendaFavorites.slice(page * size, (page + 1) * size) : data?.events ?? []
   const agendaTotal = onlyFavorites ? agendaFavorites.length : data?.total ?? 0
 
@@ -246,6 +264,7 @@ function MmaBrowse() {
   }
 
   function eventsList(events: MmaAgendaEvent[]) {
+    const next=events.find(e=>e.upcoming && (e.starts_at ? Date.parse(e.starts_at)>Date.now() : e.date && e.date>=new Date().toLocaleDateString('sv-SE')))
     const groups = new Map<string, MmaAgendaEvent[]>()
     for (const event of events) {
       const key = eventDayKey(event)
@@ -257,11 +276,11 @@ function MmaBrowse() {
     if (!events[0]?.upcoming) days.reverse()
     if (groups.has('')) days.push('')
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 border-l-2 border-[var(--rule)] pl-3">
         {days.map((day) => (
-          <section key={day} className={panel}>
+          <section key={day} className={panel+" relative before:absolute before:-left-[19px] before:top-4 before:size-2.5 before:rounded-full before:bg-[var(--ink)]"}>
             <h3 className="border-b border-[var(--rule)] bg-[var(--panel-hover)] px-3 py-2 text-base font-bold first-letter:uppercase sm:px-5">
-              {day ? <time dateTime={day}>{new Date(`${day}T00:00:00Z`).toLocaleDateString(localeTag(lang), { timeZone: 'UTC', dateStyle: 'full' })}</time>
+              {day ? <time dateTime={day}>{preferredDate(localeTag(lang), {timeZone:'UTC',dateStyle:'full'}).format(new Date(day+'T00:00:00Z'))}</time>
                 : L(lang, 'Data a confirmar', 'Date TBD', 'Date à confirmer', 'Fecha por confirmar')}
             </h3>
             <ul className="divide-y divide-[var(--rule)]">
@@ -271,10 +290,12 @@ function MmaBrowse() {
               <p className="text-xs font-semibold text-[var(--muted)]">
                 {orgName(event.org)}
                 {event.starts_at ? <time className="ml-2 font-bold text-[var(--ink)]" dateTime={event.starts_at}>
-                  {new Date(event.starts_at).toLocaleTimeString(localeTag(lang), { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}
+                  {new Date(event.starts_at).toLocaleTimeString(localeTag(lang), { hour: '2-digit', minute: '2-digit', timeZoneName: 'short', hour12:formats.time==='auto'?undefined:formats.time==='12' })}
                 </time> : event.upcoming ? <span className="ml-2 font-normal">{L(lang, 'Horário a confirmar', 'Time TBD', 'Heure à confirmer', 'Hora por confirmar')}</span> : null}
               </p>
               <Link to={event.path} state={agendaState} className="block break-words font-bold leading-snug hover:underline">{event.name}</Link>
+              {event===next && <Countdown start={event.starts_at || event.date || ""}/>}
+              <Changes org={event.org} name={event.name} date={event.date}/>
               {event.location ? (
                 <p className="flex items-baseline gap-1.5 break-words text-sm text-[var(--muted)]">
                   <MapPin size={14} className="shrink-0 self-center" aria-hidden="true" />
@@ -283,7 +304,6 @@ function MmaBrowse() {
               ) : null}
             </div>
             <div className="col-start-2 row-start-1 lg:col-start-3">{favoriteButton(eventItem(event), true)}</div>
-            {event.upcoming && (event.date || event.starts_at) || event.broadcast_url || event.source_url ? (
               <div className="col-span-2 flex flex-wrap items-center gap-x-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-end">
                 {event.upcoming && (event.date || event.starts_at) ? (
                   <button type="button" onClick={() => downloadEventCalendar(event)} className={cardAction}
@@ -308,7 +328,6 @@ function MmaBrowse() {
                   </a>
                 ) : null}
               </div>
-            ) : null}
           </li>
             ))}
             </ul>
@@ -403,6 +422,7 @@ function MmaBrowse() {
   const followedFighters = favorites.filter((favorite) => favorite.kind === 'fighter')
   return (
     <section aria-labelledby="mma-library-heading" className="space-y-4">
+      <Notices/>
       <header>
         <h1 id="mma-library-heading" className="text-4xl font-bold">{L(lang, 'Central de MMA', 'MMA hub', 'Centre MMA', 'Central de MMA')}</h1>
       </header>
@@ -414,6 +434,7 @@ function MmaBrowse() {
             <Icon size={17} aria-hidden="true" />{label}
           </Link>
         ))}
+        <Link className={action} to="/movements">{L(lang,'Movimentações','Roster and fight updates','Mouvements et combats','Movimientos')} ↗</Link>
       </nav>
 
       {view !== 'favorites' ? (
@@ -499,6 +520,7 @@ function MmaBrowse() {
       </div> : null}
       {view === 'favorites' ? (
         <>
+          <RecentVisits />
           {!account?.email ? <p className="text-sm text-[var(--muted)]">
             {L(lang, 'Seus favoritos ficam neste dispositivo.', 'Favorites are saved on this device.', 'Les favoris sont enregistrés sur cet appareil.', 'Los favoritos se guardan en este dispositivo.')}{' '}
             <Link className="underline" to={accountPath}>{L(lang, 'Entrar para usar favoritos da conta', 'Sign in to use account favorites', 'Connectez-vous pour utiliser les favoris du compte', 'Inicia sesión para usar los favoritos de tu cuenta')}</Link>
@@ -529,7 +551,11 @@ function MmaBrowse() {
             <h2 className="text-2xl">{L(lang, 'Lutadores seguidos', 'Followed fighters', 'Combattants suivis', 'Peleadores seguidos')}</h2>
             {itemsList(followedFighters)}
           </section> : null}
-          {favoritesReady && !favorites.length ? <div className={`${panel} space-y-2 p-4`}>
+          {Object.keys(watching).length>0 && <section>
+            <h2 className="text-xl">{L(lang,'Seguindo neste dispositivo','Following on this device','Suivis sur cet appareil','Siguiendo en este dispositivo')}</h2>
+            {Object.keys(watching).map(id=><div key={id} className="flex items-center justify-between border-b border-[var(--rule)]"><span>{id.includes('|') ? id.split('|')[1]+' · ' : ''}{orgName(id.split('|')[0])}</span><Follow id={id}/></div>)}
+          </section>}
+          {favoritesReady && !favorites.length && !Object.keys(watching).length ? <div className={`${panel} space-y-2 p-4`}>
             <p>{L(lang, 'Você ainda não tem favoritos aqui.', 'You have no favorites here yet.', 'Vous n’avez pas encore de favoris ici.', 'Todavía no tienes favoritos aquí.')}</p>
             <div className="flex flex-wrap gap-2">
               <Link className={action} to="/mma">{L(lang, 'Explorar cards', 'Browse cards', 'Explorer les cartes', 'Explorar carteleras')}</Link>
@@ -542,10 +568,14 @@ function MmaBrowse() {
           </section> : null}
         </>
       ) : null}
-      {view === 'search' && data?.items.length ? itemsList(data.items) : null}
+      {directory&&extra.length>0&&<ul className={panel+' divide-y divide-[var(--rule)]'}>{extra.map(slug=>{
+        const person=directory[slug]
+        return <li key={slug}><Link className="block p-3 sm:px-5 hover:underline" to={'/fighters/'+slug}><b>{person.names.ufc??Object.values(person.names)[0]}</b><p className="text-sm text-[var(--muted)]">{Object.keys(person.names).map(orgName).join(' · ')}</p></Link></li>
+      })}</ul>}
+      {view === 'search' && items.length ? itemsList(items) : null}
       {view === 'agenda' && upcoming ? viewingCountry : null}
       {view === 'agenda' && agendaEvents.length ? eventsList(agendaEvents) : null}
-      {data && !data.error && (view === 'search' && !data.items.length || view === 'agenda' && !agendaEvents.length) ?
+      {data && !data.error && (view === 'search' && !data.items.length && !extra.length || view === 'agenda' && !agendaEvents.length) ?
         <p>{L(lang, 'Nenhum resultado para esses filtros.', 'No matches for these filters.', 'Aucun résultat avec ces filtres.', 'No hay resultados para estos filtros.')}</p> : null}
       {view === 'agenda' && data && (page > 0 || agendaTotal > size) ? (
         <div className="flex gap-2">

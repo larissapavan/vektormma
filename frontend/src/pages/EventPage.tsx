@@ -1,3 +1,4 @@
+import { Changes } from '../shared/components/Personal'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronDown, Swords } from 'lucide-react'
@@ -69,6 +70,7 @@ export function EventPage() {
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <h1 className="max-w-[32ch] break-words text-balance font-display text-[28px] font-black leading-tight sm:text-[42px]">{event.name}</h1>
+            <Changes org="ufc" name={event.name} date={event.date}/>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
               <span>{inProgress
                 ? L(lang, 'Resultados parciais', 'Partial results', 'Résultats partiels', 'Resultados parciales')

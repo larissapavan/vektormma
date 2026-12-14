@@ -1,3 +1,4 @@
+import { CareerBrief } from '../Watch'
 import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -70,6 +71,7 @@ function dossierMetrics(profile: FighterProfile | null | undefined, performance:
 }
 
 interface EditorialFighterDossierProps {
+  embedded?: boolean
   initialFighterName: string
   initialOpponentName?: string
   onClose?: () => void
@@ -77,6 +79,7 @@ interface EditorialFighterDossierProps {
 }
 
 export function EditorialFighterDossier({
+  embedded=false,
   initialFighterName,
   initialOpponentName,
   onClose,
@@ -207,7 +210,7 @@ export function EditorialFighterDossier({
   return (
     <div className="relative w-full bg-[var(--bg-app)] text-[var(--text-primary)] selection:bg-[var(--ink)] selection:text-[var(--on-ink)]">
       <div className="relative z-10 w-full pt-1">
-        {/* Top Editorial Nav / Stamp Bar */}
+        {!embedded && <>
         <header className="flex flex-wrap items-center justify-between gap-2 pb-2">
           <span className="text-sm font-semibold text-[var(--muted)]">
             {L(i18n.language, 'Dossiê do lutador', 'Fighter dossier', 'Dossier du combattant', 'Dosier del peleador')}
@@ -386,6 +389,7 @@ export function EditorialFighterDossier({
             </div>
           </div>
         </section>
+        {profile && <CareerBrief org="ufc" name={profile.name} fights={performance?.career_timeline ?? []}/>}
 
         <nav aria-label={L(lang, 'Seções do dossiê', 'Dossier sections', 'Sections du dossier', 'Secciones del dosier')} className="mt-3 flex flex-wrap gap-2">
           <a className="ghost-action inline-flex min-h-11 items-center px-3 text-sm font-semibold" href="#fighter-records">{L(lang, 'Cartel', 'Record', 'Palmarès', 'Récord')}</a>
@@ -393,7 +397,7 @@ export function EditorialFighterDossier({
           {careerPhases.length ? <a className="ghost-action inline-flex min-h-11 items-center px-3 text-sm font-semibold" href="#fighter-career">{L(lang, 'Trajetória', 'Career', 'Parcours', 'Trayectoria')}</a> : null}
         </nav>
 
-        {/* COMPARISON BAR (IF OPPONENT SELECTED) */}
+        </>}
         {comparisonMode && (
           <section className="mt-8 border border-[var(--ink)] p-6">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">

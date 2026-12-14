@@ -45,6 +45,17 @@ jobs:
 
       - name: Validate refreshed data
         run: python -m scripts.validate_data
+      - name: Check records and publish MMA updates
+        run: |
+          python -m scripts.universal_profiles
+          python -m scripts.mma_updates
+
+      - name: Save records and photos for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: mma-review
+          path: ${{ runner.temp }}/mma-review.json
+          retention-days: 14
 
       - name: Check that the API works with the refreshed data
         run: |
@@ -54,7 +65,7 @@ jobs:
       - name: Prepare data update
         id: candidate
         run: |
-          git add data/raw frontend/public/fighter-photos frontend/public/og frontend/src/seo/athletes.json frontend/src/seo/athleteDetails.json frontend/src/seo/pages.json frontend/src/seo/events.json frontend/src/seo/eventDetails.json frontend/src/seo/recentResults.json
+          git add data/raw frontend/public/profiles.json frontend/public/mma-updates.json frontend/public/fighter-photos frontend/public/og frontend/src/seo/athletes.json frontend/src/seo/athleteDetails.json frontend/src/seo/pages.json frontend/src/seo/events.json frontend/src/seo/eventDetails.json frontend/src/seo/recentResults.json
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

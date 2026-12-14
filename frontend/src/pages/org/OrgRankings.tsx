@@ -28,7 +28,8 @@ export function OrgRankings() {
   const divisions = useMemo(() => rankings.filter((category) => !category.is_p4p), [rankings])
   const p4p = useMemo(() => rankings.filter((category) => category.is_p4p), [rankings])
   const activeDivision = divisions.find((category) => category.category === selectedDivision) ?? divisions[0] ?? null
-  const activeP4p = p4p[0] ?? null
+  const [selectedP4p, setSelectedP4p] = useState<string | null>(null)
+  const activeP4p = p4p.find(item => item.category === selectedP4p) ?? p4p[0] ?? null
   const active = tab === 'division' ? activeDivision : activeP4p
 
   return (
@@ -92,10 +93,12 @@ export function OrgRankings() {
               {p4p.map((category) => {
                 const label = poundForPoundLabel(category.category, i18n.language)
                 return (
-                  <span key={category.category} className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm font-semibold text-[var(--text-primary)]">
+                  <button type="button" key={category.category} aria-pressed={active === category}
+                    onClick={() => setSelectedP4p(category.category)}
+                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-sm border px-3 text-sm font-semibold transition-colors ${active === category ? 'bg-[var(--ink)] text-[var(--mat)]' : 'border-[var(--rule)] hover:bg-[var(--panel-hover)]'}`}>
                     <Sparkles className="h-3.5 w-3.5 text-[var(--text-red)]" />
                     {label}
-                  </span>
+                  </button>
                 )
               })}
             </div>

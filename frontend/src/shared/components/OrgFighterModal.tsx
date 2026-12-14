@@ -1,3 +1,6 @@
+import {Navigate,useLocation} from 'react-router-dom'
+import {findPerson,useDirectory} from '../data/unified'
+import { CareerBrief } from './Watch'
 import { motion } from 'framer-motion'
 import { ExternalLink, MapPin, Trophy, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -42,6 +45,11 @@ export function OrgFighterModal(props: {
 }) {
   const { fighters } = useOrgFighters(props.org.id)
   const own = fighters.find((fighter) => normalizeFighterName(fighter.name) === normalizeFighterName(props.name))
+  const directory=useDirectory()
+  const person = findPerson(directory,props.org.id,own?.name ?? props.name)
+  const location=useLocation()
+  if(directory===undefined)return null
+  if(person)return <Navigate to={'/fighters/'+person[0]} replace={new URLSearchParams(location.search).has('fighter')}/>
   const ufcName = own ? own.ufc_name : fighters.length > 0 ? props.name : null
   if (ufcName) return <FighterProfileModal name={ufcName} onClose={props.onClose} onSelectFighter={props.onSelectFighter} />
   return <OrgOnlyFighterModal {...props} />
@@ -248,31 +256,31 @@ function OrgOnlyFighterModal({
       <motion.section
         role="dialog"
         aria-label={L(lang, `${name}, perfil ${orgPt(org, 'em')}`, `${name}, ${org.shortName} fighter profile`, `${name}, profil ${org.shortName}`, `${name}, perfil de peleador de ${orgEs(org)}`)}
-        className="relative flex h-[min(90vh,880px)] w-full max-w-6xl flex-col overflow-hidden border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
+        className="relative flex max-h-[94dvh] w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-xl shadow-2xl border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
       >
-        <div className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 z-30 flex items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center justify-end border-b border-[var(--rule)] bg-[var(--panel)] px-3 py-1.5 sm:px-5">
           <button
             type="button"
             onClick={onClose}
-            className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-sm border border-[var(--rule)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--panel)] hover:border-[var(--rule)] transition cursor-pointer"
+            className="grid h-11 w-11 place-items-center rounded-sm border border-[var(--rule)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--panel)] hover:border-[var(--rule)] transition cursor-pointer"
             aria-label={L(lang, 'Fechar perfil do lutador', 'Close fighter profile', 'Fermer le profil du combattant', 'Cerrar el perfil del peleador')}
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid-rows-[minmax(0,1fr)]">
+        <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain">
           {/* Photo and titles */}
-          <div className="relative min-h-[220px] sm:min-h-[280px] lg:min-h-0 lg:h-full lg:col-span-5 overflow-hidden flex flex-col justify-end p-5 pb-2.5 sm:p-7 sm:pb-4 lg:p-9 select-none">
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-4 border-b border-[var(--rule)] bg-gradient-to-br from-[var(--avatar-bg)] to-[var(--panel)] px-4 py-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6 sm:px-6">
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--avatar-bg)]">
               {imageUrl ? (
                 <img
                   src={imageUrl}
                   alt={name}
-                  className="w-full h-full object-cover object-top filter grayscale contrast-110 brightness-100 opacity-95 transition-all duration-700 select-none"
+                  className="w-full h-full object-contain object-bottom transition-all duration-700 select-none"
                   style={{ imageRendering: '-webkit-optimize-contrast' }}
                   loading="eager"
                   decoding="async"
@@ -281,17 +289,13 @@ function OrgOnlyFighterModal({
                   }}
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center font-display font-black text-8xl text-[var(--muted)]">
+                <div className="w-full h-full flex items-center justify-center font-display font-black text-3xl text-[var(--muted)]">
                   {name.slice(0, 2).toUpperCase()}
                 </div>
               )}
-              <div className="absolute inset-0" />
-              <div className="hidden lg:block absolute inset-0" />
+              <PhotoCredit imageUrl={imageUrl} horizontal className="bottom-1 left-1 rounded-sm" />
             </div>
-
-            <PhotoCredit imageUrl={imageUrl} className="left-2 top-4" />
-
-            <div className="relative z-10 space-y-2.5 pb-1">
+            <div className="min-w-0 space-y-2">
               <div className="inline-flex items-center gap-2">
                 <span className={`h-1.5 w-1.5 rounded-sm ${profile?.is_active !== false && !archived ? 'bg-[var(--positive)]' : 'bg-[var(--muted)]'}`} />
                 <span className="text-label text-[var(--muted)] font-semibold">{statusLabel}</span>
@@ -347,7 +351,8 @@ function OrgOnlyFighterModal({
           </div>
 
           {/* Telemetry */}
-          <div className="lg:col-span-7 p-5 pt-2 sm:p-7 sm:pt-4 lg:px-10 lg:py-9 flex flex-col justify-start space-y-5 sm:space-y-6 lg:min-h-0 lg:overflow-y-auto no-scrollbar">
+          <div className="min-w-0 space-y-5 px-4 py-4 sm:px-6">
+            <CareerBrief org={org.id} name={name} fights={completedFights}/>
             {loading ? (
               <div className="space-y-6">
                 <div className="h-16 w-32 bg-[var(--panel)]" />
@@ -580,18 +585,6 @@ function OrgOnlyFighterModal({
               </>
             )}
           </div>
-        </div>
-
-        <SeasonFightsPanel
-          era={selectedEra}
-          eras={timelineEras}
-          onSelectEra={setSelectedEra}
-          onSelectFighter={openFighter}
-          fallbackDivision={profile?.division}
-          defaultOrganization={org.shortName}
-          methodLabel={(fight) => formatMethod(fight.method, null, lang)}
-        />
-
         {/* Season timeline */}
         <div className="relative border-t border-[var(--rule)] bg-[var(--mat)] px-4 sm:px-8 py-2.5 sm:py-3.5 shrink-0 flex flex-col justify-between">
           <div className="flex items-center justify-between text-label text-[var(--muted)] mb-2 font-semibold">
@@ -617,6 +610,17 @@ function OrgOnlyFighterModal({
               onSelect={(era) => setSelectedEra((previous) => (previous?.year === era.year ? null : era))}
             />
           )}
+        </div>
+        <SeasonFightsPanel inline
+          era={selectedEra}
+          eras={timelineEras}
+          onSelectEra={setSelectedEra}
+          onSelectFighter={openFighter}
+          fallbackDivision={profile?.division}
+          defaultOrganization={org.shortName}
+          methodLabel={(fight) => formatMethod(fight.method, null, lang)}
+        />
+
         </div>
       </motion.section>
     </motion.div>,

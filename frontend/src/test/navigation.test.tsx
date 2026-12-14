@@ -85,7 +85,7 @@ describe('the archive label', () => {
   it('names the years the Bellator archive covers, in every language', () => {
     expect(orgCoverageLabel(ORGS.bellator, 'pt-BR')).toBe('Arquivo do Bellator · 2009–2023')
     expect(orgCoverageLabel(ORGS.bellator, 'fr-FR')).toBe('Archives du Bellator · 2009–2023')
-    expect(orgCoverageLabel(ORGS.one, 'es-419')).toBe('Eventos y pronósticos')
+    expect(orgCoverageLabel(ORGS.one, 'es-419')).toBe('Eventos y resultados')
   })
 })
 
@@ -108,15 +108,6 @@ describe('a scheduled fight or a simulation', () => {
     renderAt('/predictor?a=Alpha%20One&b=Beta%20Two')
     expect(await screen.findByText('Scheduled fight', undefined, WAIT)).toBeInTheDocument()
     expect(screen.getByText('UFC 900: Alpha vs. Beta')).toBeInTheDocument()
-  })
-})
-
-describe('the ONE predictor', () => {
-  it('suggests MMA matchups only', async () => {
-    renderAt('/one/predictor')
-    await screen.findByText('MMA suggestions', undefined, WAIT)
-    expect(screen.queryByRole('button', { name: /Rodtang/ })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Christian Lee vs Saygid Izagakhmaev' })).toBeInTheDocument()
   })
 })
 

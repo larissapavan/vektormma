@@ -706,3 +706,9 @@ select.soft-input option {
   background: var(--brand-wash);
   border-radius: var(--radius-control);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-view button, .profile-view a { transition: background-color 150ms, color 150ms; }
+  .profile-view table, .profile-view ol, .profile-view details[open] > ul { animation: profile-in 160ms ease-out; }
+  @keyframes profile-in { from { opacity: .5; transform: translateY(3px); } }
+}

@@ -1,3 +1,4 @@
+import { preferredDate } from './measurements'
 import { L, localeTag, uiLang, type UiLang } from '../../i18n/lang'
 import type { OrgFighter, OrgFightResult } from '../types/api'
 import { localizeCountryName, translateHometown } from './fightLabels'
@@ -92,7 +93,7 @@ export function formatDate(date: string | null, withYear = true, language: strin
   if (!date) return L(language, 'Data a definir', 'Date unknown', 'Date à confirmer', 'Fecha por definir')
   const parsed = new Date(`${date}T00:00:00`)
   if (Number.isNaN(parsed.getTime())) return date
-  return parsed.toLocaleDateString(localeTag(language), { year: withYear ? 'numeric' : undefined, month: 'short', day: 'numeric' })
+  return preferredDate(localeTag(language), {year:withYear?'numeric':undefined,month:'short',day:'numeric'}).format(parsed)
 }
 
 /** True when most of the file has no age or height (ONE, whose profiles were never collected): the pages then must not promise them. */

@@ -34,18 +34,11 @@ describe('headToHeadPath', () => {
 })
 
 describe('Landing', () => {
-  it('lists a card with partial published results ahead of older API results', async () => {
-    vi.setSystemTime(new Date('2026-12-13T12:00:00Z'))
-    try {
-      await i18n.changeLanguage('en-US')
-      renderAt('/')
-      const results = screen.getByRole('region', { name: 'Recent results' })
-      const card = await within(results).findByRole('link', { name: /UFC 335: Oliveira vs\. Lopes/ })
-      expect(card).toHaveAttribute('href', '/events/ufc-335-oliveira-vs-lopes')
-      expect(within(results).getAllByRole('link')[0]).toBe(card)
-    } finally {
-      vi.useRealTimers()
-    }
+  it('links to results and rankings without loading extra lists', async () => {
+    renderAt('/')
+    expect(await screen.findByRole('link', { name: 'Results' })).toHaveAttribute('href', '/results')
+    expect(screen.getByRole('link', { name: 'Rankings' })).toHaveAttribute('href', '/rankings')
+    expect(screen.queryByRole('region', { name: 'Recent results' })).toBeNull()
   })
 
   it.each([
@@ -64,7 +57,7 @@ describe('Landing', () => {
     expect(within(card).getByRole('link', { name: label })).toHaveAttribute('href', `${prefix}/fight/alpha-one-vs-beta-two?event=ufc-900-alpha-vs-beta`)
   })
 
-  it('opens with the simulator as the primary action and keeps the directory accessible', async () => {
+  it('links to the schedule and keeps the directory accessible', async () => {
     renderAt('/')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'MMA in one place' })).toBeInTheDocument()
@@ -88,7 +81,7 @@ describe('the organization directory', () => {
   const directory = async () => (await screen.findByRole('heading', { name: 'Organizations', level: 2 })).closest('section')!
   const hrefs = (root: Element) => Array.from(root.querySelectorAll('li > a')).map((link) => link.getAttribute('href'))
 
-  it('lists the eleven organizations once, the three with predictions first, all of the same kind', async () => {
+  it('lists the eleven organizations once, the UFC first, all of the same kind', async () => {
     renderAt('/')
     const root = await directory()
 
@@ -102,9 +95,9 @@ describe('the organization directory', () => {
     const root = await directory()
     const item = (href: string) => root.querySelector(`li > a[href="${href}"]`)!
 
-    expect(root).toHaveTextContent(/UFC, PFL, and ONE have the model’s predictions/)
+    expect(item('/home')).toHaveTextContent('UFC')
     expect(item('/invicta')).toHaveTextContent('Invicta FC')
-    expect(item('/bellator')).toHaveTextContent(/Historical archive\s·\s2009–2023/)
+    expect(item('/bellator')).toHaveTextContent(/^Bellator$/)
   })
 
   it('is on screen at once, before the API answers, and asks it for nothing', async () => {
@@ -116,13 +109,6 @@ describe('the organization directory', () => {
     const asked = get.mock.calls.map(([url]) => url.split('?')[0])
     expect(asked.filter((url) => /events|data-info/.test(url))).toEqual(['/events/upcoming'])
   })
-})
-
-it('links to the supported simulators without a repeated odds grid', async () => {
-  renderAt('/')
-  const root = await screen.findByRole('navigation', { name: 'Simulators by organization' })
-  expect(within(root).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/predictor', '/pfl/predictor', '/one/predictor'])
-  expect(root).not.toHaveTextContent(/\d+%/)
 })
 
 describe('featuredPick', () => {

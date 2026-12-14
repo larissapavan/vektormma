@@ -101,6 +101,10 @@
       "destination": "/:lang/index.html"
     },
     {
+      "source": "/:lang(en|fr|es)/fighters/:slug",
+      "destination": "/:lang/index.html"
+    },
+    {
       "source": "/:lang(en|fr|es)/athlete/:name",
       "destination": "/:lang/index.html"
     },
@@ -122,6 +126,10 @@
     },
     {
       "source": "/athlete",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/fighters/:slug",
       "destination": "/index.html"
     },
     {

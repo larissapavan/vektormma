@@ -284,7 +284,8 @@ def _merge_manual_fights(events: list[dict], manual: list[dict], today: str) -> 
                     "fighter_1": fighter_1,
                     "fighter_2": fighter_2,
                     "weight_class": (row.get("weight_class") or "").strip() or None,
-                    "title_fight": None,
+                    "title_fight": row.get("title_fight"),
+                    "num_rounds": row.get("num_rounds"),
                 }
             ),
             _current_champions(),
@@ -300,6 +301,7 @@ def _merge_manual_fights(events: list[dict], manual: list[dict], today: str) -> 
                 "event_url": None,
             }
             merged.append(event)
+        fight["card_segment"] = _nullable_string(row.get("card_segment"))
         event["fights"].append(fight)
         event["fight_count"] = len(event["fights"])
         announced.add(_pair_key(fighter_1, fighter_2))

@@ -17,9 +17,6 @@ export interface OrgConfig {
   /** Whether the organization has a predictor page and picks on its cards. The model is trained on UFC fights, so outside
    *  the UFC these come with a notice that they are less reliable. */
   hasPredictions: boolean
-  /** True when the API pulls this organization's probabilities toward 50% (PROBABILITY_SHRINK in prediction_service.py):
-   *  its fighters' records come without striking or takedown numbers, so the model works from averages for those. */
-  probabilitiesEased?: boolean
   /** True when the organization's own pages print season statistics (the PFL): the fighter profile shows them. */
   hasSeasonStats?: boolean
   /** Set for an organization that no longer holds events: what happened to it. Its pages read as an archive. */
@@ -53,9 +50,8 @@ export const ORGS: Record<OrgId, OrgConfig> = {
     basePath: '/pfl',
     sourceName: 'pflmma.com',
     sourceUrl: 'https://pflmma.com',
-    tagline: 'Fighters, events, league rankings and the model’s win predictions.',
-    hasPredictions: true,
-    probabilitiesEased: true,
+    tagline: 'Fighters, events, and league rankings.',
+    hasPredictions: false,
     hasSeasonStats: true,
     hasRankings: true,
     hasChampions: true,
@@ -67,9 +63,8 @@ export const ORGS: Record<OrgId, OrgConfig> = {
     basePath: '/one',
     sourceName: 'onefc.com',
     sourceUrl: 'https://www.onefc.com/events/#past',
-    tagline: 'MMA, Muay Thai, champions and the model’s win predictions.',
-    hasPredictions: true,
-    probabilitiesEased: true,
+    tagline: 'MMA, Muay Thai, champions and event results.',
+    hasPredictions: false,
     hasRankings: true,
     hasChampions: true,
   },
