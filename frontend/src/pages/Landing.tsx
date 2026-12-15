@@ -10,7 +10,7 @@ export function Landing() {
   const results = data?.events ?? []
   return (
     <div className="mx-auto w-full max-w-[1376px] px-4 sm:px-6 lg:px-12">
-      <div className="space-y-4 pt-3 sm:space-y-5 sm:pt-5">
+      <div className="flex flex-col gap-4 pt-3 sm:gap-5 sm:pt-5">
         <LandingHero results={results} today={today} />
         <FavoriteNews results={results} today={today} />
         <OrganizationsSection />

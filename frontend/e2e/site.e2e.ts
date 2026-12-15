@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type Page } from '@playwright/test'
 
 const LANGUAGE_KEY = 'ufc-predictor:language'
 const SITE = 'https://www.vektormma.com'
@@ -63,6 +63,23 @@ test.describe('languages', () => {
     await page.goto('/fighters?q=pereira#top')
     await expect(page).toHaveURL(/\/fr\/fighters\?q=pereira#top$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR')
+  })
+})
+
+test.describe('mobile home navigation', () => {
+  test.use({ ...devices['Pixel 7'], locale: 'pt-BR' })
+
+  test('stays flush with the bottom while the page scrolls', async ({ page }) => {
+    await blockAds(page)
+    await page.goto('/')
+    const shortcuts = page.getByRole('navigation', { name: 'Atalhos' })
+    await expect(shortcuts).toBeVisible()
+
+    await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+    await expect.poll(() => shortcuts.evaluate((bar) =>
+      Math.abs(bar.getBoundingClientRect().bottom - document.documentElement.clientHeight),
+    )).toBeLessThanOrEqual(1)
   })
 })
 
