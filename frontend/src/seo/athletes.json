@@ -4351,6 +4351,20 @@
    "photo": "jordan-leavitt.webp"
   },
   {
+   "name": "Jorge Masvidal",
+   "slug": "jorge-masvidal",
+   "nickname": "Gamebred",
+   "division": "Welterweight",
+   "wins": 35,
+   "losses": 17,
+   "draws": 0,
+   "belt": false,
+   "titles": [],
+   "country": "United States",
+   "countryCode": "us",
+   "photo": "jorge-masvidal.webp"
+  },
+  {
    "name": "Jose Delano",
    "slug": "jose-delano",
    "nickname": null,
@@ -5575,20 +5589,6 @@
    "country": "United States",
    "countryCode": "us",
    "photo": "mackenzie-stiller.webp"
-  },
-  {
-   "name": "Macy Chiasson",
-   "slug": "macy-chiasson",
-   "nickname": null,
-   "division": "Women's Bantamweight",
-   "wins": 11,
-   "losses": 7,
-   "draws": 0,
-   "belt": false,
-   "titles": [],
-   "country": "United States",
-   "countryCode": "us",
-   "photo": "macy-chiasson.webp"
   },
   {
    "name": "Magomed Ankalaev",

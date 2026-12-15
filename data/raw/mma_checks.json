@@ -31,6 +31,7 @@
   "oktagon|2027-01-30|Matus Juracek|Tyrone Pfeifer": "OKTAGON 102: KINCL VS. HUMBURGER",
   "oktagon|2027-02-20|Daniel Schordje|Eriglent Prizreni": "OKTAGON 103: VIENNA",
   "oktagon|2027-02-20|Dominic Schober|Kevin Hangs": "OKTAGON 103: VIENNA",
+  "oktagon|2027-02-20|Jonas Magard|Mago Machaev": "OKTAGON 103: VIENNA",
   "oktagon|2027-03-06|Daniel Ligocki|Kennedy Rayomba": "OKTAGON 104: Ostrava",
   "oktagon|2027-03-06|David Kozma|Ronald Paradeiser": "OKTAGON 104: Ostrava",
   "oktagon|2027-03-06|Lazar Todev|Will Fleury": "OKTAGON 104: Ostrava",
@@ -16509,7 +16510,6 @@
    "Felipe Silva": "former",
    "Felipe dos Santos": "former",
    "Felix Mitchell": "former",
-   "Feng Xiaocan": "former",
    "Fernando Bruno": "former",
    "Fernando Padilla": "active",
    "Fernie Garcia": "former",
@@ -17004,7 +17004,7 @@
    "Jordan Wright": "former",
    "Jorge Gurgel": "former",
    "Jorge Lopez": "former",
-   "Jorge Masvidal": "former",
+   "Jorge Masvidal": "active",
    "Jorge Patino": "former",
    "Jorge Rivera": "former",
    "Jorge Santiago": "former",
@@ -17332,7 +17332,7 @@
    "Mackens Semerzier": "former",
    "Mackenzie Dern": "active",
    "Mackenzie Stiller": "active",
-   "Macy Chiasson": "active",
+   "Macy Chiasson": "former",
    "Mads Burnell": "former",
    "Magnus Cedenblad": "former",
    "Magomed Ankalaev": "active",
@@ -21988,10 +21988,6 @@
    "Felix Mitchell",
    "former"
   ],
-  "https://www.roster.watch/fighters/fengxiaocan.html": [
-   "Feng Xiaocan",
-   "former"
-  ],
   "https://www.roster.watch/fighters/fernandobruno.html": [
    "Fernando Bruno",
    "former"
@@ -23970,7 +23966,7 @@
   ],
   "https://www.roster.watch/fighters/jorgemasvidal.html": [
    "Jorge Masvidal",
-   "former"
+   "active"
   ],
   "https://www.roster.watch/fighters/jorgepatino.html": [
    "Jorge Patino",
@@ -25282,7 +25278,7 @@
   ],
   "https://www.roster.watch/fighters/macychiasson.html": [
    "Macy Chiasson",
-   "active"
+   "former"
   ],
   "https://www.roster.watch/fighters/madsburnell.html": [
    "Mads Burnell",
