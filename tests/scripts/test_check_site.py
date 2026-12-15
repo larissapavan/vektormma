@@ -112,3 +112,10 @@ def test_main_exits_with_one_when_something_is_wrong(monkeypatch, capsys):
     monkeypatch.setattr("scripts.check_site.fetch", lambda url, *a, **k: (0, ""))
     assert main(["--base", "https://www.vektormma.com"]) == 1
     assert "PROBLEM" in capsys.readouterr().out
+
+
+def test_github_annotation_includes_the_failed_check(monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr("scripts.check_site.check_site", lambda _base: ["The result data was last refreshed 4 days ago."])
+    assert main([]) == 1
+    assert "::error::PROBLEM: The result data was last refreshed 4 days ago." in capsys.readouterr().out

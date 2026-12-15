@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -150,7 +151,10 @@ def main(argv: list[str] | None = None) -> int:
     problems = check_site(args.base)
     if problems:
         for problem in problems:
-            print(f"PROBLEM: {problem}")
+            message = f"PROBLEM: {problem}"
+            if os.getenv("GITHUB_ACTIONS") == "true":
+                message = "::error::" + message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print(message)
         return 1
     print(f"OK: {args.base} is up and its data is fresh.")
     return 0
