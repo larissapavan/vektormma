@@ -46,11 +46,6 @@ jobs:
             echo "::notice::Main has advanced. Its own run will handle deployment."
           fi
 
-      - uses: actions/setup-node@v4
-        if: steps.revision.outputs.latest == 'true' && !inputs.verify_only
-        with:
-          node-version: "22"
-
       - name: Deploy the verified checkout to Railway
         if: steps.revision.outputs.latest == 'true' && !inputs.verify_only
         env:
@@ -61,7 +56,15 @@ jobs:
             echo "::error::Configure the RAILWAY_TOKEN Actions secret and the RAILWAY_SERVICE_ID Actions variable for the production API."
             exit 1
           fi
-          npx --yes @railway/cli@5.88.0 up --ci --service "$RAILWAY_SERVICE_ID"
+          cli_dir=$(mktemp -d)
+          archive="$cli_dir/railway.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 --output "$archive" \
+            'https://github.com/railwayapp/cli/releases/download/v5.88.0/railway-v5.88.0-x86_64-unknown-linux-musl.tar.gz'
+          echo "3f163e7874c0b8868b649b610c80c1649611a78b601476ba98a8e81fa27bd39d  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$cli_dir" railway
+          "$cli_dir/railway" up --ci --project e2a892d3-cafe-491c-a508-8211b529e00b \
+            --environment 5f5555e0-fc0c-4467-9ef6-3260e29514d3 \
+            --service "$RAILWAY_SERVICE_ID" --message "Vektor MMA $(git rev-parse HEAD)"
 
       - uses: actions/setup-python@v5
         if: always() && steps.revision.outputs.latest == 'true'
@@ -86,13 +89,15 @@ jobs:
             if [ "$attempt" -lt "$attempts" ]; then sleep 30; fi
           done
           for source in origin public; do
-            while IFS= read -r line; do
-              if [[ "$line" == PROBLEM:* ]]; then
-                mark=error
-              else
-                mark=notice
-              fi
-              printf '::%s::%s: %s\n' "$mark" "$source" "$line"
-            done < "$RUNNER_TEMP/$source-results"
+            report="$RUNNER_TEMP/$source-results"
+            printf '### %s\n\n' "$source" >> "$GITHUB_STEP_SUMMARY"
+            sed 's/^/- /' "$report" >> "$GITHUB_STEP_SUMMARY"
+            printf '\n' >> "$GITHUB_STEP_SUMMARY"
+            cat "$report"
+            if grep -q '^PROBLEM:' "$report"; then
+              printf '::error::%s: %s\n' "$source" "$(awk '/^PROBLEM:/ {sub(/^PROBLEM: /, ""); printf "%s | ", $0}' "$report")"
+            else
+              printf '::notice::%s: %s\n' "$source" "$(awk '/results matched\./ {printf "%s | ", $0}' "$report")"
+            fi
           done
           test "$origin_status" = 0 && test "$public_status" = 0
