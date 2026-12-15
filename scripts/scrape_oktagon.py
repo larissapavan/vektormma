@@ -75,6 +75,11 @@ LOCAL_ZONES = {
 DEFAULT_ZONE = "Europe/Prague"
 ORGANIZATION = "OKTAGON_MMA"
 NOT_MMA = re.compile(r"muay|k-?1\b|amateur", re.IGNORECASE)
+# The organizer still serves the cancelled headliner in its archived fight card.
+# Keep the correction made in 8ae019e, keyed by the organizer's event slug and bout ID.
+CANCELLED_HEADLINERS = {
+    "oktagon-98-trinec": ("1518", "OKTAGON 98: Batfalsky vs. De Paepe"),
+}
 # Longest names first: "light heavyweight" must win over "heavyweight".
 DIVISIONS = [
     "light heavyweight", "super middleweight", "super welterweight", "super lightweight", "middleweight", "lightweight",
@@ -204,9 +209,14 @@ def parse_event(html: str, slug: str) -> dict | None:
     if detail.get("organizationId") != ORGANIZATION:
         return None
     country = str((detail.get("location") or {}).get("country") or "")
+    name = ascii_name(text_of(detail.get("title")))
+    cancelled_headliner = CANCELLED_HEADLINERS.get(slug)
     bouts = []
     for section in card:
         for fight in section.get("fights") or []:
+            if cancelled_headliner and str(fight.get("id")) == cancelled_headliner[0] and not bout_result(fight)[1]:
+                name = cancelled_headliner[1]
+                continue
             if NOT_MMA.search(str((fight.get("weightClass") or {}).get("title") or "")):
                 continue
             one, two = fight.get("fighter1"), fight.get("fighter2")
@@ -219,7 +229,7 @@ def parse_event(html: str, slug: str) -> dict | None:
         "slug": slug,
         "id": detail.get("id"),
         "state": detail.get("state"),
-        "name": ascii_name(text_of(detail.get("title"))),
+        "name": name,
         "day": local_day(str(detail["startDate"]), country),
         "location": location_text(detail.get("location")),
         "bouts": bouts,

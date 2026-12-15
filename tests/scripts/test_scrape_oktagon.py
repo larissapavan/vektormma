@@ -68,6 +68,16 @@ def test_an_event_has_its_name_date_place_and_bouts_with_the_main_event_first():
     assert okt.full_name(event["bouts"][0]["fighter1"]) == "Ana One"  # accents folded, like every other organization
 
 
+def test_archived_oktagon_98_does_not_restore_the_cancelled_headliner():
+    cancelled = {**bout(ANA, BIA, result=None), "id": 1518}
+    actual = bout(CAL, DAN)
+    event = okt.parse_event(page(cancelled, actual, title="OKTAGON 98: LEGIERSKI VS. BUCHINGER"), "oktagon-98-trinec")
+
+    assert event["name"] == "OKTAGON 98: Batfalsky vs. De Paepe"
+    assert event["bouts"] == [actual]
+    assert okt.parse_event(page(cancelled, actual), "oktagon-99")["bouts"] == [cancelled, actual]
+
+
 def test_a_late_card_keeps_its_local_date():
     event = okt.parse_event(page(bout(ANA, BIA), start="2024-03-16T23:30:00.000Z"), "oktagon-1")
     assert event["day"] == date(2024, 3, 17)  # 00:30 in Prague, the day after the UTC one
