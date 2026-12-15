@@ -132,6 +132,13 @@ jobs:
           CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
         run: git push origin "$CANDIDATE_SHA:refs/heads/main"
 
+      - name: Deploy the verified data commit to the API
+        if: steps.candidate.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        run: gh workflow run deploy-api.yml --ref main -f "sha=$CANDIDATE_SHA"
+
       - name: Remove temporary data branch
         if: always() && steps.candidate.outputs.branch != ''
         env:

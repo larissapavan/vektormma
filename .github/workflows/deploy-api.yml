@@ -1,0 +1,98 @@
+name: Deploy API and verify results
+
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Verified main commit from the data refresh (defaults to the selected main revision)
+        type: string
+      verify_only:
+        description: Compare both public paths without deploying
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: railway-api-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Check whether this commit is still on top of main
+        id: revision
+        run: |
+          main=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$main" = "$(git rev-parse HEAD)" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Main has advanced. Its own run will handle deployment."
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.revision.outputs.latest == 'true' && !inputs.verify_only
+        with:
+          node-version: "22"
+
+      - name: Deploy the verified checkout to Railway
+        if: steps.revision.outputs.latest == 'true' && !inputs.verify_only
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE_ID: ${{ vars.RAILWAY_SERVICE_ID }}
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ] || [ -z "$RAILWAY_SERVICE_ID" ]; then
+            echo "::error::Configure the RAILWAY_TOKEN Actions secret and the RAILWAY_SERVICE_ID Actions variable for the production API."
+            exit 1
+          fi
+          npx --yes @railway/cli@5.88.0 up --ci --service "$RAILWAY_SERVICE_ID"
+
+      - uses: actions/setup-python@v5
+        if: always() && steps.revision.outputs.latest == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Compare the Railway origin and the public Vercel routes
+        if: always() && steps.revision.outputs.latest == 'true'
+        env:
+          VERIFY_ONLY: ${{ inputs.verify_only }}
+          DEPLOY_OUTCOME: ${{ job.status }}
+        run: |
+          origin='https://ufc-fight-predictor-api-production.up.railway.app'
+          attempts=1
+          if [ "$VERIFY_ONLY" != "true" ] && [ "$DEPLOY_OUTCOME" = "success" ]; then attempts=12; fi
+          for ((attempt=1; attempt<=attempts; attempt++)); do
+            origin_status=0
+            public_status=0
+            python -m scripts.verify_org_results --base "$origin" --api-prefix '' --api-only > "$RUNNER_TEMP/origin-results" || origin_status=$?
+            python -m scripts.verify_org_results > "$RUNNER_TEMP/public-results" || public_status=$?
+            if [ "$origin_status" = 0 ] && [ "$public_status" = 0 ]; then break; fi
+            if [ "$attempt" -lt "$attempts" ]; then sleep 30; fi
+          done
+          for source in origin public; do
+            while IFS= read -r line; do
+              if [[ "$line" == PROBLEM:* ]]; then
+                mark=error
+              else
+                mark=notice
+              fi
+              printf '::%s::%s: %s\n' "$mark" "$source" "$line"
+            done < "$RUNNER_TEMP/$source-results"
+          done
+          test "$origin_status" = 0 && test "$public_status" = 0

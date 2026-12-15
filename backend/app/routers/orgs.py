@@ -19,10 +19,11 @@ from backend.app.services.org_service import (
     get_org_upcoming_predictions,
     list_orgs,
 )
-from backend.app.services.upcoming_picks_service import upcoming_picks
+from backend.app.services.upcoming_picks_service import ORG_PREDICTIONS_DISABLED, upcoming_picks
 from backend.app.utils.columns import columns_response, events_to_columns, to_columns
 
 router = APIRouter(prefix="/orgs", tags=["organisations"])
+RESULTS_CACHE = "public, max-age=60, s-maxage=60, must-revalidate"
 
 
 def _known_org(org_id: str) -> str:
@@ -54,7 +55,7 @@ def org_fighters(
     columns: bool = Query(default=False, description="Answer one column per field instead of one object per fighter (smaller)."),
 ) -> list[OrgFighter] | Response:
     fighters = get_org_fighters(_known_org(org_id))
-    headers = {"Cache-Control": "public, max-age=300", "X-Total-Count": str(len(fighters))}
+    headers = {"Cache-Control": RESULTS_CACHE, "X-Total-Count": str(len(fighters))}
     response.headers.update(headers)
     page = fighters[offset : offset + limit] if limit is not None else fighters[offset:]
     ufc_names, photos = ufc_names_for_org(org_id), ufc_photos()
@@ -75,7 +76,7 @@ def org_fighter_fights(request: Request, response: Response, org_id: str, name: 
         fights = get_org_fighter_fights(org, name)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    response.headers["Cache-Control"] = "public, max-age=300"
+    response.headers["Cache-Control"] = RESULTS_CACHE
     return [FightRecord(**fight) for fight in fights]
 
 
@@ -88,7 +89,7 @@ def org_events(
     columns: bool = Query(default=False, description="Answer one column per field instead of one object per event and fight (smaller)."),
 ) -> list[OrgEvent] | Response:
     events = [OrgEvent(**event) for event in get_org_events(_known_org(org_id))]
-    headers = {"Cache-Control": "public, max-age=300"}
+    headers = {"Cache-Control": RESULTS_CACHE}
     response.headers.update(headers)
     return columns_response(events_to_columns([event.model_dump() for event in events]), headers) if columns else events
 
@@ -97,7 +98,7 @@ def org_events(
 @limiter.limit("60/minute")
 def org_upcoming_events(request: Request, response: Response, org_id: str) -> list[OrgEvent]:
     events = get_org_upcoming_events(_known_org(org_id))
-    response.headers["Cache-Control"] = "public, max-age=300"
+    response.headers["Cache-Control"] = RESULTS_CACHE
     return [OrgEvent(**event) for event in events]
 
 
@@ -105,7 +106,7 @@ def org_upcoming_events(request: Request, response: Response, org_id: str) -> li
 @limiter.limit("30/minute")
 def org_upcoming_predictions(request: Request, response: Response, org_id: str) -> list[UpcomingPick]:
     org = _known_org(org_id)
-    if org in {"pfl", "one"}:
+    if org in ORG_PREDICTIONS_DISABLED:
         raise HTTPException(status_code=404, detail="Predictions are unavailable for this organization.")
     response.headers["Cache-Control"] = "public, max-age=600"
     service = get_prediction_service()

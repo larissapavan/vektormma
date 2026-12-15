@@ -14,7 +14,7 @@ import time
 from backend.app.routers.prediction import _predict_all_upcoming
 from backend.app.services.events_service import get_upcoming_events
 from backend.app.services.org_service import get_org_upcoming_events, get_org_upcoming_predictions, list_orgs
-from backend.app.services.upcoming_picks_service import UFC_KEY, write_snapshot
+from backend.app.services.upcoming_picks_service import ORG_PREDICTIONS_DISABLED, UFC_KEY, write_snapshot
 
 
 def main() -> bool:
@@ -24,7 +24,8 @@ def main() -> bool:
     service = build_prediction_service()
     lists = {UFC_KEY: (get_upcoming_events(), [pick.model_dump() for pick in _predict_all_upcoming(service)])}
     for org in list_orgs():
-        lists[org.id] = (get_org_upcoming_events(org.id), get_org_upcoming_predictions(org.id, service))
+        if org.id not in ORG_PREDICTIONS_DISABLED:
+            lists[org.id] = (get_org_upcoming_events(org.id), get_org_upcoming_predictions(org.id, service))
     path = write_snapshot(lists)
     counts = ", ".join(f"{key} {len(picks)}" for key, (_, picks) in lists.items() if picks)
     print(f"[info] upcoming picks saved to {path.name} in {time.perf_counter() - started:.0f} s ({counts})")

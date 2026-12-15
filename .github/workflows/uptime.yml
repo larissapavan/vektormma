@@ -27,3 +27,7 @@ jobs:
 
       - name: Check the site, the API and the freshness of the data
         run: python -m scripts.check_site
+
+      - name: Check organization results against the published CSVs
+        if: success() || failure()
+        run: python -m scripts.verify_org_results

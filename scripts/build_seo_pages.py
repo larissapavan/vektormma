@@ -176,7 +176,11 @@ def _org(org_id: str, today: str) -> dict:
     # The roster page lists the busiest active fighters (or, for an archive with nobody active, the busiest of all).
     pool = [f for f in fighters if f.get("is_active")] or fighters
     roster = _busiest(pool)[:ROSTER_SIZE]
-    past = sorted((event for event in get_org_events(org_id) if str(event.get("date") or "") < today), key=lambda event: str(event["date"]), reverse=True)
+    past = sorted(
+        (event for event in get_org_events(org_id) if event.get("date") and event["date"] <= today
+         and any(fight.get("winner") or fight.get("method") for fight in event["fights"])),
+        key=lambda event: event["date"], reverse=True,
+    )
     upcoming = sorted((event for event in get_org_upcoming_events(org_id) if str(event.get("date") or "") >= today), key=lambda event: str(event["date"]))
     try:
         rankings = _rankings(get_org_rankings(org_id))

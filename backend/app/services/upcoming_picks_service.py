@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 
 SNAPSHOT_PATH = RAW_DATA_DIR / "upcoming_picks.json"
 UFC_KEY = "ufc"
+ORG_PREDICTIONS_DISABLED = frozenset({"pfl", "one"})
 
 _memory: dict[str, tuple[str, list[dict]]] = {}
 _snapshot: dict = {"mtime": None, "data": {}}
