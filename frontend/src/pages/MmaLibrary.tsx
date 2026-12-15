@@ -14,9 +14,9 @@ import { useTranslation } from 'react-i18next'
 import { L, localeTag } from '../i18n/lang'
 import { translateHometown } from '../shared/data/fightLabels'
 import { useSpoilers } from '../shared/hooks/useSpoilers'
-import { downloadEventCalendar } from '../shared/data/eventCalendar'
 import { ORGS, type OrgId } from '../shared/data/orgs'
 import { normalizeFighterName } from '../shared/hooks/useFighterImages'
+import { useEventDay } from '../shared/hooks/useOrgData'
 import {
   acknowledgeMmaFavoriteAlerts, downloadMmaAgenda, getMembershipAccount, getMmaAgenda, getMmaFavoriteAlerts, getMmaFavorites,
   saveMmaFavorite, searchMmaLibrary,
@@ -79,6 +79,8 @@ function MmaBrowse() {
   const kind = params.get('kind') ?? ''
   const upcoming = params.get('period') !== 'past'
   const onlyFavorites = view === 'agenda' && upcoming && params.get('favorites') === '1'
+  const day = useEventDay()
+  const agendaDay = view === 'favorites' || (view === 'agenda' && upcoming) ? day : null
   const [market, setMarket] = useState(() => localStorage.getItem('vektor:watch-market') ?? '')
   const [recent,setRecent]=useState(recentQueries)
   const [suggestion,setSuggestion]=useState('')
@@ -107,7 +109,7 @@ function MmaBrowse() {
   } | null>(null)
 
   const size = view === 'favorites' ? 200 : 24
-  const filter = JSON.stringify({ view, q, org, country, start, end, kind, upcoming, market, page: onlyFavorites ? 0 : page, onlyFavorites })
+  const filter = JSON.stringify({ view, q, org, country, start, end, kind, upcoming, market, page: onlyFavorites ? 0 : page, onlyFavorites, agendaDay })
   const invalidDates = Boolean(start && end && start > end)
 
   useEffect(() => {
@@ -256,7 +258,7 @@ function MmaBrowse() {
     return true
   })
   const extra=view==='search'&&!searchTooShort&&kind!=='event'?searchPeople(directory,q,org).filter(slug=>!commonHits.has(slug)):[]
-  const favoriteCalendars = view === 'favorites'
+  const upcomingFavoriteEvents = view === 'favorites'
     ? data?.events.filter((event) => follows(matched,event.org,event.fighters ?? []) || favorites.some((favorite) => matchFavorite(event, favorite))) ?? []
     : []
   const agendaFavorites = onlyFavorites ? data?.events.filter((event) => follows(matched,event.org,event.fighters ?? []) || favorites.some((favorite) => matchFavorite(event, favorite))) ?? [] : []
@@ -316,15 +318,6 @@ function MmaBrowse() {
             </div>
             <div className="col-start-2 row-start-1 lg:col-start-3">{favoriteButton(eventItem(event), true)}</div>
               <div className="col-span-2 flex flex-wrap items-center gap-x-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-end">
-                {event.upcoming && (event.date || event.starts_at) ? (
-                  <button type="button" onClick={() => downloadEventCalendar(event)} className={cardAction}
-                    aria-label={event.starts_at
-                      ? L(lang, 'Adicionar ao calendário', 'Add to calendar', 'Ajouter au calendrier', 'Añadir al calendario')
-                      : L(lang, 'Salvar data no calendário', 'Save date to calendar', 'Enregistrer la date', 'Guardar fecha en el calendario')}>
-                    <CalendarDays size={16} aria-hidden="true" />
-                    {L(lang, 'Calendário', 'Calendar', 'Calendrier', 'Calendario')}
-                  </button>
-                ) : null}
                 {event.broadcast_url ? (
                   <a href={event.broadcast_url} target="_blank" rel="noreferrer" className={`${cardAction} bg-[var(--panel-hover)] font-semibold text-[var(--ink)]`}>
                     {L(lang, 'Onde assistir', 'Where to watch', 'Où regarder', 'Dónde ver')}
@@ -581,9 +574,9 @@ function MmaBrowse() {
               <Link className={action} to="/mma?view=search&kind=fighter">{L(lang, 'Buscar lutadores', 'Find fighters', 'Trouver des combattants', 'Buscar peleadores')}</Link>
             </div>
           </div> : null}
-          {favoriteCalendars.length ? <section className="space-y-2">
+          {upcomingFavoriteEvents.length ? <section className="space-y-2">
             <h2 className="text-2xl">{L(lang, 'Próximos cards dos favoritos', 'Upcoming cards from favorites', 'Prochaines cartes des favoris', 'Próximas carteleras de favoritos')}</h2>
-            {eventsList(favoriteCalendars)}
+            {eventsList(upcomingFavoriteEvents)}
           </section> : null}
         </>
       ) : null}

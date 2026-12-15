@@ -151,9 +151,11 @@ def search_library(query, org=None):
 
 def filter_events(upcoming, org=None, country=None, query="", start=None, end=None, market=None):
     tokens = search_key(query).split()
+    today = date.today().isoformat()
     return [
         row for row in event_rows(upcoming, market)
-        if (not org or row["org"] == org)
+        if (not upcoming or not row["date"] or row["date"] >= today)
+        and (not org or row["org"] == org)
         and (not country or row["country"] == country)
         and (not start or row["date"] and row["date"] >= start)
         and (not end or row["date"] and row["date"] <= end)

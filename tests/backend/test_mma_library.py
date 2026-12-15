@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from backend.app.routers import mma_library
 from backend.app.services import mma_library as library
 
@@ -13,6 +15,21 @@ def test_public_agenda_and_search(client):
     names = client.get("/mma/search", params={"q": "Charles Oliveira", "kind": "fighter"}).json()["items"]
     assert names[0]["name"] == "Charles Oliveira"
     assert "fighter=Charles+Oliveira" in names[0]["path"]
+
+
+def test_agenda_excludes_past_cards_before_paginating(client, monkeypatch):
+    today = date.today()
+    cards = [
+        {"name": "Past card", "date": (today - timedelta(days=1)).isoformat()},
+        {"name": "Today’s card", "date": today.isoformat()},
+        {"name": "Future card", "date": (today + timedelta(days=1)).isoformat()},
+        {"name": "Undated card", "date": None},
+    ]
+    monkeypatch.setattr(library, "event_rows", lambda upcoming, _market: cards if upcoming else cards[:1])
+
+    upcoming = client.get("/mma/agenda?limit=1").json()
+    assert upcoming == {"events": [cards[1]], "total": 3}
+    assert client.get("/mma/agenda?upcoming=false").json() == {"events": cards[:1], "total": 1}
 
 
 def test_favorites_are_private_and_export_is_premium(client, monkeypatch, tmp_path):

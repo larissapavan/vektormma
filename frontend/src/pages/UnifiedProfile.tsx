@@ -138,10 +138,6 @@ function Career({ person }: { person: Person }) {
                   )}
                 </span>
                 <p className="font-display text-3xl">{formatFighterRecord(recordSource, l)}</p>
-                <small>
-                  {recordSource.source === 'editorial' ? 'Vektor MMA' : recordSource.source === 'ufc' ? 'UFCStats' : ORGS[recordSource.source].shortName}
-                  {recordSource.checked ? ' · ' + formatDate(recordSource.checked, true, l) : ''}
-                </small>
               </div>
             )}
             <div>

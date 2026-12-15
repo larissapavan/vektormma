@@ -296,7 +296,9 @@ export async function compareMmaHistory(payload: MmaResearchRequest) {
 export async function getMmaAgenda(params: Record<string, string | boolean | number>, signal?: AbortSignal) {
   const { data } = await api.get<{ events: MmaAgendaEvent[]; total: number }>('/mma/agenda', { params, signal })
   if (params.upcoming !== true) return data
-  const events = data.events.filter((event) => event.org !== 'ufc' || !isPublishedComplete({ ...event, slug: event.id }))
+  const today = new Date().toISOString().slice(0, 10)
+  const events = data.events.filter((event) => (!event.date || event.date >= today) &&
+    (event.org !== 'ufc' || !isPublishedComplete({ ...event, slug: event.id })))
   const atEnd = Number(params.offset ?? 0) + data.events.length >= data.total
   return { events, total: atEnd ? data.total - (data.events.length - events.length) : data.total }
 }

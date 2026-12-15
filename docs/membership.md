@@ -50,7 +50,7 @@ O horário precisa incluir deslocamento UTC ou `Z`. A agenda converte esse insta
 
 As páginas dos cards do UFC consultam novamente os resultados a cada dois minutos enquanto estão visíveis, até o fim do card. A opção **Atualizar card** pede uma consulta imediata. O horário exibido é o da consulta. O acervo registra resultados publicados e lutas pendentes, sem estado de transmissão ou de luta em andamento.
 
-O controle de spoilers fica no cabeçalho e é salvo no navegador. As páginas de evento e de resultado ocultam vencedor, método e acerto do palpite até que a pessoa escolha revelar o resultado. Na Central de MMA, arquivos `.ics` usam horário confirmado quando disponível e uma entrada de dia inteiro quando só a data consta no acervo.
+O controle de spoilers fica no cabeçalho e é salvo no navegador. As páginas de evento e de resultado ocultam vencedor, método e acerto do palpite até que a pessoa escolha revelar o resultado.
 
 A aba **Pesquisa** da Central libera a comparação Premium de cartéis por atleta e organização. Cada atleta pode usar um período diferente. A divisão é oferecida após a primeira consulta e o filtro por tipo de vitória restringe o conjunto aos triunfos daquele tipo. Os totais cobrem as lutas registradas nas fontes selecionadas.
 

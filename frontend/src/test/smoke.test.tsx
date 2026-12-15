@@ -54,6 +54,25 @@ describe('every page opens and shows its data', () => {
 })
 
 describe('the pages that depend on the API', () => {
+  it('hides past cards from a stale agenda and offers no calendar download', async () => {
+    const upcoming = {
+      id: 'upcoming-one-card', org: 'one', name: 'Upcoming ONE card',
+      path: '/one/events?q=Upcoming+ONE+card', date: new Date().toISOString().slice(0, 10), upcoming: true,
+    }
+    routes['/mma/agenda'] = {
+      events: [{ ...upcoming, id: 'past-one-card', name: 'Past ONE card', date: '2000-01-01' }, upcoming],
+      total: 2,
+    }
+    try {
+      renderAt('/mma')
+      expect(await screen.findByRole('link', { name: 'Upcoming ONE card' })).toBeVisible()
+      expect(screen.queryByRole('link', { name: 'Past ONE card' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /calendar/i })).not.toBeInTheDocument()
+    } finally {
+      delete routes['/mma/agenda']
+    }
+  })
+
   it('offers Premium beside the free prediction and opens the sign-in form', async () => {
     renderAt('/predictor?a=Alpha+One&b=Beta+Two')
     await userEvent.click(await screen.findByText('Unlock the full analysis'))

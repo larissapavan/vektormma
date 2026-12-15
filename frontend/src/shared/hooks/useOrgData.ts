@@ -90,7 +90,7 @@ export function useOrgFighters(org: string | null) {
   return { fighters: data, loading, error }
 }
 
-function useEventDay() {
+export function useEventDay() {
   const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10))
   useEffect(() => {
     const midnight = Date.parse(day + 'T00:00:00Z') + 86400000
