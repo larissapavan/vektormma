@@ -88,6 +88,15 @@ def main() -> None:
     stats = {row["stat_key"] for row in rows}
     if len(stats) < MINIMUM_STATS or any(not row["fighter"] or not row["value"] for row in rows):
         raise SystemExit(f"Parsed {len(stats)} stats; the page layout probably changed.")
+    if not rows[0]["updated"]:
+        raise SystemExit("Record Book has no update date; keeping the saved data.")
+    if OUTPUT_PATH.exists():
+        with OUTPUT_PATH.open(encoding="utf-8-sig") as handle:
+            previous = list(csv.DictReader(handle))
+        if rows[0]["updated"] < max((r["updated"] for r in previous), default=""):
+            raise SystemExit("Record Book is older than the saved data.")
+        if not stats.issuperset(r["stat_key"] for r in previous):
+            raise SystemExit("Record Book is missing previously tracked stats.")
     with OUTPUT_PATH.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\r\n")
         writer.writeheader()

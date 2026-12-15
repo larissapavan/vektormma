@@ -45,7 +45,7 @@ jobs:
         # fetched, and validate_data fails the run if the manifest lists a photo that is not on disk.
         run: |
           if [[ "${{ github.event.schedule }}" == "25 "* ]]; then
-            python -m scripts.update_all --skip-gyms --skip-career-stats --skip-careers --skip-origins --skip-records --skip-stats --skip-roster --skip-photos --skip-rankings
+            python -m scripts.update_all --skip-gyms --skip-career-stats --skip-careers --skip-origins --skip-stats --skip-roster --skip-photos --skip-rankings
           else
             python -m scripts.update_all
           fi

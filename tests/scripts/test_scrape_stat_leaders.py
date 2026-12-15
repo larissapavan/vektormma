@@ -44,3 +44,21 @@ def test_headshots_are_not_copied():
 def test_updated_date_is_parsed_from_the_page_stamp():
     assert leaders.parse_updated("Last Update: 1/5/2027 07:45 GMT") == "2027-01-05"
     assert leaders.parse_updated("nothing here") == ""
+
+
+def test_refresh_keeps_newer_or_more_complete_record_book(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import pytest
+
+    target = tmp_path / "leaders.csv"
+    monkeypatch.setattr(leaders, "OUTPUT_PATH", target)
+    monkeypatch.setattr(leaders, "MINIMUM_STATS", 1)
+    monkeypatch.setattr(leaders, "get_with_retry", lambda *args, **kwargs: SimpleNamespace(content=PAGE.encode()))
+    leaders.main()
+    saved = target.read_bytes()
+    for html in (PAGE.replace("10/15/2026", "10/14/2026"), PAGE.replace("10/15/2026", ""), PAGE.split("</article>")[0]):
+        monkeypatch.setattr(leaders, "get_with_retry", lambda *args, data=html, **kwargs: SimpleNamespace(content=data.encode()))
+        with pytest.raises(SystemExit):
+            leaders.main()
+        assert target.read_bytes() == saved
