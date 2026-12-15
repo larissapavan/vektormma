@@ -785,6 +785,13 @@ def is_settled(fights: list[dict]) -> bool:
     return bool(fights) and all(fight["outcome"] for fight in fights)
 
 
+def is_reviewed_card(fights: list[dict]) -> bool:
+    """A completed card imported from Sherdog has already been checked against the promoter's card."""
+    return is_settled(fights) and all(
+        row["fight_url"].startswith("https://www.sherdog.com/events/") for row in fights
+    )
+
+
 # --------------------------------------------------------------------------- photos
 
 
@@ -871,8 +878,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[info] {len(slugs)} event pages listed")
 
     events: list[dict] = []
-    reused: list[dict] = []
+    reviewed = {slug for slug, rows in old_by_event.items() if is_reviewed_card(rows)}
+    reused = [row for slug, rows in old_by_event.items() if slug in reviewed for row in rows]
     for slug in slugs:
+        if slug in reviewed:
+            continue
         previous = old_by_event.get(slug, [])
         if previous and not args.full:
             event_date = date.fromisoformat(previous[0]["event_date"])

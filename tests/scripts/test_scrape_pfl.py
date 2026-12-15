@@ -363,6 +363,15 @@ def test_a_settled_event_has_a_result_for_every_bout():
     assert not pfl.is_settled([])
 
 
+def test_only_completed_sherdog_cards_keep_their_reviewed_results():
+    checked = {"outcome": "win", "fight_url": "https://www.sherdog.com/events/Example-1#fight-0"}
+    promoter = {**checked, "fight_url": "https://pflmma.com/event/example#fight-123"}
+    pending = {**checked, "outcome": ""}
+    assert pfl.is_reviewed_card([checked])
+    assert not pfl.is_reviewed_card([checked, promoter])
+    assert not pfl.is_reviewed_card([checked, pending])
+
+
 def test_a_bout_on_no_fighter_page_takes_the_division_both_profiles_agree_on():
     fighters = {
         "a": {"name": "Ana Silva", "weight_class": "Heavyweight"},
