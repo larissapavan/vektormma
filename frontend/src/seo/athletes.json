@@ -257,7 +257,7 @@
    "slug": "alex-pereira",
    "nickname": "Poatan",
    "division": "Heavyweight",
-   "wins": 13,
+   "wins": 14,
    "losses": 4,
    "draws": 0,
    "belt": false,
@@ -651,7 +651,7 @@
    "slug": "angela-hill",
    "nickname": "Overkill",
    "division": "Women's Strawweight",
-   "wins": 19,
+   "wins": 20,
    "losses": 16,
    "draws": 0,
    "belt": false,
@@ -1225,7 +1225,7 @@
    "slug": "brandon-moreno",
    "nickname": "The Assassin Baby",
    "division": "Flyweight",
-   "wins": 24,
+   "wins": 25,
    "losses": 10,
    "draws": 2,
    "belt": false,
@@ -1576,9 +1576,9 @@
    "name": "Charles Johnson",
    "slug": "charles-johnson",
    "nickname": "InnerG",
-   "division": "Catch Weight",
+   "division": "Flyweight",
    "wins": 20,
-   "losses": 9,
+   "losses": 10,
    "draws": 0,
    "belt": false,
    "titles": [],
@@ -1606,12 +1606,10 @@
    "nickname": "Do Bronxs",
    "division": "Lightweight",
    "wins": 37,
-   "losses": 11,
+   "losses": 12,
    "draws": 0,
    "belt": false,
-   "titles": [
-    "BMF"
-   ],
+   "titles": [],
    "country": "Brazil",
    "countryCode": "br",
    "photo": "charles-oliveira.webp"
@@ -1748,7 +1746,7 @@
    "nickname": "El Guapo",
    "division": "Bantamweight",
    "wins": 22,
-   "losses": 7,
+   "losses": 8,
    "draws": 2,
    "belt": false,
    "titles": [],
@@ -1931,7 +1929,7 @@
    "slug": "cody-haddon",
    "nickname": null,
    "division": "Bantamweight",
-   "wins": 9,
+   "wins": 10,
    "losses": 1,
    "draws": 0,
    "belt": false,
@@ -2070,8 +2068,8 @@
    "name": "Damian Pinas",
    "slug": "damian-pinas",
    "nickname": "The Baba Yaga",
-   "division": "Middleweight",
-   "wins": 11,
+   "division": "Light Heavyweight",
+   "wins": 12,
    "losses": 1,
    "draws": 0,
    "belt": false,
@@ -2378,12 +2376,14 @@
    "name": "Diego Lopes",
    "slug": "diego-lopes",
    "nickname": null,
-   "division": "Featherweight",
-   "wins": 28,
+   "division": "Lightweight",
+   "wins": 29,
    "losses": 8,
    "draws": 0,
    "belt": false,
-   "titles": [],
+   "titles": [
+    "BMF"
+   ],
    "country": "Brazil",
    "countryCode": "br",
    "photo": "diego-lopes.webp"
@@ -2785,7 +2785,7 @@
    "slug": "ethyn-ewing",
    "nickname": "The Professor Finesser",
    "division": "Bantamweight",
-   "wins": 10,
+   "wins": 11,
    "losses": 2,
    "draws": 0,
    "belt": false,
@@ -3656,7 +3656,7 @@
    "nickname": null,
    "division": "Women's Bantamweight",
    "wins": 10,
-   "losses": 2,
+   "losses": 3,
    "draws": 0,
    "belt": false,
    "titles": [],
@@ -3836,7 +3836,7 @@
    "name": "Jared Gordon",
    "slug": "jared-gordon",
    "nickname": "Flash",
-   "division": "Lightweight",
+   "division": "Catch Weight",
    "wins": 21,
    "losses": 10,
    "draws": 0,
@@ -4256,8 +4256,8 @@
    "name": "John Yannis",
    "slug": "john-yannis",
    "nickname": null,
-   "division": "Bantamweight",
-   "wins": 10,
+   "division": "Featherweight",
+   "wins": 11,
    "losses": 5,
    "draws": 0,
    "belt": false,
@@ -4636,8 +4636,8 @@
    "name": "Junior Tafa",
    "slug": "junior-tafa",
    "nickname": "The Juggernaut",
-   "division": "Light Heavyweight",
-   "wins": 7,
+   "division": "Catch Weight",
+   "wins": 8,
    "losses": 6,
    "draws": 0,
    "belt": false,
@@ -5004,9 +5004,9 @@
    "name": "King Green",
    "slug": "king-green",
    "nickname": null,
-   "division": "Lightweight",
+   "division": "Catch Weight",
    "wins": 36,
-   "losses": 18,
+   "losses": 19,
    "draws": 1,
    "belt": false,
    "titles": [],
@@ -5104,7 +5104,7 @@
    "nickname": "The Matrix",
    "division": "Bantamweight",
    "wins": 12,
-   "losses": 5,
+   "losses": 6,
    "draws": 0,
    "belt": false,
    "titles": [],
@@ -5678,9 +5678,9 @@
    "name": "Malcolm Wellmaker",
    "slug": "malcolm-wellmaker",
    "nickname": "The Machine",
-   "division": "Bantamweight",
+   "division": "Featherweight",
    "wins": 10,
-   "losses": 3,
+   "losses": 4,
    "draws": 0,
    "belt": false,
    "titles": [],
@@ -6379,7 +6379,7 @@
    "slug": "michelle-montague",
    "nickname": "The Wild One",
    "division": "Women's Bantamweight",
-   "wins": 8,
+   "wins": 9,
    "losses": 0,
    "draws": 0,
    "belt": false,
@@ -6928,7 +6928,7 @@
    "nickname": "El Rayo",
    "division": "Flyweight",
    "wins": 9,
-   "losses": 1,
+   "losses": 2,
    "draws": 0,
    "belt": false,
    "titles": [],
@@ -7306,9 +7306,9 @@
    "name": "Quentin Pasley",
    "slug": "quentin-pasley",
    "nickname": null,
-   "division": "Light Heavyweight",
+   "division": "Catch Weight",
    "wins": 4,
-   "losses": 0,
+   "losses": 1,
    "draws": 0,
    "belt": false,
    "titles": [],
@@ -7905,20 +7905,6 @@
    "photo": "roman-puga.webp?v=b32d5bcd"
   },
   {
-   "name": "Ronald Humphrey",
-   "slug": "ronald-humphrey",
-   "nickname": null,
-   "division": "Welterweight",
-   "wins": 5,
-   "losses": 0,
-   "draws": 0,
-   "belt": false,
-   "titles": [],
-   "country": null,
-   "countryCode": null,
-   "photo": "ronald-humphrey.webp?v=6dfa1f5d"
-  },
-  {
    "name": "Ronaldo Rodriguez",
    "slug": "ronaldo-rodriguez",
    "nickname": "Lazy Boy",
@@ -8318,7 +8304,7 @@
    "nickname": null,
    "division": "Heavyweight",
    "wins": 21,
-   "losses": 3,
+   "losses": 4,
    "draws": 0,
    "belt": false,
    "titles": [],
@@ -8388,7 +8374,7 @@
    "nickname": "The Nightmare",
    "division": "Women's Strawweight",
    "wins": 8,
-   "losses": 1,
+   "losses": 2,
    "draws": 0,
    "belt": false,
    "titles": [],
@@ -9673,623 +9659,6 @@
  ],
  "fights": [
   {
-   "slug": "charles-oliveira-vs-diego-lopes",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 1,
-   "titleFight": false,
-   "weightClass": "Lightweight",
-   "a": {
-    "name": "Charles Oliveira",
-    "slug": "charles-oliveira",
-    "nickname": "Do Bronxs",
-    "division": "Lightweight",
-    "wins": 37,
-    "losses": 11,
-    "draws": 0,
-    "belt": false,
-    "titles": [
-     "BMF"
-    ],
-    "country": "Brazil",
-    "countryCode": "br",
-    "photo": "charles-oliveira.webp"
-   },
-   "b": {
-    "name": "Diego Lopes",
-    "slug": "diego-lopes",
-    "nickname": null,
-    "division": "Featherweight",
-    "wins": 28,
-    "losses": 8,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Brazil",
-    "countryCode": "br",
-    "photo": "diego-lopes.webp"
-   },
-   "pick": {
-    "winner": "Charles Oliveira",
-    "probability": 0.5764,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "sergei-pavlovich-vs-alex-pereira",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 2,
-   "titleFight": false,
-   "weightClass": "Heavyweight",
-   "a": {
-    "name": "Sergei Pavlovich",
-    "slug": "sergei-pavlovich",
-    "nickname": null,
-    "division": "Heavyweight",
-    "wins": 21,
-    "losses": 3,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Russia",
-    "countryCode": "ru",
-    "photo": "sergei-pavlovich.webp"
-   },
-   "b": {
-    "name": "Alex Pereira",
-    "slug": "alex-pereira",
-    "nickname": "Poatan",
-    "division": "Heavyweight",
-    "wins": 13,
-    "losses": 4,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Brazil",
-    "countryCode": "br",
-    "photo": "alex-pereira.webp"
-   },
-   "pick": {
-    "winner": "Sergei Pavlovich",
-    "probability": 0.5081,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "brandon-moreno-vs-charles-johnson",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 3,
-   "titleFight": false,
-   "weightClass": "Flyweight",
-   "a": {
-    "name": "Brandon Moreno",
-    "slug": "brandon-moreno",
-    "nickname": "The Assassin Baby",
-    "division": "Flyweight",
-    "wins": 24,
-    "losses": 10,
-    "draws": 2,
-    "belt": false,
-    "titles": [],
-    "country": "Mexico",
-    "countryCode": "mx",
-    "photo": "brandon-moreno.webp"
-   },
-   "b": {
-    "name": "Charles Johnson",
-    "slug": "charles-johnson",
-    "nickname": "InnerG",
-    "division": "Catch Weight",
-    "wins": 20,
-    "losses": 9,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "charles-johnson.webp"
-   },
-   "pick": {
-    "winner": "Brandon Moreno",
-    "probability": 0.6513,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "king-green-vs-jared-gordon",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 4,
-   "titleFight": false,
-   "weightClass": "Catch Weight",
-   "a": {
-    "name": "King Green",
-    "slug": "king-green",
-    "nickname": null,
-    "division": "Lightweight",
-    "wins": 36,
-    "losses": 18,
-    "draws": 1,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "king-green.webp"
-   },
-   "b": {
-    "name": "Jared Gordon",
-    "slug": "jared-gordon",
-    "nickname": "Flash",
-    "division": "Lightweight",
-    "wins": 21,
-    "losses": 10,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "jared-gordon.webp"
-   },
-   "pick": {
-    "winner": "King Green",
-    "probability": 0.5768,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "damian-pinas-vs-chris-ewert",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 5,
-   "titleFight": false,
-   "weightClass": "Light Heavyweight",
-   "a": {
-    "name": "Damian Pinas",
-    "slug": "damian-pinas",
-    "nickname": "The Baba Yaga",
-    "division": "Middleweight",
-    "wins": 11,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Aruba",
-    "countryCode": "aw",
-    "photo": "damian-pinas.webp"
-   },
-   "b": {
-    "name": "Chris Ewert",
-    "slug": "chris-ewert",
-    "nickname": "El Tanke",
-    "division": "Light Heavyweight",
-    "wins": 7,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Chile",
-    "countryCode": "cl",
-    "photo": "chris-ewert.webp"
-   },
-   "pick": {
-    "winner": "Damian Pinas",
-    "probability": 0.7653,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "kyler-phillips-vs-ethyn-ewing",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 6,
-   "titleFight": false,
-   "weightClass": "Bantamweight",
-   "a": {
-    "name": "Kyler Phillips",
-    "slug": "kyler-phillips",
-    "nickname": "The Matrix",
-    "division": "Bantamweight",
-    "wins": 12,
-    "losses": 5,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "kyler-phillips.webp"
-   },
-   "b": {
-    "name": "Ethyn Ewing",
-    "slug": "ethyn-ewing",
-    "nickname": "The Professor Finesser",
-    "division": "Bantamweight",
-    "wins": 10,
-    "losses": 2,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "ethyn-ewing.webp"
-   },
-   "pick": {
-    "winner": "Ethyn Ewing",
-    "probability": 0.5238,
-    "winnerIsA": false
-   }
-  },
-  {
-   "slug": "chase-hooper-vs-chris-padilla",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 7,
-   "titleFight": false,
-   "weightClass": "Lightweight",
-   "a": {
-    "name": "Chase Hooper",
-    "slug": "chase-hooper",
-    "nickname": "The Dream",
-    "division": "Lightweight",
-    "wins": 17,
-    "losses": 5,
-    "draws": 1,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "chase-hooper.webp"
-   },
-   "b": {
-    "name": "Chris Padilla",
-    "slug": "chris-padilla",
-    "nickname": "Taco",
-    "division": "Lightweight",
-    "wins": 18,
-    "losses": 6,
-    "draws": 1,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "chris-padilla.webp"
-   },
-   "pick": {
-    "winner": "Chris Padilla",
-    "probability": 0.5301,
-    "winnerIsA": false
-   }
-  },
-  {
-   "slug": "chris-gutierrez-vs-cody-haddon",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 8,
-   "titleFight": false,
-   "weightClass": "Bantamweight",
-   "a": {
-    "name": "Chris Gutierrez",
-    "slug": "chris-gutierrez",
-    "nickname": "El Guapo",
-    "division": "Bantamweight",
-    "wins": 22,
-    "losses": 7,
-    "draws": 2,
-    "belt": false,
-    "titles": [],
-    "country": "Colombia",
-    "countryCode": "co",
-    "photo": "chris-gutierrez.webp"
-   },
-   "b": {
-    "name": "Cody Haddon",
-    "slug": "cody-haddon",
-    "nickname": null,
-    "division": "Bantamweight",
-    "wins": 9,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Australia",
-    "countryCode": "au",
-    "photo": "cody-haddon.webp"
-   },
-   "pick": {
-    "winner": "Cody Haddon",
-    "probability": 0.6405,
-    "winnerIsA": false
-   }
-  },
-  {
-   "slug": "quentin-pasley-vs-junior-tafa",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 9,
-   "titleFight": false,
-   "weightClass": "Light Heavyweight",
-   "a": {
-    "name": "Quentin Pasley",
-    "slug": "quentin-pasley",
-    "nickname": null,
-    "division": "Light Heavyweight",
-    "wins": 4,
-    "losses": 0,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "quentin-pasley.webp"
-   },
-   "b": {
-    "name": "Junior Tafa",
-    "slug": "junior-tafa",
-    "nickname": "The Juggernaut",
-    "division": "Light Heavyweight",
-    "wins": 7,
-    "losses": 6,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Australia",
-    "countryCode": "au",
-    "photo": "junior-tafa.webp"
-   },
-   "pick": {
-    "winner": "Quentin Pasley",
-    "probability": 0.6412,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "jacqueline-cavalcanti-vs-michelle-montague",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 10,
-   "titleFight": false,
-   "weightClass": "Women's Bantamweight",
-   "a": {
-    "name": "Jacqueline Cavalcanti",
-    "slug": "jacqueline-cavalcanti",
-    "nickname": null,
-    "division": "Women's Bantamweight",
-    "wins": 10,
-    "losses": 2,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Portugal",
-    "countryCode": "pt",
-    "photo": "jacqueline-cavalcanti.webp"
-   },
-   "b": {
-    "name": "Michelle Montague",
-    "slug": "michelle-montague",
-    "nickname": "The Wild One",
-    "division": "Women's Bantamweight",
-    "wins": 8,
-    "losses": 0,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "New Zealand",
-    "countryCode": "nz",
-    "photo": "michelle-montague.webp"
-   },
-   "pick": {
-    "winner": "Jacqueline Cavalcanti",
-    "probability": 0.6721,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "malcolm-wellmaker-vs-john-yannis",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 11,
-   "titleFight": false,
-   "weightClass": "Featherweight",
-   "a": {
-    "name": "Malcolm Wellmaker",
-    "slug": "malcolm-wellmaker",
-    "nickname": "The Machine",
-    "division": "Bantamweight",
-    "wins": 10,
-    "losses": 3,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "malcolm-wellmaker.webp"
-   },
-   "b": {
-    "name": "John Yannis",
-    "slug": "john-yannis",
-    "nickname": null,
-    "division": "Bantamweight",
-    "wins": 10,
-    "losses": 5,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "john-yannis.webp"
-   },
-   "pick": {
-    "winner": "John Yannis",
-    "probability": 0.5407,
-    "winnerIsA": false
-   }
-  },
-  {
-   "slug": "angela-hill-vs-shanelle-dyer",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 12,
-   "titleFight": false,
-   "weightClass": "Women's Strawweight",
-   "a": {
-    "name": "Angela Hill",
-    "slug": "angela-hill",
-    "nickname": "Overkill",
-    "division": "Women's Strawweight",
-    "wins": 19,
-    "losses": 16,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "angela-hill.webp"
-   },
-   "b": {
-    "name": "Shanelle Dyer",
-    "slug": "shanelle-dyer",
-    "nickname": "The Nightmare",
-    "division": "Women's Strawweight",
-    "wins": 8,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United Kingdom",
-    "countryCode": "gb",
-    "photo": "shanelle-dyer.webp"
-   },
-   "pick": {
-    "winner": "Shanelle Dyer",
-    "probability": 0.7456,
-    "winnerIsA": false
-   }
-  },
-  {
-   "slug": "roque-conceicao-vs-nilson-rojas",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 13,
-   "titleFight": false,
-   "weightClass": "Flyweight",
-   "a": {
-    "name": "Roque Conceicao",
-    "slug": "roque-conceicao",
-    "nickname": null,
-    "division": "Flyweight",
-    "wins": 10,
-    "losses": 3,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Brazil",
-    "countryCode": "br",
-    "photo": "roque-conceicao.webp?v=5ed6e52a"
-   },
-   "b": {
-    "name": "Nilson Rojas",
-    "slug": "nilson-rojas",
-    "nickname": "El Rayo",
-    "division": "Flyweight",
-    "wins": 9,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Chile",
-    "countryCode": "cl",
-    "photo": "nilson-rojas.webp"
-   },
-   "pick": {
-    "winner": "Roque Conceicao",
-    "probability": 0.5803,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "maycee-barber-vs-carli-judice",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 14,
-   "titleFight": false,
-   "weightClass": "Women's Flyweight",
-   "a": {
-    "name": "Maycee Barber",
-    "slug": "maycee-barber",
-    "nickname": "The Future",
-    "division": "Women's Flyweight",
-    "wins": 15,
-    "losses": 3,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "maycee-barber.webp"
-   },
-   "b": {
-    "name": "Carli Judice",
-    "slug": "carli-judice",
-    "nickname": "Crispy",
-    "division": "Women's Flyweight",
-    "wins": 7,
-    "losses": 2,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "carli-judice.webp"
-   },
-   "pick": {
-    "winner": "Maycee Barber",
-    "probability": 0.5423,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "ronald-humphrey-vs-nikolay-veretennikov",
-   "event": "UFC 335: Oliveira vs. Lopes",
-   "date": "2026-12-12",
-   "position": 15,
-   "titleFight": false,
-   "weightClass": "Welterweight",
-   "a": {
-    "name": "Ronald Humphrey",
-    "slug": "ronald-humphrey",
-    "nickname": null,
-    "division": "Welterweight",
-    "wins": 5,
-    "losses": 0,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": null,
-    "countryCode": null,
-    "photo": "ronald-humphrey.webp?v=6dfa1f5d"
-   },
-   "b": {
-    "name": "Nikolay Veretennikov",
-    "slug": "nikolay-veretennikov",
-    "nickname": "Gladiator",
-    "division": "Welterweight",
-    "wins": 14,
-    "losses": 8,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Kazakhstan",
-    "countryCode": "kz",
-    "photo": "nikolay-veretennikov.webp"
-   },
-   "pick": {
-    "winner": "Ronald Humphrey",
-    "probability": 0.5595,
-    "winnerIsA": true
-   }
-  },
-  {
    "slug": "yair-rodriguez-vs-steve-garcia",
    "event": "UFC Fight Night: Rodriguez vs. Garcia",
    "date": "2027-01-16",
@@ -10372,51 +9741,10 @@
    }
   },
   {
-   "slug": "ignacio-bahamondes-vs-chidi-njokuani",
-   "event": "UFC Fight Night: Rodriguez vs. Garcia",
-   "date": "2027-01-16",
-   "position": 3,
-   "titleFight": false,
-   "weightClass": "Welterweight",
-   "a": {
-    "name": "Ignacio Bahamondes",
-    "slug": "ignacio-bahamondes",
-    "nickname": "La Jaula",
-    "division": "Welterweight",
-    "wins": 18,
-    "losses": 7,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Chile",
-    "countryCode": "cl",
-    "photo": "ignacio-bahamondes.webp"
-   },
-   "b": {
-    "name": "Chidi Njokuani",
-    "slug": "chidi-njokuani",
-    "nickname": "Bang Bang",
-    "division": "Welterweight",
-    "wins": 26,
-    "losses": 12,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Nigeria",
-    "countryCode": "ng",
-    "photo": "chidi-njokuani.webp"
-   },
-   "pick": {
-    "winner": "Ignacio Bahamondes",
-    "probability": 0.6039,
-    "winnerIsA": true
-   }
-  },
-  {
    "slug": "geoff-neal-vs-chris-curtis",
    "event": "UFC Fight Night: Rodriguez vs. Garcia",
    "date": "2027-01-16",
-   "position": 4,
+   "position": 3,
    "titleFight": false,
    "weightClass": "Welterweight",
    "a": {
@@ -10450,6 +9778,47 @@
    "pick": {
     "winner": "Geoff Neal",
     "probability": 0.6634,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "ignacio-bahamondes-vs-chidi-njokuani",
+   "event": "UFC Fight Night: Rodriguez vs. Garcia",
+   "date": "2027-01-16",
+   "position": 4,
+   "titleFight": false,
+   "weightClass": "Welterweight",
+   "a": {
+    "name": "Ignacio Bahamondes",
+    "slug": "ignacio-bahamondes",
+    "nickname": "La Jaula",
+    "division": "Welterweight",
+    "wins": 18,
+    "losses": 7,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Chile",
+    "countryCode": "cl",
+    "photo": "ignacio-bahamondes.webp"
+   },
+   "b": {
+    "name": "Chidi Njokuani",
+    "slug": "chidi-njokuani",
+    "nickname": "Bang Bang",
+    "division": "Welterweight",
+    "wins": 26,
+    "losses": 12,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Nigeria",
+    "countryCode": "ng",
+    "photo": "chidi-njokuani.webp"
+   },
+   "pick": {
+    "winner": "Ignacio Bahamondes",
+    "probability": 0.6039,
     "winnerIsA": true
    }
   },
@@ -11358,10 +10727,51 @@
    }
   },
   {
-   "slug": "lance-gibson-jr-vs-michael-johnson",
+   "slug": "gable-steveson-vs-terrance-chatman",
    "event": "UFC 336: Van vs. Kape",
    "date": "2027-01-30",
    "position": 3,
+   "titleFight": false,
+   "weightClass": "Heavyweight",
+   "a": {
+    "name": "Gable Steveson",
+    "slug": "gable-steveson",
+    "nickname": null,
+    "division": "Heavyweight",
+    "wins": 4,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "gable-steveson.webp"
+   },
+   "b": {
+    "name": "Terrance Chatman",
+    "slug": "terrance-chatman",
+    "nickname": "The Answer",
+    "division": "Heavyweight",
+    "wins": 5,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "terrance-chatman.webp"
+   },
+   "pick": {
+    "winner": "Gable Steveson",
+    "probability": 0.6065,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "lance-gibson-jr-vs-michael-johnson",
+   "event": "UFC 336: Van vs. Kape",
+   "date": "2027-01-30",
+   "position": 4,
    "titleFight": false,
    "weightClass": "Lightweight",
    "a": {
@@ -11399,10 +10809,51 @@
    }
   },
   {
+   "slug": "tresean-gore-vs-marc-andre-barriault",
+   "event": "UFC 336: Van vs. Kape",
+   "date": "2027-01-30",
+   "position": 5,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Tresean Gore",
+    "slug": "tresean-gore",
+    "nickname": "Mr. Vicious",
+    "division": "Middleweight",
+    "wins": 8,
+    "losses": 4,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "tresean-gore.webp"
+   },
+   "b": {
+    "name": "Marc-Andre Barriault",
+    "slug": "marc-andre-barriault",
+    "nickname": "Powerbar",
+    "division": "Middleweight",
+    "wins": 18,
+    "losses": 11,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Canada",
+    "countryCode": "ca",
+    "photo": "marc-andre-barriault.webp"
+   },
+   "pick": {
+    "winner": "Tresean Gore",
+    "probability": 0.5884,
+    "winnerIsA": true
+   }
+  },
+  {
    "slug": "serhiy-sidey-vs-louis-lee-scott",
    "event": "UFC 336: Van vs. Kape",
    "date": "2027-01-30",
-   "position": 4,
+   "position": 6,
    "titleFight": false,
    "weightClass": "Bantamweight",
    "a": {
@@ -11443,7 +10894,7 @@
    "slug": "cam-nelson-vs-sean-clancy-jr",
    "event": "UFC 336: Van vs. Kape",
    "date": "2027-01-30",
-   "position": 5,
+   "position": 7,
    "titleFight": false,
    "weightClass": "Welterweight",
    "a": {
@@ -11484,7 +10935,7 @@
    "slug": "tanner-boser-vs-jose-montanha",
    "event": "UFC 336: Van vs. Kape",
    "date": "2027-01-30",
-   "position": 6,
+   "position": 8,
    "titleFight": false,
    "weightClass": "Heavyweight",
    "a": {
@@ -11519,88 +10970,6 @@
     "winner": "Jose Montanha",
     "probability": 0.5778,
     "winnerIsA": false
-   }
-  },
-  {
-   "slug": "tresean-gore-vs-marc-andre-barriault",
-   "event": "UFC 336: Van vs. Kape",
-   "date": "2027-01-30",
-   "position": 7,
-   "titleFight": false,
-   "weightClass": "Middleweight",
-   "a": {
-    "name": "Tresean Gore",
-    "slug": "tresean-gore",
-    "nickname": "Mr. Vicious",
-    "division": "Middleweight",
-    "wins": 8,
-    "losses": 4,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "tresean-gore.webp"
-   },
-   "b": {
-    "name": "Marc-Andre Barriault",
-    "slug": "marc-andre-barriault",
-    "nickname": "Powerbar",
-    "division": "Middleweight",
-    "wins": 18,
-    "losses": 11,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Canada",
-    "countryCode": "ca",
-    "photo": "marc-andre-barriault.webp"
-   },
-   "pick": {
-    "winner": "Tresean Gore",
-    "probability": 0.5884,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "gable-steveson-vs-terrance-chatman",
-   "event": "UFC 336: Van vs. Kape",
-   "date": "2027-01-30",
-   "position": 8,
-   "titleFight": false,
-   "weightClass": "Heavyweight",
-   "a": {
-    "name": "Gable Steveson",
-    "slug": "gable-steveson",
-    "nickname": null,
-    "division": "Heavyweight",
-    "wins": 4,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "gable-steveson.webp"
-   },
-   "b": {
-    "name": "Terrance Chatman",
-    "slug": "terrance-chatman",
-    "nickname": "The Answer",
-    "division": "Heavyweight",
-    "wins": 5,
-    "losses": 2,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "terrance-chatman.webp"
-   },
-   "pick": {
-    "winner": "Gable Steveson",
-    "probability": 0.6065,
-    "winnerIsA": true
    }
   },
   {
@@ -12170,6 +11539,11 @@
     "country": "Ecuador",
     "countryCode": "ec",
     "photo": "carlos-vera.webp"
+   },
+   "pick": {
+    "winner": "Cody Garbrandt",
+    "probability": 0.6236,
+    "winnerIsA": true
    }
   },
   {
@@ -12206,6 +11580,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "thomas-petersen.webp"
+   },
+   "pick": {
+    "winner": "Jovan Leka",
+    "probability": 0.5102,
+    "winnerIsA": true
    }
   },
   {
@@ -12242,6 +11621,11 @@
     "country": "Italy",
     "countryCode": "it",
     "photo": "manolo-zecchini.webp"
+   },
+   "pick": {
+    "winner": "Taner Trembley",
+    "probability": 0.5566,
+    "winnerIsA": true
    }
   },
   {
@@ -12278,6 +11662,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "alex-perez.webp"
+   },
+   "pick": {
+    "winner": "Mitch Raposo",
+    "probability": 0.5111,
+    "winnerIsA": true
    }
   },
   {
@@ -12314,6 +11703,11 @@
     "country": "Hungary",
     "countryCode": "hu",
     "photo": "ollie-schmid.webp"
+   },
+   "pick": {
+    "winner": "Sean King III",
+    "probability": 0.7354,
+    "winnerIsA": true
    }
   },
   {
@@ -12350,6 +11744,95 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "ryan-loder.webp"
+   },
+   "pick": {
+    "winner": "Cezary Oleksiejczuk",
+    "probability": 0.6954,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "sean-strickland-vs-nassourdine-imavov",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 1,
+   "titleFight": true,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Sean Strickland",
+    "slug": "sean-strickland",
+    "nickname": null,
+    "division": "Middleweight",
+    "wins": 31,
+    "losses": 7,
+    "draws": 0,
+    "belt": true,
+    "titles": [
+     "Middleweight"
+    ],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "sean-strickland-champion.webp?v=698090fe"
+   },
+   "b": {
+    "name": "Nassourdine Imavov",
+    "slug": "nassourdine-imavov",
+    "nickname": "The Sniper",
+    "division": "Middleweight",
+    "wins": 17,
+    "losses": 4,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "France",
+    "countryCode": "fr",
+    "photo": "nassourdine-imavov.webp"
+   },
+   "pick": {
+    "winner": "Nassourdine Imavov",
+    "probability": 0.6677,
+    "winnerIsA": false
+   }
+  },
+  {
+   "slug": "jorge-masvidal-vs-mike-perry",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 2,
+   "titleFight": false,
+   "weightClass": "Welterweight",
+   "a": {
+    "name": "Jorge Masvidal",
+    "slug": "jorge-masvidal",
+    "nickname": "Gamebred",
+    "division": "Welterweight",
+    "wins": 35,
+    "losses": 17,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "jorge-masvidal.webp"
+   },
+   "b": {
+    "name": "Mike Perry",
+    "slug": "mike-perry",
+    "nickname": "Platinum",
+    "division": "Welterweight",
+    "wins": 14,
+    "losses": 8,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "mike-perry.webp"
+   },
+   "pick": {
+    "winner": "Jorge Masvidal",
+    "probability": 0.6162,
+    "winnerIsA": true
    }
   }
  ]

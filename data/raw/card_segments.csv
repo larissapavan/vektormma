@@ -2061,15 +2061,15 @@ event_date,fighter_1,fighter_2,card_segment
 "January 30, 2016",Randy Brown,Matt Dwyer,early_prelims
 "January 30, 2016",Tarec Saffiedine,Jake Ellenberger,prelims
 "January 30, 2016",Wilson Reis,Dustin Ortiz,prelims
-"January 30, 2027",Cam Nelson,Sean Clancy Jr.,early_prelims
+"January 30, 2027",Cam Nelson,Sean Clancy Jr.,prelims
 "January 30, 2027",Carlos Prates,Michael Morales,main
-"January 30, 2027",Gable Steveson,Terrance Chatman,prelims
+"January 30, 2027",Gable Steveson,Terrance Chatman,main
 "January 30, 2027",Joshua Van,Manel Kape,main
-"January 30, 2027",Julien Leblanc,Vlasto Cepo,early_prelims
-"January 30, 2027",Lance Gibson Jr.,Michael Johnson,prelims
-"January 30, 2027",Serhiy Sidey,Louis Lee Scott,early_prelims
+"January 30, 2027",Julien Leblanc,Vlasto Cepo,prelims
+"January 30, 2027",Lance Gibson Jr.,Michael Johnson,main
+"January 30, 2027",Serhiy Sidey,Louis Lee Scott,prelims
 "January 30, 2027",Tanner Boser,Jose Montanha,prelims
-"January 30, 2027",Tresean Gore,Marc-Andre Barriault,prelims
+"January 30, 2027",Tresean Gore,Marc-Andre Barriault,main
 "January 31, 2026",Alexander Volkanovski,Diego Lopes,main
 "January 31, 2026",Benoit Saint Denis,Dan Hooker,main
 "January 31, 2026",Billy Elekana,Junior Tafa,prelims
@@ -5394,7 +5394,7 @@ event_date,fighter_1,fighter_2,card_segment
 "December 12, 2026",Chase Hooper,Chris Padilla,prelims
 "December 12, 2026",Chris Gutierrez,Cody Haddon,prelims
 "December 12, 2026",Quentin Pasley,Junior Tafa,prelims
-"December 12, 2026",Jacqueline Cavalcanti,Michelle Montague,prelims
-"December 12, 2026",Malcolm Wellmaker,John Yannis,prelims
-"December 12, 2026",Angela Hill,Shanelle Dyer,prelims
-"December 12, 2026",Roque Conceicao,Nilson Rojas,prelims
+"December 12, 2026",Jacqueline Cavalcanti,Michelle Montague,early_prelims
+"December 12, 2026",Malcolm Wellmaker,John Yannis,early_prelims
+"December 12, 2026",Angela Hill,Shanelle Dyer,early_prelims
+"December 12, 2026",Roque Conceicao,Nilson Rojas,early_prelims
