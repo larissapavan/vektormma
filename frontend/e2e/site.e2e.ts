@@ -39,6 +39,8 @@ test.describe('the HTML a crawler gets, before any script runs', () => {
 })
 
 test.describe('languages', () => {
+  test.use({ locale: 'pt-BR' })
+
   test('switching language changes the address, and the back button returns', async ({ page }) => {
     await blockAds(page)
     await page.goto('/')
