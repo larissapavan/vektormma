@@ -130,6 +130,20 @@ def profile_issues(profiles):
     }
 
 
+def roster_delta(before, current):
+    """Compare stable Roster.watch profiles, never infer a departure from disappearance."""
+    if not before:
+        return []
+    changes = []
+    for link, (name, status) in sorted(current.items()):
+        prior = before.get(link)
+        if status not in ("active", "former") or (not prior and status == "former"):
+            continue
+        if not prior or prior[1] != status:
+            changes.append([name, prior[1] if prior else None, status, link])
+    return changes
+
+
 def generate(today):
     refresh = json.loads((RAW / "refresh_status.json").read_text())
     history_file = RAW / "ranking_observations.json"
@@ -239,7 +253,7 @@ def generate(today):
             a, b = f["fighter_1"], f["fighter_2"]
             key = (d, *sorted([a, b]))
             if (
-                d < today
+                not d
                 or key in seen
                 or f.get("method")
                 or f.get("winner")
@@ -252,6 +266,8 @@ def generate(today):
             if (org, *key) in cancelled:
                 continue
             expected[identity] = f["event_name"]
+            if d < today:
+                continue
             seen_dates[identity] = previous.get(
                 identity,
                 datetime.now(timezone.utc)
@@ -301,6 +317,12 @@ def generate(today):
     expected, missing = check_bookings(expected, completed, cancelled, today)
     report.update(profile_issues(json.loads((PUBLIC / "profiles.json").read_text())))
     report["missing_results"] = missing
+    snapshot = {
+        row["profile"]: [row["name"], row["status"]]
+        for row in rows(RAW / "roster_watch.csv") if row.get("profile")
+    }
+    previous_snapshot = state.get("roster_watch", {})
+    report["roster_watch"] = roster_delta(previous_snapshot, snapshot)
     report["roster_changes"] = []
     for org, current in roster.items():
         before = state.get("roster", {}).get(org, {})
@@ -314,7 +336,7 @@ def generate(today):
             roster[org] = before
     state_path.write_text(
         json.dumps(
-            {"expected": expected, "roster": roster},
+            {"expected": expected, "roster": roster, "roster_watch": snapshot or previous_snapshot},
             ensure_ascii=False,
             sort_keys=True,
             indent=1,
@@ -326,9 +348,16 @@ def generate(today):
         "record_conflicts",
         "missing_results",
         "roster_changes",
+        "roster_watch",
     ]:
         if report[key]:
             print(f"::warning::Review {len(report[key])} {key} in mma-review.json")
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as log:
+            print("### MMA data checks", file=log)
+            for key in ("roster_watch", "missing_results", "record_conflicts", "possible_duplicates"):
+                print(f"- {key}: {len(report[key])}", file=log)
+            print("See the mma-review artifact for source references and individual cases.", file=log)
     if os.getenv("RUNNER_TEMP"):
         (Path(os.environ["RUNNER_TEMP"]) / "mma-review.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2)

@@ -6,10 +6,10 @@ ufc.com page as the rankings, and fighters created from ESPN need their headshot
     0. Predict   scripts.log_predictions             log the model's pick for every announced fight (before ESPN turns cards into results)
     1. ESPN      scripts.scrape_espn                 events, results, upcoming cards, records, debut fighters
        Stats     scripts.scrape_fight_stats          strikes, takedowns and control time of the fights that just happened (ESPN)
-    2. Rankings  scripts.scrape_rankings             official UFC divisional + P4P rankings (ufc.com)
-    3. Photos    scripts.download_fighter_photos     current champion belt photos + headshots for fighters without one
-    4. Origins   scripts.scrape_fighter_origins      hometown and the country each fighter represents (flag), for new fighters
-    5. Roster    scripts.scrape_roster_watch         the UFC roster (roster.watch): status, nationalities, badges, debut and last fight dates
+    2. Roster    scripts.scrape_roster_watch         the UFC roster (roster.watch): status, nationalities, badges, debut and last fight dates
+    3. Rankings  scripts.scrape_rankings             official UFC divisional + P4P rankings (ufc.com)
+    4. Photos    scripts.download_fighter_photos     current champion belt photos + headshots for fighters without one
+    5. Origins   scripts.scrape_fighter_origins      hometown and the country each fighter represents (flag), for new fighters
     6. Records   scripts.scrape_stat_leaders         the UFC's career Record Book (statleaders.ufc.com)
     7. Career    scripts.scrape_ufc_career_stats     career striking/grappling numbers of fighters who fought lately (ufc.com, 15 s per page)
        Careers   scripts.scrape_sherdog_careers      the whole pro record, bout by bout, of who fought lately and of new active fighters (sherdog.com)
@@ -273,6 +273,9 @@ def main(argv: list[str] | None = None) -> int:
         results["Fight statistics (ESPN)"] = (
             None if args.skip_stats else run_step("Fight statistics (ESPN)", lambda: scrape_fight_stats.main(["--since", recent]))
         )
+        results["Former roster"] = (
+            None if args.skip_roster else run_step("Former roster (roster.watch)", scrape_roster_watch.main)
+        )
         results["UFC rankings"] = None if args.skip_rankings else run_step("UFC rankings", scrape_rankings.main)
         results["Photos (champions, new fighters)"] = (
             None
@@ -281,9 +284,6 @@ def main(argv: list[str] | None = None) -> int:
         )
         results["Fighter origins"] = (
             None if args.skip_origins else run_step("Fighter origins", lambda: scrape_fighter_origins.main(["--limit", str(ORIGINS_DAILY_LIMIT)]))
-        )
-        results["Former roster"] = (
-            None if args.skip_roster else run_step("Former roster (roster.watch)", scrape_roster_watch.main)
         )
         results["Record book"] = (
             None if args.skip_records else run_step("Record book (statleaders.ufc.com)", scrape_stat_leaders.main)

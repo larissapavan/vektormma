@@ -74,7 +74,7 @@ const PRIVACY: ByLang<InfoPage> = {
       {
         heading: 'Visitas, conta e pagamento',
         paragraphs: [
-          'A agenda e os resultados podem ser consultados sem conta. Vercel e Railway processam dados técnicos, como IP, requisição e horário, para hospedar o serviço, diagnosticar falhas e evitar abuso. O simulador recebe os nomes dos atletas selecionados. Quando habilitado, o Vercel Web Analytics mede visitas e interações sem cookies de publicidade. O Vektor remove parâmetros e fragmentos do endereço enviado à ferramenta.',
+          'A agenda e os resultados podem ser consultados sem conta. Quando ativado, o Vercel Speed Insights mede o carregamento, a estabilidade visual e o tempo de resposta das páginas. Vercel e Railway processam dados técnicos, como IP, requisição e horário, para hospedar o serviço, diagnosticar falhas e evitar abuso. O simulador recebe os nomes dos atletas selecionados. Quando habilitado, o Vercel Web Analytics mede visitas e interações sem cookies de publicidade. O Vektor remove parâmetros e fragmentos do endereço enviado à ferramenta.',
           'Quando você cria uma conta, o Supabase Auth trata seu e-mail e suas credenciais. O Vektor guarda o identificador e o e-mail da conta, os favoritos sincronizados, os cards seguidos e os dados de referência necessários para avisos.',
           'Quando você assina, o Stripe processa os dados de pagamento e recebe o e-mail da conta. O Vektor guarda identificadores do cliente e do checkout, o estado da assinatura e registros administrativos de acesso. Os números completos do cartão são coletados no Stripe Checkout.',
         ],
@@ -123,7 +123,7 @@ const PRIVACY: ByLang<InfoPage> = {
       {
         heading: 'Visits, accounts and payments',
         paragraphs: [
-          'You can browse schedules and results without an account. Vercel and Railway process technical data such as IP address, request and time to host the service, troubleshoot and prevent abuse. The simulator receives the selected fighters’ names. When enabled, Vercel Web Analytics measures visits and interactions without advertising cookies. Vektor strips query parameters and fragments from the page address sent to it.',
+          'You can browse schedules and results without an account. When enabled, Vercel Speed Insights measures page load times, visual stability and responsiveness. Vercel and Railway process technical data such as IP address, request and time to host the service, troubleshoot and prevent abuse. The simulator receives the selected fighters’ names. When enabled, Vercel Web Analytics measures visits and interactions without advertising cookies. Vektor strips query parameters and fragments from the page address sent to it.',
           'When you create an account, Supabase Auth processes your email and credentials. Vektor stores your account ID and email, synced favorites, followed cards and the reference data needed for alerts.',
           'When you subscribe, Stripe processes payment information and receives your account email. Vektor stores customer and checkout identifiers, subscription status and administrative access records. Full card numbers are collected through Stripe Checkout.',
         ],
@@ -172,7 +172,7 @@ const PRIVACY: ByLang<InfoPage> = {
       {
         heading: 'Visites, comptes et paiements',
         paragraphs: [
-          'Le calendrier et les résultats sont accessibles sans compte. Vercel et Railway traitent des données techniques, dont l’adresse IP, la requête et son heure, pour héberger le service, diagnostiquer les pannes et prévenir les abus. Le simulateur reçoit le nom des combattants choisis. Lorsqu’il est activé, Vercel Web Analytics mesure les visites et les interactions sans cookies publicitaires. Vektor retire les paramètres et fragments de l’adresse envoyée à l’outil.',
+          'Le calendrier et les résultats sont accessibles sans compte. Lorsque le service est activé, Vercel Speed Insights mesure le temps de chargement, la stabilité visuelle et la réactivité des pages. Vercel et Railway traitent des données techniques, dont l’adresse IP, la requête et son heure, pour héberger le service, diagnostiquer les pannes et prévenir les abus. Le simulateur reçoit le nom des combattants choisis. Lorsqu’il est activé, Vercel Web Analytics mesure les visites et les interactions sans cookies publicitaires. Vektor retire les paramètres et fragments de l’adresse envoyée à l’outil.',
           'Lors de la création d’un compte, Supabase Auth traite l’adresse e-mail et les identifiants de connexion. Vektor conserve l’identifiant du compte et l’e-mail, les favoris synchronisés, les cartes suivies et les données nécessaires aux alertes.',
           'Lors d’un abonnement, Stripe traite les données de paiement et reçoit l’e-mail du compte. Vektor conserve les identifiants du client et du paiement, l’état de l’abonnement et des traces administratives d’accès. Les numéros de carte complets sont collectés dans Stripe Checkout.',
         ],
@@ -221,7 +221,7 @@ const PRIVACY: ByLang<InfoPage> = {
       {
         heading: 'Visitas, cuentas y pagos',
         paragraphs: [
-          'Puedes consultar el calendario y los resultados sin cuenta. Vercel y Railway procesan datos técnicos como la dirección IP, la solicitud y su hora para alojar el servicio, diagnosticar fallos y evitar abusos. El simulador recibe los nombres de los peleadores elegidos. Cuando está habilitado, Vercel Web Analytics mide visitas e interacciones sin cookies publicitarias. Vektor elimina los parámetros y fragmentos de la dirección que envía a la herramienta.',
+          'Puedes consultar el calendario y los resultados sin cuenta. Cuando está activo, Vercel Speed Insights mide el tiempo de carga, la estabilidad visual y la capacidad de respuesta de las páginas. Vercel y Railway procesan datos técnicos como la dirección IP, la solicitud y su hora para alojar el servicio, diagnosticar fallos y evitar abusos. El simulador recibe los nombres de los peleadores elegidos. Cuando está habilitado, Vercel Web Analytics mide visitas e interacciones sin cookies publicitarias. Vektor elimina los parámetros y fragmentos de la dirección que envía a la herramienta.',
           'Al crear una cuenta, Supabase Auth procesa el correo y las credenciales. Vektor guarda el identificador y el correo de la cuenta, los favoritos sincronizados, las carteleras seguidas y los datos de referencia para alertas.',
           'Al suscribirte, Stripe procesa los datos de pago y recibe el correo de la cuenta. Vektor guarda los identificadores del cliente y del pago, el estado de la suscripción y registros administrativos de acceso. El número completo de la tarjeta se recoge en Stripe Checkout.',
         ],

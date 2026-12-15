@@ -1077,6 +1077,35 @@ class EspnClient:
         params = {"dates": f"{since:%Y%m%d}-{until:%Y%m%d}", "limit": 500}
         return parse_scoreboard(self.get_json(SCOREBOARD_URL, params))
 
+    def backfill_referees(self, events: list[EspnEvent], tables: Tables, today: date) -> int:
+        """Retry delayed officials for recent results without rewriting the bout or judges."""
+        missing = {r["fight_url"]: r for r in tables.details if r.get("fight_url") and not r.get("referee")}
+        groups = group_events(tables.cards)
+        filled = 0
+        for event in events:
+            if not event.completed or not 1 <= (today - event.day).days <= 14:
+                continue
+            key = find_event_key(event, groups)
+            if not key:
+                continue
+            for bout in event.bouts:
+                if not bout.completed or len(bout.fighters) != 2:
+                    continue
+                a, b = bout.fighters
+                cards = [r for r in groups[key] if same_pair(r["fighter_1"], r["fighter_2"], a.name, b.name)]
+                if len(cards) != 1 or cards[0].get("fight_url") not in missing:
+                    continue
+                base = f"{CORE_URL}/events/{event.espn_id}/competitions/{bout.competition_id}"
+                try:
+                    time.sleep(REQUEST_DELAY_SECONDS)
+                    referee, _ = parse_officials(self.get_json(f"{base}/officials?lang=en"))
+                except RuntimeError:
+                    continue
+                if referee:
+                    missing.pop(cards[0]["fight_url"])["referee"] = referee
+                    filled += 1
+        return filled
+
     def fetch_bout(self, event: EspnEvent, bout: EspnBout) -> BoutDetail:
         """Method, referee and, for decisions, judge scorecards. A failed call leaves that piece blank."""
         detail = BoutDetail(num_rounds=bout.scheduled_rounds)
@@ -1220,6 +1249,7 @@ def main(argv: list[str] | None = None) -> None:
     if not events:
         raise RuntimeError("ESPN scoreboard returned no events; stored cards and records were left unchanged.")
 
+    print(f"[info] Updated referees: {client.backfill_referees(events, tables, date.today())}")
     report = sync(
         events, tables, since, until, client.fetch_bout, client.fetch_athlete,
         prune=not args.no_prune, update_fighters=not args.no_fighters,

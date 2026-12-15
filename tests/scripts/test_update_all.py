@@ -52,7 +52,7 @@ def calls(monkeypatch):
 
 def test_logs_picks_before_espn_and_settles_them_after(calls):
     assert update_all.main([]) == 0
-    assert [name for name, _ in calls] == ["log", "espn", "settle", "stats", "rankings", "photos", "origins", "roster", "records", "career", "careers", "pfl", "one", "espn_orgs", "oktagon", "sherdog", "gyms"]
+    assert [name for name, _ in calls] == ["log", "espn", "settle", "stats", "roster", "rankings", "photos", "origins", "records", "career", "careers", "pfl", "one", "espn_orgs", "oktagon", "sherdog", "gyms"]
 
 
 def test_dry_run_only_previews_the_espn_pfl_and_one_steps(calls):
@@ -74,7 +74,7 @@ def test_a_failing_step_does_not_stop_the_others_and_sets_exit_status(monkeypatc
 
     monkeypatch.setattr(update_all.scrape_espn, "main", boom)
     assert update_all.main([]) == 1
-    assert [name for name, _ in calls] == ["log", "settle", "stats", "rankings", "photos", "origins", "roster", "records", "career", "careers", "pfl", "one", "espn_orgs", "oktagon", "sherdog", "gyms"]
+    assert [name for name, _ in calls] == ["log", "settle", "stats", "roster", "rankings", "photos", "origins", "records", "career", "careers", "pfl", "one", "espn_orgs", "oktagon", "sherdog", "gyms"]
     assert "FAILED" in capsys.readouterr().out
 
 

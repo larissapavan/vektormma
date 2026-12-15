@@ -439,3 +439,19 @@ def test_segments_are_saved_under_the_names_the_card_rows_use():
         ("November 07, 2026", "Alpha One", "main"),
     ]
     assert espn.record_segments([event], tables, espn.Catalog([])) == 0  # nothing new the second time
+
+
+def test_delayed_referee_preserves_result_and_existing_official(monkeypatch):
+    event = completed_event()
+    tables = empty_tables()
+    espn.sync_completed_event(event, tables, espn.Catalog([], []), no_result, espn.Report())
+    original = dict(tables.details[0])
+    client = espn.EspnClient()
+    monkeypatch.setattr(espn.time, "sleep", lambda _: None)
+    monkeypatch.setattr(client, "get_json", lambda url: {"items": [
+        {"firstName": "Jerin", "lastName": "Valel", "position": {"name": "Referee"}}
+    ]})
+    today = event.day + espn.timedelta(days=2)
+    assert client.backfill_referees([event], tables, today) == 1
+    assert tables.details == [{**original, "referee": "Jerin Valel"}]
+    assert client.backfill_referees([event], tables, today) == 0
