@@ -34,7 +34,8 @@ export function OrgFightRow({
   const stage = fight.stage && !fight.title_fight ? fight.stage : null
 
   return (
-    <article className="metric-tile rounded-sm px-3 py-3 sm:px-4 sm:py-3.5">
+    <article className="metric-tile relative flex min-w-0 flex-col overflow-hidden rounded-lg px-3 pb-3 pt-4 sm:px-4">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#b91c30_50%,#244bbb_50%)]" />
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-x-1.5 xs:gap-x-2 gap-y-1">
         <FighterAvatar name={fight.fighter_1} imageUrl={lookup(fight.fighter_1)?.image_url ?? null} className="h-10 w-9 sm:h-12 sm:w-10" />
         <Corner name={fight.fighter_1} align="right" won={!hidden && fight.winner === fight.fighter_1} onOpen={onOpenFighter} known={lookup(fight.fighter_1) !== undefined} />
@@ -43,7 +44,7 @@ export function OrgFightRow({
         <FighterAvatar name={fight.fighter_2} imageUrl={lookup(fight.fighter_2)?.image_url ?? null} className="h-10 w-9 sm:h-12 sm:w-10" />
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+      <div className="mb-3 mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
         {fight.title_fight ? <OrgTitleBadge weightClass={fight.weight_class} /> : null}
         {fight.weight_class && !fight.title_fight ? (
           <span className="selector-chip text-label text-[var(--text-main)]">{getDivisionName(fight.weight_class, i18n.language)}</span>
@@ -69,7 +70,7 @@ export function OrgFightRow({
         </div>
       ) : null}
 
-      <p className="mt-2 text-center text-label leading-4 text-[var(--text-muted)] sm:text-xs">
+      <p className="mt-auto border-t border-[var(--rule)] pt-2 text-center text-sm font-semibold tabular-nums">
         {hidden ? <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => setRevealed(true)}>
           {L(i18n.language, 'Revelar resultado', 'Reveal result', 'Révéler le résultat', 'Revelar resultado')}
         </button> : summary ?? (fight.winner ? L(i18n.language, 'Resultado oficial registrado', 'Result recorded', 'Résultat officiel enregistré', 'Resultado registrado') : scheduled ? (pick ? null : L(i18n.language, 'Luta programada', 'Scheduled', 'Combat programmé', 'Programada')) : L(i18n.language, 'Sem resultado registrado', 'No result recorded', 'Aucun résultat enregistré', 'Sin resultado registrado'))}
@@ -119,13 +120,15 @@ function Corner({
   known: boolean
   onOpen?: (name: string) => void
 }) {
+  const { i18n } = useTranslation()
   const content = (
     <span
-      className={`block truncate text-sm sm:text-base font-extrabold transition ${
+      className={`block [overflow-wrap:anywhere] text-sm sm:text-base font-extrabold transition ${
         won ? 'text-[var(--text-gold)]' : 'text-[var(--text-main)]'
       } ${known ? 'group-hover:text-[var(--text-gold)]' : ''}`}
     >
-      {name}
+      <span>{name}</span>
+      {won && <span className="block text-xs font-bold">✓ {L(i18n.language, 'Vitória', 'Win', 'Victoire', 'Victoria')}</span>}
     </span>
   )
 

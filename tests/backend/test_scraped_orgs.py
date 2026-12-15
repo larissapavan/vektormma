@@ -104,3 +104,23 @@ def test_a_fighter_who_also_fought_in_the_ufc_points_to_the_ufc_profile_and_pass
         ufc = catalog[fighter["ufc_name"]]
         assert ufc["ufc_status"] != "never"
         assert crossorg._linked((ufc["name"], ufc["division"]), fighter["division"])
+
+
+def test_event_rollover_and_same_day_results(monkeypatch):
+    from backend.app.services import org_service as service
+
+    class Tomorrow(date):
+        @classmethod
+        def today(cls):
+            return date.today() + timedelta(days=1)
+
+    org = service.get_org("pfl")
+    signature = service._signature(org)
+    today = date.today().isoformat()
+    event = {"date": today, "fights": [{"winner": None, "method": None}]}
+    assert not service._in_results(event, today)
+    monkeypatch.setattr(service, "date", Tomorrow)
+    assert signature != service._signature(org)
+    assert service._in_results(event, Tomorrow.today().isoformat())
+    event["fights"][0]["method"] = "NC"
+    assert service._in_results(event, today)

@@ -1,6 +1,6 @@
 """Read the UFC's official career "Record Book" into data/raw/stat_leaders.csv.
 
-https://statleaders.ufc.com/en/career is one server-rendered page with the top fighters of all UFC history for 32
+https://statleaders.ufc.com/en/ is one server-rendered page with the top fighters of all UFC history for 32
 career stats (total fights, wins, finishes, striking, grappling, control time...), counting every fight since UFC 28.
 robots.txt does not restrict it and one request is enough.
 
@@ -27,7 +27,7 @@ if __package__ in (None, ""):
 from scripts.http_retry import get_with_retry
 from src.ufc_predictor.config import RAW_DATA_DIR
 
-URL = "https://statleaders.ufc.com/en/career"
+URL = "https://statleaders.ufc.com/en/"
 OUTPUT_PATH = RAW_DATA_DIR / "stat_leaders.csv"
 HEADERS = {"User-Agent": "ufcpredictor/1.0 (personal project; reads one public page)"}
 FIELDS = ["category", "stat_key", "stat", "note", "unit", "rank", "fighter", "value", "ufc_url", "updated"]

@@ -141,7 +141,7 @@ export function OrgEvents() {
       ) : visibleUpcoming.length ? (
         <Section
           icon={CalendarClock}
-          title={`${L(i18n.language, 'Próximos cards & eventos', 'Upcoming events', 'Prochaines cartes et événements', 'Próximas carteleras y eventos')} (${visibleUpcoming.length})`}
+          title={`${L(i18n.language, 'Próximos eventos', 'Upcoming events', 'Prochains événements', 'Próximos eventos')} (${visibleUpcoming.length})`}
         >
           <div className="grid gap-3">
             {visibleUpcoming.map((event, index) => {
@@ -261,18 +261,23 @@ function EventCard({
   const names = (fight: OrgFightResult) => ({ a: fight.fighter_1, b: fight.fighter_2 })
   const featured = isOpen ? featuredCardFight(event.name, event.fights, names) : undefined
   const ordered = isOpen ? fightsInChronologicalOrder(event.name, event.fights, names).filter((fight) => fight !== featured) : []
-  const scheduled = isUpcoming(event.date)
+  const count = event.fights.filter(fight => fight.winner || fight.method).length
+  const scheduled = count === 0 && isUpcoming(event.date)
+  const status = scheduled ? null
+    : !count ? L(i18n.language, 'Aguardando resultados', 'Awaiting results', 'Résultats en attente', 'Resultados pendientes')
+    : count < event.fight_count ? L(i18n.language, 'Resultados parciais', 'Partial results', 'Résultats partiels', 'Resultados parciales')
+    : L(i18n.language, 'Encerrado', 'Completed', 'Terminé', 'Finalizado')
   return (
     <article className="border-b border-[var(--rule)]">
       <button
         type="button"
         onClick={onToggle}
-        className="row-link flex w-full cursor-pointer flex-wrap items-center gap-x-8 gap-y-2 px-3 py-5 text-left hover:bg-[var(--panel)]"
+        className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-2 py-4 lg:grid-cols-[minmax(0,1fr)_auto_auto] text-left hover:bg-[var(--panel)]"
         aria-expanded={isOpen}
       >
         <div className="contents">
-          <h3 className="min-w-0 flex-[1.4_1_320px] font-display text-[30px] font-black leading-none sm:text-[40px]">{event.name}</h3>
-          <div className="flex flex-[1_1_240px] flex-wrap items-center gap-x-4 gap-y-1 text-base text-[var(--muted)]">
+          <h3 className="min-w-0 text-balance font-display text-[24px] font-bold leading-tight sm:text-[28px]">{event.name}</h3>
+          <div className="col-start-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:col-start-2 text-[var(--muted)]">
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="h-3.5 w-3.5" />
               {formatDate(event.date, true, i18n.language)}
@@ -281,14 +286,15 @@ function EventCard({
               <Swords className="h-3.5 w-3.5" />
               {event.fight_count} {event.fight_count === 1 ? L(i18n.language, 'luta', 'fight', 'combat', 'pelea') : L(i18n.language, 'lutas', 'fights', 'combats', 'peleas')}
             </span>
-            {event.circuit && event.circuit !== 'PFL' ? <span className="selector-chip !px-1.5 !py-0 text-label text-[var(--text-primary)]">{event.circuit}</span> : null}
+            {event.circuit && event.circuit !== 'PFL' && event.circuit !== 'ONE Championship' && !event.name.startsWith(event.circuit) ? <span className="selector-chip !px-1.5 !py-0 text-label text-[var(--text-primary)]">{event.circuit}</span> : null}
+            {status && <span className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2 py-0.5 text-xs font-semibold">{status}</span>}
           </div>
         </div>
-        <ChevronDown className={`ml-auto h-7 w-7 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`col-start-2 row-start-1 h-5 w-5 lg:col-start-3 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen ? (
-        <div className="border-t border-[var(--border-subtle)] px-4 py-4">
+        <div className="border-t border-[var(--border-subtle)] py-3 sm:px-2">
           <Changes org={org} name={event.name} date={event.date}/>
           {event.location ? (
             <p className="mb-2.5 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
@@ -297,9 +303,9 @@ function EventCard({
             </p>
           ) : null}
           {event.fights.length ? (
-            <div className="grid gap-3">
+            <div className="grid gap-3 lg:grid-cols-2">
               {featured ? (
-                <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3">
+                <section className="col-span-full">
                   <h4 className="mb-2 text-lg font-bold">{mainEventLabel(i18n.language)}</h4>
                   <OrgFightRow org={org} fight={featured} scheduled={scheduled} pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)} onOpenFighter={onOpenFighter} />
                 </section>

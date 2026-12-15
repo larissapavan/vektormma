@@ -393,7 +393,7 @@ export const routes: Record<string, unknown> = {
   '/record-book': {
     updated: '2026-10-15',
     source_name: 'UFC Stats Leaders',
-    source_url: 'https://statleaders.ufc.com/en/career',
+    source_url: 'https://statleaders.ufc.com/en/',
     categories: [{ name: 'Fights', stats: [{ key: 'TotalFights', title: 'Total Fights', note: null, unit: 'Fights', leaders: [{ rank: 1, fighter: 'Alpha One', value: '30', profile_name: 'Alpha One', ufc_url: null }] }] }],
   },
   '/game/matchmaking': {

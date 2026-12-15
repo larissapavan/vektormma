@@ -8,7 +8,7 @@ from .catalog_service import _normalize_name, get_fighter_catalog
 
 STAT_LEADERS_SOURCE_PATH = RAW_DATA_DIR / "stat_leaders.csv"
 SOURCE_NAME = "UFC Stats Leaders (Record Book)"
-SOURCE_URL = "https://statleaders.ufc.com/en/career"
+SOURCE_URL = "https://statleaders.ufc.com/en/"
 CATEGORY_ORDER = ["Fights", "Time", "Striking", "Grappling"]
 
 _cache: dict = {"signature": None, "data": None}

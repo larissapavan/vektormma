@@ -90,9 +90,20 @@ export function useOrgFighters(org: string | null) {
   return { fighters: data, loading, error }
 }
 
+function useEventDay() {
+  const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10))
+  useEffect(() => {
+    const midnight = Date.parse(day + 'T00:00:00Z') + 86400000
+    const timer = window.setTimeout(() => setDay(new Date().toISOString().slice(0, 10)), midnight - Date.now())
+    return () => window.clearTimeout(timer)
+  }, [day])
+  return day
+}
+
 export function useOrgEvents(org: string) {
+  const day = useEventDay()
   const { data, loading, error } = useOrgResource(
-    `${org}:events`,
+    `${org}:events:${day}`,
     () => getOrgEvents(org),
     L(i18n.language, 'Não foi possível carregar os eventos da API.', 'Unable to load events from the API.', 'Impossible de charger les événements depuis l’API.', 'No se pudieron cargar los eventos desde la API.'),
     NO_EVENTS,
@@ -102,8 +113,9 @@ export function useOrgEvents(org: string) {
 
 /** Pass null to skip the request (the landing asks the UFC's own endpoint instead). */
 export function useOrgUpcomingEvents(org: string | null) {
+  const day = useEventDay()
   const { data, loading, error } = useOrgResource(
-    org && `${org}:upcoming`,
+    org && `${org}:upcoming:${day}`,
     () => getOrgUpcomingEvents(org as string),
     L(i18n.language, 'Não foi possível carregar os próximos eventos da API.', 'Unable to load upcoming events from the API.', 'Impossible de charger les prochains événements depuis l’API.', 'No se pudieron cargar los próximos eventos desde la API.'),
     NO_EVENTS,

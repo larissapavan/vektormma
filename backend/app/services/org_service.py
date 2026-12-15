@@ -193,7 +193,7 @@ def _integer(value) -> int | None:
 
 
 def _signature(org: Org) -> tuple:
-    return tuple(
+    return (date.today(),) + tuple(
         (org.data_dir / name).stat().st_mtime_ns if (org.data_dir / name).exists() else None
         for name in ("fights.csv", "fighters.csv", "rankings.csv", "fighter_stats.csv")
     )
@@ -330,7 +330,7 @@ def _build_rankings(rows: list[dict], fighters_by_key: dict[str, dict], last_fig
 
 def _record_from_fights(fights: list[dict], today: str) -> str | None:
     """'W-L-D' of the bouts already fought, or None when there are none."""
-    fought = [fight for fight in fights if fight["outcome"] and (fight["date"] or "") < today]
+    fought = [fight for fight in fights if fight["outcome"] and (fight["date"] or "") <= today]
     if not fought:
         return None
     wins = sum(fight["outcome"] == "win" for fight in fought)
@@ -382,7 +382,7 @@ def _build_fighters(
         division = _text(row.get("weight_class")) or next((fight["weight_class"] for fight in fights if fight["weight_class"]), None)
 
         # Performance & combat stats from fight history
-        completed_bouts = [f for f in fights if f["date"] and f["date"] < today and (f["winner"] or f["outcome"])]
+        completed_bouts = [f for f in fights if f["date"] and f["date"] <= today and (f["winner"] or f["outcome"])]
         completed_wins = [f for f in completed_bouts if f["winner"] == row["name"] or f["outcome"] == "win"]
         ko_wins = sum(1 for f in completed_wins if (f.get("method") or "").upper() in ("KO/TKO", "KO", "TKO"))
         sub_wins = sum(1 for f in completed_wins if (f.get("method") or "").upper() in ("SUB", "SUBMISSION"))
@@ -523,19 +523,26 @@ def _season_stats(org: Org) -> dict[str, list[dict]]:
     return seasons
 
 
+def _in_results(event: dict, today: str) -> bool:
+    day = event["date"] or ""
+    return day < today or (
+        day == today and any(fight["winner"] or fight["method"] for fight in event["fights"])
+    )
+
+
 def _build(org: Org) -> dict:
     fight_rows = _read_rows(org.data_dir / "fights.csv")
     events = _build_events(fight_rows)
     today = date.today().isoformat()
 
-    past = sorted((event for event in events if (event["date"] or "") < today), key=lambda event: event["date"] or "", reverse=True)
-    upcoming = sorted((event for event in events if (event["date"] or "") >= today), key=lambda event: event["date"] or "9999")
+    past = sorted((event for event in events if _in_results(event, today)), key=lambda event: event["date"] or "", reverse=True)
+    upcoming = sorted((event for event in events if not _in_results(event, today)), key=lambda event: event["date"] or "9999")
 
     history = _fighter_history(events)
     # A fighter's last fight is the last one that happened, not the one booked for next month.
     last_fight = {}
     for key, fights in history.items():
-        fought = [fight["date"] for fight in fights if fight["date"] and fight["date"] < today]
+        fought = [fight["date"] for fight in fights if fight["date"] and fight["date"] <= today and fight["outcome"]]
         if fought:
             last_fight[key] = fought[0]
 
@@ -579,7 +586,7 @@ def get_org_counts(org_id: str) -> dict[str, int]:
     if cached and cached["signature"] == _signature(org):
         return {"fighters": len(cached["fighters"]), "events": len(cached["events"]), "fights": cached["fights_count"]}
     today = date.today().isoformat()
-    past = [event for event in _build_events(_read_rows(org.data_dir / "fights.csv")) if (event["date"] or "") < today]
+    past = [event for event in _build_events(_read_rows(org.data_dir / "fights.csv")) if _in_results(event, today)]
     return {
         # A person with two profile pages is one fighter, as in the list (see _build_fighters).
         "fighters": len({_name_key(row.get("name")) for row in _read_rows(org.data_dir / "fighters.csv")}),

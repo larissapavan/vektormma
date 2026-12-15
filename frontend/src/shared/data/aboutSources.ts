@@ -26,7 +26,7 @@ export const ABOUT_SOURCES: { name: string; href?: string; use: string; usePt: s
   },
   {
     name: 'UFC Stats Leaders',
-    href: 'https://statleaders.ufc.com/en/career',
+    href: 'https://statleaders.ufc.com/en/',
     use: 'The UFC’s official career Record Book: all-time leaders in wins, finishes, striking, grappling and more.',
     usePt: 'Livro oficial de recordes do UFC: líderes históricos em vitórias, nocautes, finalizações, golpes e quedas.',
   },
