@@ -74,12 +74,15 @@ test.describe('mobile home navigation', () => {
     await page.goto('/')
     const shortcuts = page.getByRole('navigation', { name: 'Atalhos' })
     await expect(shortcuts).toBeVisible()
+    const viewportHeight = page.viewportSize()!.height
+    const bottomGap = async () => {
+      const box = await shortcuts.boundingBox()
+      return box ? Math.abs(box.y + box.height - viewportHeight) : Infinity
+    }
 
-    await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }))
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
-    await expect.poll(() => shortcuts.evaluate((bar) =>
-      Math.abs(bar.getBoundingClientRect().bottom - document.documentElement.clientHeight),
-    )).toBeLessThanOrEqual(1)
+    await expect.poll(bottomGap).toBeLessThanOrEqual(1)
+    await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
+    await expect.poll(bottomGap).toBeLessThanOrEqual(1)
   })
 })
 
