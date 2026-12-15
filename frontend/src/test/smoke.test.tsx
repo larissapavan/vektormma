@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
+import { newsSnapshotKey, readNewsSnapshot } from '../pages/landing/landingNews'
 import type { EventPage, RecentResults } from '../shared/types/api'
 import { respond, routes } from './fixtures'
 
@@ -59,25 +60,40 @@ describe('the pages that depend on the API', () => {
     const today = new Date().toISOString().slice(0, 10)
     const event = savedResults.events[0]
     const decided = partial ? 1 : 2
-    routes['/results/recent'] = { ...savedResults, since: today, until: today, events: [
+    const currentResults = { ...savedResults, since: today, until: today, events: [
       { ...event, date: today, decided, total: 2, fights: event.fights.slice(0, decided) },
     ] }
+    localStorage.removeItem(newsSnapshotKey)
     localStorage.setItem('vektor:hide-spoilers', '1')
     localStorage.setItem('vektor:mma-favorites', JSON.stringify([
       { kind: 'fighter', org: 'ufc', id: 'Beta Two', name: 'Beta Two', path: '/fighters/beta-two', date: null },
     ]))
     try {
-      renderAt('/')
+      routes['/results/recent'] = { ...currentResults, events: [] }
+      const firstVisit = renderAt('/')
+      await waitFor(() => expect(readNewsSnapshot().results).toEqual([]))
+      expect(screen.queryByRole('region', { name: 'Since your last visit' })).not.toBeInTheDocument()
+      firstVisit.unmount()
+
+      routes['/results/recent'] = currentResults
+      const returnVisit = renderAt('/')
       expect(await screen.findByText(partial ? 'Partial results' : 'Latest results')).toBeVisible()
       expect(screen.getByText(`${decided} of 2 fights have results`)).toBeVisible()
       expect(screen.getByRole('link', { name: 'See results' })).toHaveAttribute('href', '/events/ufc-900-alpha-vs-beta')
-      const favorites = await screen.findByRole('region', { name: 'Updates from your fighters' })
+      const favorites = await screen.findByRole('region', { name: 'Since your last visit' })
       expect(within(favorites).getByText('Beta Two')).toBeVisible()
       expect(within(favorites).queryByText('Alpha One')).not.toBeInTheDocument()
+      await waitFor(() => expect(readNewsSnapshot().results?.length).toBeGreaterThan(0))
+      returnVisit.unmount()
+
+      renderAt('/')
+      await screen.findByText(partial ? 'Partial results' : 'Latest results')
+      expect(screen.queryByRole('region', { name: 'Since your last visit' })).not.toBeInTheDocument()
     } finally {
       routes['/results/recent'] = savedResults
       localStorage.removeItem('vektor:hide-spoilers')
       localStorage.removeItem('vektor:mma-favorites')
+      localStorage.removeItem(newsSnapshotKey)
     }
   })
 

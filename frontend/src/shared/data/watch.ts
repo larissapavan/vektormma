@@ -13,28 +13,31 @@ type Updates = {
   history: Record<string, [string, string][]>
 }
 let request: Promise<Updates> | undefined
-export function useUpdates(enabled = true) {
+export function useUpdates(enabled = true, refreshOnMount = false) {
   const [state, set] = useState<Updates | null | undefined>()
   useEffect(() => {
     if (!enabled) return
     let live = true
-    request ??= fetch('/mma-updates.json').then(async (response) => {
-      const data = await response.json()
-      if (!response.ok || !Array.isArray(data?.feed) || !data.history || !data.info) throw Error()
-      return data
-    })
-    request
+    if (!request || refreshOnMount) {
+      request = fetch('/mma-updates.json', { cache: refreshOnMount ? 'no-cache' : 'default' }).then(async (response) => {
+        const data = await response.json()
+        if (!response.ok || !Array.isArray(data?.feed) || !data.history || !data.info) throw Error()
+        return data
+      })
+    }
+    const pending = request
+    pending
       .then((data) => {
         if (live) set(data)
       })
       .catch(() => {
-        request = undefined
+        if (request === pending) request = undefined
         if (live) set(null)
       })
     return () => {
       live = false
     }
-  }, [enabled])
+  }, [enabled, refreshOnMount])
   return state
 }
 
