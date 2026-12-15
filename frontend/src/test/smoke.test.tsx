@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
-import type { EventPage } from '../shared/types/api'
+import type { EventPage, RecentResults } from '../shared/types/api'
 import { respond, routes } from './fixtures'
 
 // Every request goes to a tiny fake API, so the real hooks and the real api.ts run, and no network is needed.
@@ -54,6 +54,48 @@ describe('every page opens and shows its data', () => {
 })
 
 describe('the pages that depend on the API', () => {
+  it.each([true, false])('features current results on the home and only names the followed fighter (partial: %s)', async (partial) => {
+    const savedResults = routes['/results/recent'] as RecentResults
+    const today = new Date().toISOString().slice(0, 10)
+    const event = savedResults.events[0]
+    const decided = partial ? 1 : 2
+    routes['/results/recent'] = { ...savedResults, since: today, until: today, events: [
+      { ...event, date: today, decided, total: 2, fights: event.fights.slice(0, decided) },
+    ] }
+    localStorage.setItem('vektor:hide-spoilers', '1')
+    localStorage.setItem('vektor:mma-favorites', JSON.stringify([
+      { kind: 'fighter', org: 'ufc', id: 'Beta Two', name: 'Beta Two', path: '/fighters/beta-two', date: null },
+    ]))
+    try {
+      renderAt('/')
+      expect(await screen.findByText(partial ? 'Partial results' : 'Latest results')).toBeVisible()
+      expect(screen.getByText(`${decided} of 2 fights have results`)).toBeVisible()
+      expect(screen.getByRole('link', { name: 'See results' })).toHaveAttribute('href', '/events/ufc-900-alpha-vs-beta')
+      const favorites = await screen.findByRole('region', { name: 'Updates from your fighters' })
+      expect(within(favorites).getByText('Beta Two')).toBeVisible()
+      expect(within(favorites).queryByText('Alpha One')).not.toBeInTheDocument()
+    } finally {
+      routes['/results/recent'] = savedResults
+      localStorage.removeItem('vektor:hide-spoilers')
+      localStorage.removeItem('vektor:mma-favorites')
+    }
+  })
+
+  it('shows awaiting confirmation for an elapsed card and removes its simulation action', async () => {
+    const path = '/events/ufc-awaiting-test'
+    const record = routes['/events/ufc-900-alpha-vs-beta'] as EventPage
+    routes[path] = { ...record, slug: 'ufc-awaiting-test', status: 'upcoming', date: '2000-01-01', decided: 0,
+      fights: record.fights.map((fight) => ({ ...fight, winner: null, outcome: 'pending', method: null })) }
+    try {
+      renderAt(path)
+      expect(await screen.findByText('Awaiting confirmation')).toBeVisible()
+      expect(screen.getByText('Fights awaiting confirmation')).toBeVisible()
+      expect(screen.queryByRole('link', { name: 'Simulate the main event' })).not.toBeInTheDocument()
+    } finally {
+      delete routes[path]
+    }
+  })
+
   it('hides past cards from a stale agenda and offers no calendar download', async () => {
     const upcoming = {
       id: 'upcoming-one-card', org: 'one', name: 'Upcoming ONE card',
@@ -242,6 +284,9 @@ describe('the pages that depend on the API', () => {
       slug: 'ufc-upcoming-test',
       name: 'UFC 900: Alpha One vs. Beta Two',
       status: 'upcoming',
+      date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+      decided: 0,
+      total: 2,
       fights: [
         { ...existing.fights[1], outcome: 'pending', winner: null, pick: null },
         { ...existing.fights[0], outcome: 'pending', winner: null, pick: { predicted_winner: 'Beta Two', confidence: 0.585, correct: null, snapshot: {

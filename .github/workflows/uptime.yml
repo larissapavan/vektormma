@@ -31,3 +31,7 @@ jobs:
       - name: Check organization results against the published CSVs
         if: success() || failure()
         run: python -m scripts.verify_org_results
+
+      - name: Report delayed results by event and stage
+        if: success() || failure()
+        run: python -m scripts.check_result_delays

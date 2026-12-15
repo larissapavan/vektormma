@@ -311,6 +311,10 @@ export async function getMmaFavorites() {
   return (await api.get<{ items: MmaLibraryItem[] }>('/mma/favorites', { headers: membershipAuthorization() })).data.items
 }
 
+export async function getSignedInMmaFavorites() {
+  return membershipAuthorization() ? getMmaFavorites() : []
+}
+
 export async function getMmaFavoriteAlerts() {
   return (await api.get<{ alerts: MmaFavoriteAlert[] }>('/mma/favorite-alerts', { headers: membershipAuthorization() })).data.alerts
 }

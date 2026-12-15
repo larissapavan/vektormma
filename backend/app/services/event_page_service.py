@@ -11,7 +11,7 @@ import re
 import unicodedata
 
 from .events_service import get_events, get_upcoming_events
-from .results_service import UFC_ID, UFC_NAME, _fight, _pair, _picks_by_fight
+from .results_service import UFC_ID, UFC_NAME, _fight, _picks_by_fight, merge_ufc_cards
 from .track_record_service import load_log
 
 _cache: dict = {}
@@ -27,27 +27,12 @@ def slugify(text: str) -> str:
     return "-".join(re.sub(r"[^a-z0-9]+", " ", stripped.lower().replace(".", "")).split())
 
 
-def _all_events(past: list[dict], upcoming: list[dict]) -> list[dict]:
-    """Keep official results and any remaining announced bouts while a card is underway."""
-    by_event = {(event["name"], event.get("date")): event for event in past}
-    for event in upcoming:
-        key = (event["name"], event.get("date"))
-        official = by_event.get(key)
-        if official is None:
-            by_event[key] = event
-            continue
-        seen = {_pair(fight["fighter_1"], fight["fighter_2"]) for fight in official["fights"]}
-        pending = [fight for fight in event["fights"] if _pair(fight["fighter_1"], fight["fighter_2"]) not in seen]
-        by_event[key] = {**official, "fights": [*official["fights"], *pending]}
-    return sorted(by_event.values(), key=lambda event: event.get("date") or "9999")
-
-
 def _index() -> tuple[dict[str, dict], list[str]]:
     past, upcoming = get_events(), get_upcoming_events()
     if _cache.get("past") is not past or _cache.get("upcoming") != upcoming:
         by_slug: dict[str, dict] = {}
         order: list[str] = []
-        for event in _all_events(past, upcoming):
+        for event in merge_ufc_cards(past, upcoming):
             slug = slugify(event["name"]) or "event"
             if slug in by_slug:
                 slug = f"{slug}-{event.get('date') or len(order)}"

@@ -12,6 +12,8 @@ declare const __PORTRAIT_FILES__: Record<string,string>
 import './landing.css'
 import { DIRECTORY_HASH } from '../../shared/data/orgs'
 import { useUpcomingEvents } from '../../shared/hooks/useUpcomingEvents'
+import type { ResultEvent } from '../../shared/types/api'
+import { featuredResult, resultCardPath } from './landingNews'
 
 function portrait(name: string) {
   const slug = athleteSlug(name)
@@ -19,19 +21,41 @@ function portrait(name: string) {
   return '/fighter-photos/' + (photo || slug + '.webp')
 }
 
-export function LandingHero() {
+export function LandingHero({ results, today }: { results: ResultEvent[]; today: string }) {
   const { i18n: { language: lang } } = useTranslation()
   const { nextEvent, loading } = useUpcomingEvents()
-  const mainEvent = nextEvent?.fights[0]
+  const featured = featuredResult(results, today, nextEvent)
+  const mainEvent = featured ? undefined : nextEvent?.fights[0]
   const slug = nextEvent?.slug
 
   return (
     <>
       <h1 className="sr-only">{L(lang, 'MMA em um só lugar', 'MMA in one place', 'Le MMA au même endroit', 'El MMA en un solo lugar')}</h1>
-      <section aria-labelledby="next-ufc-card" id="predictions" className="fight-poster">
+      <section aria-labelledby="next-ufc-card" id="predictions" className={featured ? 'fight-poster fight-poster-results' : 'fight-poster'}>
         <div className="poster-copy">
-          <p className="poster-label">{L(lang, 'Próximo card do UFC', 'Next UFC card', 'Prochaine carte de l’UFC', 'Próxima cartelera de la UFC')}</p>
-          {nextEvent && slug ? (
+          <p className="poster-label">{featured
+            ? featured.decided < featured.total
+              ? L(lang, 'Resultados parciais', 'Partial results', 'Résultats partiels', 'Resultados parciales')
+              : L(lang, 'Últimos resultados', 'Latest results', 'Derniers résultats', 'Últimos resultados')
+            : L(lang, 'Próximo card do UFC', 'Next UFC card', 'Prochaine carte de l’UFC', 'Próxima cartelera de la UFC')}</p>
+          {featured ? (
+            <>
+              <h2 id="next-ufc-card" className="font-display">{featured.name}</h2>
+              <p><time dateTime={featured.date}>{eventDay(featured.date, lang)}</time> · {featured.org_name}</p>
+              <p className="mt-2 text-sm text-slate-300">
+                {L(lang, `${featured.decided} de ${featured.total} lutas com resultado`, `${featured.decided} of ${featured.total} fights have results`, `${featured.decided} combats sur ${featured.total} avec résultat`, `${featured.decided} de ${featured.total} peleas con resultado`)}
+              </p>
+              <div className="poster-actions">
+                <Link to="/mma" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">
+                  {L(lang, 'Ver agenda', 'See schedule', 'Voir le calendrier', 'Ver agenda')}
+                </Link>
+                <Link to={resultCardPath(featured)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                  {L(lang, 'Ver resultados', 'See results', 'Voir les résultats', 'Ver resultados')}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </>
+          ) : nextEvent && slug ? (
             <>
               <h2 id="next-ufc-card" className="font-display">{nextEvent.name}</h2>
               {nextEvent.date && <time dateTime={nextEvent.date}>{eventDay(nextEvent.date, lang)}<Countdown start={nextEvent.date}/></time>}

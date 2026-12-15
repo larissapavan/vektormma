@@ -12,7 +12,7 @@ router = APIRouter(tags=["results"])
 @limiter.limit("60/minute")
 def recent_results(request: Request, response: Response, days: int = Query(default=7, ge=1, le=31)) -> RecentResultsResponse:
     """Every event of the last `days` days that has results, from every organisation, with the model's pick for each fight it logged."""
-    response.headers["Cache-Control"] = "public, max-age=300"
+    response.headers["Cache-Control"] = "public, max-age=120, s-maxage=120, must-revalidate"
     found = get_recent_results(days)
     slugs = event_slugs()
     for event in found["events"]:

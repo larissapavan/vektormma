@@ -7,6 +7,7 @@
   border-radius: 14px;
 }
 .poster-copy { padding: clamp(18px,2vw,28px) clamp(20px,2.5vw,36px); }
+.fight-poster-results { grid-template-columns: minmax(0, 1fr); }
 .poster-label { color:#ffcc39; font-size: .82rem; font-weight: 800; letter-spacing:.13em; text-transform:uppercase; }
 .poster-label::before { content:''; display:inline-block; width:26px; height:3px; background:currentColor; vertical-align:middle; margin-right:10px; }
 .fight-poster h2 { color:white; font-size:clamp(1.875rem,3.2vw,2.875rem); line-height:1.04; margin:10px 0; text-wrap:balance; }

@@ -13,9 +13,10 @@ type Updates = {
   history: Record<string, [string, string][]>
 }
 let request: Promise<Updates> | undefined
-export function useUpdates() {
+export function useUpdates(enabled = true) {
   const [state, set] = useState<Updates | null | undefined>()
   useEffect(() => {
+    if (!enabled) return
     let live = true
     request ??= fetch('/mma-updates.json').then(async (response) => {
       const data = await response.json()
@@ -33,7 +34,7 @@ export function useUpdates() {
     return () => {
       live = false
     }
-  }, [])
+  }, [enabled])
   return state
 }
 

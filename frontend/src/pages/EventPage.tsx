@@ -12,6 +12,7 @@ import { mmaPath } from '../shared/data/mmaReturn'
 import { formatProbability } from '../shared/data/probability'
 import { useSpoilers } from '../shared/hooks/useSpoilers'
 import { useEventPage } from '../shared/hooks/useEventPage'
+import { useEventDay } from '../shared/hooks/useOrgData'
 import { fightPath } from '../seo/athletes'
 import type { EventLink, EventPage as EventPageData } from '../shared/types/api'
 import { NotFound } from './NotFound'
@@ -29,6 +30,7 @@ export function EventPage() {
   const agendaReturn = typeof state?.mmaQuery === 'string' ? mmaPath(state.mmaQuery) : null
   const { event, loading, error, refreshedAt, refresh, refreshing } = useEventPage(slug, true)
   const hideSpoilers = useSpoilers()
+  const today = useEventDay()
   const { i18n: { language: lang } } = useTranslation()
 
   if (loading) return <LoadingSkeleton className="h-96 w-full" label={L(lang, 'Carregando', 'Loading', 'Chargement', 'Cargando')} />
@@ -37,6 +39,8 @@ export function EventPage() {
 
   const past = event.status === 'past'
   const inProgress = event.status === 'in_progress'
+  const awaiting = event.status === 'upcoming' && Boolean(event.date && event.date < today)
+  const announced = event.status === 'upcoming' && !awaiting
   const cardFights = event.fights.map((fight) => ({
     fight,
     a: fight.fighter_1,
@@ -48,9 +52,9 @@ export function EventPage() {
     title: fight.title_fight,
     pick: fight.pick ? { winner: fight.pick.predicted_winner, probability: fight.pick.confidence } : null,
   }))
-  const summary = event.status === 'upcoming' ? eventPreview(lang, event.name, cardFights) : []
+  const summary = announced ? eventPreview(lang, event.name, cardFights) : []
   const pending = event.fights.filter((fight) => fight.outcome === 'pending')
-  const mainEvent = event.status === 'upcoming' ? headliner(event.name, cardFights, true)?.fight : undefined
+  const mainEvent = announced ? headliner(event.name, cardFights, true)?.fight : undefined
   const simulation = mainEvent ? new URLSearchParams({
     a: mainEvent.fighter_1,
     b: mainEvent.fighter_2,
@@ -75,6 +79,7 @@ export function EventPage() {
               <span>{inProgress
                 ? L(lang, 'Resultados parciais', 'Partial results', 'Résultats partiels', 'Resultados parciales')
                 : past ? L(lang, 'Card encerrado', 'Card completed', 'Carte terminée', 'Cartelera finalizada')
+                  : awaiting ? L(lang, 'Aguardando confirmação', 'Awaiting confirmation', 'En attente de confirmation', 'Pendiente de confirmación')
                   : L(lang, 'Card anunciado', 'Card announced', 'Carte annoncée', 'Cartelera anunciada')}</span>
               <span className="font-normal text-[var(--muted)]">
                 <span aria-hidden="true">· </span>
@@ -126,10 +131,10 @@ export function EventPage() {
               {L(lang, 'Atualizar card', 'Refresh card', 'Actualiser la carte', 'Actualizar cartelera')}
             </button>
           </div>
-          {inProgress && pending.length ? (
+          {(inProgress || awaiting) && pending.length ? (
             <details className="mt-2 border-t border-[var(--rule)] pt-2 text-sm">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-                {L(lang, 'Lutas sem resultado publicado', 'Fights awaiting results', 'Combats en attente de résultat', 'Peleas sin resultado publicado')}
+                {L(lang, 'Lutas aguardando confirmação', 'Fights awaiting confirmation', 'Combats en attente de confirmation', 'Peleas pendientes de confirmación')}
               </summary>
               <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
                 {pending.map((fight) => <li key={`${fight.fighter_1}:${fight.fighter_2}`}>{fight.fighter_1} vs. {fight.fighter_2}</li>)}
@@ -144,7 +149,7 @@ export function EventPage() {
 
       {error ? <p role="alert" className="error-note">{error}</p> : null}
       {event.fights.length ? (
-        past || inProgress
+        past || inProgress || awaiting
           ? <EventResults fights={event.fights} eventSlug={slug} eventName={event.name} />
           : <UpcomingCard key={slug} fights={event.fights} mainEvent={mainEvent} eventSlug={slug} summary={summary.join(' ')} />
       ) : (
@@ -154,7 +159,7 @@ export function EventPage() {
       <CardRadar key={event.slug} event={event} lang={lang} />
       {!hideSpoilers && (past || inProgress) ? <EventRecap event={event} lang={lang} /> : null}
 
-      {event.status === 'upcoming' && event.fights.some((fight) => fight.pick) ? (
+      {announced && event.fights.some((fight) => fight.pick) ? (
         <p className="max-w-[70ch] text-[15px] text-[var(--muted)]">
           {L(
             lang,

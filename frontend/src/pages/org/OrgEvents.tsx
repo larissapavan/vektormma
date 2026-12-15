@@ -262,9 +262,9 @@ function EventCard({
   const featured = isOpen ? featuredCardFight(event.name, event.fights, names) : undefined
   const ordered = isOpen ? fightsInChronologicalOrder(event.name, event.fights, names).filter((fight) => fight !== featured) : []
   const count = event.fights.filter(fight => fight.winner || fight.method).length
-  const scheduled = count === 0 && isUpcoming(event.date)
+  const scheduled = count === 0 && (!event.date || isUpcoming(event.date))
   const status = scheduled ? null
-    : !count ? L(i18n.language, 'Aguardando resultados', 'Awaiting results', 'Résultats en attente', 'Resultados pendientes')
+    : !count ? L(i18n.language, 'Aguardando confirmação', 'Awaiting confirmation', 'En attente de confirmation', 'Pendiente de confirmación')
     : count < event.fight_count ? L(i18n.language, 'Resultados parciais', 'Partial results', 'Résultats partiels', 'Resultados parciales')
     : L(i18n.language, 'Encerrado', 'Completed', 'Terminé', 'Finalizado')
   return (

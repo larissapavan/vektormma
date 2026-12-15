@@ -14,7 +14,7 @@ from pydantic import ValidationError
 
 from backend.app.schemas.results import PredictionSnapshot
 
-from .events_service import get_events
+from .events_service import get_events, get_upcoming_events
 from .org_service import _name_key, get_org_events, get_org_upcoming_events, list_orgs
 from .track_record_service import load_log
 
@@ -24,6 +24,21 @@ UFC_NAME = "UFC"
 
 def _pair(fighter_1: str | None, fighter_2: str | None) -> tuple[str, str]:
     return tuple(sorted((_name_key(fighter_1), _name_key(fighter_2))))  # type: ignore[return-value]
+
+
+def merge_ufc_cards(past: list[dict], upcoming: list[dict]) -> list[dict]:
+    """Keep the official results and any remaining announced bouts on the same card."""
+    by_event = {(event["name"], event.get("date")): event for event in past}
+    for event in upcoming:
+        key = (event["name"], event.get("date"))
+        official = by_event.get(key)
+        if official is None:
+            by_event[key] = event
+            continue
+        seen = {_pair(fight["fighter_1"], fight["fighter_2"]) for fight in official["fights"]}
+        pending = [fight for fight in event["fights"] if _pair(fight["fighter_1"], fight["fighter_2"]) not in seen]
+        by_event[key] = {**official, "fights": [*official["fights"], *pending]}
+    return sorted(by_event.values(), key=lambda event: event.get("date") or "9999")
 
 
 def _outcome(fight: dict) -> str:
@@ -106,7 +121,7 @@ def get_recent_results(days: int = 7, today: date | None = None) -> dict:
     first, last = since.isoformat(), until.isoformat()
     picks = _picks_by_fight(load_log())
 
-    sources = [(UFC_ID, UFC_NAME, get_events())]
+    sources = [(UFC_ID, UFC_NAME, merge_ufc_cards(get_events(), get_upcoming_events()))]
     # An organisation's own "upcoming" list still holds today's card, which may already have results.
     sources += [(org.id, org.short_name, get_org_events(org.id) + get_org_upcoming_events(org.id)) for org in list_orgs()]
 

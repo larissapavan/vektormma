@@ -9,6 +9,7 @@ import { BarChart3, Bookmark, CalendarDays, Download, ExternalLink, MapPin, Sear
 import { Link, useSearchParams } from 'react-router-dom'
 import { track } from '@vercel/analytics'
 import { mmaAccountPath } from '../shared/data/mmaReturn'
+import { deviceFavorites, favoritesKey } from '../shared/data/mmaFavorites'
 import { useTranslation } from 'react-i18next'
 
 import { L, localeTag } from '../i18n/lang'
@@ -29,7 +30,6 @@ const input = 'min-h-11 min-w-0 rounded-md border border-[var(--rule)] bg-[var(-
 const panel = 'rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)]'
 const action = 'ghost-action inline-flex min-h-11 items-center justify-center gap-2 px-3 text-sm'
 const cardAction = 'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-[var(--muted)] hover:bg-[var(--panel-hover)] hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
-const favoritesKey = 'vektor:mma-favorites'
 const markets = 'AE AR AT AU BE BR CA CH CL CN CO CZ DE DK ES FI FR GB HR IE IN IT JP KR MX NL NO NZ PH PL PT QA RU SA SE SG SK TH US ZA'.split(' ')
 const orgName = (id: string) => ORGS[id as OrgId]?.shortName ?? id
 const itemKey = (item: MmaLibraryItem) => JSON.stringify([item.kind, item.org, item.id])
@@ -37,17 +37,6 @@ const sameFavorite = (first: MmaLibraryItem, second: MmaLibraryItem) =>
   first.org === second.org && first.kind === second.kind &&
   (first.id === second.id || first.kind === 'event' && first.path === second.path)
 const eventItem = (event: MmaAgendaEvent): MmaLibraryItem => ({ ...event, kind: 'event' })
-
-function deviceFavorites(): MmaLibraryItem[] {
-  try {
-    const value = JSON.parse(localStorage.getItem(favoritesKey) ?? '[]')
-    return Array.isArray(value) ? value.filter((row) => row && ['event', 'fighter'].includes(row.kind) &&
-      typeof row.id === 'string' && typeof row.name === 'string' && typeof row.org === 'string' &&
-      typeof row.path === 'string' && /^\/(?!\/)/.test(row.path)) : []
-  } catch {
-    return []
-  }
-}
 
 function eventDayKey(event: MmaAgendaEvent) {
   // Date-only listings stay on the promoter's advertised day. Confirmed starts use the viewer's day.

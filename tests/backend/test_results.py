@@ -48,6 +48,7 @@ def sources(monkeypatch):
     }
     upcoming = {"pfl": [], "one": [event("ONE Today", "2026-11-08", [fight("Kai Moura", "Leo Pinto", winner="Leo Pinto", method="SUB")])]}
     monkeypatch.setattr(results_service, "get_events", lambda: ufc)
+    monkeypatch.setattr(results_service, "get_upcoming_events", lambda: [])
     monkeypatch.setattr(results_service, "list_orgs", lambda: [SimpleNamespace(id="pfl", short_name="PFL"), SimpleNamespace(id="one", short_name="ONE")])
     monkeypatch.setattr(results_service, "get_org_events", lambda org_id: orgs[org_id])
     monkeypatch.setattr(results_service, "get_org_upcoming_events", lambda org_id: upcoming[org_id])
@@ -64,6 +65,15 @@ def test_each_fight_says_how_it_ended(sources):
     ufc = next(e for e in results_service.get_recent_results(days=3, today=TODAY)["events"] if e["org_id"] == "ufc")
     assert [f["outcome"] for f in ufc["fights"]] == ["win", "win", "pending", "no_contest"]
     assert (ufc["decided"], ufc["total"]) == (3, 4)
+
+
+def test_recent_results_keep_announced_bouts_on_a_partial_ufc_card(sources, monkeypatch):
+    monkeypatch.setattr(results_service, "get_upcoming_events", lambda: [event(
+        "UFC Fight Night: Test", "2026-11-07", [fight("Ana Silva", "Bia Costa"), fight("Left", "Right")],
+    )])
+    ufc = next(e for e in results_service.get_recent_results(days=3, today=TODAY)["events"] if e["org_id"] == "ufc")
+    assert (ufc["decided"], ufc["total"]) == (3, 5)
+    assert ufc["fights"][-1]["outcome"] == "pending"
 
 
 def test_a_pick_is_matched_by_pair_whatever_the_corner_order_and_scored(sources):
@@ -88,4 +98,4 @@ def test_the_endpoint_validates_the_window_and_answers(client):
     assert response.status_code == 200
     body = response.json()
     assert {"since", "until", "events", "picks_resolved", "picks_correct"} <= body.keys()
-    assert response.headers["cache-control"].startswith("public, max-age=300")
+    assert "must-revalidate" in response.headers["cache-control"]
