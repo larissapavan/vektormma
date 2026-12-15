@@ -57,8 +57,11 @@ jobs:
             echo "::error::Configure the RAILWAY_TOKEN Actions secret and the RAILWAY_SERVICE_ID Actions variable for the production API."
             exit 1
           fi
-          if [[ ! "$RAILWAY_SERVICE_ID" =~ ^[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}$ ]]; then
-            echo "::error::RAILWAY_SERVICE_ID must contain only the service UUID."
+          uuid='[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}'
+          if [[ "$RAILWAY_SERVICE_ID" =~ (^|/service/)[[:space:]]*($uuid)[[:space:]]*([/?#]|$) ]]; then
+            service_id="${BASH_REMATCH[2]}"
+          else
+            echo "::error::RAILWAY_SERVICE_ID needs the complete service UUID or the Railway URL containing /service/<uuid>."
             exit 1
           fi
           cli_dir=$(mktemp -d)
@@ -76,7 +79,7 @@ jobs:
           log="$cli_dir/deploy.log"
           if ! "$cli_dir/railway" up --ci --project e2a892d3-cafe-491c-a508-8211b529e00b \
             --environment 5f5555e0-fc0c-4467-9ef6-3260e29514d3 \
-            --service "$RAILWAY_SERVICE_ID" --message "Vektor MMA $(git rev-parse HEAD)" 2>&1 | tee "$log"; then
+            --service "$service_id" --message "Vektor MMA $(git rev-parse HEAD)" 2>&1 | tee "$log"; then
             if grep -Eiq 'billing|payment required|credit(s)? exhausted|upgrade|trial|usage limit|spending limit|quota|limited access|deployments? (are )?disabled' "$log"; then
               echo "::error::Railway reported a billing, plan or usage restriction. Check Usage and Billing in Railway."
             elif grep -Eiq 'service .*not found|no (matching )?service|invalid service' "$log"; then
