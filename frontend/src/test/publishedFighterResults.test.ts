@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { removePublishedUpcoming, withPublishedBmf, withPublishedFighterResults } from '../shared/data/publishedResults'
 import type { FighterPerformance, FighterProfile, UpcomingBout } from '../shared/types/api'
+
+vi.mock('../seo/recentResults.json', async () => ({ default: [(await import('./fixtures')).publishedCard] }))
 
 const booked: UpcomingBout = {
   event_name: 'UFC 335: Oliveira vs. Lopes', event_date: '2026-12-12', opponent: 'Diego Lopes',

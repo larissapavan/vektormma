@@ -11,6 +11,8 @@ const requested: string[] = []
 let staleApi = false
 afterEach(() => { staleApi = false })
 
+vi.mock('../seo/recentResults.json', async () => ({ default: [(await import('./fixtures')).publishedCard] }))
+
 vi.mock('axios', () => {
   const instance = {
     get: async (url: string, options?: { params?: { days?: number } }) => {
@@ -43,13 +45,13 @@ function renderResults() {
 }
 
 describe('the recent results page', () => {
-  it('shows all 13 published UFC 335 results even when the API still lists the card as upcoming', async () => {
+  it('shows the entire published card even when the API still lists it as upcoming', async () => {
     staleApi = true
     renderResults()
     const user = userEvent.setup()
     const name = 'UFC 335: Oliveira vs. Lopes'
     const card = await screen.findByRole('link', { name }, { timeout: 10000 })
-    expect(screen.getByText('13 fights')).toBeInTheDocument()
+    expect(screen.getByText('3 fights')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Charles Oliveira' })).toHaveAttribute('href', '/athlete/charles-oliveira')
     const otherFights = screen.getByText('See the other fights', { exact: true })
     expect(otherFights.closest('details')).not.toHaveAttribute('open')
@@ -60,7 +62,7 @@ describe('the recent results page', () => {
     await user.click(card)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument()
     expect(screen.getByText('Card completed')).toBeInTheDocument()
-    expect(screen.getByText('13 fights')).toBeInTheDocument()
+    expect(screen.getByText('3 fights')).toBeInTheDocument()
   })
 
   it('lists each event with its fights, how they ended and how the model did', async () => {

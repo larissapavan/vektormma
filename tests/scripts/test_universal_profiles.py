@@ -1,6 +1,6 @@
 import json
 
-from scripts.universal_profiles import OUT, confirmed
+from scripts.universal_profiles import OUT, confirmed, confirmed_published_merge
 
 
 def test_evidence_required_and_conflicts_block_links():
@@ -9,6 +9,18 @@ def test_evidence_required_and_conflicts_block_links():
     assert confirmed("Alex", "", event, event, None, None, None)
     assert not confirmed("Alex", "", event, event, None, "1980-11-11", "1981-10-03")
     assert not confirmed("Alex", "https://www.sherdog.com/fighter/Alex-12", event, event, "34", None, None)
+
+
+def test_published_profiles_can_merge_only_when_they_share_a_verified_sherdog_id():
+    ufc, jungle = ("ufc", "Alex Example"), ("jungle-fight", "Alex Example Junior")
+    ids = {ufc: "alex-example", jungle: "alex-example-junior-jungle-fight"}
+    catalog = {jungle: {"profile_url": "https://www.sherdog.com/fighter/Alex-Example-Junior-12"}}
+    prior = set(ids.values())
+
+    assert confirmed_published_merge(prior, [ufc, jungle], ids, catalog, {"alex example": "12"}) == ids[ufc]
+    assert confirmed_published_merge(prior, [ufc, jungle], ids, catalog, {"alex example": "34"}) is None
+    incomplete = {**ids, ("pfl", "Another athlete"): ids[jungle]}
+    assert confirmed_published_merge(prior, [ufc, jungle], incomplete, catalog, {"alex example": "12"}) is None
 
 
 def test_unique_members_and_aliases():

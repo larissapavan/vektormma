@@ -54,6 +54,22 @@ def confirmed(name, url, local, history, page, dob, other_dob):
     )
 
 
+def confirmed_published_merge(prior, members, ids, catalog, pages):
+    """Keep the UFC address when all members of the old profiles share one Sherdog ID."""
+    ufc = next((item for item in members if item[0] == "ufc"), None)
+    page = pages.get(orgs._name_key(ufc[1])) if ufc else None
+    if not page or not all(
+        item in members for item, slug in ids.items() if slug in prior
+    ):
+        return None
+    if any(
+        cross._sherdog_id(catalog[item].get("profile_url")) != page
+        for item in members if item != ufc
+    ):
+        return None
+    return ids.get(ufc)
+
+
 def generate():
     with (RAW / "roster_watch.csv").open() as f:
         dates = {r["name"]: r["dob"] for r in csv.DictReader(f)}
@@ -187,9 +203,17 @@ def generate():
         name = next(iter(names.values()))
         members = [*names.items(), *(tuple(item) for item in aliases[person])]
         prior = {ids[item] for item in members if item in ids}
+        redirects = {}
         if len(prior) > 1:
-            raise ValueError(f"Check conflicting profile IDs: {sorted(prior)}")
-        slug = next(iter(prior), key(name).replace(" ", "-"))
+            slug = confirmed_published_merge(prior, members, ids, catalog, pages)
+            if slug is None:
+                raise ValueError(f"Check conflicting profile IDs: {sorted(prior)}")
+            redirects = {
+                previous: [item for item in members if ids.get(item) == previous]
+                for previous in sorted(prior - {slug})
+            }
+        else:
+            slug = next(iter(prior), key(name).replace(" ", "-"))
         if not slug:
             continue
         if slug in result or (slug in old and not prior):
@@ -197,6 +221,8 @@ def generate():
         if slug in result:
             raise ValueError(f"Ambiguous profile {slug}")
         result[slug] = {"names": names, "photo": images.get(person)}
+        if redirects:
+            result[slug]["redirects"] = redirects
         options = [records[item] for item in names.items() if item in records]
         if options:
             result[slug]["records"] = options
@@ -297,7 +323,8 @@ def generate():
                 target[field] = sorted(set(target.get(field, []) + source[field]))
         target["photo"] = target["photo"] or source["photo"]
         del result[slug]
-    OUT.write_text(
+    pending = OUT.with_suffix(".json.tmp")
+    pending.write_text(
         "{\n"
         + ",\n".join(
             json.dumps(slug)
@@ -307,6 +334,7 @@ def generate():
         )
         + "\n}\n"
     )
+    pending.replace(OUT)
     print(len(result), "profiles")
 
 

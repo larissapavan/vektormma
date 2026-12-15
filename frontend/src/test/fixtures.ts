@@ -1,5 +1,30 @@
 /** A tiny, fake API: two fighters, one past card, one upcoming card. Every page is rendered against these. */
 
+import type { EventPage, ResultFight } from '../shared/types/api'
+
+const mainEvent: ResultFight = {
+  fighter_1: 'Charles Oliveira', fighter_2: 'Diego Lopes', winner: 'Diego Lopes',
+  outcome: 'win', weight_class: 'Lightweight', stage: null, method: 'KO/TKO', method_detail: 'Punches',
+  round: 1, time: '0:58', title_fight: false, bmf_title: true, discipline: null, pick: null, card_segment: 'main',
+}
+
+export const publishedCard: EventPage = {
+  slug: 'ufc-335-oliveira-vs-lopes', org_id: 'ufc', org_name: 'UFC',
+  name: 'UFC 335: Oliveira vs. Lopes', date: '2026-12-12', location: null, status: 'past',
+  fights: [
+    mainEvent,
+    {
+      ...mainEvent, fighter_1: 'Alex Pereira', fighter_2: 'Sergei Pavlovich', winner: 'Alex Pereira',
+      bmf_title: false, card_segment: 'prelims',
+    },
+    {
+      ...mainEvent, fighter_1: 'Chase Hooper', fighter_2: 'Chris Padilla', winner: null,
+      outcome: 'no_contest', method: 'NC', method_detail: null, bmf_title: false, card_segment: 'prelims',
+    },
+  ],
+  decided: 3, total: 3, picks_resolved: 0, picks_correct: 0, previous: null, next: null,
+}
+
 const fighter = (name: string, extra: Record<string, unknown> = {}) => ({
   name,
   nickname: null,

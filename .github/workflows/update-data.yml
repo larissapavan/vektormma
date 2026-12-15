@@ -6,6 +6,11 @@ on:
     - cron: "25 2,11,20 * * 0,5,6" # additional results sweeps, Friday through Sunday
     - cron: "25 2 * * 1" # late Sunday cards in the Americas
   workflow_dispatch:
+    inputs:
+      results_only:
+        description: Run the same results sweep used between full daily refreshes
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,10 +46,12 @@ jobs:
         # unless the repository variable PREDICTION_MODEL and the same variable on the API host are set to "current".
         env:
           PREDICTION_MODEL: ${{ vars.PREDICTION_MODEL }}
+          REFRESH_SCHEDULE: ${{ github.event.schedule }}
+          RESULTS_ONLY: ${{ inputs.results_only }}
         # Photos are small WebP files (about 10 KB each). Only new fighters and active ones still without a photo are
         # fetched, and validate_data fails the run if the manifest lists a photo that is not on disk.
         run: |
-          if [[ "${{ github.event.schedule }}" == "25 "* ]]; then
+          if [[ "$REFRESH_SCHEDULE" == "25 "* || "$RESULTS_ONLY" == true ]]; then
             python -m scripts.update_all --skip-gyms --skip-career-stats --skip-careers --skip-origins --skip-stats --skip-roster --skip-photos --skip-rankings
           else
             python -m scripts.update_all
@@ -52,13 +59,24 @@ jobs:
 
       - name: Validate refreshed data
         run: python -m scripts.validate_data
-      - name: Check records and publish MMA updates
+      - name: Refresh the unified fighter directory
+        id: profiles
+        # The previous directory stays in place if a proposed identity link is ambiguous.
+        continue-on-error: true
         run: |
-          python -m scripts.universal_profiles
-          python -m scripts.mma_updates
+          python - <<'PY'
+          from scripts import universal_profiles, update_all
+
+          if not update_all.run_step("Unified fighter directory", universal_profiles.generate):
+              update_all.report_to_github(update_all.FAILURES)
+              raise SystemExit(1)
+          PY
+
+      - name: Check records and publish MMA updates
+        run: python -m scripts.mma_updates
 
       - name: Cross-check recent MMA records and missing fights on Tapology
-        if: github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch'
+        if: github.event.schedule == '0 7 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.results_only)
         timeout-minutes: 7
         continue-on-error: true
         run: python -m scripts.tapology_review
@@ -146,7 +164,7 @@ jobs:
         run: git push origin --delete "$CANDIDATE_BRANCH"
 
       - name: Report partial refresh
-        if: always() && steps.refresh.outcome == 'failure'
+        if: always() && (steps.refresh.outcome == 'failure' || steps.profiles.outcome == 'failure')
         run: |
           echo "::error::A source failed to refresh. See the refresh step and CI result for details."
           exit 1

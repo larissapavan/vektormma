@@ -46,7 +46,7 @@ def _outcome(fight: dict) -> str:
         return "win"
     method = (fight.get("method") or "").strip().upper()
     result = (fight.get("result") or "").strip().upper()
-    if "NO CONTEST" in method or method == "NC" or "NO CONTEST" in result:
+    if "NO CONTEST" in method or method in {"NC", "OVERTURNED"} or "NO CONTEST" in result:
         return "no_contest"
     if method == "DRAW" or "DRAW" in result:
         return "draw"

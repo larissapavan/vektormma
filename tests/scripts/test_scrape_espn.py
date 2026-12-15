@@ -73,7 +73,7 @@ def test_map_weight_class(raw, expected):
         ({"name": "decision---unanimous"}, ("U-DEC", "")),
         ({"name": "decision---split"}, ("S-DEC", "")),
         ({"name": "decision---majority"}, ("M-DEC", "")),
-        ({"name": "no-contest"}, ("Overturned", "")),
+        ({"name": "no-contest"}, ("NC", "")),
         ({"name": "tko---doctors-stoppage", "displayName": "TKO - Doctor's Stoppage"}, ("KO/TKO", "Doctor's Stoppage")),
         (None, ("", "")),
     ],
@@ -195,6 +195,26 @@ def test_sync_completed_event_only_adds_missing_bouts_to_an_existing_event():
     assert len(tables.cards) == 2 and report.bouts_added == 1
     assert tables.cards[1]["event_url"] == "http://ufcstats.com/event-details/abc"
     assert tables.events == []
+
+
+def test_sync_completed_no_contest_preserves_the_saved_reason():
+    existing = {
+        "event_name": "UFC 999: Alpha vs. Beta", "event_date": "November 07, 2026",
+        "fighter_1": "Alpha One", "fighter_2": "Beta Two", "winner": "",
+        "method": "NC", "method_detail": "Accidental foul",
+    }
+    event = completed_event()
+    event.bouts[0].winner_index = None
+    tables = empty_tables(cards=[existing])
+
+    for _ in range(2):
+        espn.sync_completed_event(
+            event, tables, espn.Catalog([]), lambda *_: espn.map_result({"name": "no-contest"}), espn.Report()
+        )
+
+    assert len(tables.cards) == len(tables.fights) == len(tables.details) == 1
+    assert (existing["winner"], existing["method"], existing["method_detail"]) == ("", "NC", "Accidental foul")
+    assert tables.details[0]["result"] == "No Contest"
 
 
 def test_decision_scorecards_use_the_announced_corner_order():

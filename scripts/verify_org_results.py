@@ -114,13 +114,29 @@ def check_results(base: str, api_prefix: str = "/api", *, pages: bool = True, ge
     return problems, evidence
 
 
+def check_refresh(base: str, api_prefix: str, get=fetch) -> tuple[bool, str]:
+    expected = json.loads((RAW / "refresh_status.json").read_text())["espn"]["last_success"][:10]
+    status, body = get(f"{base.rstrip('/')}{api_prefix}/data-info")
+    try:
+        actual = json.loads(body).get("last_updated") if status == 200 else None
+    except (ValueError, AttributeError):
+        actual = None
+    if actual != expected:
+        return False, f"/data-info: expected results refresh {expected}, got {actual or 'no date'} (HTTP {status})."
+    return True, f"/data-info: results refresh {actual} matched the deployment."
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default=DEFAULT_BASE)
     parser.add_argument("--api-prefix", default="/api")
     parser.add_argument("--api-only", action="store_true")
+    parser.add_argument("--check-refresh", action="store_true")
     args = parser.parse_args()
     problems, evidence = check_results(args.base, args.api_prefix, pages=not args.api_only)
+    if args.check_refresh:
+        matched, message = check_refresh(args.base, args.api_prefix)
+        (evidence if matched else problems).append(message)
     print("\n".join([*evidence, *[f"PROBLEM: {problem}" for problem in problems]]))
     return bool(problems)
 

@@ -111,8 +111,8 @@ jobs:
           for ((attempt=1; attempt<=attempts; attempt++)); do
             origin_status=0
             public_status=0
-            python -m scripts.verify_org_results --base "$origin" --api-prefix '' --api-only > "$RUNNER_TEMP/origin-results" || origin_status=$?
-            python -m scripts.verify_org_results > "$RUNNER_TEMP/public-results" || public_status=$?
+            python -m scripts.verify_org_results --base "$origin" --api-prefix '' --api-only --check-refresh > "$RUNNER_TEMP/origin-results" || origin_status=$?
+            python -m scripts.verify_org_results --check-refresh > "$RUNNER_TEMP/public-results" || public_status=$?
             if [ "$origin_status" = 0 ] && [ "$public_status" = 0 ]; then break; fi
             if [ "$attempt" -lt "$attempts" ]; then sleep 30; fi
           done
@@ -125,7 +125,7 @@ jobs:
             if grep -q '^PROBLEM:' "$report"; then
               printf '::error::%s: %s\n' "$source" "$(awk '/^PROBLEM:/ {sub(/^PROBLEM: /, ""); printf "%s | ", $0}' "$report")"
             else
-              printf '::notice::%s: %s\n' "$source" "$(awk '/results matched\./ {printf "%s | ", $0}' "$report")"
+              printf '::notice::%s: %s\n' "$source" "$(awk '/results matched\.|results refresh/ {printf "%s | ", $0}' "$report")"
             fi
           done
           test "$origin_status" = 0 && test "$public_status" = 0

@@ -91,7 +91,7 @@ RESULT_LABELS = {
     "KO/TKO": "KO/TKO",
     "SUB": "Submission",
     "DQ": "DQ",
-    "Overturned": "Overturned",
+    "NC": "No Contest",
     "Other": "Other",
 }
 DECISION_METHODS = {"U-DEC", "S-DEC", "M-DEC"}
@@ -270,7 +270,7 @@ def map_result(result: dict | None) -> tuple[str, str]:
     if "disqualification" in name or name == "dq":
         return "DQ", ""
     if "no-contest" in name or "no contest" in name:
-        return "Overturned", ""
+        return "NC", detail
     return "Other", ""
 
 
@@ -741,8 +741,11 @@ def sync_completed_event(
         elif already is not None:
             row = already
             row["winner"] = aligned_winner(bout, row, catalog)
+            method_detail = detail.method_detail or (
+                row.get("method_detail", "") if detail.usable_method == row.get("method") else ""
+            )
             row["method"] = detail.usable_method
-            row["method_detail"] = detail.method_detail if detail.usable_method else ""
+            row["method_detail"] = method_detail
             row["round"] = clean_round(bout.period)
             row["time"] = clean_clock(bout.clock)
         else:
