@@ -67,7 +67,7 @@ test.describe('languages', () => {
 })
 
 test.describe('mobile home navigation', () => {
-  test.use({ ...devices['Pixel 7'], locale: 'pt-BR' })
+  test.use({ viewport: devices['Pixel 7'].viewport, isMobile: true, hasTouch: true, locale: 'pt-BR' })
 
   test('stays flush with the bottom while the page scrolls', async ({ page }) => {
     await blockAds(page)
