@@ -8,14 +8,14 @@ import { L } from '../../i18n/lang'
 import { athletePath, athleteSlug, eventDay, fightPath } from '../../seo/athletes'
 import { eventPath } from '../../seo/events'
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
-import catalog from '../../seo/athletes.json'
+declare const __PORTRAIT_FILES__: Record<string,string>
 import './landing.css'
 import { DIRECTORY_HASH } from '../../shared/data/orgs'
 import { useUpcomingEvents } from '../../shared/hooks/useUpcomingEvents'
 
 function portrait(name: string) {
   const slug = athleteSlug(name)
-  const photo = catalog.athletes.find(athlete => athlete.slug === slug)?.photo
+  const photo = __PORTRAIT_FILES__[slug]
   return '/fighter-photos/' + (photo || slug + '.webp')
 }
 
@@ -68,17 +68,17 @@ export function LandingHero() {
         {mainEvent && <div className="poster-fighters">
           {[mainEvent.fighter_1, mainEvent.fighter_2].map(name => (
             <Link key={name} to={athletePath(name)} aria-label={name}>
-              <FighterAvatar name={name} imageUrl={portrait(name)} className="landing-fight-portrait h-full w-full" />
+              <FighterAvatar priority name={name} imageUrl={portrait(name)} className="landing-fight-portrait h-full w-full" />
               <span className="poster-name font-display">{name}</span>
             </Link>
           ))}
         </div>}
       </section>
-      <nav className="home-tools">
-        <Link to="/mma">{L(lang,'Ver agenda de MMA','Open MMA schedule','Voir le calendrier MMA','Ver calendario de MMA')} <ArrowUpRight /></Link>
+      <nav className="home-tools" aria-label={L(lang,'Atalhos','Shortcuts','Raccourcis','Accesos directos')}>
+        <Link to="/mma"><span className="max-sm:sr-only">{L(lang,'Ver agenda de MMA','Open MMA schedule','Voir le calendrier MMA','Ver calendario de MMA')}</span><span aria-hidden="true" className="sm:hidden">{L(lang,'Agenda','Schedule','Agenda','Agenda')}</span> <ArrowUpRight /></Link>
         <Link to="/results">{L(lang,'Resultados','Results','Résultats','Resultados')} <ArrowUpRight /></Link>
         <Link to="/rankings">{L(lang,'Rankings','Rankings','Classements','Clasificaciones')} <ArrowUpRight /></Link>
-        <Link to={{ hash: DIRECTORY_HASH }}>{L(lang,'Explorar organizações','Explore organizations','Explorer les organisations','Explorar organizaciones')} <ArrowUpRight /></Link>
+        <Link to={{ hash: DIRECTORY_HASH }}><span className="max-sm:sr-only">{L(lang,'Explorar organizações','Explore organizations','Explorer les organisations','Explorar organizaciones')}</span><span aria-hidden="true" className="sm:hidden">{L(lang,'Explorar','Explore','Explorer','Explorar')}</span> <ArrowUpRight /></Link>
       </nav>
     </>
   )

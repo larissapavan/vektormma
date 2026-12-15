@@ -1,3 +1,4 @@
+import {recentQueries,rememberQuery,clearQueries} from '../shared/data/searchHistory'
 import {findPerson,searchPeople,useDirectory} from '../shared/data/unified'
 import {preferredDate,useFormats} from '../shared/data/measurements'
 import { RecentVisits, Countdown, Changes } from '../shared/components/Personal'
@@ -79,11 +80,18 @@ function MmaBrowse() {
   const upcoming = params.get('period') !== 'past'
   const onlyFavorites = view === 'agenda' && upcoming && params.get('favorites') === '1'
   const [market, setMarket] = useState(() => localStorage.getItem('vektor:watch-market') ?? '')
+  const [recent,setRecent]=useState(recentQueries)
+  const [suggestion,setSuggestion]=useState('')
   const [draft, setDraft] = useState({ query: q, text: q })
   const text = draft.query === q ? draft.text : q
   const [page, setPage] = useState(0)
   const {current:formats}=useFormats()
   const {saved: watching, matched} = useWatch()
+  useEffect(()=>{
+    if(view!=='search')return
+    const timer=setTimeout(()=>setSuggestion(text.trim()),200)
+    return ()=>clearTimeout(timer)
+  },[text,view])
   const [favorites, setFavorites] = useState(deviceFavorites)
   const [account, setAccount] = useState<{ email: string | null; premium: boolean } | null>(null)
   const [favoritesReady, setFavoritesReady] = useState(false)
@@ -196,6 +204,7 @@ function MmaBrowse() {
 
   function search(event: FormEvent) {
     event.preventDefault()
+    if(view==='search'){rememberQuery(text);setRecent(recentQueries())}
     change({ q: text.trim() })
   }
 
@@ -234,7 +243,9 @@ function MmaBrowse() {
   const countries = new Intl.DisplayNames([localeTag(lang)], { type: 'region' })
   const countryOptions = [...markets].sort((a, b) => (countries.of(a) ?? a).localeCompare(countries.of(b) ?? b, localeTag(lang)))
   const searchTooShort = view === 'search' && q.trim().length < 2
-  const directory=useDirectory(view==='search'&&!searchTooShort)
+  const directory=useDirectory(view==='search'&&(!searchTooShort||suggestion.length>=2))
+  const suggestions=view==='search'&&kind!=='event'&&suggestion.length>=2&&suggestion!==q&&text.trim()===suggestion ?searchPeople(directory,suggestion,org).slice(0,4):[]
+  const organizations=view==='search'&&!kind&&!org&&normalizeFighterName(text).length>=2?Object.values(ORGS).filter(o=>normalizeFighterName(o.name+' '+o.shortName).includes(normalizeFighterName(text))):[]
   const commonHits=new Set<string>()
   const items=(data?.items??[]).filter(item=>{
     if(item.kind!=='fighter')return true
@@ -440,6 +451,14 @@ function MmaBrowse() {
       {view !== 'favorites' ? (
         <div className={`${panel} space-y-3 p-3 sm:p-4`}>
           {view === 'search' ? searchForm : null}
+          {view==='search'&&!text.trim()&&recent.length>0&&<div className="flex flex-wrap items-center gap-2 text-sm">
+          <b>{L(lang,'Buscas recentes','Recent searches','Recherches récentes','Búsquedas recientes')}</b>
+          {recent.map(term=><button key={term} className={action+' max-w-full break-all'} onClick={()=>{setDraft({query:term,text:term});change({q:term})}}>{term}</button>)}
+          <button className="min-h-11 underline" onClick={()=>{clearQueries();setRecent([])}}>{L(lang,'Limpar','Clear','Effacer','Borrar')}</button></div>}
+          {directory&&suggestions.length>0&&<ul className="divide-y divide-[var(--rule)]">{suggestions.map(id=>{
+            const profile=directory[id]
+            return <li key={id}><Link onClick={()=>rememberQuery(text)} className="flex min-h-11 flex-wrap items-center gap-2 text-sm" to={'/fighters/'+id}><b>{profile.names.ufc??Object.values(profile.names)[0]}</b>{Object.keys(profile.names).map(orgName).join(' · ')}</Link></li>
+          })}</ul>}
           <div className="flex flex-wrap gap-2">
             <select value={org} onChange={(event) => change({ org: event.target.value })} className={input}
               aria-label={L(lang, 'Organização', 'Organization', 'Organisation', 'Organización')}>
@@ -466,7 +485,7 @@ function MmaBrowse() {
           {view === 'agenda' ? (
             <details className="border-t border-[var(--rule)] pt-1">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-                {L(lang, 'Mais filtros', 'More filters', 'Plus de filtres', 'Más filtros')}
+                <span>{L(lang, 'Mais filtros', 'More filters', 'Plus de filtres', 'Más filtros')}</span> {activeFilters.length>0&&'('+activeFilters.length+')'}
               </summary>
               <div className="space-y-2 pb-2">
                 {searchForm}
@@ -499,7 +518,7 @@ function MmaBrowse() {
           {view === 'agenda' && activeFilters.length ? (
             <div className="flex flex-wrap items-center gap-2 border-t border-[var(--rule)] pt-2">
               {activeFilters.map(([key, label]) => (
-                <span key={key} className="rounded-md bg-[var(--panel-hover)] px-2 py-1 text-sm">{label}</span>
+                <button type="button" key={key} className="min-h-10 rounded-md bg-[var(--panel-hover)] px-3 py-1 text-sm" onClick={()=>change({[key]:''})} aria-label={L(lang,'Remover','Remove','Retirer','Quitar')+' '+label}>{label} ×</button>
               ))}
               <button type="button" className={action} onClick={() => change({ org: '', period: '', country: '', start: '', end: '', q: '', favorites: '' })}>
                 {L(lang, 'Limpar filtros', 'Clear filters', 'Effacer les filtres', 'Limpiar filtros')}
@@ -568,14 +587,18 @@ function MmaBrowse() {
           </section> : null}
         </>
       ) : null}
+      {organizations.length>0&&<section><h2 className="text-xl">{L(lang,'Organizações','Organizations','Organisations','Organizaciones')}</h2>
+      {organizations.map(o=><Link className={action} key={o.id} to={o.basePath||'/home'}>{o.shortName}</Link>)}</section>}
+      {view==='search'&&(extra.length>0||items.some(i=>i.kind==='fighter'))&&<h2 className="text-xl">{L(lang,'Lutadores','Fighters','Combattants','Peleadores')}</h2>}
       {directory&&extra.length>0&&<ul className={panel+' divide-y divide-[var(--rule)]'}>{extra.map(slug=>{
         const person=directory[slug]
         return <li key={slug}><Link className="block p-3 sm:px-5 hover:underline" to={'/fighters/'+slug}><b>{person.names.ufc??Object.values(person.names)[0]}</b><p className="text-sm text-[var(--muted)]">{Object.keys(person.names).map(orgName).join(' · ')}</p></Link></li>
       })}</ul>}
-      {view === 'search' && items.length ? itemsList(items) : null}
+      {view==='search'&&items.some(i=>i.kind==='fighter')&&itemsList(items.filter(i=>i.kind==='fighter'))}
+      {view==='search'&&items.some(i=>i.kind==='event')&&<><h2 className="text-xl">{L(lang,'Eventos','Events','Événements','Eventos')}</h2>{itemsList(items.filter(i=>i.kind==='event'))}</>}
       {view === 'agenda' && upcoming ? viewingCountry : null}
       {view === 'agenda' && agendaEvents.length ? eventsList(agendaEvents) : null}
-      {data && !data.error && (view === 'search' && !data.items.length && !extra.length || view === 'agenda' && !agendaEvents.length) ?
+      {data && !data.error && (view === 'search' && !data.items.length && !extra.length && !organizations.length || view === 'agenda' && !agendaEvents.length) ?
         <p>{L(lang, 'Nenhum resultado para esses filtros.', 'No matches for these filters.', 'Aucun résultat avec ces filtres.', 'No hay resultados para estos filtros.')}</p> : null}
       {view === 'agenda' && data && (page > 0 || agendaTotal > size) ? (
         <div className="flex gap-2">

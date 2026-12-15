@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { formatFighterRecord } from '../shared/components/FighterRecords'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
-import { sharedOpponents } from '../shared/data/unified'
+import { profileSlug,sharedOpponents } from '../shared/data/unified'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { L, localeTag } from '../i18n/lang'
@@ -77,7 +77,8 @@ export function Compare({ person, data }: { person: Person; data: Career }) {
   const directory = useDirectory()
   const [query, set] = useState('')
   const [params, write] = useSearchParams()
-  const id = params.get('vs') || ''
+  const rawId=params.get('vs')||''
+  const id=(directory&&rawId&&profileSlug(directory,rawId))||rawId
   function choose(slug: string) {
     const next = new URLSearchParams(params)
     if (slug) next.set('vs', slug)

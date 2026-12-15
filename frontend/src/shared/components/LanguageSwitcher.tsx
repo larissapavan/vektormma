@@ -59,14 +59,14 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-md bg-transparent px-2 text-[15px] text-[var(--ink)] hover:bg-[var(--panel-hover)] sm:gap-1.5 sm:px-2.5"
+        className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-md bg-transparent px-1 text-[15px] text-[var(--ink)] hover:bg-[var(--panel-hover)] sm:gap-1.5 sm:px-2.5"
         aria-label={t('language.switch', 'Mudar idioma')}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        <Globe className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+        <Globe className="h-4 w-4" aria-hidden="true" />
         <span className="font-bold">{activeItem.code}</span>
-        <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${isOpen && !isJSDOM ? 'rotate-180' : ''}`} />
+        <ChevronDown aria-hidden="true" className={`hidden sm:block h-3.5 w-3.5 transition-transform ${isOpen && !isJSDOM ? 'rotate-180' : ''}`} />
       </button>
 
       {/* Floating Dropdown Menu */}

@@ -1,3 +1,4 @@
+import {accents} from '../data/accents'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
@@ -49,11 +50,12 @@ export function OrgSwitcher({ className = '', onNavigate }: { className?: string
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="inline-flex h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-md bg-transparent px-3 text-[15px] font-bold text-[var(--ink)] hover:bg-[var(--panel-hover)]"
+          className="inline-flex h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-md bg-transparent px-1 sm:px-3 text-[15px] font-bold text-[var(--ink)] hover:bg-[var(--panel-hover)]"
           aria-expanded={isOpen}
           aria-controls="org-switcher-menu"
         >
           <span className="sr-only">{L(lang, 'Organização: ', 'Organization: ', 'Organisation : ', 'Organización: ')}</span>
+          <span aria-hidden="true" className="hidden h-4 w-1 shrink-0 rounded-sm sm:block" style={{backgroundColor:accents[current.id]}}/>
           <span className="truncate">{current.shortName}</span>
           <span className="sr-only">{L(lang, '. Trocar de organização', '. Switch organization', '. Changer d’organisation', '. Cambiar de organización')}</span>
           <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${isOpen && !isJSDOM ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -62,7 +64,7 @@ export function OrgSwitcher({ className = '', onNavigate }: { className?: string
         {isOpen || isJSDOM ? (
           <div
             id="org-switcher-menu"
-            className="absolute left-0 top-full z-50 mt-1 w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-[var(--rule)] bg-[var(--panel)] py-1 shadow-lg"
+            className="fixed left-4 top-14 z-50 mt-1 max-h-[75dvh] overflow-y-auto sm:absolute sm:left-0 sm:top-full w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-[var(--rule)] bg-[var(--panel)] py-1 shadow-lg"
           >
             <ul>
               {DIRECTORY_ORDER.map((org) => {

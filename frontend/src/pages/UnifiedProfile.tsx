@@ -1,11 +1,11 @@
 import { useVisit } from '../shared/components/Personal'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
-import { rivalries } from '../shared/data/unified'
+import { profileSlug, disputed, rivalries } from '../shared/data/unified'
 import { loadCareer, Compare, Timeline, Achievements, Measurements } from './CareerPanels'
 import { EditorialFighterDossier } from '../shared/components/editorial/EditorialFighterDossier'
 import { useFormats } from '../shared/data/measurements'
 import { useEffect, useState } from 'react'
-import { useSearchParams, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { L } from '../i18n/lang'
 import { Follow } from '../shared/components/Watch'
@@ -21,6 +21,7 @@ import { NotFound } from './NotFound'
 
 export default function UnifiedProfile() {
   const { slug = '' } = useParams()
+  const location = useLocation()
   const directory = useDirectory()
   const {
     i18n: { language: l },
@@ -38,7 +39,10 @@ export default function UnifiedProfile() {
         )}
       </p>
     )
-  if (!Object.hasOwn(directory, slug)) return <NotFound />
+  const canonical = profileSlug(directory, slug)
+  if (!canonical) return <NotFound />
+  if (canonical !== slug)
+    return <Navigate replace to={'/fighters/' + canonical + location.search + location.hash} />
   return <Career key={slug} person={directory[slug]} />
 }
 
@@ -65,7 +69,6 @@ function Career({ person }: { person: Person }) {
   useVisit(slug, name)
   useEffect(() => {
     let live = true
-    document.title = name + ' · Vektor MMA'
     loadCareer(person).then((result) => {
       if (live) setData(result)
     })
@@ -82,6 +85,7 @@ function Career({ person }: { person: Person }) {
     recordSource.losses === documented.losses &&
     recordSource.draws === documented.draws &&
     recordSource.nc === documented.nc
+  const showLastFight = same || recordSource?.source === 'editorial'
   const promos = [...new Set(rows.map((r) => r.promotion))]
   const filtered = rows.filter((f) => !filter || f.promotion === filter)
   const visible = tab === 3 ? filtered.filter((f) => f.title_fight) : tab === 0 ? filtered.slice(0, 5) : filtered
@@ -99,7 +103,12 @@ function Career({ person }: { person: Person }) {
     <article className="profile-view mx-auto max-w-5xl space-y-5">
       <header className={card + ' flex flex-wrap items-center gap-4'}>
         <div className="grid min-w-0 flex-[1_1_25rem] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 sm:gap-x-4">
-          <FighterAvatar name={name} imageUrl={person.photo} className="size-20 sm:row-span-2 sm:size-28" />
+          <FighterAvatar
+            priority
+            name={name}
+            imageUrl={person.photo}
+            className="size-20 sm:row-span-2 sm:size-28"
+          />
           <div>
             <p className="text-sm text-[var(--muted)]">
               {Object.keys(person.names)
@@ -130,14 +139,14 @@ function Career({ person }: { person: Person }) {
                 </span>
                 <p className="font-display text-3xl">{formatFighterRecord(recordSource, l)}</p>
                 <small>
-                  {recordSource.source === 'ufc' ? 'UFCStats' : ORGS[recordSource.source].shortName}
+                  {recordSource.source === 'editorial' ? 'Vektor MMA' : recordSource.source === 'ufc' ? 'UFCStats' : ORGS[recordSource.source].shortName}
                   {recordSource.checked ? ' · ' + formatDate(recordSource.checked, true, l) : ''}
                 </small>
               </div>
             )}
             <div>
               <span className="text-sm text-[var(--muted)]">
-                {same
+                {showLastFight
                   ? L(l, 'Última luta', 'Last fight', 'Dernier combat', 'Última pelea')
                   : L(
                       l,
@@ -148,13 +157,33 @@ function Career({ person }: { person: Person }) {
                     )}
               </span>
               <p className="font-display text-3xl">
-                {same ? rows[0].opponent : formatFighterRecord(documented, l)}
+                {showLastFight ? rows[0].opponent : formatFighterRecord(documented, l)}
               </p>
               <small>
-                {formatDate(rows[0].date, true, l)} · {same ? rows[0].promotion : rows[0].opponent}
+                {formatDate(rows[0].date, true, l)} · {showLastFight ? rows[0].promotion : rows[0].opponent}
               </small>
             </div>
           </div>
+        )}
+        {!hidden && disputed(person, rows) && (
+          <details className="basis-full text-sm">
+            <summary className="cursor-pointer py-2 font-semibold">
+              {L(
+                l,
+                'Cartel em revisão · as fontes divergem',
+                'Record under review · sources disagree',
+                'Palmarès à vérifier · les sources divergent',
+                'Récord en revisión · las fuentes difieren',
+              )}
+            </summary>
+            {person.records?.map((r) => (
+              <p key={r.source}>
+                {ORGS[r.source].shortName} ·{' '}
+                {formatFighterRecord({ ...r, total: r.wins + r.losses + r.draws + r.nc }, l)}{' '}
+                {r.checked && ' · ' + formatDate(r.checked, true, l)}
+              </p>
+            ))}
+          </details>
         )}
       </header>
       {!data ? (
@@ -212,7 +241,7 @@ function Career({ person }: { person: Person }) {
                   })}
                 </div>
               )}
-              {recordSource && !same && (
+              {recordSource && !same && recordSource.total > documented.total && (
                 <p className="text-sm text-[var(--muted)]">
                   {L(
                     l,

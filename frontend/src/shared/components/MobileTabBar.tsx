@@ -55,7 +55,7 @@ export function MobileTabBar() {
           />
           <div
             id="mobile-more-menu"
-            className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg overflow-hidden border-[1.5px] border-[var(--ink)] bg-[var(--panel)]"
+            className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg max-h-[70dvh] overflow-y-auto border-[1.5px] border-[var(--ink)] bg-[var(--panel)]"
           >
             <p className="border-b border-[var(--rule)] px-4 py-2 text-sm font-semibold text-[var(--muted)]">
               {moreLabel} · {org.shortName}

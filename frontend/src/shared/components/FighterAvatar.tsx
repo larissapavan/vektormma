@@ -8,11 +8,12 @@ type FighterAvatarProps = {
   imageUrl: string | null
   className?: string
   /** Gold/red ring for belt holders. */
+  priority?: boolean
   highlight?: boolean
 }
 
 /** Square headshot thumbnail with an initials fallback on a dark background. */
-export function FighterAvatar({ name, imageUrl, className = 'h-14 w-14', highlight = false }: FighterAvatarProps) {
+export function FighterAvatar({ name, imageUrl, className = 'h-14 w-14', priority = false, highlight = false }: FighterAvatarProps) {
   const { i18n } = useTranslation()
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const credit = usePhotoCredit(imageUrl)
@@ -37,7 +38,8 @@ export function FighterAvatar({ name, imageUrl, className = 'h-14 w-14', highlig
         <img
           src={imageUrl ?? undefined}
           alt={name}
-          loading="lazy"
+          loading={priority?'eager':'lazy'}
+          fetchPriority={priority?'high':'auto'}
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedUrl(imageUrl)}

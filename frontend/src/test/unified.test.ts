@@ -107,3 +107,62 @@ it('groups rematches and compares documented MMA only', () => {
   })
   expect(sharedOpponents([a], [kick])).toEqual([])
 })
+
+import { disputed, profileSlug } from '../shared/data/unified'
+import { clearQueries, rememberQuery, recentQueries } from '../shared/data/searchHistory'
+it('keeps redirects and typo matching scoped to the right person', () => {
+  const directory = { charles: { names: { ufc: 'Charles Oliveira' }, photo: null, redirects: { old: [] } } }
+  expect(profileSlug(directory, 'old')).toBe('charles')
+  expect(profileSlug(directory, 'constructor')).toBeUndefined()
+  expect(searchPeople(directory, 'Charles Oliveirra')).toEqual(['charles'])
+  expect(searchPeople(directory, 'Oliviera')).toEqual(['charles'])
+  expect(searchPeople(directory, 'Oliveirra', 'one')).toEqual([])
+})
+it('does not choose between conflicting records checked on the same date', () => {
+  const row = { source: 'pfl' as const, checked: '2026-01-02', wins: 1, losses: 0, draws: 0, nc: 0 }
+  const person = { names: { pfl: 'A' }, photo: null, records: [row, { ...row, source: 'ufc' as const, wins: 2 }] }
+  expect(disputed(person)).toBe(true)
+  expect(professional(person, [])).toBeUndefined()
+})
+it('keeps at most five distinct searches per session and supports clearing', () => {
+  clearQueries()
+  for (const q of ['aa', 'bb', 'cc', 'dd', 'ee', 'ff', 'BB']) rememberQuery(q)
+  expect(recentQueries()).toEqual(['BB', 'ff', 'ee', 'dd', 'cc'])
+  clearQueries()
+  expect(recentQueries()).toEqual([])
+})
+
+it('resolves reviewed records while retaining old sources and flags later fights for review', () => {
+  const row = { source: 'pfl' as const, checked: '2026-10-21', wins: 14, losses: 3, draws: 0, nc: 2 }
+  const person = { names: { ufc: 'Tyrell Fortune' }, photo: null, records: [row, { ...row, wins: 18, nc: 0 }] }
+  expect(disputed(person)).toBe(false)
+  expect(professional(person, [])).toMatchObject({ wins: 18, losses: 4, nc: 2, total: 24 })
+  expect(disputed(person, [{ ...fight, date: '2027-01-01', promotion: 'UFC' }])).toBe(true)
+})
+
+import { fighterRecords } from '../shared/components/FighterRecords'
+import type { FighterProfile } from '../shared/types/api'
+
+it.each([
+  ['Aaron Pico', 15, 5, 0, 0],
+  ['Cristiane Justino', 30, 2, 0, 1],
+  ['Kai Kamaka III', 18, 9, 1, 0],
+  ['Lucas Brennan', 11, 3, 0, 0],
+  ['Ludovit Klein', 24, 6, 1, 0],
+  ['Milos Janicic', 19, 4, 0, 0],
+  ['Oumar Sy', 12, 3, 0, 0],
+  ['Patricio Pitbull', 38, 9, 0, 0],
+  ['Tyrell Fortune', 18, 4, 0, 2],
+] as const)('uses the same professional record for %s in both views', (name, wins, losses, draws, nc) => {
+  const expected = { wins, losses, draws, nc, total: wins + losses + draws + nc }
+  expect(professional({ names: { ufc: name }, photo: null }, [])).toMatchObject(expected)
+  expect(fighterRecords({ name } as FighterProfile).professional).toEqual(expected)
+})
+
+it('reconciles alternate spellings only for the reviewed bout and promotion', () => {
+  const a = { ...fight, date: '2023-04-21', opponent: 'Sergei Bilostenniy' }
+  const b = { ...a, opponent: 'Sergey Bilostenniy' }
+  expect(mergeBouts([['bellator', [a, b]]])).toHaveLength(1)
+  expect(mergeBouts([['bellator', [a]], ['pfl', [b]]])).toHaveLength(2)
+  expect(mergeBouts([['bellator', [{ ...a, date: fight.date }, { ...b, date: fight.date }]]])).toHaveLength(2)
+})

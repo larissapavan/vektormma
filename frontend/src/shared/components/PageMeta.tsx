@@ -1,3 +1,4 @@
+import {useDirectory} from '../data/unified'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -50,10 +51,10 @@ function plainAthleteText(language: string, name: string): PageText {
     title: name,
     description: L(
       language,
-      `Perfil de ${name}: cartel, histórico de lutas, estatísticas e lutadores similares.`,
-      `${name}: record, fight history, stats and similar fighters.`,
-      `${name} : palmarès, historique des combats, statistiques et combattants similaires.`,
-      `${name}: récord, historial de peleas, estadísticas y peleadores similares.`,
+      `Confira o cartel, as lutas e as estatísticas de ${name} no MMA.`,
+      `Explore ${name}’s MMA record, fight history and statistics.`,
+      `Palmarès, historique des combats et statistiques de ${name} en MMA.`,
+      `Consulta el récord, las peleas y las estadísticas de ${name} en MMA.`,
     ),
   }
 }
@@ -120,6 +121,9 @@ export function PageMeta() {
   const [events, setEvents] = useState<EventSeo[] | null>(null)
 
   // The athletes and fights the static pages cover (a separate chunk: only the athlete and fight pages need it).
+  const profileId = /^\/fighters\/([^/]+)\/?$/.exec(pathname)?.[1]
+  const directory = useDirectory(Boolean(profileId))
+  const profile = profileId && directory && Object.hasOwn(directory,profileId) ? directory[profileId] : undefined
   const needsSeo = ATHLETE_PAGE.test(pathname) || FIGHT_PAGE.test(pathname)
   useEffect(() => {
     if (!needsSeo || seo) return
@@ -159,6 +163,7 @@ export function PageMeta() {
     // /athlete with no name is the fighter search: it reads like the Fighters page.
     const page =
       PAGE_TABLES[lang][path === '/athlete' ? '/fighters' : path] ??
+      (profile ? plainAthleteText(i18n.language,profile.names.ufc ?? Object.values(profile.names)[0]) : undefined) ??
       (seoAthlete ? athleteText(i18n.language, seoAthlete) : undefined) ??
       (athlete ? plainAthleteText(i18n.language, prettyName(athlete)) : undefined) ??
       (seoFight ? fightText(i18n.language, seoFight) : undefined) ??
@@ -169,7 +174,7 @@ export function PageMeta() {
       (eventSlug ? plainEventText(i18n.language, prettyName(eventSlug).replace(/^Ufc\b/, 'UFC').replace(/ Vs /g, ' vs. ')) : undefined)
     const known = path === '/' || page !== undefined
     const eventImage = seoEvent ? `events/${seoEvent.slug}.jpg` : null
-    const image = seoAthlete ? `/og/athletes/${seoAthlete.slug}.jpg`
+    const image = profile?.names.ufc && Object.hasOwn(shareImages,'athletes/'+profileId+'.jpg') ? '/og/athletes/'+profileId+'.jpg' : seoAthlete ? `/og/athletes/${seoAthlete.slug}.jpg`
       : seoFight ? `/og/fights/${seoFight.slug}.jpg`
       : eventImage && Object.prototype.hasOwnProperty.call(shareImages, eventImage) ? `/og/${eventImage}` : null
 
@@ -211,7 +216,7 @@ export function PageMeta() {
       setCanonical(null)
       setAlternates(null)
     }
-  }, [pathname, i18n.language, lang, seo, events])
+  }, [pathname, i18n.language, lang, seo, events, profile, profileId])
 
   return null
 }

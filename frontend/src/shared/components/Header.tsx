@@ -121,10 +121,6 @@ function HeaderSettings({ eventShortcut }: { eventShortcut: boolean }) {
             <UserRound className="h-4 w-4" aria-hidden="true" />
             {L(lang, 'Conta', 'Account', 'Compte', 'Cuenta')}
           </Link>
-          <div className="flex min-h-11 items-center justify-between px-2 lg:hidden">
-            <span>{L(lang, 'Idioma', 'Language', 'Langue', 'Idioma')}</span>
-            <LanguageSwitcher />
-          </div>
           <FormatSettings lang={lang}/>
           <button type="button" onClick={toggleTheme} className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left hover:bg-[var(--panel-hover)]">
             {isLight ? <Moon className="h-4 w-4" aria-hidden="true" /> : <Sun className="h-4 w-4" aria-hidden="true" />}
@@ -165,7 +161,7 @@ export function Header() {
             className="flex min-h-11 shrink-0 items-center gap-2 sm:gap-2.5"
           >
             <BrandMark className="h-6 w-6 sm:h-[30px] sm:w-[30px]" />
-            <span className={`whitespace-nowrap font-display text-[22px] leading-none text-[var(--ink)] sm:text-[28px] ${bare ? '' : 'max-[359px]:hidden'}`}>
+            <span className={`whitespace-nowrap font-display text-[22px] leading-none text-[var(--ink)] sm:text-[28px] ${bare ? (eventShortcut ? 'max-[359px]:hidden' : '') : 'max-[479px]:hidden'}`}>
               <span className="font-black">Vektor</span> <span className="font-medium">MMA</span>
             </span>
           </Link>
@@ -221,7 +217,7 @@ export function Header() {
             </Link>
           ) : <FighterSearch />}
           {eventShortcut ? <SpoilerToggle lang={lang} /> : null}
-          <LanguageSwitcher className="hidden lg:block" />
+          <LanguageSwitcher />
           <Link to={accountPath} className={`${iconButton} hidden lg:inline-flex`}
             aria-label={L(lang, 'Conta', 'Account', 'Compte', 'Cuenta')} title={L(lang, 'Conta', 'Account', 'Compte', 'Cuenta')}>
             <UserRound className="h-5 w-5" aria-hidden="true" />

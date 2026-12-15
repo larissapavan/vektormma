@@ -339,6 +339,13 @@ def generate(today):
     output.write_text(
         json.dumps(
             {
+                "review": {
+                    org: {
+                        "failed": bool(refresh.get(source, {}).get("failing_since")),
+                        "pending": sum(key.startswith(org + "|") for key in missing),
+                    }
+                    for org, source in SOURCES.items()
+                },
                 "feed": feed,
                 "changes": changes,
                 "info": info,

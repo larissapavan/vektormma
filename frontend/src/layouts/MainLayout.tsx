@@ -43,7 +43,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
       (org.basePath && path.replace(/\/$/, '') === org.basePath))
   const landing = isLandingPath(pathname)
   // The landing screen and the text pages need nothing from the API, so they open at once.
-  const opensAtOnce = landing || isStaticPath(pathname)
+  const opensAtOnce = landing || isStaticPath(pathname) || path === '/mma' || path.startsWith('/fighters/')
+  const liveContent = path === '/mma' || path.startsWith('/fighters/')
   const showLoading = !opensAtOnce && apiState === 'pending'
 
   // Each organization has its own accent color (see index.css); the attribute is what the stylesheet reads.
@@ -93,14 +94,14 @@ export function MainLayout({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className={`dashboard-shell w-full max-w-full min-h-screen transition-colors duration-200 bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col overflow-x-hidden ${
+      className={`dashboard-shell w-full max-w-full min-h-screen transition-colors duration-200 bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col overflow-x-clip ${
         // Room for the bottom bar a phone shows on section pages.
-        hasSectionNav(pathname) ? 'max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]' : ''
+        hasSectionNav(pathname) || landing ? 'max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]' : ''
       }`}
     >
       <a
         href="#main-content"
-        className="type-tech sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-[var(--ink)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+        className="type-tech sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-[var(--ink)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[var(--panel)]"
       >
         {t('common.skipToContent', 'Skip to content')}
       </a>
@@ -118,16 +119,20 @@ export function MainLayout({ children }: { children: ReactNode }) {
       >
         <ScrollToTop />
         <PageMeta />
-        {apiState === 'down' && !opensAtOnce ? (
+        {apiState === 'down' && (!opensAtOnce || liveContent) ? (
           <p role="alert" className="error-note mt-3">
             {t(
               'common.serverDown',
               'The server is not answering right now. Give it a minute and reload the page.',
-            )}
+            )}{' '}
+            <a className="underline" href={location.pathname + location.search}>
+              {L(locale, 'Recarregar', 'Reload', 'Recharger', 'Recargar')}
+            </a>
           </p>
         ) : null}
         <main
           id="main-content"
+          style={liveContent ? { minHeight: 'calc(100svh - 3.5rem)' } : undefined}
           className={
             landing
               ? 'flex-1 flex flex-col w-full max-w-full my-0'

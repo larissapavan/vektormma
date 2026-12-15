@@ -22,3 +22,13 @@ def test_unique_members_and_aliases():
         for entry in [*person["names"].items(), *person.get("aliases", [])]:
             assert tuple(entry) not in seen
             seen.add(tuple(entry))
+
+
+def test_verified_profiles_keep_old_urls_and_distinguish_namesakes():
+    profiles = json.loads(OUT.read_text())
+    assert "chidi-njokuani-lfa" in profiles["chidi-njokuani"]["redirects"]
+    assert "lfa" in profiles["chidi-njokuani"]["names"]
+    assert "nate-williams-lfa" in profiles and "nate-williams-bellator" in profiles
+    assert not any(
+        slug in profiles for row in profiles.values() for slug in row.get("redirects", {})
+    )

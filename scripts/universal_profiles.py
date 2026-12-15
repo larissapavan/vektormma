@@ -174,6 +174,10 @@ def generate():
         for slug, row in old.items()
         for org, name in [*row["names"].items(), *row.get("aliases", [])]
     }
+    for profile in old.values():
+        for slug, members in profile.get("redirects", {}).items():
+            for member in members:
+                ids[tuple(member)] = slug
     result = {}
     for person, names in sorted(
         groups.items(), key=lambda pair: not pair[0].startswith("ufc:")
@@ -260,6 +264,39 @@ def generate():
             profile["hof"] = True
         if ufc in leaders:
             profile["leaders"] = leaders[ufc]
+    # Keep legacy URLs and the original IDs for the next generation.
+    verified = json.loads((RAW / "verified_profiles.json").read_text())
+    for slug, link in verified.items():
+        source = result.get(slug)
+        target = result.get(link["target"])
+        if not source or not target:
+            continue
+
+        def entries(profile):
+            return [*profile["names"].items(), *profile.get("aliases", [])]
+
+        def matches(profile, url=link["url"]):
+            return any(
+                catalog[tuple(pair)].get("profile_url") == url
+                for pair in entries(profile)
+            )
+
+        if not matches(source) or not matches(target):
+            raise ValueError(f"Check changed source ID for {slug}")
+        target.setdefault("redirects", {})[slug] = entries(source)
+        for org, name in entries(source):
+            if org in target["names"]:
+                target.setdefault("aliases", []).append([org, name])
+            else:
+                target["names"][org] = name
+                target.setdefault("records", []).extend(
+                    r for r in source.get("records", []) if r["source"] == org
+                )
+        for field in ("nick", "spellings"):
+            if source.get(field):
+                target[field] = sorted(set(target.get(field, []) + source[field]))
+        target["photo"] = target["photo"] or source["photo"]
+        del result[slug]
     OUT.write_text(
         "{\n"
         + ",\n".join(

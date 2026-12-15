@@ -11,6 +11,14 @@ import { installErrorReporting } from './shared/services/errorReporter'
 
 installErrorReporting()
 
+if(import.meta.env.PROD && 'serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    void navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{
+      console.warn('Offline support unavailable')
+    })
+  })
+}
+
 /** The address of the page the visitor is on, written in the given language: /fighters?x=1#a -> /en/fighters?x=1#a. */
 function addressIn(lang: ReturnType<typeof uiLang>): string {
   const { path } = splitLangPath(window.location.pathname)

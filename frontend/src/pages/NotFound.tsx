@@ -42,6 +42,9 @@ export function NotFound() {
             'La página que buscas no existe o pudo haberse movido.',
           )}
         </p>
+        <Link to="/mma?view=search" className="mt-3 block py-2 font-semibold underline underline-offset-4">
+          {L(i18n.language,'Buscar lutadores e eventos','Find fighters and events','Rechercher des combattants et des événements','Buscar peleadores y eventos')}
+        </Link>
         <Link
           to="/"
           className="primary-action mx-auto mt-4 inline-flex w-fit items-center justify-center gap-2 rounded-sm px-4 py-2.5 text-xs font-semibold text-white"

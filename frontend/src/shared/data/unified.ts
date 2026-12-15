@@ -1,3 +1,5 @@
+import { reviewedRecord, reviewedOn } from './reviewedRecords'
+import { nearWord } from './searchHistory'
 import { useEffect, useState } from 'react'
 import { normalizeFighterName } from '../hooks/useFighterImages'
 import type { FightRecord } from '../types/api'
@@ -5,6 +7,7 @@ import { ORGS, type OrgId } from './orgs'
 
 export type Person = {
   names: Partial<Record<OrgId, string>>
+  redirects?: Record<string, [OrgId, string][]>
   nick?: string[]
   spellings?: string[]
   height_cm?: number
@@ -77,7 +80,7 @@ export function searchPeople(directory: Directory | null | undefined, query: str
     searches.set(directory, entries)
   }
   const tokens = term.split(' ')
-  return entries
+  const exact = entries
     .filter(
       ([slug, text]) => (!org || directory[slug].names[org as OrgId]) && tokens.every((t) => text.includes(t)),
     )
@@ -89,6 +92,19 @@ export function searchPeople(directory: Directory | null | undefined, query: str
     )
     .slice(0, 8)
     .map(([slug]) => slug)
+  if (exact.length || term.length < 4 || tokens.length > 6) return exact
+  const similar: string[] = []
+  for (const [slug, text] of entries) {
+    if (org && !directory[slug].names[org as OrgId]) continue
+    if (tokens.every((t) => text.includes(t) || text.split(' ').some((word) => nearWord(t, word))))
+      similar.push(slug)
+    if (similar.length === 8) break
+  }
+  return similar
+}
+export function profileSlug(directory: Directory, slug: string) {
+  if (Object.hasOwn(directory, slug)) return slug
+  return Object.keys(directory).find((k) => Object.hasOwn(directory[k].redirects ?? {}, slug))
 }
 export type Bout = FightRecord & { promotion: string }
 export function promotion(org: string, f: FightRecord) {
@@ -104,6 +120,22 @@ export function promotion(org: string, f: FightRecord) {
     )?.shortName ?? label
   )
 }
+// These spellings describe the same bout only on the listed cards.
+// Never use them to merge athletes in the directory.
+const boutAliases = new Map([
+  ['2020-07-24:solo hatley jr', 'chris hatley jr'],
+  ['2021-06-11:matthew skibicki', 'matt skibicki'],
+  ['2019-06-08:wilian lima', 'willian lima'],
+  ['2019-09-14:joao rodrigues', 'joao paulo rodrigues de souza'],
+  ['2023-04-21:sergei bilostenniy', 'sergey bilostenniy'],
+  ['2024-08-02:sergei bilostenniy', 'sergey bilostenniy'],
+  ['2013-10-10:fabricio guerreiro', 'fabricio silva'],
+])
+function opponentKey(f: FightRecord) {
+  const name = normalizeFighterName(f.opponent)
+  return boutAliases.get(f.date + ':' + name) ?? name
+}
+
 export function mergeBouts(groups: [string, FightRecord[]][]) {
   const rows: Bout[] = []
   // Prefer the promotion's own detail over a second copy in the athlete's career feed.
@@ -116,7 +148,8 @@ export function mergeBouts(groups: [string, FightRecord[]][]) {
         title_fight: Boolean(f.title_fight || f.bmf_title || f.interim_title),
       }
       const same = rows.find((r) => {
-        if (normalizeFighterName(f.opponent) !== normalizeFighterName(r.opponent)) return false
+        if (normalizeFighterName(f.opponent) !== normalizeFighterName(r.opponent) &&
+          (r.promotion !== next.promotion || r.result !== f.result || opponentKey(f) !== opponentKey(r))) return false
         if ((r.discipline || 'MMA').toUpperCase() !== (f.discipline || 'MMA').toUpperCase()) return false
         return (
           r.date === f.date ||
@@ -141,7 +174,29 @@ export function mergeBouts(groups: [string, FightRecord[]][]) {
   }
   return rows.sort((a, b) => b.date!.localeCompare(a.date!))
 }
+function editorialRecord(person: Person, bouts: Bout[]) {
+  const record = reviewedRecord(person.names.ufc)
+  if (!record || bouts.some(b => b.date && b.date > reviewedOn)) return
+  if (person.records?.some(r => r.checked > reviewedOn)) return
+  return { ...record, source: 'editorial' as const, checked: reviewedOn }
+}
+export function disputed(person: Person, bouts: Bout[] = []) {
+  if (editorialRecord(person, bouts)) return false
+  const totals = new Map<string, string>()
+  return (
+    person.records?.some((r) => {
+      if (!r.checked) return false
+      const value = [r.wins, r.losses, r.draws, r.nc].join('/')
+      const previous = totals.get(r.checked)
+      totals.set(r.checked, value)
+      return previous !== undefined && previous !== value
+    }) ?? false
+  )
+}
 export function professional(person: Person, bouts: Bout[]) {
+  const reviewed = editorialRecord(person, bouts)
+  if (reviewed) return reviewed
+  if (disputed(person, bouts)) return undefined
   const tracked = summary(bouts)
   const sources = person.records?.filter(
     (r) => r.wins >= tracked.wins && r.losses >= tracked.losses && r.draws >= tracked.draws && r.nc >= tracked.nc,

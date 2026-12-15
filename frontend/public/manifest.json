@@ -1,7 +1,7 @@
 {
   "name": "Vektor MMA",
   "short_name": "Vektor MMA",
-  "description": "Análise e simulação de lutas de MMA com dados públicos.",
+  "description": "Agenda, resultados, rankings e perfis de atletas de MMA.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#111720",
@@ -16,6 +16,22 @@
       "src": "/app-icon.png?v=7",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "scope": "/",
+  "lang": "pt-BR",
+  "categories": [
+    "sports"
+  ],
+  "shortcuts": [
+    {
+      "name": "Agenda",
+      "url": "/mma"
+    },
+    {
+      "name": "Favoritos",
+      "url": "/mma?view=favorites"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {accents} from '../../shared/data/accents'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +21,7 @@ export function OrganizationsSection() {
               to={orgPath(org)}
               className="group flex h-full min-h-14 items-center gap-2 rounded-lg border border-[var(--rule)] bg-[var(--panel)] px-3 py-2 text-sm font-semibold transition-colors hover:border-[var(--ink)] hover:bg-[var(--panel-hover)]"
             >
+              <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-sm" style={{backgroundColor:accents[org.id]}}/>
               <span>{org.shortName}</span>
               <ChevronRight aria-hidden="true" className="ml-auto size-4 shrink-0 text-[var(--muted)] group-hover:text-[var(--ink)]" />
             </Link>

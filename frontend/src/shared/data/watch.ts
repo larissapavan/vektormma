@@ -5,6 +5,7 @@ import type { OrgId } from './orgs'
 export type Entry = [string, OrgId, string, string, string]
 type Updates = {
   changes?: Entry[]
+  review?: Record<string,{failed:boolean;pending:number}>
   seen: Record<string, string>
   latest: Record<string, [string, string]>
   feed: Entry[]

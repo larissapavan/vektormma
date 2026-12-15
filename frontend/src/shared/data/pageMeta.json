@@ -307,6 +307,10 @@
       "/terms": {
         "title": "Termos de uso",
         "description": "As regras do site: previsões não são conselho de apostas, origem dos dados, direitos autorais e uso aceitável."
+      },
+      "/status": {
+        "title": "Status dos dados",
+        "description": "Veja quando cada organização teve os dados atualizados e quais resultados estão pendentes."
       }
     },
     "en": {
@@ -581,6 +585,10 @@
       "/terms": {
         "title": "Terms of use",
         "description": "The rules of the site: predictions are not betting advice, where the data comes from, copyright and acceptable use."
+      },
+      "/status": {
+        "title": "Data status",
+        "description": "Check the latest refresh and outstanding results for each promotion."
       }
     },
     "fr": {
@@ -855,6 +863,10 @@
       "/terms": {
         "title": "Conditions d’utilisation",
         "description": "Les règles du site : les prévisions ne sont pas un conseil de pari, origine des données, droit d’auteur et utilisation acceptable."
+      },
+      "/status": {
+        "title": "État des données",
+        "description": "Consultez la dernière mise à jour et les résultats en attente pour chaque organisation."
       }
     },
     "es": {
@@ -1129,6 +1141,10 @@
       "/terms": {
         "title": "Términos de uso",
         "description": "Las reglas del sitio: los pronósticos no son consejo de apuestas, origen de los datos, derechos de autor y uso aceptable."
+      },
+      "/status": {
+        "title": "Estado de los datos",
+        "description": "Consulta la última actualización y los resultados pendientes de cada organización."
       }
     }
   }

@@ -1,3 +1,4 @@
+import {rememberQuery} from '../data/searchHistory'
 import {findPerson,useDirectory,searchPeople} from '../data/unified'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Search, X } from 'lucide-react'
@@ -86,6 +87,7 @@ export function FighterSearch() {
   }, [open, close])
 
   const pick = (fighter: SearchableFighter) => {
+    rememberQuery(fighter.name)
     close()
     const match=findPerson(directory,org.id,fighter.name)
     if(match)return navigate('/fighters/'+match[0])

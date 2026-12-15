@@ -148,6 +148,10 @@ function seoPages(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), seoPages()],
   define: {
+    __PORTRAIT_FILES__: JSON.stringify(Object.fromEntries(
+      (JSON.parse(readFileSync(resolve('src/seo/athletes.json'),'utf8')) as SeoData).athletes
+        .filter(a=>a.photo && a.photo!==a.slug+'.webp').map(a=>[a.slug,a.photo])
+    )),
     // Sent as ?v= with every API call (see api.ts): the API answers are cached by the browser for minutes to an hour,
     // and a new deploy must not read answers shaped for the old one. Vercel gives the commit; locally it is the start time.
     __BUILD_ID__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8) ?? String(Date.now())),

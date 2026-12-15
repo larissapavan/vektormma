@@ -1,3 +1,4 @@
+import { reviewedOn, reviewedRecord } from '../data/reviewedRecords'
 import { L } from '../../i18n/lang'
 import { normalizeFighterName } from '../hooks/useFighterImages'
 import type { FighterPerformance, FighterProfile, RecordSummary } from '../types/api'
@@ -6,6 +7,11 @@ export function fighterRecords(profile?: FighterProfile | null, performance?: Fi
   const current = !profile || !performance || normalizeFighterName(profile.name) === normalizeFighterName(performance.fighter)
     ? performance : null
   const ufc = current?.ufc_record ?? profile?.ufc_record
+  const reviewed = reviewedRecord(profile?.name ?? current?.fighter)
+  const latest = current?.complete_record ?? profile?.complete_record
+  if (reviewed && (profile?.ufc_last_fight ?? '') <= reviewedOn && (!latest || latest.total <= reviewed.total)) {
+    return { professional: reviewed, ufc }
+  }
   const professional = current?.complete_record ?? profile?.complete_record ??
     (profile?.wins != null && profile.losses != null
       ? {

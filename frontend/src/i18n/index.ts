@@ -37,6 +37,16 @@ function languageOfAddress(): string | null {
   return lang ? localeTag(lang) : null
 }
 
+function preferredLanguage() {
+  if (typeof window === 'undefined') return 'pt-BR'
+  try {
+    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+    if (saved && Object.hasOwn(resources,saved)) return saved
+  } catch { /* Browser preferences remain available without storage. */ }
+  const supported = (navigator.languages ?? [navigator.language]).find(tag=>/^(pt|en|es|fr)(-|$)/i.test(tag))
+  return localeTag(supported?.toLowerCase() ?? 'en')
+}
+
 const addressLanguage = languageOfAddress()
 // Choosing a language by its address is a choice: the next visit to a bare address (/) opens in it.
 if (addressLanguage) {
@@ -55,7 +65,7 @@ i18n
     fallbackLng: 'en-US',
     lng: isTest
       ? 'en-US'
-      : addressLanguage || (typeof window !== 'undefined' && window.localStorage?.getItem(LANGUAGE_STORAGE_KEY)) || 'pt-BR',
+      : addressLanguage || preferredLanguage(),
     detection: {
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: LANGUAGE_STORAGE_KEY,
