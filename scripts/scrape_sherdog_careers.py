@@ -40,6 +40,7 @@ import math
 import re
 import sys
 import unicodedata
+from collections import Counter
 from datetime import date, datetime, timedelta
 from difflib import SequenceMatcher
 from itertools import permutations
@@ -307,6 +308,10 @@ def career_entry(name: str, page: dict, today: str) -> dict:
     }
 
 
+def career_bouts(fights: list[dict]) -> Counter:
+    return Counter((fight["date"], fold(fight["opponent"])) for fight in fights)
+
+
 def opponent_links(ufc_fights: list[dict], page: dict) -> dict[str, str]:
     """Our name of each UFC opponent -> their Sherdog page, read off a page already linked to one of ours."""
     links: dict[str, str] = {}
@@ -389,6 +394,10 @@ class CareerLinker:
                 continue
             ok, _ = verify(ufc_fights, page["fights"])
             if ok:
+                previous = self.careers_by_key.get(fold(name), {}).get("fights", [])
+                if career_bouts(previous) - career_bouts(page["fights"]):
+                    print(f"[warn] {name}: the profile omits published bouts; kept the stored career")
+                    continue
                 for opponent, address in opponent_links(ufc_fights, page).items():
                     self.discovered.setdefault(opponent, address)
                 return career_entry(name, page, self.today)

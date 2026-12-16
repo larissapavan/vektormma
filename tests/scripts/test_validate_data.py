@@ -10,6 +10,22 @@ def test_read_rows_parses_quoted_fields():
     assert rows == [["a", "b"], ["x, y", "z"]]
 
 
+def test_published_results_are_checked_even_when_the_csv_row_count_is_unchanged():
+    header = "event_name,event_date,event_slug,fight_url,fighter_1,fighter_2,winner,outcome,method,discipline\n"
+    old = header + "ONE 2,2026-11-08,one-2,/a,A One,B Two,,no_contest,NC,Muay Thai\n"
+    pending = header + "ONE 2,2026-11-08,one-2,/a,B Two,A One,,,,Muay Thai\n"
+    unrelated = header + "ONE 3,2026-11-10,one-3,/b,D One,C Two,D One,win,DEC,MMA\n"
+    corrected = header + "ONE 2,2026-11-08,one-2,/c,B Two,A One,B Two,win,DEC,Muay Thai\n"
+    another_discipline = corrected.replace("Muay Thai", "Kickboxing")
+    label = "one/fights.csv"
+
+    for new in (pending, unrelated, another_discipline):
+        assert validate_data.published_results_problems(label, old, new) == [
+            "one/fights.csv: 1 published results disappeared or became pending (e.g. ONE 2)",
+        ]
+    assert validate_data.published_results_problems(label, old, corrected) == []
+
+
 def test_validate_flags_missing_files(tmp_path, monkeypatch):
     monkeypatch.setattr(validate_data, "RAW_DIR", tmp_path)
     problems = validate_data.validate()

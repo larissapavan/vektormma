@@ -38,7 +38,8 @@ from bs4 import BeautifulSoup
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts.scrape_espn import ascii_name, clean_clock, clean_round, map_weight_class, name_key, save_csv
+from scripts.published_bouts import missing_results
+from scripts.scrape_espn import ascii_name, clean_clock, clean_round, load_csv, map_weight_class, name_key, save_csv
 from scripts.scrape_pfl import FIGHT_FIELDS, FIGHTER_FIELDS, RANKING_FIELDS, normalize_method
 from src.ufc_predictor.config import BASE_DIR, RAW_DATA_DIR
 from src.ufc_predictor.countries import country_code, english_name
@@ -517,6 +518,9 @@ def main(argv: list[str] | None = None) -> int:
     reigns = parse_reigns(fetcher.get(CHAMPIONS_API, {"action": "parse", "page": CHAMPIONS_PAGE, "prop": "text", "format": "json"}).get("parse", {}).get("text", {}).get("*", ""))
     rankings = final_champions(reigns, max(event["day"] for event in events))
     fights = fight_rows(events, methods)
+    if FIGHTS_PATH.exists() and missing_results(load_csv(FIGHTS_PATH)[1], fights):
+        print("[error] the archive would lose published results; files left untouched")
+        return 1
     marked = mark_title_fights(fights, reigns)
     ids_by_name = {name_key(info["name"]): athlete_id for athlete_id, info in fighters.items()}
     filled = fill_weight_classes(fights, bios, ids_by_name)

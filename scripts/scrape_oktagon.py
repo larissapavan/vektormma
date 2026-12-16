@@ -52,6 +52,7 @@ if __package__ in (None, ""):
 
 from scripts.scrape_espn import ascii_name, load_csv, name_key, save_csv
 from scripts.scrape_pfl import FIGHT_FIELDS, FIGHTER_FIELDS, RANKING_FIELDS
+from scripts.published_bouts import preserve_results
 from src.ufc_predictor.config import RAW_DATA_DIR
 from src.ufc_predictor.countries import english_name
 
@@ -377,8 +378,15 @@ def main(argv: list[str] | None = None) -> int:
     states = Counter(str(event["state"]) for event in events)
     print(f"[info] event states: {dict(states)}")
 
-    fights = fight_rows(events)
+    stored_fights = load_csv(OUTPUT_DIR / "fights.csv")[1] if (OUTPUT_DIR / "fights.csv").exists() else []
+    stored_fighters = load_csv(OUTPUT_DIR / "fighters.csv")[1] if (OUTPUT_DIR / "fighters.csv").exists() else []
+    fights = preserve_results(stored_fights, fight_rows(events))
+    fights.sort(key=lambda row: row["event_date"], reverse=True)
     rows = fighter_rows(events, fights, date.today())
+    current_names = {name_key(row["name"]) for row in rows}
+    current_slugs = {row["slug"] for row in rows}
+    rows.extend(row for row in stored_fighters if name_key(row["name"]) not in current_names and row["slug"] not in current_slugs)
+    rows.sort(key=lambda row: row["name"].lower())
     unmapped = Counter(str(bout.get("resultType")) for event in events for bout in event["bouts"] if str(bout.get("result")).endswith("_WIN") and bout.get("resultType") and str(bout["resultType"]).upper() not in METHODS)
     if unmapped:
         print(f"[warn] result types the site uses that have no method code here: {dict(unmapped)}")
@@ -386,8 +394,6 @@ def main(argv: list[str] | None = None) -> int:
     if no_method:
         print(f"[warn] {len(no_method)} won bouts with no method on the site (left empty): {no_method[:3]}")
     print(f"[info] {len(fights)} bouts, {len(rows)} fighters, {sum(1 for f in fights if f['title_fight'])} title bouts, {sum(1 for f in fights if not f['outcome'])} bouts to come")
-    stored_fights = load_csv(OUTPUT_DIR / "fights.csv")[1] if (OUTPUT_DIR / "fights.csv").exists() else []
-    stored_fighters = load_csv(OUTPUT_DIR / "fighters.csv")[1] if (OUTPUT_DIR / "fighters.csv").exists() else []
     if stored_fights and len(fights) < len(stored_fights) * 0.98:
         print(f"[error] the read would shrink the files ({len(stored_fights)} -> {len(fights)} bouts); they were left untouched")
         return 1

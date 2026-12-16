@@ -253,12 +253,14 @@ def test_only_the_fighter_who_changed_gets_a_new_checked_day(tmp_path, monkeypat
     assert rows["Bia Two"]["checked"] == "2020-01-01" and rows["Cal Three"]["checked"] == "2020-01-01"
 
 
-def test_a_read_that_would_shrink_the_files_is_refused_and_leaves_them_alone(tmp_path, monkeypatch, capsys):
+def test_a_partial_listing_preserves_completed_oktagon_bouts_and_profiles(tmp_path, monkeypatch):
     assert run_main(tmp_path, monkeypatch, pages_for_run()) == 0
     folder = tmp_path / "oktagon"
-    before = {name: (folder / name).read_bytes() for name in ("fights.csv", "fighters.csv")}
+    before = {row["fight_url"]: row for row in read(folder / "fights.csv")}
+    profiles = {row["slug"] for row in read(folder / "fighters.csv")}
     pages = pages_for_run()
     pages[okt.EVENT_URL.format(slug="oktagon-1")] = page(bout(ANA, BIA))  # the site now shows one bout where it showed two
     pages.pop(okt.EVENT_URL.format(slug="oktagon-2"))  # and an event is gone
-    assert run_main(tmp_path, monkeypatch, pages) == 1
-    assert {name: (folder / name).read_bytes() for name in before} == before and "shrink" in capsys.readouterr().out
+    assert run_main(tmp_path, monkeypatch, pages) == 0
+    assert {row["fight_url"]: row for row in read(folder / "fights.csv")} == before
+    assert {row["slug"] for row in read(folder / "fighters.csv")} == profiles

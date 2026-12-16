@@ -49,6 +49,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts.scrape_espn import ascii_name, load_csv, name_key, save_csv
+from scripts.published_bouts import has_result
 from scripts.scrape_pfl import FIGHT_FIELDS, Fetcher
 from src.ufc_predictor.config import RAW_DATA_DIR
 from src.ufc_predictor.event_time import structured_event_start
@@ -330,7 +331,7 @@ def _pair_matches(bout: dict, row: dict) -> int:
 
 
 def _apply_result(row: dict, bout: dict, report: dict) -> None:
-    if not bout["winner"] or row.get("winner"):
+    if not bout["winner"] or has_result(row):
         return
     fighters = bout["fighters"]
     winner_index = next((index for index, (slug, _) in enumerate(fighters) if slug == bout["winner"]), None)
@@ -388,7 +389,7 @@ def merge_event(stored: list[dict], event: dict, profiles: Profiles, womens: set
             if results:
                 _apply_result(rows[index], bout, report)
             continue
-        if index is not None and hits == 1 and not rows[index].get("winner"):
+        if index is not None and hits == 1 and not has_result(rows[index]):
             # One athlete is the same and the other is not: the opponent changed.
             used.add(index)
             (slug_a, name_a), (slug_b, name_b) = bout["fighters"]
