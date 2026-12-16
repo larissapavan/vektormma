@@ -1,9 +1,10 @@
 import { ArrowUpRight, Globe } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { L } from '../i18n/lang'
-import { agendaNationalityId } from '../shared/data/agenda'
+import { agendaNationalityId, readAgendaNationality } from '../shared/data/agenda'
 import { LandingHero } from './landing/LandingHero'
 import { OrganizationsSection } from './landing/OrganizationsSection'
 import { FavoriteNews } from './landing/FavoriteNews'
@@ -13,6 +14,7 @@ import { useRecentResults } from '../shared/hooks/useRecentResults'
 export function Landing() {
   const { i18n: { language } } = useTranslation()
   const today = useEventDay()
+  const [lastNationality] = useState(readAgendaNationality)
   const { data } = useRecentResults(14, true)
   const results = data?.events ?? []
   return (
@@ -20,7 +22,7 @@ export function Landing() {
       <div className="flex flex-col gap-4 pt-3 sm:gap-5 sm:pt-5">
         <LandingHero results={results} today={today} />
         <Link
-          to={{ pathname: '/mma', hash: `#${agendaNationalityId}` }}
+          to={{ pathname: '/mma', search: lastNationality ? `?nationality=${lastNationality}` : '', hash: `#${agendaNationalityId}` }}
           className="inline-flex min-h-11 w-fit max-w-full items-center gap-2 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 py-2 text-sm font-semibold hover:bg-[var(--panel-hover)]"
         >
           <Globe className="size-4 shrink-0" aria-hidden="true" />

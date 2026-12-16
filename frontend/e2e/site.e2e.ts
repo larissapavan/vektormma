@@ -80,6 +80,17 @@ test.describe('mobile home navigation', () => {
     await expect(nationality).toHaveValue('')
     await nationality.selectOption('JP')
     await expect(page).toHaveURL(/\/mma\?nationality=JP/)
+
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Agenda por nacionalidade' }).click()
+    await expect(page).toHaveURL(/\/mma\?nationality=JP#nationality$/)
+    await expect(nationality).toHaveValue('JP')
+
+    await nationality.selectOption('')
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Agenda por nacionalidade' }).click()
+    await expect(page).toHaveURL(/\/mma#nationality$/)
+    await expect(nationality).toHaveValue('')
   })
 
   test('stays flush with the bottom while the page scrolls', async ({ page }) => {

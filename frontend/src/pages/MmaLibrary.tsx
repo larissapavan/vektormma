@@ -13,7 +13,7 @@ import { deviceFavorites, favoritesKey } from '../shared/data/mmaFavorites'
 import { useTranslation } from 'react-i18next'
 
 import { L, localeTag, uiLang } from '../i18n/lang'
-import { agendaDayInZone, agendaNationalityId, brasiliaTimeZone } from '../shared/data/agenda'
+import { agendaDayInZone, agendaNationalityId, brasiliaTimeZone, saveAgendaNationality } from '../shared/data/agenda'
 import { translateHometown } from '../shared/data/fightLabels'
 import { useSpoilers } from '../shared/hooks/useSpoilers'
 import { ORGS, type OrgId } from '../shared/data/orgs'
@@ -203,6 +203,7 @@ function MmaBrowse() {
     setPage(0)
     const next = new URLSearchParams(params)
     for (const [key, value] of Object.entries(values)) {
+      if (key === 'nationality') saveAgendaNationality(value)
       if (value) next.set(key, value)
       else next.delete(key)
     }
