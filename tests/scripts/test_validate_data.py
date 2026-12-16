@@ -236,6 +236,17 @@ def test_the_discipline_column_added_to_the_one_fights_file_is_not_a_header_chan
     assert org_header_problems(tmp_path, monkeypatch, "a,b", "a,b,discipline") == []
 
 
+def test_the_agenda_column_is_accepted_only_on_its_source_files():
+    for path in ("upcoming_events.csv", "pfl/fights.csv", "one/fights.csv"):
+        old = ["event_name", "event_date"]
+        if path.startswith("one/"):
+            old.append("discipline")
+        new = [*old, "starts_at"]
+        assert validate_data.valid_header(path, old, new)
+        assert not validate_data.valid_header(path, new, old)
+    assert not validate_data.valid_header("ksw/fights.csv", ["event_name"], ["event_name", "starts_at"])
+
+
 def test_any_other_header_change_is_still_flagged(tmp_path, monkeypatch):
     assert org_header_problems(tmp_path, monkeypatch, "a,b", "a,c")  # a renamed column
     assert org_header_problems(tmp_path, monkeypatch, "a,b", "discipline,a,b")  # the column is allowed only at the end
