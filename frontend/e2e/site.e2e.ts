@@ -69,6 +69,34 @@ test.describe('languages', () => {
 test.describe('mobile home navigation', () => {
   test.use({ viewport: devices['Pixel 7'].viewport, isMobile: true, hasTouch: true, locale: 'pt-BR' })
 
+  test('shows three weekend cards with the saved nationality first and links to the full list', async ({ page }) => {
+    await blockAds(page)
+    await page.clock.setFixedTime(new Date('2026-12-18T16:00:00Z'))
+    await page.addInitScript(() => localStorage.setItem('vektor:agenda-nationality', 'BR'))
+    const cards = ['Card Um', 'Card Dois', 'Card Três', 'Card Brasil'].map((name, index) => ({
+      id: String(index), name, date: '2026-12-19', org: 'one', path: '/one/events',
+      upcoming: true, source_url: null, country: null, location: '', fight_count: 1,
+    }))
+    await page.route('**/api/mma/agenda?*', (route) => {
+      const params = new URL(route.request().url()).searchParams
+      const events = params.get('upcoming') === 'false' ? [] : params.has('nationality') ? cards.slice(-1) : cards
+      return route.fulfill({ json: { events, total: events.length } })
+    })
+    await page.route('**/api/results/recent?*', (route) => route.fulfill({
+      json: { since: '2026-12-05', until: '2026-12-18', events: [{
+        org_id: 'one', org_name: 'ONE', name: 'Card concluído', date: '2026-12-18',
+        location: null, fights: [], decided: 3, total: 3,
+      }], picks_resolved: 0, picks_correct: 0 },
+    }))
+    await page.goto('/')
+    const summary = page.getByRole('region', { name: 'Resumo do fim de semana' })
+    await expect(summary.getByRole('listitem')).toHaveCount(3)
+    await expect(summary.getByRole('listitem').first()).toContainText('Card Brasil')
+    await summary.getByRole('link', { name: 'Ver resumo completo' }).click()
+    await expect(summary.getByRole('listitem')).toHaveCount(5)
+    await expect(summary.getByRole('link', { name: /Card concluído/ })).toContainText('3 de 3 lutas com resultado')
+  })
+
   test('opens the agenda from the home page with nationality ready to choose', async ({ page }) => {
     await blockAds(page)
     await page.route('**/api/mma/nationalities', (route) => route.fulfill({ json: ['BR', 'JP'] }))

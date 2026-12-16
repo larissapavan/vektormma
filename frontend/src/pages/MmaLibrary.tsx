@@ -26,6 +26,7 @@ import {
 import type { MmaAgendaEvent, MmaFavoriteAlert, MmaLibraryItem } from '../shared/types/api'
 
 import { MmaResearch } from './event/MmaResearch'
+import { WeekendPage } from './landing/WeekendSummary'
 
 const input = 'min-h-11 min-w-0 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 text-sm'
 const panel = 'rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)]'
@@ -46,7 +47,10 @@ function matchFavorite(event: MmaAgendaEvent, favorite: MmaLibraryItem) {
 
 export function MmaLibrary() {
   const [params] = useSearchParams()
-  return params.get('view') === 'research' ? <MmaResearch /> : <MmaBrowse />
+  const view = params.get('view')
+  if (view === 'research') return <MmaResearch />
+  if (view === 'weekend') return <WeekendPage />
+  return <MmaBrowse />
 }
 
 function MmaBrowse() {

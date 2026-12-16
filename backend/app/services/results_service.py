@@ -13,6 +13,7 @@ from datetime import date, timedelta
 from pydantic import ValidationError
 
 from backend.app.schemas.results import PredictionSnapshot
+from src.ufc_predictor.event_time import parse_scheduled_start
 
 from .events_service import get_events, get_upcoming_events
 from .org_service import _name_key, get_org_events, get_org_upcoming_events, list_orgs
@@ -103,12 +104,15 @@ def _event(org_id: str, org_name: str, event: dict, picks: dict) -> dict | None:
     decided = sum(1 for fight in fights if fight["outcome"] != "pending")
     if decided == 0:
         return None  # a card whose results are not in yet is not "a result"
+    start = parse_scheduled_start(event.get("starts_at"))
     return {
         "org_id": org_id,
         "org_name": org_name,
         "name": event["name"],
         "date": event["date"],
         "location": event.get("location"),
+        "starts_at": start.isoformat() if start else None,
+        "slug": event.get("slug") if org_id == UFC_ID else None,
         "fights": fights,
         "decided": decided,
         "total": len(fights),
@@ -116,12 +120,14 @@ def _event(org_id: str, org_name: str, event: dict, picks: dict) -> dict | None:
 
 
 def get_recent_results(days: int = 7, today: date | None = None) -> dict:
+    from .event_page_service import with_slugs
+
     until = today or date.today()
     since = until - timedelta(days=days - 1)
     first, last = since.isoformat(), until.isoformat()
     picks = _picks_by_fight(load_log())
 
-    sources = [(UFC_ID, UFC_NAME, merge_ufc_cards(get_events(), get_upcoming_events()))]
+    sources = [(UFC_ID, UFC_NAME, with_slugs(merge_ufc_cards(get_events(), get_upcoming_events())))]
     # An organisation's own "upcoming" list still holds today's card, which may already have results.
     sources += [(org.id, org.short_name, get_org_events(org.id) + get_org_upcoming_events(org.id)) for org in list_orgs()]
 

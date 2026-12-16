@@ -8,6 +8,7 @@ import { agendaNationalityId, readAgendaNationality } from '../shared/data/agend
 import { LandingHero } from './landing/LandingHero'
 import { OrganizationsSection } from './landing/OrganizationsSection'
 import { FavoriteNews } from './landing/FavoriteNews'
+import { WeekendSummary } from './landing/WeekendSummary'
 import { useEventDay } from '../shared/hooks/useOrgData'
 import { useRecentResults } from '../shared/hooks/useRecentResults'
 
@@ -29,6 +30,7 @@ export function Landing() {
           {L(language, 'Agenda por nacionalidade', 'Schedule by nationality', 'Calendrier par nationalité', 'Calendario por nacionalidad')}
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
         </Link>
+        <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />
         <FavoriteNews results={data?.events ?? null} today={today} />
         <OrganizationsSection />
       </div>

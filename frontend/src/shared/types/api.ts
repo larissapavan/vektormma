@@ -857,6 +857,7 @@ export interface ResultEvent {
   name: string
   date: string
   location: string | null
+  starts_at?: string | null
   fights: ResultFight[]
   decided: number
   total: number

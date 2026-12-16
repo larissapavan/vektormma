@@ -45,6 +45,7 @@ class ResultEvent(BaseModel):
     name: str
     date: str
     location: str | None = None
+    starts_at: str | None = None
     fights: list[ResultFight]
     decided: int  # bouts with a result
     total: int
