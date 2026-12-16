@@ -11588,44 +11588,39 @@
    }
   },
   {
-   "slug": "taner-trembley-vs-manolo-zecchini",
+   "slug": "manon-fiorot-vs-wang-cong",
    "event": "UFC Fight Night: Pyfer vs. Nickal",
    "date": "2027-02-13",
    "position": 4,
    "titleFight": false,
-   "weightClass": "Featherweight",
+   "weightClass": "Women's Flyweight",
    "a": {
-    "name": "Taner Trembley",
-    "slug": "taner-trembley",
-    "nickname": null,
-    "division": "Featherweight",
-    "wins": 7,
-    "losses": 1,
+    "name": "Manon Fiorot",
+    "slug": "manon-fiorot",
+    "nickname": "The Beast",
+    "division": "Women's Flyweight",
+    "wins": 13,
+    "losses": 3,
     "draws": 0,
     "belt": false,
     "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "taner-trembley.webp?v=539f6f0d"
+    "country": "France",
+    "countryCode": "fr",
+    "photo": "manon-fiorot.webp"
    },
    "b": {
-    "name": "Manolo Zecchini",
-    "slug": "manolo-zecchini",
-    "nickname": "Angelo Veneziano",
-    "division": "Featherweight",
-    "wins": 11,
-    "losses": 5,
+    "name": "Wang Cong",
+    "slug": "wang-cong",
+    "nickname": "The Joker",
+    "division": "Women's Flyweight",
+    "wins": 10,
+    "losses": 2,
     "draws": 0,
     "belt": false,
     "titles": [],
-    "country": "Italy",
-    "countryCode": "it",
-    "photo": "manolo-zecchini.webp"
-   },
-   "pick": {
-    "winner": "Taner Trembley",
-    "probability": 0.5566,
-    "winnerIsA": true
+    "country": "China",
+    "countryCode": "cn",
+    "photo": "wang-cong.webp"
    }
   },
   {
@@ -11752,6 +11747,47 @@
    }
   },
   {
+   "slug": "taner-trembley-vs-manolo-zecchini",
+   "event": "UFC Fight Night: Pyfer vs. Nickal",
+   "date": "2027-02-13",
+   "position": 8,
+   "titleFight": false,
+   "weightClass": "Featherweight",
+   "a": {
+    "name": "Taner Trembley",
+    "slug": "taner-trembley",
+    "nickname": null,
+    "division": "Featherweight",
+    "wins": 7,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "taner-trembley.webp?v=539f6f0d"
+   },
+   "b": {
+    "name": "Manolo Zecchini",
+    "slug": "manolo-zecchini",
+    "nickname": "Angelo Veneziano",
+    "division": "Featherweight",
+    "wins": 11,
+    "losses": 5,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Italy",
+    "countryCode": "it",
+    "photo": "manolo-zecchini.webp"
+   },
+   "pick": {
+    "winner": "Taner Trembley",
+    "probability": 0.5566,
+    "winnerIsA": true
+   }
+  },
+  {
    "slug": "sean-strickland-vs-nassourdine-imavov",
    "event": "UFC 337: Strickland vs. Imavov 2",
    "date": "2027-02-20",
@@ -11833,6 +11869,42 @@
     "winner": "Jorge Masvidal",
     "probability": 0.6162,
     "winnerIsA": true
+   }
+  },
+  {
+   "slug": "charles-jourdain-vs-rob-font",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 3,
+   "titleFight": false,
+   "weightClass": "Bantamweight",
+   "a": {
+    "name": "Charles Jourdain",
+    "slug": "charles-jourdain",
+    "nickname": "Air",
+    "division": "Bantamweight",
+    "wins": 18,
+    "losses": 9,
+    "draws": 1,
+    "belt": false,
+    "titles": [],
+    "country": "Canada",
+    "countryCode": "ca",
+    "photo": "charles-jourdain.webp"
+   },
+   "b": {
+    "name": "Rob Font",
+    "slug": "rob-font",
+    "nickname": null,
+    "division": "Bantamweight",
+    "wins": 22,
+    "losses": 10,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Puerto Rico",
+    "countryCode": "pr",
+    "photo": "rob-font.webp"
    }
   }
  ]

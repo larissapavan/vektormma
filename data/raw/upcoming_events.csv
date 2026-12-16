@@ -1,54 +1,56 @@
-event_name,event_date,location,event_url,fight_url,fighter_1,fighter_2,winner,weight_class,method,method_detail,round,time,title_fight,interim_title
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Julien Leblanc,Vlasto Cepo,,Middleweight,,,,,,
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Tanner Boser,Jose Montanha,,Heavyweight,,,,,,
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Cam Nelson,Sean Clancy Jr.,,Welterweight,,,,,,
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Serhiy Sidey,Louis Lee Scott,,Bantamweight,,,,,,
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Tresean Gore,Marc-Andre Barriault,,Middleweight,,,,,,
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Lance Gibson Jr.,Michael Johnson,,Lightweight,,,,,,
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Gable Steveson,Terrance Chatman,,Heavyweight,,,,,,
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Carlos Prates,Michael Morales,,Welterweight,,,,,,
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Joshua Van,Manel Kape,,Flyweight,,,,,True,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Modestas Bukauskas,Jimmy Crute,,Light Heavyweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Nina Milosevic,Josiane Nunes,,Women's Bantamweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Jonathan Micallef,Sam Patterson,,Welterweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Bo Meng,Bo Hyun Park,,Women's Strawweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Jiniushiyue,Takaya Suzuki,,Flyweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Rabindra Dhant,Ryo Tajima,,Bantamweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,George Mangos,Dagiisuren Chagnaadorj,,Featherweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Kaan Ofli,Joanderson Brito,,Featherweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Marwan Rahiki,JooSang Yoo,,Featherweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Bogdan Guskov,Robert Whittaker,,Light Heavyweight,,,,,,
-UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Quillan Salkilld,Benoit Saint Denis,,Lightweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Sam Hughes,Karolina Kowalkiewicz,,Women's Strawweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Steven Asplund,Gokhan Saricam,,Heavyweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,John Garza,Toshiomi Kazama,,Bantamweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Magomed Zaynukov,Piero Guaylupo,,Lightweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Diego Ferreira,MarQuel Mederos,,Lightweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Alden Coria,Michael Aljarouj,,Flyweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Gilbert Urbina,Robert Valentin,,Middleweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Kennedy Nzechukwu,Elisha Ellison,,Heavyweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Ryan Spann,Louie Sutherland,,Heavyweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Ignacio Bahamondes,Chidi Njokuani,,Welterweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Geoff Neal,Chris Curtis,,Welterweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Daniel Rodriguez,Roberto Soldic,,Welterweight,,,,,,
-UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Yair Rodriguez,Steve Garcia,,Featherweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Smilla Sundell,Melissa Mullins,,Women's Bantamweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Ty Miller,Christopher Alvidrez,,Welterweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Anna Melisano,Marina Spasic,,Women's Strawweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Jamall Emmers,Ramiro Jimenez,,Featherweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Ramon Taveras,Roman Puga,,Featherweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Trent Miller,Nick Klein,,Middleweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Yadier del Valle,Ezra Elliott,,Featherweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Azamat Bekoev,Eric McConico,,Middleweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Neil Magny,Daniil Donchenko,,Welterweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Pat Sabatini,Vinicius Oliveira,,Featherweight,,,,,,
-UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Gabriel Bonfim,Sean Brady,,Welterweight,,,,,,
-UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Cezary Oleksiejczuk,Ryan Loder,,Middleweight,,,,,,
-UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Sean King III,Ollie Schmid,,Featherweight,,,,,,
-UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Mitch Raposo,Alex Perez,,Flyweight,,,,,,
-UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Taner Trembley,Manolo Zecchini,,Featherweight,,,,,,
-UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Jovan Leka,Thomas Petersen,,Heavyweight,,,,,,
-UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Cody Garbrandt,Carlos Vera,,Bantamweight,,,,,,
-UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Joe Pyfer,Bo Nickal,,Middleweight,,,,,,
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Jorge Masvidal,Mike Perry,,Welterweight,,,,,,
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Sean Strickland,Nassourdine Imavov,,Middleweight,,,,,,
+event_name,event_date,location,event_url,fight_url,fighter_1,fighter_2,winner,weight_class,method,method_detail,round,time,title_fight,interim_title,starts_at
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Julien Leblanc,Vlasto Cepo,,Middleweight,,,,,,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Tanner Boser,Jose Montanha,,Heavyweight,,,,,,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Cam Nelson,Sean Clancy Jr.,,Welterweight,,,,,,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Serhiy Sidey,Louis Lee Scott,,Bantamweight,,,,,,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Tresean Gore,Marc-Andre Barriault,,Middleweight,,,,,,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Lance Gibson Jr.,Michael Johnson,,Lightweight,,,,,,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Gable Steveson,Terrance Chatman,,Heavyweight,,,,,,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Carlos Prates,Michael Morales,,Welterweight,,,,,,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Joshua Van,Manel Kape,,Flyweight,,,,,True,,2027-01-31T00:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Modestas Bukauskas,Jimmy Crute,,Light Heavyweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Nina Milosevic,Josiane Nunes,,Women's Bantamweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Jonathan Micallef,Sam Patterson,,Welterweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Bo Meng,Bo Hyun Park,,Women's Strawweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Jiniushiyue,Takaya Suzuki,,Flyweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Rabindra Dhant,Ryo Tajima,,Bantamweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,George Mangos,Dagiisuren Chagnaadorj,,Featherweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Kaan Ofli,Joanderson Brito,,Featherweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Marwan Rahiki,JooSang Yoo,,Featherweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Bogdan Guskov,Robert Whittaker,,Light Heavyweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Quillan Salkilld,Benoit Saint Denis,,Lightweight,,,,,,,2027-02-06T19:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Sam Hughes,Karolina Kowalkiewicz,,Women's Strawweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Steven Asplund,Gokhan Saricam,,Heavyweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,John Garza,Toshiomi Kazama,,Bantamweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Magomed Zaynukov,Piero Guaylupo,,Lightweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Diego Ferreira,MarQuel Mederos,,Lightweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Alden Coria,Michael Aljarouj,,Flyweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Gilbert Urbina,Robert Valentin,,Middleweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Kennedy Nzechukwu,Elisha Ellison,,Heavyweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Ryan Spann,Louie Sutherland,,Heavyweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Ignacio Bahamondes,Chidi Njokuani,,Welterweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Geoff Neal,Chris Curtis,,Welterweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Daniel Rodriguez,Roberto Soldic,,Welterweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Rodriguez vs. Garcia,"January 16, 2027","Dallas, Texas, USA",,,Yair Rodriguez,Steve Garcia,,Featherweight,,,,,,,2027-01-16T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Smilla Sundell,Melissa Mullins,,Women's Bantamweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Ty Miller,Christopher Alvidrez,,Welterweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Anna Melisano,Marina Spasic,,Women's Strawweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Jamall Emmers,Ramiro Jimenez,,Featherweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Ramon Taveras,Roman Puga,,Featherweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Trent Miller,Nick Klein,,Middleweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Yadier del Valle,Ezra Elliott,,Featherweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Azamat Bekoev,Eric McConico,,Middleweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Neil Magny,Daniil Donchenko,,Welterweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Pat Sabatini,Vinicius Oliveira,,Featherweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Bonfim vs. Brady,"January 23, 2027","Las Vegas, Nevada, USA",,,Gabriel Bonfim,Sean Brady,,Welterweight,,,,,,,2027-01-23T22:00:00+00:00
+UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Taner Trembley,Manolo Zecchini,,Featherweight,,,,,,,2027-02-13T22:00:00+00:00
+UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Cezary Oleksiejczuk,Ryan Loder,,Middleweight,,,,,,,2027-02-13T22:00:00+00:00
+UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Sean King III,Ollie Schmid,,Featherweight,,,,,,,2027-02-13T22:00:00+00:00
+UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Mitch Raposo,Alex Perez,,Flyweight,,,,,,,2027-02-13T22:00:00+00:00
+UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Manon Fiorot,Wang Cong,,Women's Flyweight,,,,,,,2027-02-13T22:00:00+00:00
+UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Jovan Leka,Thomas Petersen,,Heavyweight,,,,,,,2027-02-13T22:00:00+00:00
+UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Cody Garbrandt,Carlos Vera,,Bantamweight,,,,,,,2027-02-13T22:00:00+00:00
+UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Joe Pyfer,Bo Nickal,,Middleweight,,,,,,,2027-02-13T22:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Charles Jourdain,Rob Font,,Bantamweight,,,,,,,
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Jorge Masvidal,Mike Perry,,Welterweight,,,,,,,
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Sean Strickland,Nassourdine Imavov,,Middleweight,,,,,,,
