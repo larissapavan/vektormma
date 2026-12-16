@@ -18,4 +18,4 @@ COPY models models
 COPY lutadores_historicos.csv lutadores_historicos.csv
 
 # Railway sets PORT; the fallback is for running the image locally.
-CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn backend.app.main:app --no-proxy-headers --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -10,6 +10,27 @@ A API entrega a probabilidade e até três fatores no acesso grátis. Contas Pre
 - Monte um volume persistente gravável no serviço da API e defina `MEMBERSHIP_DB` com um caminho dentro dele, por exemplo `/data/membership.sqlite3`. Use uma instância da API para este banco SQLite e inclua o volume no backup. O banco guarda vínculos e permissões, enquanto o Supabase Auth gerencia credenciais e o Stripe gerencia pagamentos.
 - Valide primeiro no modo de teste do Stripe. Cadastre uma conta, confirme o e-mail, abra o checkout, complete a assinatura de teste, atualize o status no simulador, compare os rounds e cancele pelo portal. Teste também a expiração e o acesso anônimo.
 
+## Backup e restauração
+
+No Railway, abra o volume conectado à API em **vektormma → production** e
+acesse **Backups**. Confira se `MEMBERSHIP_DB` aponta para o volume antes de
+agendar backups e confirme os custos de armazenamento no plano atual.
+
+Para gerar uma cópia consistente enquanto a API está ativa, execute no
+serviço com acesso ao mesmo volume e a `MEMBERSHIP_DB`. Use um diretório
+privado já existente, sem exposição por HTTP. O destino deve ser um arquivo novo.
+
+```sh
+python -m scripts.backup_membership "/data/backups/membership-$(date -u +%Y-%m-%dT%H%M%SZ).sqlite3"
+```
+
+O comando inclui transações confirmadas no WAL e verifica a integridade da
+cópia antes de disponibilizá-la. Guarde uma cópia protegida fora do volume
+original. Para ensaiar a recuperação, copie o backup para um volume separado e
+aponte `MEMBERSHIP_DB` de uma API de teste para esse arquivo. Valide leitura de
+contas e favoritos sem usar credenciais ou webhooks de produção. O SQLite
+contém e-mails e vínculos de assinatura, então restrinja o acesso ao backup.
+
 ## Administração
 
 Execute os comandos no ambiente da API a partir da raiz do projeto, com o mesmo `MEMBERSHIP_DB`. A conta precisa ter confirmado o e-mail e entrado pelo menos uma vez.

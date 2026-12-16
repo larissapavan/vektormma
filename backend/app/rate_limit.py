@@ -12,8 +12,8 @@ address, which is the right answer when nothing sits in front of the app (and is
 Do not point uvicorn's --forwarded-allow-ips at "*" to get the same result: uvicorn then takes the first entry of the
 list, and the first entry is the one a client can forge.
 
-Set RATE_LIMIT_DEBUG=1 to log the connection address, the header and the chosen key for the first requests, to find out
-how many proxies there really are. It logs visitors' addresses, so leave it off otherwise.
+The deployment disables Uvicorn's proxy-header processing so the fallback always uses the socket peer.
+RATE_LIMIT_DEBUG=1 reports the header length and whether a forwarded address was selected, without logging IPs.
 """
 
 from __future__ import annotations
@@ -46,26 +46,33 @@ _debug_budget = DEBUG_LOG_LIMIT if os.getenv("RATE_LIMIT_DEBUG", "").strip().low
 
 def client_ip(request: Request) -> str:
     """The limiter key: the visitor's address as seen by the outermost trusted proxy, else the connection address."""
-    peer = get_remote_address(request)
-    key = peer
-    forwarded = request.headers.get("x-forwarded-for", "")
+    address = get_remote_address(request)
+    forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
+    entries = [entry.strip() for entry in forwarded.split(",") if entry.strip()]
+    source = "connection"
 
-    if TRUSTED_PROXY_HOPS > 0:
-        entries = [entry.strip() for entry in forwarded.split(",") if entry.strip()]
-        # Fewer entries than proxies means the request did not come through the chain we expect: do not guess.
-        if len(entries) >= TRUSTED_PROXY_HOPS:
-            candidate = entries[-TRUSTED_PROXY_HOPS]
-            try:
-                ipaddress.ip_address(candidate)
-                key = candidate
-            except ValueError:
-                pass  # not an address: not a usable key
+    # Fewer entries than proxies means the request did not come through the chain we expect.
+    if 0 < TRUSTED_PROXY_HOPS <= len(entries):
+        try:
+            address = _canonical_ip(entries[-TRUSTED_PROXY_HOPS])
+            source = "forwarded"
+        except ValueError:
+            pass
 
     global _debug_budget
     if _debug_budget > 0:
         _debug_budget -= 1
-        logger.info("rate limit key=%s peer=%s x-forwarded-for=%r hops=%d", key, peer, forwarded[:200], TRUSTED_PROXY_HOPS)
-    return key
+        logger.info("rate limit source=%s forwarded_entries=%d trusted_hops=%d", source, len(entries), TRUSTED_PROXY_HOPS)
+    return address
+
+
+def _canonical_ip(value: str) -> str:
+    if "%" in value:
+        raise ValueError("Scoped IP addresses are not valid in X-Forwarded-For")
+    address = ipaddress.ip_address(value)
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+        return str(address.ipv4_mapped)
+    return str(address)
 
 
 limiter = Limiter(key_func=client_ip)

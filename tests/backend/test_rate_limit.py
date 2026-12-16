@@ -58,7 +58,16 @@ def test_an_entry_that_is_not_an_address_is_never_used_as_a_key(hops, junk):
 
 def test_ipv6_and_spaces_are_handled(hops):
     hops(1)
-    assert rate_limit.client_ip(request("1.2.3.4 ,  2001:db8::1 ")) == "2001:db8::1"
+    assert rate_limit.client_ip(request("1.2.3.4 ,  2001:0DB8:0:0:0:0:0:1 ")) == "2001:db8::1"
+    assert rate_limit.client_ip(request("::ffff:203.0.113.1")) == "203.0.113.1"
+    assert rate_limit.client_ip(request("fe80::1%eth0")) == "10.0.0.7"
+
+
+def test_duplicate_header_fields_are_read_in_proxy_order(hops):
+    hops(1)
+    req = request()
+    req.scope["headers"] = [(b"x-forwarded-for", b"203.0.113.1"), (b"x-forwarded-for", b"198.51.100.9")]
+    assert rate_limit.client_ip(req) == "198.51.100.9"
 
 
 @pytest.mark.parametrize(("value", "expected"), [("2", 2), (" 1 ", 1), ("0", 0), ("-3", 0), ("two", 0), ("", 0)])
