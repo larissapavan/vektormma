@@ -36,7 +36,13 @@ export function OrgRankings() {
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
           title={L(i18n.language, 'Rankings por categoria e peso por peso', 'Divisional & pound-for-pound rankings', 'Classements par catégorie et livre pour livre', 'Ranking por división y libra por libra')}
-          description={L(
+          description={org.id === 'one' ? L(
+            i18n.language,
+            'Classificações da ONE mantidas por atualização manual. O aproveitamento e a última luta vêm da base do Vektor MMA.',
+            'ONE rankings are updated manually. Win rates and last fights come from the Vektor MMA database.',
+            'Les classements de ONE sont actualisés manuellement. Les taux de victoire et les derniers combats viennent de la base Vektor MMA.',
+            'Las clasificaciones de ONE se actualizan manualmente. Los porcentajes de victorias y las últimas peleas provienen de la base de Vektor MMA.',
+          ) : L(
             i18n.language,
             `Rankings oficiais do ${org.sourceName}, com aproveitamento e data da última luta extraídos da base de dados.`,
             `The official ${org.sourceName} rankings, with each fighter's win rate and last fight added from our data.`,

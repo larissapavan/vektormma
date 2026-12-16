@@ -360,6 +360,40 @@ def test_a_broken_rankings_page_is_not_allowed_to_replace_the_stored_one():
     assert "dropped" in pfl.rankings_problem(full, previous_rows=100)
 
 
+def test_an_incomplete_rankings_page_updates_only_complete_divisions():
+    def row(category, rank, fighter, status=""):
+        return {"category": category, "rank": rank, "fighter": fighter, "status": status}
+
+    old = [
+        row("Bantamweight", "0", "A One", "champion"),
+        row("Bantamweight", "1", "B Two"),
+        row("Featherweight", "0", "C Three", "champion"),
+        row("Featherweight", "1", "D Four"),
+        row("Lightweight", "0", "E Five", "interim"),
+    ]
+    complete = [row("Featherweight", 0, "", "vacant"), row("Featherweight", 1, "F Six")]
+    partial = row("Bantamweight", 1, "G Seven")
+    duplicate_position = row("Featherweight", 1, "H Eight")
+
+    merged, kept = pfl.preserve_incomplete_divisions([partial, *complete], old)
+    assert merged == [*old[:2], *complete, old[-1]]
+    assert kept == ["Bantamweight", "Lightweight"]
+    assert pfl.preserve_incomplete_divisions([partial, *complete, duplicate_position], old) == (
+        old, ["Bantamweight", "Featherweight", "Lightweight"],
+    )
+
+
+def test_an_explicit_vacancy_does_not_require_an_athlete_name():
+    rows = pfl.parse_rankings("""
+      <div class="rankings-box">
+        <div class="ranking-title"><h5>BANTAMWEIGHT</h5></div>
+        <div class="top-img-box is-vacant"></div>
+      </div>
+    """)
+    assert len(rows) == 1
+    assert (rows[0]["rank"], rows[0]["status"], rows[0]["fighter"]) == (0, "vacant", "")
+
+
 def test_an_announced_bout_stays_until_the_event_page_lists_that_pairing():
     scraped = [{"fighter_1": "Taylor Lapilus", "fighter_2": "Mitch McKee"}]
     announced = [

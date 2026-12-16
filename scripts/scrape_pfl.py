@@ -644,7 +644,7 @@ def parse_rankings(html: str) -> list[dict]:
             name_tag = box.select_one("h4.mb-2")
             vacant = box.select_one(".top-img-box.is-vacant") is not None
             champion = clean(name_tag.get_text(" ")) if name_tag else ""
-            if champion:
+            if champion or vacant:
                 rows.append(
                     {
                         "category": category, "is_p4p": False, "rank": 0, "fighter": "" if vacant else champion,
@@ -691,6 +691,34 @@ def rankings_problem(rows: list[dict], previous_rows: int = 0) -> str | None:
     if previous_rows and len(rows) < previous_rows * 0.6:
         return f"rows dropped from {previous_rows} to {len(rows)}"
     return None
+
+
+def preserve_incomplete_divisions(fresh: list[dict], stored: list[dict]) -> tuple[list[dict], list[str]]:
+    """Keep a stored division together when the official page omits some of its positions."""
+    current: dict[str, list[dict]] = {}
+    previous: dict[str, list[dict]] = {}
+    for row in fresh:
+        current.setdefault(row["category"], []).append(row)
+    for row in stored:
+        previous.setdefault(row["category"], []).append(row)
+
+    kept: list[str] = []
+    merged: list[dict] = []
+    for category in dict.fromkeys([*current, *previous]):
+        rows = current.get(category, [])
+        old = previous.get(category, [])
+        ranks = [int(row["rank"]) for row in rows if int(row["rank"]) > 0]
+        names = [name_key(row["fighter"]) for row in rows if row["fighter"]]
+        titles = [row for row in rows if int(row["rank"]) == 0 and row["status"] != "interim"]
+        had_title = any(int(row["rank"]) == 0 and row["status"] != "interim" for row in old)
+        old_ranks = {int(row["rank"]) for row in old if int(row["rank"]) > 0}
+        if (not rows or not old_ranks.issubset(ranks) or (had_title and not titles)
+                or len(titles) > 1 or len(set(ranks)) != len(ranks) or len(set(names)) != len(names)):
+            kept.append(category)
+            merged.extend(old)
+        else:
+            merged.extend(rows)
+    return merged, kept
 
 
 # --------------------------------------------------------------------------- assembling
@@ -917,10 +945,17 @@ def main(argv: list[str] | None = None) -> int:
     # 2. fighters: the ones on the events read now, new ones, and the ranked ones
     rankings_html = fetcher.get(RANKINGS_URL)
     rankings = parse_rankings(rankings_html)
-    problem = rankings_problem(rankings, previous_rows=len(load_rows(RANKINGS_PATH)))
+    stored_rankings = load_rows(RANKINGS_PATH)
+    problem = rankings_problem(rankings, previous_rows=len(stored_rankings))
     if problem:
-        print(f"[warn] rankings not updated: {problem}")
+        print(f"::warning title=PFL rankings::Official table not accepted, kept the published rankings ({problem}).")
         rankings = []
+    else:
+        rankings, kept = preserve_incomplete_divisions(rankings, stored_rankings)
+        if kept:
+            print(f"::warning title=PFL rankings::Official table incomplete, kept the published divisions: {', '.join(kept)}.")
+        else:
+            print(f"::notice title=PFL rankings::Official table verified: {len(rankings)} positions in {len({row['category'] for row in rankings})} ranking lists.")
 
     wanted: dict[str, str] = {}  # profile url -> name
     fresh = {id(fight) for fight in fights}
