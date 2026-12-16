@@ -141,9 +141,10 @@ describe('the pages that depend on the API', () => {
     }] }
     try {
       renderAt('/mma?period=past&nationality=BR')
-      expect(screen.getByRole('combobox', { name: 'Athlete nationality' })).toHaveValue('BR')
+      const nationality = await screen.findByRole('combobox', { name: 'Athlete nationality' })
+      expect(nationality).toHaveValue('BR')
       expect(await screen.findByText('Winner Ana Silva')).toBeVisible()
-      expect(screen.getByRole('option', { name: 'Japan' })).toBeInTheDocument()
+      expect(within(nationality).getByRole('option', { name: 'Japan' })).toBeInTheDocument()
     } finally {
       delete routes['/mma/nationalities']
       delete routes['/mma/agenda']
