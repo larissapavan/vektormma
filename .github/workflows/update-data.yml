@@ -25,7 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write
+    outputs:
+      branch: ${{ steps.candidate.outputs.branch }}
+      sha: ${{ steps.candidate.outputs.sha }}
+      base: ${{ steps.candidate.outputs.base }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -110,69 +113,103 @@ jobs:
           git config user.name "fight-intelligence-bot"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "chore(data): daily refresh $(date -u +%F)"
-          # Validate the exact commit against the latest main before publishing it.
           git pull --rebase --autostash origin main
           branch="data-refresh/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - name: Run CI on the data commit
-        if: steps.candidate.outputs.branch != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE_BRANCH: ${{ steps.candidate.outputs.branch }}
-          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
-        timeout-minutes: 25
-        run: |
-          # Pushes made by GITHUB_TOKEN do not trigger another workflow.
-          gh workflow run ci.yml --ref "$CANDIDATE_BRANCH"
-          for attempt in {1..30}; do
-            run_id=$(gh run list --workflow ci.yml --branch "$CANDIDATE_BRANCH" --commit "$CANDIDATE_SHA" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            if [ -n "$run_id" ]; then
-              break
-            fi
-            sleep 5
-          done
-          if [ -z "$run_id" ]; then
-            echo "::error::CI did not start for $CANDIDATE_SHA."
-            exit 1
-          fi
-          while true; do
-            read -r status conclusion < <(gh run view "$run_id" --json status,conclusion --jq '[.status, .conclusion] | @tsv')
-            if [ "$status" = completed ]; then
-              if [ "$conclusion" = success ]; then
-                exit 0
-              fi
-              echo "::error::CI run $run_id ended with $conclusion."
-              exit 1
-            fi
-            sleep 15
-          done
-
-      - name: Publish the verified data commit
-        if: steps.candidate.outputs.branch != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
-        run: git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "$CANDIDATE_SHA:refs/heads/main"
-
-      - name: Deploy the verified data commit to the API
-        if: steps.candidate.outputs.branch != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
-        run: gh workflow run deploy-api.yml --ref main -f "sha=$CANDIDATE_SHA"
-
-      - name: Remove temporary data branch
-        if: always() && steps.candidate.outputs.branch != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE_BRANCH: ${{ steps.candidate.outputs.branch }}
-        run: git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin --delete "$CANDIDATE_BRANCH"
+          echo "base=$(git rev-parse HEAD^)" >> "$GITHUB_OUTPUT"
 
       - name: Report partial refresh
         if: always() && (steps.refresh.outcome == 'failure' || steps.profiles.outcome == 'failure')
         run: |
           echo "::error::A source failed to refresh. See the refresh step and CI result for details."
           exit 1
+
+  publish:
+    needs: refresh
+    # A partial refresh can publish the validated data that survived quarantine.
+    if: ${{ !cancelled() && needs.refresh.outputs.sha != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: data-publishing
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: read
+    env:
+      CANDIDATE_BRANCH: ${{ needs.refresh.outputs.branch }}
+      CANDIDATE_SHA: ${{ needs.refresh.outputs.sha }}
+      BASE_SHA: ${{ needs.refresh.outputs.base }}
+    steps:
+      - name: Check publishing configuration and base revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_CLIENT_ID: ${{ vars.DATA_PUBLISHER_APP_CLIENT_ID }}
+          APP_KEY_CONFIGURED: ${{ secrets.DATA_PUBLISHER_APP_PRIVATE_KEY != '' }}
+        run: |
+          if [[ -z "$APP_CLIENT_ID" || "$APP_KEY_CONFIGURED" != true ]]; then
+            echo "::error::Configure the GitHub App in the data-publishing environment. See docs/publicacao.md."
+            exit 1
+          fi
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$main" != "$BASE_SHA" ]]; then
+            echo "::error::Main advanced after the data refresh. Run Update data again against the new base."
+            exit 1
+          fi
+
+      - name: Create repository-scoped publishing token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.DATA_PUBLISHER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DATA_PUBLISHER_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open pull request for the refreshed data
+        id: pr
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$CANDIDATE_BRANCH" \
+            --title "chore(data): daily refresh $(date -u +%F)" \
+            --body "Validated data from [Update data #$GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). The required checks must pass before this PR can be merged.")
+          echo "number=${url##*/}" >> "$GITHUB_OUTPUT"
+          printf '[Data update pull request](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wait for pull request CI and required checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        timeout-minutes: 25
+        run: |
+          for attempt in {1..30}; do
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch "$CANDIDATE_BRANCH" \
+              --commit "$CANDIDATE_SHA" --event pull_request --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [ -n "$run_id" ]; then
+              break
+            fi
+            sleep 5
+          done
+          if [ -z "$run_id" ]; then
+            echo "::error::Pull request CI did not start for $CANDIDATE_SHA."
+            exit 1
+          fi
+          gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --interval 15 --exit-status
+          gh pr checks "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --required --watch --interval 10 --fail-fast
+
+      - name: Merge the verified pull request
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          base=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.base.ref')
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$base" != main || "$main" != "$BASE_SHA" ]]; then
+            echo "::error::The pull request no longer targets the tested main revision. Run Update data again."
+            exit 1
+          fi
+          # GitHub enforces the ruleset and the tested head SHA at merge time.
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$CANDIDATE_SHA" --delete-branch

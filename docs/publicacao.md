@@ -23,21 +23,53 @@ encaminha `/api/*` ao serviço FastAPI no Railway. O Dockerfile da raiz copia
    **Settings → Secrets and variables → Actions → Repository secrets**.
    Se a integração nativa com GitHub também fizer deploy, desative o gatilho
    automático no serviço Railway. Mantenha o domínio e o volume existente.
-4. Pushes da `main` disparam o deploy do backend após o CI. **Update data**
-   dispara o mesmo workflow explicitamente depois de publicar o commit de dados
-   já testado, pois o push feito com `GITHUB_TOKEN` não dispara outro workflow
-   de push no GitHub. O deploy manual também exige CI aprovado no SHA exato da
-   ponta da `main`. Ambos publicam o checkout completo daquele commit.
+4. Pushes da `main`, incluindo merges de PR feitos pelo GitHub App da coleta,
+   disparam o deploy do backend após o CI. O deploy manual também exige CI
+   aprovado no SHA exato da ponta da `main`. Ambos publicam o checkout completo
+   daquele commit.
 
 ## Proteção da branch principal
 
 No GitHub, abra **Settings → Rules → Rulesets → New branch ruleset**. Aplique a
 regra à `main`, bloqueie force pushes e a exclusão e exija os checks
 `Backend (lint, types, pytest)` e `Frontend (lint, typecheck, build)` da
-integração GitHub Actions. A coleta atual roda esses checks no SHA candidato
-antes do push rápido para a `main`. Uma exigência de pull request para todo
-push bloquearia esse fluxo. Confira a próxima execução de **Update data**
-para certificar-se de que o SHA aprovado ainda consegue publicar.
+integração GitHub Actions. A coleta publica por PR e pode usar a mesma regra
+sem exceção na **Bypass list**. Em **Settings → General → Pull Requests**,
+mantenha **Allow merge commits** habilitado, pois o workflow usa esse tipo de
+merge.
+
+## GitHub App da coleta automática
+
+1. Na conta dona do repositório, abra **Settings → Developer settings →
+   GitHub Apps → New GitHub App**. Escolha um nome como
+   `vektormma-data-publisher-larissapavan`, use
+   `https://www.vektormma.com/` como **Homepage URL** e desmarque **Active** em
+   **Webhook**. Deixe os campos de callback e os eventos vazios. Em **Where
+   can this GitHub App be installed?**, selecione **Only on this account**.
+2. Em **Repository permissions**, selecione **Contents → Read and write** e
+   **Pull requests → Read and write**. O GitHub inclui **Metadata → Read-only**.
+   Clique em **Create GitHub App**. Na página do app, copie o **Client ID** e
+   clique em **Generate a private key** para baixar o arquivo PEM.
+3. No menu do app, clique em **Install App**, selecione sua conta, escolha
+   **Only select repositories**, marque apenas `larissapavan/vektormma` e
+   confirme em **Install**.
+4. No repositório, abra **Settings → Environments** e crie o ambiente
+   `data-publishing`. Em **Deployment branches and tags**, escolha **Selected
+   branches and tags** e adicione somente a branch `main`. Deixe **Required
+   reviewers** desmarcado para a publicação continuar automática.
+5. No ambiente `data-publishing`, em **Environment variables**, adicione
+   `DATA_PUBLISHER_APP_CLIENT_ID` com o **Client ID**. Em **Environment
+   secrets**, adicione `DATA_PUBLISHER_APP_PRIVATE_KEY` com todo o conteúdo do
+   PEM, incluindo as linhas `BEGIN` e `END`. Cadastre a chave diretamente no
+   GitHub. Guarde-a fora do repositório.
+6. Abra **Actions → Update data → Run workflow**, selecione a `main` e marque
+   `results_only`. Se houver dados para publicar, o workflow faz a coleta,
+   abre um PR com o App, aguarda o CI e mescla o SHA verificado. O merge dispara
+   o CI da `main` e o deploy que verifica o domínio público.
+
+Se o CI falhar ou a `main` avançar durante a validação, o PR fica aberto para
+inspeção. Uma nova execução coleta os dados sobre a base atual. A chave do
+App fica disponível ao job de publicação, separado da coleta e do deploy.
 
 O workflow compara a origem do Railway e `www.vektormma.com/api`. Ele verifica
 vencedores, métodos, rounds, modalidades, a agenda e amostras do histórico de
