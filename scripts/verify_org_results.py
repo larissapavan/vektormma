@@ -19,6 +19,7 @@ INCIDENT_CARDS = {
     "one": {"one-friday-fights-182"},
     "jungle-fight": {"jungle-fight-115573"},
 }
+HISTORICAL_PFL_CARDS = ("pfl-returns-to-dubai", "pfl-morocco")
 RESULT_FIELDS = ("fighter_1", "fighter_2", "winner", "method", "round", "discipline")
 
 
@@ -34,7 +35,8 @@ def expected_cards(org: str) -> dict[str, list[dict]]:
             if row["winner"] or row["method"]:
                 cards[row["event_slug"]].append(row)
     recent = sorted(cards, key=lambda slug: cards[slug][0]["event_date"], reverse=True)[:3]
-    return {slug: cards[slug] for slug in dict.fromkeys([*recent, *sorted(INCIDENT_CARDS[org])])}
+    historical = HISTORICAL_PFL_CARDS if org == "pfl" else ()
+    return {slug: cards[slug] for slug in dict.fromkeys([*recent, *sorted(INCIDENT_CARDS[org]), *historical])}
 
 
 def check_results(base: str, api_prefix: str = "/api", *, pages: bool = True, get=fetch) -> tuple[list[str], list[str]]:

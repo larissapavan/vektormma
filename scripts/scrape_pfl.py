@@ -851,6 +851,39 @@ def include_announced(fights: list[dict], announced: list[dict]) -> list[dict]:
     return extra + fights
 
 
+def read_event_cards(
+    fetcher: Fetcher, slugs: list[str], old_by_event: dict[str, list[dict]], today: date, *, full: bool,
+) -> tuple[list[dict], list[dict]]:
+    window_start = today - timedelta(days=REFRESH_DAYS)
+    listed = set(slugs)
+    reviewed = {slug for slug, rows in old_by_event.items() if is_reviewed_card(rows)}
+    # The promoter can remove historical cards from both the listing and the sitemap.
+    reused = [
+        row for slug, rows in old_by_event.items()
+        if slug in reviewed or (slug not in listed and any(fight["outcome"] for fight in rows))
+        for row in rows
+    ]
+    fights = []
+    for slug in slugs:
+        if slug in reviewed:
+            continue
+        previous = old_by_event.get(slug, [])
+        if previous and not full and date.fromisoformat(previous[0]["event_date"]) < window_start and is_settled(previous):
+            reused.extend(previous)
+            continue
+        url = f"{BASE_URL}/event/{slug}"
+        event = parse_event_page(fetcher.get(url), url)
+        fresh = fight_rows_from_event(event) if event is not None else []
+        if sum(bool(row["outcome"]) for row in fresh) < sum(bool(row["outcome"]) for row in previous):
+            print(f"[warn] {slug}: fewer results on the event page; kept the stored card")
+            reused.extend(previous)
+            continue
+        if event is None:
+            print(f"[warn] {slug}: no event data on the page, skipped")
+        fights.extend(fresh)
+    return fights, reused
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--dry-run", action="store_true", help="parse and report, write nothing")
@@ -867,8 +900,6 @@ def main(argv: list[str] | None = None) -> int:
     today = date.today()
     if args.stats_only:
         return read_stats_only(fetcher, today.isoformat(), args.full, args.max_fighters, args.dry_run)
-    window_start = today - timedelta(days=REFRESH_DAYS)
-
     old_fights = load_rows(FIGHTS_PATH)
     old_fighters = {row["slug"]: row for row in load_rows(FIGHTERS_PATH)}
     old_by_event: dict[str, list[dict]] = {}
@@ -880,26 +911,8 @@ def main(argv: list[str] | None = None) -> int:
     slugs += [slug for slug in parse_event_links(fetcher.get(SITEMAP_URL)) if slug not in slugs]
     print(f"[info] {len(slugs)} event pages listed")
 
-    events: list[dict] = []
-    reviewed = {slug for slug, rows in old_by_event.items() if is_reviewed_card(rows)}
-    reused = [row for slug, rows in old_by_event.items() if slug in reviewed for row in rows]
-    for slug in slugs:
-        if slug in reviewed:
-            continue
-        previous = old_by_event.get(slug, [])
-        if previous and not args.full:
-            event_date = date.fromisoformat(previous[0]["event_date"])
-            if event_date < window_start and is_settled(previous):
-                reused.extend(previous)
-                continue
-        event = parse_event_page(fetcher.get(f"{BASE_URL}/event/{slug}"), f"{BASE_URL}/event/{slug}")
-        if event is None:
-            print(f"[warn] {slug}: no event data on the page, skipped")
-            continue
-        events.append(event)
-    print(f"[info] {len(events)} events read, {len({row['event_slug'] for row in reused})} reused from {FIGHTS_PATH.name}")
-
-    fights = [row for event in events for row in fight_rows_from_event(event)]
+    fights, reused = read_event_cards(fetcher, slugs, old_by_event, today, full=args.full)
+    print(f"[info] {len({row['event_slug'] for row in fights})} events read, {len({row['event_slug'] for row in reused})} reused from {FIGHTS_PATH.name}")
 
     # 2. fighters: the ones on the events read now, new ones, and the ranked ones
     rankings_html = fetcher.get(RANKINGS_URL)

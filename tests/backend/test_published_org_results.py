@@ -16,6 +16,8 @@ def test_checkout_serves_the_51_results_and_the_fighter_histories(client):
     assert not errors, errors
     assert any("PFL MENA 12 — 8 results" in line for line in evidence)
     assert any("PFL Africa Kigali — 13 results" in line for line in evidence)
+    assert any("PFL Dubai — 13 results" in line for line in evidence)
+    assert any("PFL Africa Morocco — 10 results" in line for line in evidence)
     assert any("ONE Friday Fights 182 & The Inner Circle 42 — 14 results" in line for line in evidence)
     assert any("Jungle Fight 158 - Rio de Janeiro — 16 results" in line for line in evidence)
     assert sum("history has one matching bout" in line for line in evidence) == 4
