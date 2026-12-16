@@ -26,8 +26,8 @@ Flyweight,False,8,Brandon Moreno,,/athlete/brandon-moreno
 Flyweight,False,9,Amir Albazi,,/athlete/amir-albazi
 Flyweight,False,10,Ramazan Temirov,,/athlete/ramazan-temirov
 Flyweight,False,11,Tim Elliott,,/athlete/tim-elliott
-Flyweight,False,12,Steve Erceg,,/athlete/steve-erceg
 Flyweight,False,12,Sumudaerji,,/athlete/su-mudaerji
+Flyweight,False,12,Steve Erceg,,/athlete/steve-erceg
 Flyweight,False,14,Charles Johnson,,/athlete/charles-johnson
 Flyweight,False,15,Tagir Ulanbekov,,/athlete/tagir-ulanbekov
 Bantamweight,False,0,Petr Yan,,/athlete/petr-yan
@@ -47,8 +47,8 @@ Bantamweight,False,12,Marcus McGhee,,/athlete/marcus-mcghee
 Bantamweight,False,14,Raoni Barcelos,,/athlete/raoni-barcelos
 Bantamweight,False,15,Bryce Mitchell,,/athlete/bryce-mitchell
 Featherweight,False,0,Alexander Volkanovski,,/athlete/alexander-volkanovski
-Featherweight,False,1,Diego Lopes,,/athlete/diego-lopes
 Featherweight,False,1,Movsar Evloev,,/athlete/movsar-evloev
+Featherweight,False,1,Diego Lopes,,/athlete/diego-lopes
 Featherweight,False,3,Lerone Murphy,,/athlete/lerone-murphy
 Featherweight,False,4,Jean Silva,,/athlete/jean-silva
 Featherweight,False,5,Kevin Vallejos,,/athlete/kevin-vallejos
@@ -103,13 +103,13 @@ Middleweight,False,5,Caio Borralho,,/athlete/caio-borralho
 Middleweight,False,6,Joe Pyfer,,/athlete/joe-pyfer
 Middleweight,False,7,Gregory Rodrigues,,/athlete/gregory-rodrigues
 Middleweight,False,8,Anthony Hernandez,,/athlete/anthony-hernandez
-Middleweight,False,9,Christian Leroy Duncan,up,/athlete/christian-leroy-duncan
-Middleweight,False,10,Roman Kopylov,new,/athlete/roman-kopylov
+Middleweight,False,9,Christian Leroy Duncan,,/athlete/christian-leroy-duncan
+Middleweight,False,10,Roman Kopylov,,/athlete/roman-kopylov
 Middleweight,False,11,Ikram Aliskerov,,/athlete/ikram-aliskerov
 Middleweight,False,12,Abus Magomedov,,/athlete/abus-magomedov
-Middleweight,False,13,Israel Adesanya,down,/athlete/israel-adesanya
-Middleweight,False,14,Bo Nickal,down,/athlete/bo-nickal
-Middleweight,False,15,Shara Magomedov,down,/athlete/shara-magomedov
+Middleweight,False,13,Israel Adesanya,,/athlete/israel-adesanya
+Middleweight,False,14,Bo Nickal,,/athlete/bo-nickal
+Middleweight,False,15,Shara Magomedov,,/athlete/shara-magomedov
 Light Heavyweight,False,0,Carlos Ulberg,,/athlete/carlos-ulberg
 Light Heavyweight,False,1,Magomed Ankalaev,,/athlete/magomed-ankalaev
 Light Heavyweight,False,2,Navajo Stirling,,/athlete/navajo-stirling
@@ -201,7 +201,7 @@ Women's Bantamweight,False,8,Raquel Pennington,,/athlete/raquel-pennington
 Women's Bantamweight,False,9,Jacqueline Cavalcanti,,/athlete/jacqueline-cavalcanti
 Women's Bantamweight,False,10,Karol Rosa,,/athlete/karol-rosa
 Women's Bantamweight,False,11,Michelle Montague,,/athlete/michelle-montague
-Women's Bantamweight,False,12,Nora Cornolle,up,/athlete/nora-cornolle
-Women's Bantamweight,False,13,Alice Pereira,up,/athlete/alice-pereira
-Women's Bantamweight,False,14,Chelsea Chandler,up,/athlete/chelsea-chandler
-Women's Bantamweight,False,15,Melissa Croden,new,/athlete/melissa-croden
+Women's Bantamweight,False,12,Nora Cornolle,,/athlete/nora-cornolle
+Women's Bantamweight,False,13,Alice Pereira,,/athlete/alice-pereira
+Women's Bantamweight,False,14,Chelsea Chandler,,/athlete/chelsea-chandler
+Women's Bantamweight,False,15,Melissa Croden,,/athlete/melissa-croden
