@@ -131,6 +131,25 @@ describe('the pages that depend on the API', () => {
     }
   })
 
+  it('displays the selected nationality and the corresponding bouts in past cards', async () => {
+    routes['/mma/nationalities'] = ['BR', 'JP']
+    routes['/mma/agenda'] = { total: 1, events: [{
+      id: 'international-card', org: 'one', name: 'International card', date: '2026-10-08',
+      path: '/one/events', location: 'Tokyo, Japan', upcoming: false,
+      matching_bouts: [{ fighter_1: 'Ana Silva', fighter_2: 'Opponent', matching: ['Ana Silva'],
+        winner: 'Ana Silva', outcome: 'win', discipline: 'MMA' }],
+    }] }
+    try {
+      renderAt('/mma?period=past&nationality=BR')
+      expect(screen.getByRole('combobox', { name: 'Athlete nationality' })).toHaveValue('BR')
+      expect(await screen.findByText('Winner Ana Silva')).toBeVisible()
+      expect(screen.getByRole('option', { name: 'Japan' })).toBeInTheDocument()
+    } finally {
+      delete routes['/mma/nationalities']
+      delete routes['/mma/agenda']
+    }
+  })
+
   it('shows the Brazilian broadcast and uses the Brasília day and time on its card', async () => {
     const event = { id: 'brazil-broadcast', org: 'one', name: 'Brazilian broadcast card', path: '/one/events',
       date: '2099-01-02', starts_at: '2099-01-02T01:30:00+00:00', upcoming: true,

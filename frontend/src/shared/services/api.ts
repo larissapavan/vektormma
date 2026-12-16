@@ -309,6 +309,10 @@ export async function getMmaAgenda(params: Record<string, string | boolean | num
   return { events, total: atEnd ? data.total - (data.events.length - events.length) : data.total }
 }
 
+export async function getMmaNationalities(signal?: AbortSignal) {
+  return (await api.get<string[]>('/mma/nationalities', { signal })).data
+}
+
 export async function searchMmaLibrary(params: Record<string, string>, signal?: AbortSignal) {
   return (await api.get<{ items: MmaLibraryItem[] }>('/mma/search', { params, signal })).data.items
 }

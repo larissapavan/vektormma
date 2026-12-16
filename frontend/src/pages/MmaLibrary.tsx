@@ -20,7 +20,7 @@ import { ORGS, type OrgId } from '../shared/data/orgs'
 import { normalizeFighterName } from '../shared/hooks/useFighterImages'
 import { useEventDay } from '../shared/hooks/useOrgData'
 import {
-  acknowledgeMmaFavoriteAlerts, downloadMmaAgenda, getMembershipAccount, getMmaAgenda, getMmaFavoriteAlerts, getMmaFavorites,
+  acknowledgeMmaFavoriteAlerts, downloadMmaAgenda, getMembershipAccount, getMmaAgenda, getMmaFavoriteAlerts, getMmaFavorites, getMmaNationalities,
   saveMmaFavorite, searchMmaLibrary,
 } from '../shared/services/api'
 import type { MmaAgendaEvent, MmaFavoriteAlert, MmaLibraryItem } from '../shared/types/api'
@@ -59,6 +59,17 @@ function MmaBrowse() {
   const q = params.get('q')?.slice(0, 100) ?? ''
   const org = params.get('org') ?? ''
   const country = params.get('country') ?? ''
+  const nationalityParam = params.get('nationality')?.toUpperCase() ?? ''
+  const nationality = /^[A-Z]{2}$/.test(nationalityParam) ? nationalityParam : ''
+  const [availableNationalities, setAvailableNationalities] = useState<string[]>([])
+  useEffect(() => {
+    if (view !== 'agenda') return
+    const controller = new AbortController()
+    void getMmaNationalities(controller.signal).then((codes) => {
+      if (!controller.signal.aborted && Array.isArray(codes)) setAvailableNationalities(codes)
+    }).catch(() => {})
+    return () => controller.abort()
+  }, [view])
   const start = params.get('start') ?? ''
   const end = params.get('end') ?? ''
   const kind = params.get('kind') ?? ''
@@ -96,7 +107,7 @@ function MmaBrowse() {
   } | null>(null)
 
   const size = view === 'favorites' ? 200 : 24
-  const filter = JSON.stringify({ view, q, org, country, start, end, kind, upcoming, market, page: onlyFavorites ? 0 : page, onlyFavorites, agendaDay })
+  const filter = JSON.stringify({ view, q, org, country, nationality, start, end, kind, upcoming, market, page: onlyFavorites ? 0 : page, onlyFavorites, agendaDay })
   const invalidDates = Boolean(start && end && start > end)
 
   useEffect(() => {
@@ -133,10 +144,10 @@ function MmaBrowse() {
           const response = view === 'favorites' ? await getMmaAgenda({ upcoming: true, limit: size, ...(market && { market }) }, controller.signal)
             : await getMmaAgenda({
               upcoming, limit: onlyFavorites ? 200 : size, offset: requestPage * size, ...(q && { q }), ...(org && { org }),
-              ...(country && { country }), ...(start && { start }), ...(end && { end }), ...(market && { market }),
+              ...(country && { country }), ...(nationality && { nationality }), ...(start && { start }), ...(end && { end }), ...(market && { market }),
             }, controller.signal)
           if (onlyFavorites || view === 'favorites') {
-            const agendaFilters = view === 'favorites' ? { upcoming: true, limit: 200, ...(market && { market }) } : { upcoming: true, limit: 200, ...(q && { q }), ...(org && { org }), ...(country && { country }),
+            const agendaFilters = view === 'favorites' ? { upcoming: true, limit: 200, ...(market && { market }) } : { upcoming: true, limit: 200, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(nationality && { nationality }),
               ...(start && { start }), ...(end && { end }), ...(market && { market }) }
             for (let offset = 200; offset < response.total; offset += 200) {
               const next = await getMmaAgenda({ ...agendaFilters, offset }, controller.signal)
@@ -151,7 +162,7 @@ function MmaBrowse() {
     }
     void load()
     return () => controller.abort()
-  }, [filter, view, q, org, kind, upcoming, country, start, end, market, invalidDates, requestPage, size, onlyFavorites, loadAttempt])
+  }, [filter, view, q, org, kind, upcoming, country, nationality, start, end, market, invalidDates, requestPage, size, onlyFavorites, loadAttempt])
 
   useEffect(() => {
     if (view !== 'favorites' || !account?.email) return
@@ -219,7 +230,7 @@ function MmaBrowse() {
     setExporting(true)
     setProblem('')
     try {
-      await downloadMmaAgenda({ upcoming, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(start && { start }), ...(end && { end }) })
+      await downloadMmaAgenda({ upcoming, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(nationality && { nationality }), ...(start && { start }), ...(end && { end }) })
       if (import.meta.env.PROD) track('MMA agenda exported')
     } catch {
       setProblem(L(lang, 'Não foi possível exportar a agenda.', 'Could not export the schedule.', 'Impossible d’exporter le calendrier.', 'No se pudo exportar el calendario.'))
@@ -231,6 +242,8 @@ function MmaBrowse() {
   const data = loaded?.filter === filter ? loaded : null
   const countries = new Intl.DisplayNames([localeTag(lang)], { type: 'region' })
   const countryOptions = [...markets].sort((a, b) => (countries.of(a) ?? a).localeCompare(countries.of(b) ?? b, localeTag(lang)))
+  const nationalityOptions = [...new Set([...(availableNationalities.length ? availableNationalities : markets), ...(nationality ? [nationality] : [])])]
+    .sort((a, b) => (countries.of(a) ?? a).localeCompare(countries.of(b) ?? b, localeTag(lang)))
   const searchTooShort = view === 'search' && q.trim().length < 2
   const directory=useDirectory(view==='search'&&(!searchTooShort||suggestion.length>=2))
   const suggestions=view==='search'&&kind!=='event'&&suggestion.length>=2&&suggestion!==q&&text.trim()===suggestion ?searchPeople(directory,suggestion,org).slice(0,4):[]
@@ -301,6 +314,23 @@ function MmaBrowse() {
                 </time> : event.upcoming ? <span className="ml-2 font-normal">{L(lang, 'Horário a confirmar', 'Time TBD', 'Heure à confirmer', 'Hora por confirmar')}</span> : null}
               </p>
               <Link to={event.path} state={agendaState} className="block break-words font-bold leading-snug hover:underline">{event.name}</Link>
+              {event.matching_bouts?.length ? (
+                <ul className="space-y-1 py-1 text-sm">
+                  {event.matching_bouts.map((bout, index) => (
+                    <li key={index} className="break-words">
+                      {bout.matching.includes(bout.fighter_1) ? <strong>{bout.fighter_1}</strong> : bout.fighter_1}
+                      {' × '}
+                      {bout.matching.includes(bout.fighter_2) ? <strong>{bout.fighter_2}</strong> : bout.fighter_2}
+                      {bout.discipline ? <span className="text-[var(--muted)]"> · {bout.discipline}</span> : null}
+                      {!event.upcoming && !hideSpoilers ? <span className="block text-[var(--muted)]">
+                        {bout.winner ? <>{L(lang, 'Vitória de', 'Winner', 'Victoire de', 'Victoria de')} {bout.winner}</>
+                          : bout.outcome === 'draw' ? L(lang, 'Empate', 'Draw', 'Match nul', 'Empate')
+                            : L(lang, 'Sem resultado oficial', 'No contest', 'Sans décision', 'Sin decisión')}
+                      </span> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               {event===next && <Countdown start={event.starts_at || event.date || ""}/>}
               <Changes org={event.org} name={event.name} date={event.date}/>
               {event.location ? (
@@ -383,6 +413,7 @@ function MmaBrowse() {
     ['org', org ? orgName(org) : ''],
     ['period', upcoming ? '' : L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados')],
     ['country', country ? countries.of(country) ?? country : ''],
+    ['nationality', nationality ? L(lang, 'Atletas de', 'Athletes from', 'Athlètes de', 'Atletas de') + ' ' + (countries.of(nationality) ?? nationality) : ''],
     ['start', start ? `${L(lang, 'De', 'From', 'Du', 'Desde')} ${start}` : ''],
     ['end', end ? `${L(lang, 'Até', 'Through', 'Au', 'Hasta')} ${end}` : ''],
     ['q', q],
@@ -463,6 +494,13 @@ function MmaBrowse() {
                   <option value="upcoming">{L(lang, 'Próximos eventos', 'Upcoming events', 'Prochains événements', 'Próximos eventos')}</option>
                   <option value="past">{L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados')}</option>
                 </select>
+                <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                  {L(lang, 'Nacionalidade do atleta', 'Athlete nationality', 'Nationalité de l’athlète', 'Nacionalidad del atleta')}
+                  <select value={nationality} onChange={(event) => change({ nationality: event.target.value })} className={input}>
+                    <option value="">{L(lang, 'Todas as nacionalidades', 'All nationalities', 'Toutes les nationalités', 'Todas las nacionalidades')}</option>
+                    {nationalityOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
+                  </select>
+                </label>
               </>
             )}
           </div>
@@ -505,7 +543,7 @@ function MmaBrowse() {
               {activeFilters.map(([key, label]) => (
                 <button type="button" key={key} className="min-h-10 rounded-md bg-[var(--panel-hover)] px-3 py-1 text-sm" onClick={()=>change({[key]:''})} aria-label={L(lang,'Remover','Remove','Retirer','Quitar')+' '+label}>{label} ×</button>
               ))}
-              <button type="button" className={action} onClick={() => change({ org: '', period: '', country: '', start: '', end: '', q: '', favorites: '' })}>
+              <button type="button" className={action} onClick={() => change({ org: '', period: '', country: '', nationality: '', start: '', end: '', q: '', favorites: '' })}>
                 {L(lang, 'Limpar filtros', 'Clear filters', 'Effacer les filtres', 'Limpiar filtros')}
               </button>
             </div>

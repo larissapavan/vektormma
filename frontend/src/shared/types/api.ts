@@ -942,6 +942,7 @@ export interface MmaAgendaEvent extends Omit<MmaLibraryItem, 'kind'> {
   fighters?: string[]
   starts_at?: string | null
   broadcast_url?: string | null
+  matching_bouts?: (Pick<ResultFight, 'fighter_1' | 'fighter_2' | 'winner' | 'outcome' | 'discipline'> & { matching: string[] })[]
 }
 
 export interface MmaFavoriteAlert {

@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from backend.app.rate_limit import limiter
 from backend.app.services.membership import database, has_premium, member
-from backend.app.services.mma_library import csv_cell, event_rows, favorite_changes, favorite_schedule, fighter_rows, filter_events, item, same_event_slug, search_library
+from backend.app.services.mma_library import agenda_nationalities, csv_cell, event_rows, favorite_changes, favorite_schedule, fighter_rows, filter_events, item, same_event_slug, search_library
 from backend.app.services.org_service import list_orgs
 
 router = APIRouter(prefix="/mma", tags=["mma"])
@@ -28,12 +28,20 @@ def _org(org):
 def agenda(request: Request, response: Response, upcoming: bool = True, org: str | None = None,
            country: str | None = Query(None, pattern=r"^[A-Z]{2}$"), q: str = Query("", max_length=100),
            offset: int = Query(0, ge=0), limit: int = Query(24, ge=1, le=200), start: date | None = None,
-           end: date | None = None, market: str | None = Query(None, pattern=r"^[A-Z]{2}$")):
+           end: date | None = None, market: str | None = Query(None, pattern=r"^[A-Z]{2}$"),
+           nationality: str | None = Query(None, pattern=r"^[A-Z]{2}$")):
     response.headers["Cache-Control"] = "public, max-age=120"
     if start and end and start > end:
         raise HTTPException(422, "Invalid date range")
-    rows = filter_events(upcoming, _org(org), country, q, start.isoformat() if start else None, end.isoformat() if end else None, market)
+    rows = filter_events(upcoming, _org(org), country, q, start.isoformat() if start else None, end.isoformat() if end else None, market, nationality=nationality)
     return {"events": rows[offset:offset + limit], "total": len(rows)}
+
+
+@router.get("/nationalities")
+@limiter.limit("40/minute")
+def nationalities(request: Request, response: Response) -> list[str]:
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return agenda_nationalities()
 
 
 @router.get("/search")
@@ -144,12 +152,12 @@ def save_favorite(request: Request, response: Response, value: Favorite):
 @limiter.limit("10/minute")
 def export(request: Request, org: str | None = None, country: str | None = Query(None, pattern=r"^[A-Z]{2}$"),
            q: str = Query("", max_length=100), start: date | None = None, end: date | None = None,
-           upcoming: bool = False):
+           upcoming: bool = False, nationality: str | None = Query(None, pattern=r"^[A-Z]{2}$")):
     if not has_premium(member(request, required=True)):
         raise HTTPException(403, "Premium access required")
     if start and end and start > end:
         raise HTTPException(422, "Invalid date range")
-    rows = filter_events(upcoming, _org(org), country, q, start.isoformat() if start else None, end.isoformat() if end else None)
+    rows = filter_events(upcoming, _org(org), country, q, start.isoformat() if start else None, end.isoformat() if end else None, nationality=nationality)
     output = io.StringIO()
     fields = ["org", "name", "date", "location", "country", "fight_count", "source_url"]
     writer = csv.writer(output)

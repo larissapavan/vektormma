@@ -1,4 +1,7 @@
 from datetime import date, timedelta
+from types import SimpleNamespace
+
+import pandas as pd
 
 from backend.app.routers import mma_library
 from backend.app.services import mma_library as library
@@ -25,11 +28,37 @@ def test_agenda_excludes_past_cards_before_paginating(client, monkeypatch):
         {"name": "Future card", "date": (today + timedelta(days=1)).isoformat()},
         {"name": "Undated card", "date": None},
     ]
-    monkeypatch.setattr(library, "event_rows", lambda upcoming, _market: cards if upcoming else cards[:1])
+    monkeypatch.setattr(library, "event_rows", lambda upcoming, _market, **_: cards if upcoming else cards[:1])
 
     upcoming = client.get("/mma/agenda?limit=1").json()
     assert upcoming == {"events": [cards[1]], "total": 3}
     assert client.get("/mma/agenda?upcoming=false").json() == {"events": cards[:1], "total": 1}
+
+
+def test_nationality_finds_fighters_independently_of_the_host_country(client, monkeypatch):
+    brazilian = {"fighter_1": "Ana Silva", "fighter_2": "Other Fighter", "winner": "Ana Silva"}
+    other = {"fighter_1": "Someone Else", "fighter_2": "Other Fighter"}
+    card = {"slug": "test-card", "name": "Test card", "date": date.today().isoformat(),
+            "location": "Las Vegas, USA", "fights": [brazilian, other]}
+    monkeypatch.setattr(library, "list_orgs", lambda: [SimpleNamespace(id="one")])
+    monkeypatch.setattr(library, "get_upcoming_events", lambda: [card])
+    monkeypatch.setattr(library, "get_events", lambda: [card])
+    monkeypatch.setattr(library, "with_slugs", lambda events: events)
+    monkeypatch.setattr(library, "get_org_upcoming_events", lambda _org: [card])
+    monkeypatch.setattr(library, "get_org_events", lambda _org: [card])
+    monkeypatch.setattr(library, "get_fighter_catalog", lambda: pd.DataFrame([
+        {"name": "Ana Silva", "country_code": "us", "roster_country_codes": "us|br"},
+    ]))
+    monkeypatch.setattr(library, "get_org_fighters", lambda _org: [{"name": "Ana Silva", "country_code": "br"}])
+
+    assert client.get("/mma/nationalities").json() == ["BR", "US"]
+    upcoming = client.get("/mma/agenda?nationality=BR&country=US").json()
+    assert {event["org"] for event in upcoming["events"]} == {"ufc", "one"}
+    assert all([bout["matching"] for bout in event["matching_bouts"]] == [["Ana Silva"]] for event in upcoming["events"])
+    assert client.get("/mma/agenda?nationality=BR&country=BR").json()["total"] == 0
+    results = client.get("/mma/agenda?upcoming=false&nationality=BR&org=one").json()
+    assert results["events"][0]["matching_bouts"][0]["winner"] == "Ana Silva"
+    assert client.get("/mma/agenda?nationality=Brazil").status_code == 422
 
 
 def test_favorites_are_private_and_export_is_premium(client, monkeypatch, tmp_path):

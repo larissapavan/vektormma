@@ -10,7 +10,9 @@ from zoneinfo import ZoneInfo
 from backend.app.services.catalog_service import canonical_name, get_fighter_catalog
 from backend.app.services.event_page_service import slugify, with_slugs
 from backend.app.services.events_service import get_events, get_upcoming_events
+from backend.app.services.results_service import _outcome
 from src.ufc_predictor.config import RAW_DATA_DIR
+from src.ufc_predictor.countries import country_code
 from src.ufc_predictor.event_time import parse_scheduled_start
 from backend.app.services.org_service import get_org_events, get_org_fighters, get_org_upcoming_events, list_orgs
 
@@ -73,12 +75,36 @@ def _schedule_details(entry, markets):
     }
 
 
-def event_rows(upcoming, market=None, *, include_lineup=False):
+def _nationality_index(org):
+    if org == "ufc":
+        fields = ["name", "country", "country_code", "roster_country_codes"]
+        fighters = get_fighter_catalog().reindex(columns=fields).fillna("").to_dict("records")
+    else:
+        fighters = get_org_fighters(org)
+    result = {}
+    for fighter in fighters:
+        recorded = fighter.get("roster_country_codes") or fighter.get("country_code") or country_code(fighter.get("country")) or ""
+        codes = {code.strip().split("-", 1)[0].upper() for code in recorded.split("|")}
+        codes = {code for code in codes if re.fullmatch(r"[A-Z]{2}", code)}
+        if codes:
+            result[search_key(fighter["name"])] = codes
+    return result
+
+
+def agenda_nationalities():
+    return sorted({code for org in ["ufc", *(org.id for org in list_orgs())]
+                   for codes in _nationality_index(org).values() for code in codes})
+
+
+def event_rows(upcoming, market=None, *, include_lineup=False, nationality=None, organization=None):
     metadata = _event_metadata() if upcoming else {}
     providers = [("ufc", with_slugs(get_upcoming_events() if upcoming else get_events()))]
     providers.extend((org.id, get_org_upcoming_events(org.id) if upcoming else get_org_events(org.id)) for org in list_orgs())
     rows = []
     for org, events in providers:
+        if organization and org != organization:
+            continue
+        nationalities = _nationality_index(org) if nationality else {}
         for event in events:
             if not event.get("slug"):
                 continue
@@ -90,6 +116,20 @@ def event_rows(upcoming, market=None, *, include_lineup=False):
                 "fight_count": event.get("fight_count", len(event["fights"])),
                 "path": f'/events/{event["slug"]}' if org == "ufc" else f'/{org}/events?' + urlencode({"q": event["name"]}),
             }
+            if nationality:
+                matches = []
+                for fight in event["fights"]:
+                    first, second = fight.get("fighter_1"), fight.get("fighter_2")
+                    if not first or not second:
+                        continue
+                    matching = [name for name in (first, second) if nationality in nationalities.get(search_key(name), ())]
+                    outcome = _outcome(fight)
+                    if matching and (upcoming or outcome != "pending"):
+                        matches.append({"fighter_1": first, "fighter_2": second, "matching": matching,
+                                        "winner": fight.get("winner"), "outcome": outcome, "discipline": fight.get("discipline")})
+                if not matches:
+                    continue
+                row["matching_bouts"] = matches
             if upcoming:
                 if include_lineup:
                     row["lineup"] = _lineup(event["fights"])
@@ -149,12 +189,12 @@ def search_library(query, org=None):
     return [row for _, row in results]
 
 
-def filter_events(upcoming, org=None, country=None, query="", start=None, end=None, market=None):
+def filter_events(upcoming, org=None, country=None, query="", start=None, end=None, market=None, *, nationality=None):
     tokens = search_key(query).split()
     zone = ZoneInfo("America/Sao_Paulo") if market == "BR" else None
     today = datetime.now(zone).date().isoformat() if zone else date.today().isoformat()
     events = []
-    for row in event_rows(upcoming, market):
+    for row in event_rows(upcoming, market, nationality=nationality, organization=org):
         day = row["date"]
         if zone and (timestamp := parse_scheduled_start(row.get("starts_at"))):
             day = timestamp.astimezone(zone).date().isoformat()
