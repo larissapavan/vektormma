@@ -503,12 +503,12 @@ def test_a_refresh_without_the_files_asks_for_a_full_run_first(tmp_path, monkeyp
     assert "run it once in full first" in capsys.readouterr().out and not (tmp_path / "jungle-fight").exists()
 
 
-def test_an_incremental_refresh_that_would_lose_rows_is_refused_and_leaves_the_files_alone(tmp_path, monkeypatch, capsys):
+def test_an_incremental_refresh_keeps_the_completed_card_when_sherdog_returns_fewer_results(tmp_path, monkeypatch, capsys):
     folder = seed_jungle(tmp_path, monkeypatch, rows=60)  # one card of 60 bouts
     before = (folder / "fights.csv").read_bytes(), (folder / "fighters.csv").read_bytes()
     shrunk = sd.parse_event(page(row(1, CAL, DAN), day="2024-01-01"), "https://www.sherdog.com/events/Jungle-Fight-1-A-1", JUNGLE)  # the site now shows one bout of it
-    assert sd.collect_supplement(JUNGLE, [shrunk], dry_run=False, incremental=True) == 1
-    assert ((folder / "fights.csv").read_bytes(), (folder / "fighters.csv").read_bytes()) == before and "would drop rows" in capsys.readouterr().out
+    assert sd.collect_supplement(JUNGLE, [shrunk], dry_run=False, incremental=True) == 0
+    assert ((folder / "fights.csv").read_bytes(), (folder / "fighters.csv").read_bytes()) == before and "kept the stored card" in capsys.readouterr().out
 
 
 def test_two_fighters_with_one_name_stay_two_people_inside_sherdog_when_a_refresh_meets_them():

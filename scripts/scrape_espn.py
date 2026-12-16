@@ -41,6 +41,7 @@ import requests
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from scripts.published_bouts import has_result
 from src.ufc_predictor.config import RAW_DATA_DIR
 from src.ufc_predictor.event_time import parse_scheduled_start
 
@@ -747,14 +748,16 @@ def sync_completed_event(
                 row["weight_class"] = bout.weight_class
         elif already is not None:
             row = already
-            row["winner"] = aligned_winner(bout, row, catalog)
-            method_detail = detail.method_detail or (
-                row.get("method_detail", "") if detail.usable_method == row.get("method") else ""
-            )
-            row["method"] = detail.usable_method
-            row["method_detail"] = method_detail
-            row["round"] = clean_round(bout.period)
-            row["time"] = clean_clock(bout.clock)
+            winner = aligned_winner(bout, row, catalog)
+            if has_result(row) and not has_result({"winner": winner, "method": detail.usable_method}):
+                report.detail_skipped.append(f"{event.name}: incomplete result for {names[0]} vs {names[1]}; kept the published result")
+                continue
+            same_result = winner == row.get("winner") and (not detail.usable_method or detail.usable_method == row.get("method"))
+            row["winner"] = winner
+            row["method"] = detail.usable_method or (row.get("method", "") if same_result else "")
+            row["method_detail"] = detail.method_detail or (row.get("method_detail", "") if same_result else "")
+            row["round"] = clean_round(bout.period) or (row.get("round", "") if same_result else "")
+            row["time"] = clean_clock(bout.clock) or (row.get("time", "") if same_result else "")
         else:
             row = _card_row(meta, bout, catalog, (detail.usable_method, detail.method_detail if detail.usable_method else ""))
             if bout.winner_index is not None and not row["winner"]:

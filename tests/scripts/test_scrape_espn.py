@@ -228,6 +228,24 @@ def test_sync_completed_no_contest_preserves_the_saved_reason():
     assert tables.details[0]["result"] == "No Contest"
 
 
+def test_completed_event_with_an_incomplete_feed_keeps_the_ufc_result():
+    existing = {field: "" for field in espn.EVENT_CARD_FIELDS}
+    existing.update(
+        event_name="UFC 999: Alpha vs. Beta", event_date="November 07, 2026",
+        fighter_1="Alpha One", fighter_2="Beta Two", winner="Alpha One", method="SUB", round="2", time="1:00",
+    )
+    before = existing.copy()
+    event = completed_event()
+    event.bouts[0].winner_index = None
+    tables = empty_tables(cards=[existing])
+    report = espn.Report()
+
+    espn.sync_completed_event(event, tables, espn.Catalog([]), no_result, report)
+
+    assert tables.cards == [before]
+    assert any("kept the published result" in entry for entry in report.detail_skipped)
+
+
 def test_decision_scorecards_use_the_announced_corner_order():
     def detail(event, bout):
         return espn.BoutDetail(

@@ -189,6 +189,18 @@ def test_names_match_across_word_order_and_run_on_chinese_names():
     assert not same_name("Yizha", "Zha Wang")
 
 
+def test_partial_career_page_does_not_replace_the_published_history(monkeypatch):
+    name = "Navajo Stirling"
+    address = "https://www.sherdog.com/fighter/Navajo-Stirling-413272"
+    page = parse_fighter_page(PAGE)
+    previous = career_entry(name, page, "2026-11-21")
+    ufc_bout = next(fight for fight in page["fights"] if fight["is_ufc"])
+    linker = CareerLinker(FakeFetcher({}), {name: previous}, lambda _: [ufc_bout], "2026-12-16")
+    monkeypatch.setattr(linker, "read_page", lambda _: {**page, "fights": [ufc_bout]})
+
+    assert linker.first_verified(name, [ufc_bout], [address], []) is None
+
+
 def test_from_three_bouts_one_may_be_missed():
     assert [required_matches(n) for n in (1, 2, 3, 4, 5, 10)] == [1, 2, 2, 3, 4, 8]
 

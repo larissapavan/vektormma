@@ -21,6 +21,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from scripts.published_bouts import missing_results
+
 RAW_DIR = Path("data") / "raw"
 MAX_ROW_LOSS = 0.02  # tolerated shrink per file
 # A finished card leaves upcoming_events.csv and is appended to event_cards.csv, so that file can shrink by one card.
@@ -79,6 +81,14 @@ def committed_text(path: Path) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
+def published_results_problems(label: str, previous: str, current: str) -> list[str]:
+    lost = missing_results(list(csv.DictReader(io.StringIO(previous))), list(csv.DictReader(io.StringIO(current))))
+    if not lost:
+        return []
+    cards = ", ".join(dict.fromkeys(row["event_name"] for row in lost[:5]))
+    return [f"{label}: {len(lost)} published results disappeared or became pending (e.g. {cards})"]
+
+
 def validate() -> list[str]:
     problems: list[str] = []
     for name in CHECKED:
@@ -86,7 +96,8 @@ def validate() -> list[str]:
         if not path.exists():
             problems.append(f"{name}: file is missing")
             continue
-        new_rows = read_rows(path.read_text(encoding="utf-8"))
+        new_text = path.read_text(encoding="utf-8")
+        new_rows = read_rows(new_text)
         if len(new_rows) - 1 < MIN_ROWS.get(name, 1):
             problems.append(f"{name}: only {max(len(new_rows) - 1, 0)} rows (minimum {MIN_ROWS.get(name, 1)})")
         old_text = committed_text(path)
@@ -98,6 +109,8 @@ def validate() -> list[str]:
         old_n, new_n = len(old_rows) - 1, len(new_rows) - 1
         if old_n > 0 and new_n < old_n * (1 - ROW_LOSS.get(name, MAX_ROW_LOSS)):
             problems.append(f"{name}: rows dropped from {old_n} to {new_n}")
+        if name in {"fights.csv", "event_cards.csv"}:
+            problems.extend(published_results_problems(name, old_text, new_text))
     return problems + structure_problems() + org_problems()
 
 
@@ -349,7 +362,8 @@ def org_problems() -> list[str]:
             if not path.exists():
                 problems.append(f"{label}: file is missing")
                 continue
-            new_rows = read_rows(path.read_text(encoding="utf-8"))
+            new_text = path.read_text(encoding="utf-8")
+            new_rows = read_rows(new_text)
             if len(new_rows) - 1 < ORG_MIN_ROWS[org][name]:
                 problems.append(f"{label}: only {max(len(new_rows) - 1, 0)} rows (minimum {ORG_MIN_ROWS[org][name]})")
             old_text = committed_text(path)
@@ -361,6 +375,8 @@ def org_problems() -> list[str]:
             old_n, new_n = len(old_rows) - 1, len(new_rows) - 1
             if old_n > 0 and new_n < old_n * (1 - MAX_ROW_LOSS):
                 problems.append(f"{label}: rows dropped from {old_n} to {new_n}")
+            if name == "fights.csv":
+                problems.extend(published_results_problems(label, old_text, new_text))
 
         problems.extend(org_fight_problems(org))
         problems.extend(org_event_problems(org))

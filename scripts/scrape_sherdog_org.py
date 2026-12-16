@@ -64,6 +64,7 @@ if __package__ in (None, ""):
 from scripts.scrape_espn import ascii_name, load_csv, map_weight_class, name_key, save_csv
 from scripts.scrape_oktagon import Fetcher
 from scripts.scrape_pfl import FIGHT_FIELDS, FIGHTER_FIELDS, RANKING_FIELDS, normalize_method
+from scripts.published_bouts import has_result, missing_results, preserve_results
 from src.ufc_predictor.config import RAW_DATA_DIR
 
 BASE_URL = "https://www.sherdog.com"
@@ -413,10 +414,14 @@ def supplement(org: SherdogOrg, events: list[dict], fights: list[dict], fighters
     # The files know a fighter by name, so a bout between two people who share one (two "Lucas Silva" on one card, two profiles) cannot be told
     # from a fighter booked against themself: it is left out and listed.
     fresh = []
+    published_by_page = Counter(event_page(row) for row in fights if is_sherdog(row) and has_result(row))
     for event in events:
         if org.since is None or event["day"] >= org.since:
             usable = [bout for bout in event["bouts"] if name_key(bout["fighter_1"]["name"]) != name_key(bout["fighter_2"]["name"])]
             report["same_name"] += [f"{event['day']} {event['name']}: {bout['fighter_1']['name']}" for bout in event["bouts"] if bout not in usable]
+            if sum(has_result(bout) for bout in usable) < published_by_page[event["url"]]:
+                print(f"[warn] {org.id}: {event['name']} returned fewer results; kept the stored card")
+                continue
             if usable:
                 fresh.append({**event, "bouts": usable})
     fresh_pages = {event["url"] for event in fresh}
@@ -425,7 +430,8 @@ def supplement(org: SherdogOrg, events: list[dict], fights: list[dict], fighters
         base_fighters = [dict(row) for row in fighters]
     else:
         base_fights = [dict(row) for row in fights if not is_sherdog(row)]
-        base_fighters = [row for row in fighters if not row["profile_url"].startswith(BASE_URL)]
+        refreshed_profiles = {bout[side]["url"] for event in fresh for bout in event["bouts"] for side in ("fighter_1", "fighter_2")}
+        base_fighters = [row for row in fighters if not row["profile_url"].startswith(BASE_URL) or row["profile_url"] not in refreshed_profiles]
     known = {name_key(row["name"]): row for row in base_fighters}
     # Who is the same person is decided differently by source: inside Sherdog a person is their profile address (two fighters can
     # share a name), while a person the files have from ANOTHER source (ESPN) is matched by name, or by SAME_PERSON.
@@ -529,8 +535,8 @@ def supplement(org: SherdogOrg, events: list[dict], fights: list[dict], fighters
         if close[0] >= 0.88:
             report["possible_same"].append(f"{person['name']} ~ {close[1]}")
 
-    combined = [*new_fights, *base_fights]
-    combined.sort(key=lambda row: row["event_date"], reverse=True)  # stable: each card keeps its order
+    combined = preserve_results(fights, [*new_fights, *base_fights])
+    combined.sort(key=lambda row: row["event_date"], reverse=True)
     dates: dict[str, list[str]] = {}
     for row in combined:
         if row["outcome"]:
@@ -618,6 +624,11 @@ def collect(org: SherdogOrg, fetcher: Fetcher, sitemaps: list[str], *, dry_run: 
         return collect_supplement(org, events, dry_run=dry_run, incremental=incremental)
 
     fights = fight_rows(events, org)
+    output = RAW_DATA_DIR / org.id
+    path = output / "fights.csv"
+    if path.exists() and missing_results(load_csv(path)[1], fights):
+        print(f"[error] {org.id}: the full refresh would lose published results; files left untouched")
+        return 1
     rows = fighter_rows(events, fights, date.today())
     methods = Counter(fight["method"] for fight in fights if fight["outcome"] == "win")
     print(f"[info] {org.id}: {len(fights)} bouts, {len(rows)} fighters, {sum(1 for f in fights if f['title_fight'])} title bouts, {sum(1 for f in fights if not f['outcome'])} without a result")
@@ -626,7 +637,6 @@ def collect(org: SherdogOrg, fetcher: Fetcher, sitemaps: list[str], *, dry_run: 
     if dry_run:
         print(f"[dry-run] {org.id}: nothing written")
         return 0
-    output = RAW_DATA_DIR / org.id
     output.mkdir(parents=True, exist_ok=True)
     save_csv(output / "fights.csv", FIGHT_FIELDS, fights)
     save_csv(output / "fighters.csv", FIGHTER_FIELDS, rows)

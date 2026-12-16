@@ -244,11 +244,13 @@ def test_a_changed_opponent_replaces_the_bout_that_has_no_result_yet():
     assert result[0]["fighter_2_url"] == f"{BASE}/athletes/victor-hugo/" and len(report["replaced"]) == 1
 
 
-def test_a_bout_that_was_fought_is_never_replaced():
-    rows = [stored_row(fighter_1="Lucas Gabriel", fighter_2="Magomed Magomedov", winner="Lucas Gabriel", outcome="win")]
+@pytest.mark.parametrize(("winner", "outcome"), [("Lucas Gabriel", "win"), ("", "draw"), ("", "no_contest")])
+def test_a_bout_that_was_fought_is_never_replaced(winner, outcome):
+    rows = [stored_row(fighter_1="Lucas Gabriel", fighter_2="Magomed Magomedov", winner=winner, outcome=outcome)]
     event = parse(bouts=[("Lightweight MMA", "Lucas Gabriel", "Victor Hugo")])
     result, report = merged(rows, event)
-    assert result[0]["fighter_2"] == "Magomed Magomedov" and len(result) == 2 and not report["replaced"]
+    assert (result[0]["fighter_2"], result[0]["outcome"]) == ("Magomed Magomedov", outcome)
+    assert len(result) == 2 and not report["replaced"]
 
 
 def test_a_stored_bout_missing_from_the_page_is_kept_because_pages_show_partial_cards():

@@ -359,9 +359,18 @@ def test_a_quiet_window_is_not_an_error_and_a_missing_file_is(tmp_path, monkeypa
     assert esp.collect_recent(LFA, RecentFetcher(), recent_days=45, dry_run=False) == 1
 
 
-def test_a_refresh_that_would_lose_rows_is_refused_and_leaves_the_files_alone(tmp_path, monkeypatch, capsys):
-    # A recent card of 60 bouts that ESPN now answers with one bout: replacing it would drop 59 rows (more than 2%).
-    stored = [stored_bout("5", days_ago(10), "Cal Three", "Dan Four", winner="Cal Three", order=n) for n in range(60)] + [stored_bout("1", days_ago(400), "Eva Five", "Fay Six", winner="Eva Five")]
+def test_a_partial_espn_response_keeps_a_published_bout_and_adds_a_new_result(tmp_path, monkeypatch):
+    stored = [stored_bout("5", days_ago(10), "Cal Three", "Dan Four", winner="Cal Three", method="SUB")]
+    folder = seed(tmp_path, monkeypatch, stored, [stored_person("Cal Three")])
+    assert esp.collect_recent(LFA, RecentFetcher(), recent_days=45, dry_run=False) == 0
+    _, fights = esp.load_csv(folder / "fights.csv")
+    assert [(row["fighter_1"], row["winner"], row["method"]) for row in fights] == [
+        ("Ana One", "Ana One", "U-DEC"), ("Cal Three", "Cal Three", "SUB"),
+    ]
+
+
+def test_a_refresh_that_would_lose_many_pending_rows_leaves_the_files_alone(tmp_path, monkeypatch, capsys):
+    stored = [stored_bout("5", days_ago(10), "Cal Three", "Dan Four", order=n) for n in range(60)] + [stored_bout("1", days_ago(400), "Eva Five", "Fay Six", winner="Eva Five")]
     folder = seed(tmp_path, monkeypatch, stored, [stored_person("Cal Three")])
     before = (folder / "fights.csv").read_bytes(), (folder / "fighters.csv").read_bytes()
     assert esp.collect_recent(LFA, RecentFetcher(), recent_days=45, dry_run=False) == 1

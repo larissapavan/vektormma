@@ -72,6 +72,7 @@ from scripts.scrape_espn import (
     save_csv,
 )
 from scripts.scrape_pfl import FIGHT_FIELDS, FIGHTER_FIELDS, RANKING_FIELDS
+from scripts.published_bouts import missing_results, preserve_results
 from src.ufc_predictor.config import BASE_DIR, RAW_DATA_DIR
 
 SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/mma/{league}/scoreboard"
@@ -326,6 +327,10 @@ def collect(league: League, fetcher: Fetcher, *, dry_run: bool, photos: bool, ph
     print(f"[info] {league.id}: {len(fighters)} fighters, {sum(1 for b in bios.values() if b)} profiles, {fetcher.failures} answers ESPN never gave")
 
     fights = fight_rows(events, methods, league)
+    path = output / "fights.csv"
+    if path.exists() and missing_results(load_csv(path)[1], fights):
+        print(f"[error] {league.id}: the full refresh would lose published results; files left untouched")
+        return 1
     ids_by_name = {name_key(info["name"]): athlete_id for athlete_id, info in fighters.items()}
     named = sum(1 for fight in fights if fight["weight_class"])
     filled = fill_weight_classes(fights, bios, ids_by_name)
@@ -370,7 +375,8 @@ def refresh_rows(league: League, events: list[dict], methods: dict, bios: dict, 
     base = [*[row for row in stored_fights if row["event_slug"] not in slugs], *from_sherdog]
     # The division a fighter usually fights at is counted over the history, but only the new bouts are filled with it.
     propagate_weight_classes([*new_fights, *[row for row in base if row["weight_class"]]])
-    combined = sorted([*new_fights, *base], key=lambda row: row["event_date"], reverse=True)  # stable: each card keeps its order
+    combined = preserve_results(stored_fights, [*new_fights, *base])
+    combined.sort(key=lambda row: row["event_date"], reverse=True)
 
     fought = [row for row in combined if row["outcome"]]  # a card still to come is not a fight the fighter has had
     rebuilt = {name_key(row["name"]): (athlete_id, row) for athlete_id, row in zip(fighters, fighter_rows(fighters, bios, fought, today.isoformat()))}
@@ -462,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--delay", type=float, default=REQUEST_DELAY_SECONDS)
     parser.add_argument("--cache-dir", type=Path, help="keep every answer here so an interrupted run resumes")
     parser.add_argument("--recent-days", type=int, nargs="?", const=RECENT_DAYS, help=f"the daily refresh: only the last N days (default {RECENT_DAYS}) and the cards to come")
-    parser.add_argument("--rewrite-frozen", action="store_true", help="allow a full run of RIZIN or KSW: drops what Sherdog added to their files")
+    parser.add_argument("--rewrite-frozen", action="store_true", help="allow a full read of RIZIN or KSW, with published results still protected")
     args = parser.parse_args(argv)
 
     chosen = [league for league in LEAGUES.values() if not league.frozen] if args.league == "all" else [LEAGUES[args.league]]
