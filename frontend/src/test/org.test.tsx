@@ -432,6 +432,11 @@ describe.each(FIGHTERS_AND_EVENTS_ORGS)('$short (fighters and events only)', ({ 
 })
 
 describe('ONE Championship', () => {
+  it('identifies the rankings as manually updated', async () => {
+    renderAt('/one/rankings')
+    expect(await screen.findByText(/ONE rankings are updated manually/i, undefined, WAIT)).toBeInTheDocument()
+  })
+
   it('renders upcoming cards, champions, rankings and past events on /one', async () => {
     renderAt('/one')
     expect(await screen.findByRole('heading', { name: 'ONE Fight Night 49: Gabriel vs. Magomedov' }, WAIT)).toBeInTheDocument()
