@@ -11621,6 +11621,11 @@
     "country": "China",
     "countryCode": "cn",
     "photo": "wang-cong.webp"
+   },
+   "pick": {
+    "winner": "Manon Fiorot",
+    "probability": 0.5645,
+    "winnerIsA": true
    }
   },
   {
@@ -11905,6 +11910,11 @@
     "country": "Puerto Rico",
     "countryCode": "pr",
     "photo": "rob-font.webp"
+   },
+   "pick": {
+    "winner": "Charles Jourdain",
+    "probability": 0.5929,
+    "winnerIsA": true
    }
   }
  ]
