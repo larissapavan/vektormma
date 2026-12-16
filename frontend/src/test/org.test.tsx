@@ -6,15 +6,16 @@ import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { ORGS, orgEs, orgFr, orgFromPathname, orgPath, orgPt, switchOrgPath } from '../shared/data/orgs'
 import { compareDivisions, fightSummary, formatHeight, formatMethod, formatReach, formatRecord, profileSource } from '../shared/data/orgFormat'
-import { respond } from './fixtures'
+import { quickSearchFixture, respond } from './fixtures'
 
 // Every URL the fake API was asked for, so a test can tell which catalogs a page downloaded.
 const api = vi.hoisted(() => ({ requested: [] as string[] }))
 
 vi.mock('axios', () => {
   const instance = {
-    get: async (url: string) => {
+    get: async (url: string, options?: { params?: { q?: string } }) => {
       api.requested.push(url)
+      if (url === '/mma/search') return { data: quickSearchFixture(options?.params?.q ?? '') }
       return { data: respond(url) }
     },
     post: async () => ({ data: respond('/predict') }),
@@ -118,12 +119,12 @@ describe('the page that chooses an organization', () => {
     expect(within(section).getByRole('link', { name: 'Bellator' })).toHaveAttribute('href', '/bellator')
   })
 
-  it('has no switcher, section menu or fighter search until an organization is chosen', async () => {
+  it('offers quick search on the homepage alongside the organization directory', async () => {
     renderAt('/')
     await screen.findByRole('heading', { name: 'Organizations', level: 2 }, WAIT)
     expect(screen.queryByRole('group', { name: 'Organization' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Fighters' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /search fighters/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /quick search/i })).toBeInTheDocument()
   })
 
   it('opens at once, without waiting for the API', async () => {
@@ -526,10 +527,20 @@ describe('the organization switcher', () => {
   it('the header search finds PFL fighters on PFL pages', async () => {
     renderAt('/pfl')
     await screen.findByRole('heading', { name: 'PFL Future' }, WAIT)
-    await userEvent.click(screen.getByRole('button', { name: 'Search fighters' }))
-    await userEvent.type(screen.getByRole('combobox', { name: 'Find a fighter by name' }), 'dax')
-    await userEvent.click(within(await screen.findByRole('option', { name: /Dax Moore/ })).getByRole('button'))
+    await userEvent.click(screen.getByRole('button', { name: 'Quick search' }))
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a fighter, event or organization' }), 'dax')
+    await userEvent.click(await screen.findByRole('link', { name: /Dax Moore/ }))
     expect(await screen.findByRole('dialog', { name: /Dax Moore/ }, WAIT)).toBeInTheDocument()
+  })
+
+  it('opens the matching card even when already on the organization’s events page', async () => {
+    renderAt('/pfl/events?q=older')
+    await userEvent.click(await screen.findByRole('button', { name: 'Quick search' }, WAIT))
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a fighter, event or organization' }), 'PFL Future')
+    const card = await screen.findByRole('link', { name: /PFL Future/ })
+    expect(card).toHaveAttribute('href', '/pfl/events?q=PFL+Future')
+    await userEvent.click(card)
+    expect(await screen.findByRole('button', { name: /PFL Future/, expanded: true }, WAIT)).toBeInTheDocument()
   })
 
   it('the footer says the data belongs to the organization on screen', async () => {

@@ -1,6 +1,6 @@
 /** A tiny, fake API: two fighters, one past card, one upcoming card. Every page is rendered against these. */
 
-import type { EventPage, ResultFight } from '../shared/types/api'
+import type { EventPage, MmaLibraryItem, ResultFight } from '../shared/types/api'
 
 const mainEvent: ResultFight = {
   fighter_1: 'Charles Oliveira', fighter_2: 'Diego Lopes', winner: 'Diego Lopes',
@@ -576,6 +576,15 @@ routes['/events/ufc-900-alpha-vs-beta'] = {
   picks_correct: 1,
   previous: { slug: 'ufc-899-older', name: 'UFC 899: Older', date: '2026-10-31' },
   next: { slug: 'ufc-901-next', name: 'UFC 901: Next', date: '2026-11-14' },
+}
+
+export function quickSearchFixture(query: string) {
+  const items: MmaLibraryItem[] = [
+    { kind: 'fighter', org: 'ufc', id: 'Beta Two', name: 'Beta Two', path: '/fighters?fighter=Beta+Two', date: null },
+    { kind: 'fighter', org: 'pfl', id: 'Dax Moore', name: 'Dax Moore', path: '/pfl/fighters?fighter=Dax+Moore', date: null },
+    { kind: 'event', org: 'pfl', id: 'pfl-future', name: 'PFL Future', path: '/pfl/events?q=PFL+Future', date: '2030-02-02' },
+  ]
+  return { items: items.filter((item) => item.name.toLowerCase().includes(query.toLowerCase())) }
 }
 
 export function respond(rawUrl: string): unknown {

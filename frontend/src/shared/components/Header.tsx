@@ -1,5 +1,5 @@
 import {FormatSettings} from './FormatSettings'
-import { ChevronDown, Menu, Moon, Search, Settings2, Sun, UserRound } from 'lucide-react'
+import { ChevronDown, Menu, Moon, Settings2, Sun, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +11,7 @@ import { isInfoOnlyPath } from '../data/staticPages'
 import { useOrg } from '../hooks/useOrg'
 import { useTheme } from '../context/ThemeContext'
 import { BrandMark } from './BrandMark'
-import { FighterSearch } from './FighterSearch'
+import { HeaderSearch } from './HeaderSearch'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { SpoilerToggle } from './SpoilerToggle'
 import { OrgSwitcher } from './OrgSwitcher'
@@ -139,7 +139,7 @@ function HeaderSettings({ eventShortcut }: { eventShortcut: boolean }) {
 export function Header() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
-  const { pathname } = useLocation()
+  const { pathname, key } = useLocation()
   const org = useOrg()
   const landing = isLandingPath(pathname)
   const isAbout = isAboutPath(pathname)
@@ -211,11 +211,7 @@ export function Header() {
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-          {bare ? (
-            <Link to="/mma?view=search" className={`${iconButton} inline-flex`} aria-label={L(lang, 'Buscar', 'Search', 'Rechercher', 'Buscar')}>
-              <Search className="h-5 w-5" aria-hidden="true" />
-            </Link>
-          ) : <FighterSearch />}
+          <HeaderSearch key={key} />
           {eventShortcut ? <SpoilerToggle lang={lang} /> : null}
           <LanguageSwitcher />
           <Link to={accountPath} className={`${iconButton} hidden lg:inline-flex`}

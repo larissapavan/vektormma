@@ -69,6 +69,37 @@ test.describe('languages', () => {
 test.describe('mobile home navigation', () => {
   test.use({ viewport: devices['Pixel 7'].viewport, isMobile: true, hasTouch: true, locale: 'pt-BR' })
 
+  test('opens quick search from the magnifying glass and links to an athlete, card and organization', async ({ page }) => {
+    await blockAds(page)
+    await page.route('**/profiles.json', (route) => route.fulfill({
+      json: { [athlete.slug]: { names: { ufc: athlete.name }, photo: null } },
+    }))
+    await page.route('**/api/mma/search?*', (route) => {
+      const q = new URL(route.request().url()).searchParams.get('q')
+      const items = [
+        { kind: 'fighter', org: 'ufc', name: athlete.name, path: '/fighters?fighter=' + encodeURIComponent(athlete.name) },
+        { kind: 'event', org: 'ufc', name: 'UFC 900: Alpha vs. Beta', path: '/events/ufc-900-alpha-vs-beta' },
+      ]
+      return route.fulfill({ json: { items: items.filter((item) => q && item.name.startsWith(q)) } })
+    })
+    await page.goto('/')
+    const button = page.getByRole('button', { name: 'Busca rápida' })
+    await expect(button.locator('svg')).toBeVisible()
+    await expect(button.getByText('Buscar', { exact: true })).toBeHidden()
+    await button.tap()
+    const search = page.getByRole('searchbox', { name: 'Buscar lutador, card ou organização' })
+    await expect(search).toBeFocused()
+
+    await search.fill(athlete.name)
+    await expect(page.getByRole('link', { name: new RegExp(athlete.name) })).toHaveAttribute('href', '/fighters/' + athlete.slug)
+    await search.fill('UFC 900')
+    await expect(page.getByRole('link', { name: /UFC 900: Alpha vs. Beta/ })).toHaveAttribute('href', '/events/ufc-900-alpha-vs-beta')
+    await search.fill('PFL')
+    await page.getByRole('link', { name: /PFL.*Organização/ }).tap()
+    await expect(page).toHaveURL(/\/pfl$/)
+    await expect(search).toBeHidden()
+  })
+
   test('shows three weekend cards with the saved nationality first and links to the full list', async ({ page }) => {
     await blockAds(page)
     await page.clock.setFixedTime(new Date('2026-12-18T16:00:00Z'))

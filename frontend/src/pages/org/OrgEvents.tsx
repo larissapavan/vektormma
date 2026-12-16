@@ -1,6 +1,6 @@
 import { Changes } from '../../shared/components/Personal'
 import { useCallback, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { CalendarClock, CalendarDays, ChevronDown, MapPin, Search, Swords } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -31,6 +31,11 @@ function eventKey(event: OrgEvent) {
 }
 
 export function OrgEvents() {
+  const { key, search } = useLocation()
+  return <OrgEventList key={key} initialQuery={new URLSearchParams(search).get('q') ?? ''} />
+}
+
+function OrgEventList({ initialQuery }: { initialQuery: string }) {
   const { i18n } = useTranslation()
   const allYearsLabel = L(i18n.language, 'Todos os anos', 'All years', 'Toutes les années', 'Todos los años')
 
@@ -38,8 +43,7 @@ export function OrgEvents() {
   const { events, loading, error } = useOrgEvents(org.id)
   const upcoming = useOrgUpcomingEvents(org.id)
   const pickFor = useUpcomingPicks(org.id, org.hasPredictions)
-  const [searchParams] = useSearchParams()
-  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
+  const [query, setQuery] = useState(initialQuery)
   const [yearFilter, setYearFilter] = useState('ALL')
   const [openEvents, setOpenEvents] = useState<Set<string>>(new Set())
   const [openYears, setOpenYears] = useState<Set<string>>(new Set())

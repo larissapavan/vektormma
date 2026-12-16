@@ -7,7 +7,7 @@ import App from '../App'
 import { edgeLabel, formatProbability } from '../shared/data/probability'
 import { searchFighters } from '../shared/data/searchFighters'
 import type { FighterProfile } from '../shared/types/api'
-import { alpha, beta, respond } from './fixtures'
+import { alpha, beta, quickSearchFixture, respond } from './fixtures'
 
 // A bigger catalog than the shared fake API has (one division with more fighters than fit on a page), and a count of
 // how many times the catalog is requested.
@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({ fighterRequests: 0, extraFighters: 0 }))
 
 vi.mock('axios', () => {
   const instance = {
-    get: async (url: string) => {
+    get: async (url: string, options?: { params?: { q?: string } }) => {
       if (url === '/fighters') {
         api.fighterRequests += 1
         const extra = Array.from({ length: api.extraFighters }, (_, index) => ({
@@ -29,6 +29,7 @@ vi.mock('axios', () => {
         }))
         return { data: [alpha, beta, ...extra] }
       }
+      if (url === '/mma/search') return { data: quickSearchFixture(options?.params?.q ?? '') }
       return { data: respond(url) }
     },
     post: async () => ({ data: respond('/predict') }),
@@ -213,32 +214,34 @@ describe('the header search', () => {
   it('finds a fighter from any page and opens their profile', async () => {
     api.extraFighters = 0
     renderAt('/events')
-    await userEvent.click(await screen.findByRole('button', { name: /search fighters/i }, { timeout: 10000 }))
-    await userEvent.type(screen.getByRole('combobox', { name: /find a fighter by name/i }), 'beta')
+    await userEvent.click(await screen.findByRole('button', { name: /quick search/i }, { timeout: 10000 }))
+    await userEvent.type(screen.getByRole('searchbox', { name: /find a fighter, event or organization/i }), 'beta')
 
-    const option = await screen.findByRole('button', { name: /^Beta Two/ })
-    await userEvent.click(option)
+    const option = await screen.findByRole('link', { name: /^Beta Two/ })
+    await userEvent.keyboard('{ArrowDown}')
+    expect(option).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
 
     expect(await screen.findByRole('button', { name: /close performance profile/i }, { timeout: 10000 })).toBeInTheDocument()
     // the box closes once a fighter is picked
-    expect(screen.queryByRole('combobox', { name: /find a fighter by name/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('searchbox', { name: /find a fighter, event or organization/i })).not.toBeInTheDocument()
   })
 
   it('opens with the / key and closes with Escape', async () => {
     renderAt('/events')
-    await screen.findByRole('button', { name: /search fighters/i }, { timeout: 10000 })
+    await screen.findByRole('button', { name: /quick search/i }, { timeout: 10000 })
     await userEvent.keyboard('/')
-    const box = await screen.findByRole('combobox', { name: /find a fighter by name/i })
+    const box = await screen.findByRole('searchbox', { name: /find a fighter, event or organization/i })
     expect(box).toHaveFocus()
     await userEvent.keyboard('{Escape}')
-    expect(screen.queryByRole('combobox', { name: /find a fighter by name/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('searchbox', { name: /find a fighter, event or organization/i })).not.toBeInTheDocument()
   })
 
   it('says so when nobody matches', async () => {
     renderAt('/events')
-    await userEvent.click(await screen.findByRole('button', { name: /search fighters/i }, { timeout: 10000 }))
-    await userEvent.type(screen.getByRole('combobox', { name: /find a fighter by name/i }), 'zzzz')
-    expect(await screen.findByText(/No fighter matches/)).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: /quick search/i }, { timeout: 10000 }))
+    await userEvent.type(screen.getByRole('searchbox', { name: /find a fighter, event or organization/i }), 'zzzz')
+    expect(await screen.findByText(/No results found/)).toBeInTheDocument()
   })
 })
 
