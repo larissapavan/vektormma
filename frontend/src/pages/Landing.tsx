@@ -1,3 +1,9 @@
+import { ArrowUpRight, Globe } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+
+import { L } from '../i18n/lang'
+import { agendaNationalityId } from '../shared/data/agenda'
 import { LandingHero } from './landing/LandingHero'
 import { OrganizationsSection } from './landing/OrganizationsSection'
 import { FavoriteNews } from './landing/FavoriteNews'
@@ -5,6 +11,7 @@ import { useEventDay } from '../shared/hooks/useOrgData'
 import { useRecentResults } from '../shared/hooks/useRecentResults'
 
 export function Landing() {
+  const { i18n: { language } } = useTranslation()
   const today = useEventDay()
   const { data } = useRecentResults(14, true)
   const results = data?.events ?? []
@@ -12,6 +19,14 @@ export function Landing() {
     <div className="mx-auto w-full max-w-[1376px] px-4 sm:px-6 lg:px-12">
       <div className="flex flex-col gap-4 pt-3 sm:gap-5 sm:pt-5">
         <LandingHero results={results} today={today} />
+        <Link
+          to={{ pathname: '/mma', hash: `#${agendaNationalityId}` }}
+          className="inline-flex min-h-11 w-fit max-w-full items-center gap-2 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 py-2 text-sm font-semibold hover:bg-[var(--panel-hover)]"
+        >
+          <Globe className="size-4 shrink-0" aria-hidden="true" />
+          {L(language, 'Agenda por nacionalidade', 'Schedule by nationality', 'Calendrier par nationalité', 'Calendario por nacionalidad')}
+          <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+        </Link>
         <FavoriteNews results={data?.events ?? null} today={today} />
         <OrganizationsSection />
       </div>

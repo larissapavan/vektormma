@@ -69,6 +69,19 @@ test.describe('languages', () => {
 test.describe('mobile home navigation', () => {
   test.use({ viewport: devices['Pixel 7'].viewport, isMobile: true, hasTouch: true, locale: 'pt-BR' })
 
+  test('opens the agenda from the home page with nationality ready to choose', async ({ page }) => {
+    await blockAds(page)
+    await page.route('**/api/mma/nationalities', (route) => route.fulfill({ json: ['BR', 'JP'] }))
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Agenda por nacionalidade' }).click()
+    await expect(page).toHaveURL(/\/mma#nationality$/)
+    const nationality = page.getByRole('combobox', { name: 'Nacionalidade do atleta' })
+    await expect(nationality).toBeFocused()
+    await expect(nationality).toHaveValue('')
+    await nationality.selectOption('JP')
+    await expect(page).toHaveURL(/\/mma\?nationality=JP/)
+  })
+
   test('stays flush with the bottom while the page scrolls', async ({ page }) => {
     await blockAds(page)
     await page.goto('/')

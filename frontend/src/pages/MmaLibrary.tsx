@@ -4,16 +4,16 @@ import {preferredDate,useFormats} from '../shared/data/measurements'
 import { RecentVisits, Countdown, Changes } from '../shared/components/Personal'
 import { Follow, Notices } from '../shared/components/Watch'
 import { follows, useWatch } from '../shared/data/watch'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BarChart3, Bookmark, CalendarDays, Download, ExternalLink, MapPin, Search } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { track } from '@vercel/analytics'
 import { mmaAccountPath } from '../shared/data/mmaReturn'
 import { deviceFavorites, favoritesKey } from '../shared/data/mmaFavorites'
 import { useTranslation } from 'react-i18next'
 
 import { L, localeTag, uiLang } from '../i18n/lang'
-import { agendaDayInZone, brasiliaTimeZone } from '../shared/data/agenda'
+import { agendaDayInZone, agendaNationalityId, brasiliaTimeZone } from '../shared/data/agenda'
 import { translateHometown } from '../shared/data/fightLabels'
 import { useSpoilers } from '../shared/hooks/useSpoilers'
 import { ORGS, type OrgId } from '../shared/data/orgs'
@@ -52,6 +52,8 @@ export function MmaLibrary() {
 function MmaBrowse() {
   const { i18n: { language: lang } } = useTranslation()
   const [params, setParams] = useSearchParams()
+  const { hash } = useLocation()
+  const nationalitySelect = useRef<HTMLSelectElement>(null)
   const agendaState = { mmaQuery: params.toString() }
   const accountPath = mmaAccountPath(agendaState.mmaQuery)
   const section = params.get('view')
@@ -61,6 +63,11 @@ function MmaBrowse() {
   const country = params.get('country') ?? ''
   const nationalityParam = params.get('nationality')?.toUpperCase() ?? ''
   const nationality = /^[A-Z]{2}$/.test(nationalityParam) ? nationalityParam : ''
+  useEffect(() => {
+    if (view === 'agenda' && hash === `#${agendaNationalityId}`) {
+      nationalitySelect.current?.focus({ preventScroll: true })
+    }
+  }, [hash, view])
   const [availableNationalities, setAvailableNationalities] = useState<string[]>([])
   useEffect(() => {
     if (view !== 'agenda') return
@@ -496,7 +503,13 @@ function MmaBrowse() {
                 </select>
                 <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {L(lang, 'Nacionalidade do atleta', 'Athlete nationality', 'Nationalité de l’athlète', 'Nacionalidad del atleta')}
-                  <select value={nationality} onChange={(event) => change({ nationality: event.target.value })} className={input}>
+                  <select
+                    id={agendaNationalityId}
+                    ref={nationalitySelect}
+                    value={nationality}
+                    onChange={(event) => change({ nationality: event.target.value })}
+                    className={`${input} scroll-mt-24`}
+                  >
                     <option value="">{L(lang, 'Todas as nacionalidades', 'All nationalities', 'Toutes les nationalités', 'Todas las nacionalidades')}</option>
                     {nationalityOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
                   </select>
