@@ -10,6 +10,21 @@ import pytest
 from scripts import scrape_pfl as pfl
 
 
+def test_refresh_keeps_historical_cards_missing_from_listings_or_without_results(monkeypatch):
+    missing = {"event_date": "2026-10-10", "outcome": "win", "fight_url": "missing-event"}
+    incomplete = {"event_date": "2026-11-14", "outcome": "win", "fight_url": "incomplete-event"}
+    announced = {"event_date": "2026-12-20", "outcome": "", "fight_url": "unlisted-upcoming"}
+    old = {"missing-history": [missing], "incomplete-page": [incomplete], "unlisted-upcoming": [announced]}
+    monkeypatch.setattr(pfl.Fetcher, "get", lambda self, url: event_page(fights=[
+        ("A One", "B Two", "", "regular-fighter"),
+    ]))
+
+    fresh, reused = pfl.read_event_cards(pfl.Fetcher(delay=0), ["incomplete-page"], old, date(2026, 12, 16), full=True)
+
+    assert fresh == []
+    assert reused == [missing, incomplete]
+
+
 def event_page(*, name="PFL Test", json_date="2026-04-12T21:00:00-04:00", header="SAT APR 11", fights=(), location="Test Arena, Chicago, IL"):
     """An event page: the JSON-LD block the scraper reads and the header text with the real local date."""
     sub_events = [
