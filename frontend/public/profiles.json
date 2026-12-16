@@ -1346,6 +1346,7 @@
 "arata-mizuno-rizin":{"names":{"rizin":"Arata Mizuno"},"photo":null},
 "arbi-dzhambulatov-ksw":{"names":{"ksw":"Arbi Dzhambulatov"},"photo":null},
 "arbi-mezhidov-bellator":{"names":{"bellator":"Arbi Mezhidov"},"photo":null,"records":[{"wins":13,"losses":4,"draws":0,"nc":0,"checked":"2026-10-21","source":"bellator"}],"nick":["Alpha Wolf"],"height_cm":177.8,"weight_lbs":155.0},
+"arbi-mezhidov-oktagon":{"names":{"oktagon":"Arbi Mezhidov"},"photo":null,"records":[{"wins":19,"losses":7,"draws":0,"nc":0,"checked":"2026-12-16","source":"oktagon"}],"nick":["ALPHAWOLF"],"height_cm":178.0},
 "arcangelo-oliveira-jungle-fight":{"names":{"jungle-fight":"Arcangelo Oliveira"},"photo":null,"nick":["Anjo"]},
 "archie-colgan":{"names":{"bellator":"Archie Colgan","lfa":"Archie Colgan"},"photo":"/fighter-photos/bellator/archie-colgan.webp","records":[{"wins":13,"losses":1,"draws":0,"nc":0,"checked":"2026-10-21","source":"bellator"},{"wins":13,"losses":1,"draws":0,"nc":0,"checked":"2026-11-02","source":"lfa"}],"nick":["King"],"height_cm":175.3,"weight_lbs":155.0,"reach_cm":177.8},
 "archie-colgan-pfl":{"names":{"pfl":"Archie Colgan"},"photo":"/fighter-photos/pfl/archie-colgan.webp","records":[{"wins":13,"losses":1,"draws":0,"nc":0,"checked":"2026-12-16","source":"pfl"}],"nick":["King"],"height_cm":175.3,"weight_lbs":155.0,"reach_cm":177.8},
