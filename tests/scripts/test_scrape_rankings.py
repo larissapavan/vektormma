@@ -1,4 +1,17 @@
 from scripts.scrape_rankings import GROUPS_EXPECTED, classify_header, clean_athlete_url, departed_fighters, drop_departed, parse_rank_change, parse_rankings, rankings_problem
+from scripts.scrape_rankings import mark_rank_changes
+
+
+def test_latest_ranking_check_marks_moves_and_new_entries_and_clears_old_markers():
+    def ranking(name, rank, change=None):
+        return {"fighter": name, "rank": rank, "category": "Flyweight", "rank_change": change}
+
+    previous = [ranking("José Uno", "1"), ranking("Dois", "2"), ranking("Três", "4", "up")]
+    current = [ranking("Dois", 1), ranking("Jose Uno", 2), ranking("Novo", 3), ranking("Três", 4, "up")]
+    mark_rank_changes(previous, current)
+    assert [row["rank_change"] for row in current] == ["up", "down", "new", None]
+    mark_rank_changes(current, current)
+    assert [row["rank_change"] for row in current] == [None] * 4
 
 
 def test_rankings_problem_rejects_a_partial_page():

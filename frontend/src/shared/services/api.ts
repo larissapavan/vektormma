@@ -1,4 +1,5 @@
 import { isPublishedComplete, publishedEvent, recentPublishedResults, removePublishedUpcoming, withPublishedBmf, withPublishedFighterResults } from '../data/publishedResults'
+import { agendaDayInZone, brasiliaTimeZone } from '../data/agenda'
 import axios from 'axios'
 
 import { apiBaseURL, BUILD_ID } from './apiBase'
@@ -296,9 +297,14 @@ export async function compareMmaHistory(payload: MmaResearchRequest) {
 export async function getMmaAgenda(params: Record<string, string | boolean | number>, signal?: AbortSignal) {
   const { data } = await api.get<{ events: MmaAgendaEvent[]; total: number }>('/mma/agenda', { params, signal })
   if (params.upcoming !== true) return data
-  const today = new Date().toISOString().slice(0, 10)
-  const events = data.events.filter((event) => (!event.date || event.date >= today) &&
-    (event.org !== 'ufc' || !isPublishedComplete({ ...event, slug: event.id })))
+  const timeZone = params.market === 'BR' ? brasiliaTimeZone : 'UTC'
+  const today = agendaDayInZone(new Date(), timeZone)
+  const events = data.events.filter((event) => {
+    const day = params.market === 'BR' && event.starts_at
+      ? agendaDayInZone(new Date(event.starts_at), timeZone)
+      : event.date
+    return (!day || day >= today) && (event.org !== 'ufc' || !isPublishedComplete({ ...event, slug: event.id }))
+  })
   const atEnd = Number(params.offset ?? 0) + data.events.length >= data.total
   return { events, total: atEnd ? data.total - (data.events.length - events.length) : data.total }
 }

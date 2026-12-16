@@ -227,15 +227,30 @@ def load_previous_rankings() -> list[dict]:
         return list(csv.DictReader(handle))
 
 
+def ranking_places(rows: list[dict]) -> dict[tuple[str, str], int]:
+    return {(row["category"], _name_key(row["fighter"])): int(row["rank"]) for row in rows}
+
+
+def mark_rank_changes(previous: list[dict], current: list[dict]) -> None:
+    before = ranking_places(previous)
+    known_categories = {category for category, _ in before}
+    for row in current:
+        category = row["category"]
+        if category not in known_categories:
+            continue
+        old_rank = before.get((category, _name_key(row["fighter"])))
+        rank = row["rank"]
+        row["rank_change"] = "new" if old_rank is None else "up" if rank < old_rank else "down" if rank > old_rank else None
+
+
 def ranking_changes(old: list[dict], new: list[dict]) -> list[str]:
     """One line per fighter who moved, entered or left a ranking since the last run (rank 0 is the champion)."""
-    def places(rows: list[dict]) -> dict[tuple[str, str], int]:
-        return {(str(row["category"]), str(row["fighter"]).strip()): int(row["rank"]) for row in rows}
-
-    before, after = places(old), places(new)
+    before = ranking_places(old)
+    after = ranking_places(new)
     lines = []
-    for (category, fighter), rank in sorted(after.items(), key=lambda item: (item[0][0], item[1])):
-        was = before.get((category, fighter))
+    for row in sorted(new, key=lambda item: (item["category"], item["rank"])):
+        category, fighter, rank = row["category"], row["fighter"], row["rank"]
+        was = before.get((category, _name_key(fighter)))
         if was == rank:
             continue
         if rank == 0:
@@ -244,8 +259,9 @@ def ranking_changes(old: list[dict], new: list[dict]) -> list[str]:
             lines.append(f"{category}: {fighter} enters at #{rank}")
         else:
             lines.append(f"{category}: {fighter} #{'C' if was == 0 else was} -> #{rank}")
-    for category, fighter in sorted(set(before) - set(after)):
-        lines.append(f"{category}: {fighter} left the rankings")
+    for row in sorted(old, key=lambda item: (item["category"], item["fighter"])):
+        if (row["category"], _name_key(row["fighter"])) not in after:
+            lines.append(f"{row['category']}: {row['fighter']} left the rankings")
     return lines
 
 
@@ -268,7 +284,9 @@ def main() -> None:
     for line in removed:
         print(f"[info] left out, marked former in status_overrides.csv: {line}")
 
-    changes = ranking_changes(load_previous_rankings(), records) if previous_ranking_rows() else []
+    previous = load_previous_rankings()
+    changes = ranking_changes(previous, records) if previous else []
+    mark_rank_changes(previous, records)
     save_rankings(records)
     categories = sorted({record["category"] for record in records})
     print(f"[info] Saved {len(records)} ranking rows across {len(categories)} categories.")

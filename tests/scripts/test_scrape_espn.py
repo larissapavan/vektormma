@@ -135,6 +135,17 @@ def test_parse_scoreboard_skips_tba_and_contender_series_and_reads_winner():
     assert espn.parse_scoreboard(payload(name="Dana White's Contender Series: Season 10, Week 1", comps=comps)) == []
 
 
+def test_scoreboard_keeps_confirmed_card_times_and_rejects_placeholders():
+    early = competition(10, "Lightweight", (1, "Alpha One"), (2, "Beta Two"), completed=False)
+    late = competition(11, "Lightweight", (3, "Gamma Three"), (4, "Delta Four"), completed=False)
+    early["startDate"] = "2026-11-07T23:00:00Z"
+    late["startDate"] = "2026-11-08T01:00:00Z"
+    raw = payload(comps=[early, late])
+    assert espn.parse_scoreboard(raw)[0].starts_at == "2026-11-07T23:00:00+00:00"
+    raw["events"][0]["timeValid"] = False
+    assert not espn.parse_scoreboard(raw)[0].starts_at
+
+
 def test_event_day_shifts_early_utc_start_in_the_americas_only():
     assert espn.event_day("2026-10-04T02:00Z", {"address": {"country": "USA"}}) == date(2026, 10, 3)
     assert espn.event_day("2026-10-04T02:00Z", {"address": {"country": "Australia"}}) == date(2026, 10, 4)

@@ -131,6 +131,25 @@ describe('the pages that depend on the API', () => {
     }
   })
 
+  it('shows the Brazilian broadcast and uses the Brasília day and time on its card', async () => {
+    const event = { id: 'brazil-broadcast', org: 'one', name: 'Brazilian broadcast card', path: '/one/events',
+      date: '2099-01-02', starts_at: '2099-01-02T01:30:00+00:00', upcoming: true,
+      broadcast_url: 'https://example.test/brazil' }
+    localStorage.setItem('vektor:watch-market', 'BR')
+    routes['/mma/agenda'] = { events: [event], total: 1 }
+    try {
+      renderAt('/mma')
+      expect(screen.getByRole('combobox', { name: 'Broadcast country' })).toHaveValue('BR')
+      const link = await screen.findByRole('link', { name: 'Where to watch' })
+      expect(link).toHaveAttribute('href', event.broadcast_url)
+      expect(screen.getByText(/10:30 PM · Brasília time/i)).toHaveAttribute('datetime', event.starts_at)
+      expect(screen.getByRole('heading', { name: /January 1, 2099/ })).toBeVisible()
+    } finally {
+      localStorage.removeItem('vektor:watch-market')
+      delete routes['/mma/agenda']
+    }
+  })
+
   it('offers Premium beside the free prediction and opens the sign-in form', async () => {
     renderAt('/predictor?a=Alpha+One&b=Beta+Two')
     await userEvent.click(await screen.findByText('Unlock the full analysis'))
@@ -156,6 +175,21 @@ describe('the pages that depend on the API', () => {
     renderAt('/rankings')
     await userEvent.click(await screen.findByRole('button', { name: /Beta Two, rank 1/i }, { timeout: 10000 }))
     await waitFor(() => expect(screen.getByRole('button', { name: /close performance profile/i })).toBeInTheDocument())
+  })
+
+  it('uses the rankings source date and describes an unchanged official check', async () => {
+    const previous = routes['/data-info']
+    routes['/data-info'] = { ...previous as object, refresh: [
+      { source: 'espn', last_success: '2026-12-16' },
+      { source: 'rankings', last_success: '2026-12-15', failing_since: null },
+    ] }
+    try {
+      renderAt('/rankings')
+      expect(await screen.findByText('Dec 15, 2026')).toHaveAttribute('datetime', '2026-12-15')
+      expect(await screen.findByText('Positions unchanged at the last check')).toBeVisible()
+    } finally {
+      routes['/data-info'] = previous
+    }
   })
 
   it('the multi-division tab opens a champion and lists every title fight', async () => {

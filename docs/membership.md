@@ -44,7 +44,7 @@ As fontes de eventos atuais normalmente entregam a data, sem horário de início
 }
 ```
 
-O horário precisa incluir deslocamento UTC ou `Z`. A agenda converte esse instante para o fuso do navegador. Links de transmissão são exibidos apenas para o país escolhido e quando cadastrados. O link da fonte do card é separado.
+O horário precisa incluir deslocamento UTC ou `Z`. Horários que a coleta encontra no ESPN, PFL e ONE podem preencher a agenda. O cadastro manual tem prioridade. Para o Brasil, a agenda usa o horário de Brasília. Nos outros mercados, usa o fuso do navegador. Links de transmissão são exibidos apenas para o país escolhido e quando cadastrados. O link da fonte do card é separado.
 
 ### Modo Evento, calendário e pesquisa histórica
 

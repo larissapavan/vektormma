@@ -105,6 +105,7 @@ def _build_events(source_path, *, ascending: bool, infer_title_fights: bool = Fa
                     if pd.notna(row.get("fighter_1"))
                 ],
                 "event_url": _nullable_string(first.get("event_url")),
+                **({"starts_at": start} if (start := _nullable_string(first.get("starts_at"))) else {}),
             }
         )
 

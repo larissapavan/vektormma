@@ -51,6 +51,7 @@ if __package__ in (None, ""):
 from scripts.scrape_espn import ascii_name, load_csv, name_key, save_csv
 from scripts.scrape_pfl import FIGHT_FIELDS, Fetcher
 from src.ufc_predictor.config import RAW_DATA_DIR
+from src.ufc_predictor.event_time import structured_event_start
 from src.ufc_predictor.countries import english_name
 
 BASE_URL = "https://www.onefc.com"
@@ -213,6 +214,7 @@ def parse_event_page(page: str, url: str) -> dict | None:
         "url": url,
         "title": event_title(data.get("name") or ""),
         "date": day,
+        "starts_at": structured_event_start(data.get("startDate"), day),
         "venue": clean(place.get("name")),
         "city": clean(address.get("addressLocality")),
         "country_code": (address.get("addressCountry") or "").lower(),
@@ -416,6 +418,9 @@ def merge_event(stored: list[dict], event: dict, profiles: Profiles, womens: set
                 report["no_profile"].add(name)
     if not stored and rows:
         report["events"].append(f"{event['date']} {event['title']}")
+    if meta["event_date"] == event["date"].isoformat():
+        for row in rows:
+            row["starts_at"] = event.get("starts_at", "")
     rows.sort(key=lambda row: int(row["card_order"] or 0))
     return rows
 
@@ -601,6 +606,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print("[dry-run] nothing written")
         return 0
+    if any("starts_at" in row for row in merged) and "starts_at" not in columns:
+        columns.append("starts_at")
     if merged != stored or columns != (header or FIGHT_FIELDS):
         save_csv(FIGHTS_PATH, columns, merged)
         print(f"[info] {FIGHTS_PATH.name} updated: {len(stored)} -> {len(merged)} rows")

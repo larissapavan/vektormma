@@ -12,6 +12,7 @@ import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { PageHeader } from '../shared/components/ui/PageHeader'
 import { championLabel, getDivisionName, poundForPoundLabel } from '../shared/data/divisions'
 import { getFighterImageUrl, normalizeFighterName, useFighterImages } from '../shared/hooks/useFighterImages'
+import { useDataInfo } from '../shared/hooks/useDataInfo'
 import { useFighters } from '../shared/hooks/useFighters'
 import { useRankings } from '../shared/hooks/useRankings'
 import type { FighterProfile, RankingCategory, RankingEntry } from '../shared/types/api'
@@ -19,8 +20,12 @@ import type { FighterProfile, RankingCategory, RankingEntry } from '../shared/ty
 type Tab = 'division' | 'p4p'
 
 export function Rankings() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { rankings, loading, error } = useRankings()
+  const { dataInfo } = useDataInfo()
+  const refresh = dataInfo?.refresh?.find((source) => source.source === 'rankings')
+  const checked = refresh?.last_success
+  const moved = rankings.some((category) => category.entries.some((entry) => entry.rank_change))
   const [tab, setTab] = useState<Tab>('division')
 
   const divisions = useMemo(() => rankings.filter((category) => !category.is_p4p), [rankings])
@@ -44,6 +49,20 @@ export function Rankings() {
           </TabButton>
         </div>
       </PageHeader>
+
+      {checked ? (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-muted)]">
+          <span>
+            <a href="https://www.ufc.com/rankings" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+              {L(i18n.language, 'Última consulta ao UFC', 'Last checked with UFC', 'Dernière consultation de l’UFC', 'Última consulta a UFC')}
+            </a>
+            {' · '}<time dateTime={checked}>{formatDate(checked, i18n.language)}</time>
+          </span>
+          {rankings.length && !moved && !refresh?.failing_since ? (
+            <span>{L(i18n.language, 'Posições sem alterações na última consulta', 'Positions unchanged at the last check', 'Positions inchangées lors de la dernière consultation', 'Posiciones sin cambios en la última consulta')}</span>
+          ) : null}
+        </p>
+      ) : null}
 
       {error ? (
         <p role="alert" className="error-note">{error}</p>
@@ -276,6 +295,7 @@ function RankingRow({
         </p>
         {profile ? <FighterBadges badges={badgesForRankings(profile.badges)} className="mt-1" /> : null}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-muted)]">
+          <RankChangeBadge change={entry.rank_change} />
           {isChampion ? (
             <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--gold-fill)] px-2 py-0.5 text-xs font-bold text-[#10151d]">
               <Trophy className="h-3.5 w-3.5" /> {label}
@@ -286,7 +306,6 @@ function RankingRow({
         </div>
       </div>
 
-      <RankChangeBadge change={entry.rank_change} />
     </>
   )
 
@@ -315,27 +334,27 @@ function RankingRow({
 }
 
 function RankChangeBadge({ change }: { change: string | null }) {
+  const { i18n: { language } } = useTranslation()
   if (!change) return null
 
-  if (change === 'up') {
+  if (change === 'up' || change === 'down') {
+    const rising = change === 'up'
+    const Icon = rising ? ArrowUp : ArrowDown
     return (
-      <span className="inline-flex items-center gap-1 rounded-sm border border-[var(--accent-green)]/30 bg-[var(--accent-green)]/10 px-2 py-0.5 text-label font-semibold text-[var(--text-green)]">
-        <ArrowUp className="h-3 w-3" />
-      </span>
-    )
-  }
-
-  if (change === 'down') {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-sm border border-[var(--rule)] bg-[var(--panel)] px-2 py-0.5 text-label font-semibold text-[var(--text-red)]">
-        <ArrowDown className="h-3 w-3" />
+      <span className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-label font-semibold ${rising
+        ? 'border-[var(--accent-green)]/30 bg-[var(--accent-green)]/10 text-[var(--text-green)]'
+        : 'border-[var(--rule)] bg-[var(--panel)] text-[var(--text-red)]'}`}>
+        <Icon className="h-3 w-3" aria-hidden="true" />
+        {rising
+          ? L(language, 'Subiu', 'Moved up', 'En hausse', 'Subió')
+          : L(language, 'Caiu', 'Moved down', 'En baisse', 'Bajó')}
       </span>
     )
   }
 
   return (
     <span className="type-tech rounded-sm border border-[var(--border-subtle)] px-2 py-0.5 text-label font-semibold text-[var(--text-muted)]">
-      {change}
+      {change === 'new' ? L(language, 'Entrou', 'New entry', 'Nouvelle entrée', 'Ingresó') : change}
     </span>
   )
 }

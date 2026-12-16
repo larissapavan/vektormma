@@ -2,15 +2,16 @@
 
 import json
 import re
-from datetime import date
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
+from zoneinfo import ZoneInfo
 
 from backend.app.services.catalog_service import canonical_name, get_fighter_catalog
 from backend.app.services.event_page_service import slugify, with_slugs
 from backend.app.services.events_service import get_events, get_upcoming_events
 from src.ufc_predictor.config import RAW_DATA_DIR
+from src.ufc_predictor.event_time import parse_scheduled_start
 from backend.app.services.org_service import get_org_events, get_org_fighters, get_org_upcoming_events, list_orgs
 
 _COUNTRIES = {
@@ -63,15 +64,11 @@ def _event_metadata():
 
 
 def _schedule_details(entry, markets):
-    start = entry.get("starts_at")
-    try:
-        parsed = datetime.fromisoformat(start) if isinstance(start, str) else None
-    except ValueError:
-        parsed = None
+    parsed = parse_scheduled_start(entry.get("starts_at"))
     broadcasts = entry.get("broadcasts")
     official = broadcasts.get(markets) if isinstance(broadcasts, dict) and markets else None
     return {
-        "starts_at": parsed.isoformat() if parsed and parsed.utcoffset() is not None else None,
+        "starts_at": parsed.isoformat() if parsed else None,
         "broadcast_url": _source_url(official),
     }
 
@@ -96,8 +93,11 @@ def event_rows(upcoming, market=None, *, include_lineup=False):
             if upcoming:
                 if include_lineup:
                     row["lineup"] = _lineup(event["fights"])
-                details = metadata.get(f'{org}:{event["slug"]}', {})
-                row.update(_schedule_details(details if isinstance(details, dict) else {}, market))
+                details = {"starts_at": event.get("starts_at")}
+                verified = metadata.get(f'{org}:{event["slug"]}')
+                if isinstance(verified, dict):
+                    details.update(verified)
+                row.update(_schedule_details(details, market))
                 row["fighters"] = sorted({
                     name for fight in event["fights"] for name in (fight.get("fighter_1"), fight.get("fighter_2"))
                     if name and name.upper() not in {"TBA", "TBD"}
@@ -151,16 +151,25 @@ def search_library(query, org=None):
 
 def filter_events(upcoming, org=None, country=None, query="", start=None, end=None, market=None):
     tokens = search_key(query).split()
-    today = date.today().isoformat()
-    return [
-        row for row in event_rows(upcoming, market)
-        if (not upcoming or not row["date"] or row["date"] >= today)
-        and (not org or row["org"] == org)
-        and (not country or row["country"] == country)
-        and (not start or row["date"] and row["date"] >= start)
-        and (not end or row["date"] and row["date"] <= end)
-        and all(token in search_key(f'{row["name"]} {row["location"]} {" ".join(row.get("fighters", []))}') for token in tokens)
-    ]
+    zone = ZoneInfo("America/Sao_Paulo") if market == "BR" else None
+    today = datetime.now(zone).date().isoformat() if zone else date.today().isoformat()
+    events = []
+    for row in event_rows(upcoming, market):
+        day = row["date"]
+        if zone and (timestamp := parse_scheduled_start(row.get("starts_at"))):
+            day = timestamp.astimezone(zone).date().isoformat()
+        if (
+            (not upcoming or not day or day >= today)
+            and (not org or row["org"] == org)
+            and (not country or row["country"] == country)
+            and (not start or day and day >= start)
+            and (not end or day and day <= end)
+            and all(token in search_key(f'{row["name"]} {row["location"]} {" ".join(row.get("fighters", []))}') for token in tokens)
+        ):
+            events.append((day, row))
+    if zone and upcoming:
+        events.sort(key=lambda event: event[0] or "9999")
+    return [row for _, row in events]
 
 
 def csv_cell(value):

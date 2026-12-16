@@ -53,6 +53,7 @@ if __package__ in (None, ""):
 
 from scripts.scrape_espn import ascii_name, load_csv, name_key, save_csv
 from src.ufc_predictor.config import BASE_DIR, RAW_DATA_DIR
+from src.ufc_predictor.event_time import structured_event_start
 from src.ufc_predictor.countries import country_code, english_name
 
 BASE_URL = "https://pflmma.com"
@@ -424,6 +425,7 @@ def parse_event_page(html: str, url: str) -> dict | None:
         "slug": slug,
         "name": clean(node.get("name")),
         "date": event_date,
+        "starts_at": structured_event_start(node.get("startDate"), event_date),
         "location": location,
         "url": url,
         "circuit": circuit,
@@ -706,6 +708,7 @@ def fight_rows_from_event(event: dict) -> list[dict]:
             {
                 "event_name": event["name"],
                 "event_date": to_iso(event["date"]),
+                "starts_at": event.get("starts_at", ""),
                 "location": event["location"],
                 "event_url": event["url"],
                 "event_slug": event["slug"],
@@ -988,7 +991,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    save_csv(FIGHTS_PATH, FIGHT_FIELDS, all_fights)
+    save_csv(FIGHTS_PATH, [*FIGHT_FIELDS, "starts_at"], all_fights)
     save_csv(FIGHTERS_PATH, FIGHTER_FIELDS, ordered_fighters)
     stat_rows = merge_season_stats(old_stats, season_stats, today.isoformat(), {row["slug"] for row in ordered_fighters})
     if stat_rows:

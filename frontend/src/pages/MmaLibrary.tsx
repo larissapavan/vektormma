@@ -12,7 +12,8 @@ import { mmaAccountPath } from '../shared/data/mmaReturn'
 import { deviceFavorites, favoritesKey } from '../shared/data/mmaFavorites'
 import { useTranslation } from 'react-i18next'
 
-import { L, localeTag } from '../i18n/lang'
+import { L, localeTag, uiLang } from '../i18n/lang'
+import { agendaDayInZone, brasiliaTimeZone } from '../shared/data/agenda'
 import { translateHometown } from '../shared/data/fightLabels'
 import { useSpoilers } from '../shared/hooks/useSpoilers'
 import { ORGS, type OrgId } from '../shared/data/orgs'
@@ -37,11 +38,6 @@ const sameFavorite = (first: MmaLibraryItem, second: MmaLibraryItem) =>
   first.org === second.org && first.kind === second.kind &&
   (first.id === second.id || first.kind === 'event' && first.path === second.path)
 const eventItem = (event: MmaAgendaEvent): MmaLibraryItem => ({ ...event, kind: 'event' })
-
-function eventDayKey(event: MmaAgendaEvent) {
-  // Date-only listings stay on the promoter's advertised day. Confirmed starts use the viewer's day.
-  return event.starts_at ? new Date(event.starts_at).toLocaleDateString('sv-SE') : event.date ?? ''
-}
 
 function matchFavorite(event: MmaAgendaEvent, favorite: MmaLibraryItem) {
   return favorite.org === event.org && (favorite.kind === 'event' ? sameFavorite(eventItem(event), favorite)
@@ -70,7 +66,9 @@ function MmaBrowse() {
   const onlyFavorites = view === 'agenda' && upcoming && params.get('favorites') === '1'
   const day = useEventDay()
   const agendaDay = view === 'favorites' || (view === 'agenda' && upcoming) ? day : null
-  const [market, setMarket] = useState(() => localStorage.getItem('vektor:watch-market') ?? '')
+  const [savedMarket, setSavedMarket] = useState(() => localStorage.getItem('vektor:watch-market'))
+  const market = savedMarket ?? (uiLang(lang) === 'pt' ? 'BR' : '')
+  const timeZone = market === 'BR' ? brasiliaTimeZone : undefined
   const [recent,setRecent]=useState(recentQueries)
   const [suggestion,setSuggestion]=useState('')
   const [draft, setDraft] = useState({ query: q, text: q })
@@ -132,13 +130,13 @@ function MmaBrowse() {
             if (import.meta.env.PROD && !items.length) track('MMA search no results', { kind: kind || 'all', org: org || 'all' })
           }
         } else {
-          const response = view === 'favorites' ? await getMmaAgenda({ upcoming: true, limit: size }, controller.signal)
+          const response = view === 'favorites' ? await getMmaAgenda({ upcoming: true, limit: size, ...(market && { market }) }, controller.signal)
             : await getMmaAgenda({
               upcoming, limit: onlyFavorites ? 200 : size, offset: requestPage * size, ...(q && { q }), ...(org && { org }),
               ...(country && { country }), ...(start && { start }), ...(end && { end }), ...(market && { market }),
             }, controller.signal)
           if (onlyFavorites || view === 'favorites') {
-            const agendaFilters = view === 'favorites' ? {upcoming:true,limit:200} : { upcoming: true, limit: 200, ...(q && { q }), ...(org && { org }), ...(country && { country }),
+            const agendaFilters = view === 'favorites' ? { upcoming: true, limit: 200, ...(market && { market }) } : { upcoming: true, limit: 200, ...(q && { q }), ...(org && { org }), ...(country && { country }),
               ...(start && { start }), ...(end && { end }), ...(market && { market }) }
             for (let offset = 200; offset < response.total; offset += 200) {
               const next = await getMmaAgenda({ ...agendaFilters, offset }, controller.signal)
@@ -266,10 +264,16 @@ function MmaBrowse() {
   }
 
   function eventsList(events: MmaAgendaEvent[]) {
-    const next=events.find(e=>e.upcoming && (e.starts_at ? Date.parse(e.starts_at)>Date.now() : e.date && e.date>=new Date().toLocaleDateString('sv-SE')))
+    const today = agendaDayInZone(new Date(), timeZone)
+    const next = events.find((event) =>
+      event.upcoming && (event.starts_at ? Date.parse(event.starts_at) > Date.now() : event.date && event.date >= today))
+    const time = new Intl.DateTimeFormat(localeTag(lang), {
+      hour: '2-digit', minute: '2-digit', timeZone, timeZoneName: timeZone ? undefined : 'short',
+      hour12: formats.time === 'auto' ? undefined : formats.time === '12',
+    })
     const groups = new Map<string, MmaAgendaEvent[]>()
     for (const event of events) {
-      const key = eventDayKey(event)
+      const key = event.starts_at ? agendaDayInZone(new Date(event.starts_at), timeZone) : event.date ?? ''
       const group = groups.get(key)
       if (group) group.push(event)
       else groups.set(key, [event])
@@ -292,7 +296,8 @@ function MmaBrowse() {
               <p className="text-xs font-semibold text-[var(--muted)]">
                 {orgName(event.org)}
                 {event.starts_at ? <time className="ml-2 font-bold text-[var(--ink)]" dateTime={event.starts_at}>
-                  {new Date(event.starts_at).toLocaleTimeString(localeTag(lang), { hour: '2-digit', minute: '2-digit', timeZoneName: 'short', hour12:formats.time==='auto'?undefined:formats.time==='12' })}
+                  {time.format(new Date(event.starts_at))}
+                  {timeZone ? <> · {L(lang, 'Horário de Brasília', 'Brasília time', 'Heure de Brasília', 'Hora de Brasilia')}</> : ''}
                 </time> : event.upcoming ? <span className="ml-2 font-normal">{L(lang, 'Horário a confirmar', 'Time TBD', 'Heure à confirmer', 'Hora por confirmar')}</span> : null}
               </p>
               <Link to={event.path} state={agendaState} className="block break-words font-bold leading-snug hover:underline">{event.name}</Link>
@@ -384,20 +389,17 @@ function MmaBrowse() {
     ['favorites', onlyFavorites ? L(lang, 'Meus favoritos', 'My favorites', 'Mes favoris', 'Mis favoritos') : ''],
   ].filter(([, label]) => label)
   const viewingCountry = (
-    <details className="text-sm">
-      <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-        {L(lang, 'Onde assistir', 'Where to watch', 'Où regarder', 'Dónde ver')}
-        {market ? ` · ${countries.of(market) ?? market}` : ''}
-      </summary>
+    <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+      <span>{L(lang, 'País da transmissão', 'Broadcast country', 'Pays de diffusion', 'País de emisión')}</span>
       <select value={market} onChange={(event) => {
         const next = event.target.value
-        setMarket(next)
+        setSavedMarket(next)
         localStorage.setItem('vektor:watch-market', next)
-      }} className={input} aria-label={L(lang, 'País onde você assiste', 'Your viewing country', 'Votre pays de diffusion', 'Tu país de emisión')}>
-        <option value="">{L(lang, 'Onde você assiste', 'Where you watch', 'Où regardez-vous', 'Dónde ves los eventos')}</option>
+      }} className={input}>
+        <option value="">{L(lang, 'Selecionar país', 'Select country', 'Sélectionner un pays', 'Elegir país')}</option>
         {countryOptions.map((code) => <option key={code} value={code}>{countries.of(code)}</option>)}
       </select>
-    </details>
+    </label>
   )
   const alertEvents = new Map<string, { event: MmaFavoriteAlert['event']; kinds: Set<MmaFavoriteAlert['kind']> }>()
   for (const { event, kind } of account?.email ? alerts : []) {
@@ -464,6 +466,7 @@ function MmaBrowse() {
               </>
             )}
           </div>
+          {view === 'agenda' && upcoming ? viewingCountry : null}
           {view === 'agenda' ? (
             <details className="border-t border-[var(--rule)] pt-1">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">
@@ -578,7 +581,6 @@ function MmaBrowse() {
       })}</ul>}
       {view==='search'&&items.some(i=>i.kind==='fighter')&&itemsList(items.filter(i=>i.kind==='fighter'))}
       {view==='search'&&items.some(i=>i.kind==='event')&&<><h2 className="text-xl">{L(lang,'Eventos','Events','Événements','Eventos')}</h2>{itemsList(items.filter(i=>i.kind==='event'))}</>}
-      {view === 'agenda' && upcoming ? viewingCountry : null}
       {view === 'agenda' && agendaEvents.length ? eventsList(agendaEvents) : null}
       {data && !data.error && (view === 'search' && !data.items.length && !extra.length && !organizations.length || view === 'agenda' && !agendaEvents.length) ?
         <p>{L(lang, 'Nenhum resultado para esses filtros.', 'No matches for these filters.', 'Aucun résultat avec ces filtres.', 'No hay resultados para estos filtros.')}</p> : null}

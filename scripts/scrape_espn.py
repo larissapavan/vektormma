@@ -42,6 +42,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.ufc_predictor.config import RAW_DATA_DIR
+from src.ufc_predictor.event_time import parse_scheduled_start
 
 SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard"
 CORE_URL = "https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc"
@@ -316,6 +317,7 @@ class EspnEvent:
     day: date
     venue: dict | None
     bouts: list[EspnBout] = field(default_factory=list)
+    starts_at: str = ""
 
     @property
     def completed(self) -> bool:
@@ -377,6 +379,11 @@ def parse_scoreboard(payload: dict) -> list[EspnEvent]:
                 )
             )
         if event.bouts:
+            starts = {start for bout in event.bouts if (start := parse_scheduled_start(bout.start)) is not None}
+            official_start = parse_scheduled_start(raw["date"]) if raw.get("timeValid") is True else None
+            # Distinct competition times identify the first published card block.
+            start = min(starts) if len(starts) > 1 and raw.get("timeValid") is not False else official_start
+            event.starts_at = start.isoformat() if start is not None else ""
             events.append(event)
     return events
 
@@ -885,6 +892,8 @@ def sync_upcoming_event(event: EspnEvent, tables: Tables, catalog: Catalog, repo
     # ESPN lists a card from the first prelim to the main event, so bouts it does not show yet go on the undercard,
     # ahead of its rows; after them they would sit below the main event and read as the co-main.
     rebuilt[:0] = kept
+    for row in rebuilt:
+        row["starts_at"] = event.starts_at
     apply_weight_overrides(rebuilt)
     if key is None:
         report.upcoming_events_added.append(f"{meta['event_name']} ({meta['event_date']}, {len(rebuilt)} lutas)")
@@ -1160,12 +1169,14 @@ def load_tables() -> tuple[Tables, dict[str, list[str]]]:
     data = {}
     for name, path, fallback in (
         ("cards", EVENT_CARDS_PATH, EVENT_CARD_FIELDS), ("fights", FIGHTS_PATH, FIGHT_FIELDS),
-        ("events", EVENTS_PATH, EVENT_FIELDS), ("upcoming", UPCOMING_PATH, EVENT_CARD_FIELDS),
+        ("events", EVENTS_PATH, EVENT_FIELDS), ("upcoming", UPCOMING_PATH, [*EVENT_CARD_FIELDS, "starts_at"]),
         ("fighters", FIGHTERS_PATH, FIGHTER_FIELDS), ("career", CAREER_STATS_PATH, CAREER_FIELDS),
         ("details", FIGHT_DETAILS_PATH, FIGHT_DETAIL_FIELDS), ("segments", CARD_SEGMENTS_PATH, CARD_SEGMENT_FIELDS),
     ):
         if path.exists():
             headers[name], data[name] = load_csv(path)
+            if name == "upcoming" and "starts_at" not in headers[name]:
+                headers[name].append("starts_at")
         else:
             headers[name], data[name] = fallback, []
     return Tables(**data), headers

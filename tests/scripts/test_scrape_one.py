@@ -217,15 +217,16 @@ def test_reading_the_same_page_twice_changes_nothing():
     event = parse(bouts=[("Lightweight MMA", "Lucas Gabriel", "Magomed Magomedov")])
     once, _ = merged(rows, event)
     twice, report = merged(once, event)
-    assert once == twice and without_discipline(once) == without_discipline(rows) and not report["added"] and not report["replaced"]
-    assert once[0]["discipline"] == "MMA"  # the only thing a read adds to a bout the file already has
+    assert once == twice and not report["added"] and not report["replaced"]
+    assert once == [{**rows[0], "discipline": "MMA", "starts_at": "2026-11-07T09:00:00+07:00"}]
 
 
 def test_another_spelling_of_the_same_athlete_is_not_a_new_bout_and_keeps_the_stored_name():
     rows = [stored_row(fighter_1="Lee Seung-chul", fighter_2="Nazareth Lalthazuala"), stored_row(fighter_1="Allycia Rodrigues", fighter_2="Charlotte Padie", card_order="1")]
     event = parse(bouts=[("Strawweight MMA", "Lee Seung Cheol", "Nazareth Lalthazuala"), ("Atomweight MMA", "Allycia Hellen Rodrigues", "Charlotte Padie")])
     result, report = merged(rows, event)
-    assert without_discipline(result) == without_discipline(rows) and not report["added"] and not report["replaced"]
+    assert without_discipline(result) == [{**row, "starts_at": event["starts_at"]} for row in rows]
+    assert not report["added"] and not report["replaced"]
 
 
 def test_a_gym_tag_shared_by_two_fighters_does_not_make_them_the_same_person():
@@ -254,7 +255,7 @@ def test_a_stored_bout_missing_from_the_page_is_kept_because_pages_show_partial_
     rows = [stored_row(fighter_1="Lucas Gabriel", fighter_2="Magomed Magomedov"), stored_row(fighter_1="Taiki Naito", fighter_2="Kongthoranee", card_order="1")]
     event = parse(bouts=[("Lightweight MMA", "Lucas Gabriel", "Magomed Magomedov")])
     result, _ = merged(rows, event)
-    assert without_discipline(result) == without_discipline(rows)
+    assert without_discipline(result) == [{**row, "starts_at": event["starts_at"]} for row in rows]
     assert (result[0]["discipline"], result[1].get("discipline", "")) == ("MMA", "")  # the bout the page does not show is not guessed
 
 
@@ -505,7 +506,8 @@ def test_a_normal_run_also_adds_the_column_and_the_disciplines_of_new_bouts(site
 
     assert one.main([]) == 0
     header, rows = load_csv(site)
-    assert header[-1] == "discipline"
+    assert header[-2:] == ["discipline", "starts_at"]
+    assert all(r["starts_at"].endswith("+07:00") for r in rows)
     assert [(r["fighter_1"], r["discipline"]) for r in rows] == [("Lucas Gabriel", "MMA"), ("Bogdan Shumarov", "Kickboxing")]
 
 

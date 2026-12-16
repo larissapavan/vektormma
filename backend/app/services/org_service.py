@@ -253,6 +253,7 @@ def _build_events(fight_rows: list[dict]) -> list[dict]:
                 "location": _text(first.get("location")),
                 "circuit": _text(first.get("circuit")),
                 "event_url": _text(first.get("event_url")),
+                **({"starts_at": start} if (start := _text(first.get("starts_at"))) else {}),
                 "fight_count": len(rows),
                 "fights": [_format_fight(row) for row in rows],
             }
