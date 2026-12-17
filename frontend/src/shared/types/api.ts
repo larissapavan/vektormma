@@ -232,6 +232,7 @@ export interface EventSummary {
   name: string
   date: string | null
   starts_at?: string | null
+  venue_time_zone?: string | null
   location: string | null
   fight_count: number
   fights: FightResult[]
@@ -859,6 +860,7 @@ export interface ResultEvent {
   date: string
   location: string | null
   starts_at?: string | null
+  venue_time_zone?: string | null
   fights: ResultFight[]
   decided: number
   total: number
@@ -880,6 +882,7 @@ export interface EventPage {
   name: string
   date: string | null
   starts_at?: string | null
+  venue_time_zone?: string | null
   location: string | null
   source_url?: string | null
   status: 'upcoming' | 'in_progress' | 'past'
@@ -944,6 +947,7 @@ export interface MmaAgendaEvent extends Omit<MmaLibraryItem, 'kind'> {
   fight_count: number
   fighters?: string[]
   starts_at?: string | null
+  venue_time_zone?: string | null
   broadcast_url?: string | null
   matching_bouts?: (Pick<ResultFight, 'fighter_1' | 'fighter_2' | 'winner' | 'outcome' | 'discipline'> & { matching: string[] })[]
 }

@@ -1,3 +1,4 @@
+import { CardSchedule, EventTimeZoneSelect } from '../shared/components/EventCardInfo'
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -311,6 +312,7 @@ function UpcomingEventsSection({
   const select = 'soft-input min-w-0 rounded-sm px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none'
   return (
     <Section rows icon={CalendarClock} title={`${t('events.upcomingSection')} (${shown.length})`}>
+      {shown.some(event => event.starts_at) ? <EventTimeZoneSelect lang={lang} className="mt-3" /> : null}
       <div role="group" aria-label={L(lang, 'Filtrar os próximos combates', 'Filter the upcoming fights', 'Filtrer les prochains combats', 'Filtrar las próximas peleas')} className="py-4">
       <MobileFilters label={L(lang, 'Filtrar lutas', 'Filter fights', 'Filtrer les combats', 'Filtrar peleas')} active={[chance, weightClass, kind].filter(Boolean).length} className="grid gap-2.5 max-sm:mt-2.5 sm:grid-cols-3">
         <select value={chance} onChange={(event) => setChance(event.target.value)} aria-label={L(lang, 'Filtrar por chance do favorito', 'Filter by the favorite’s chance', 'Filtrer par chance du favori', 'Filtrar por probabilidad del favorito')} className={select}>
@@ -476,7 +478,8 @@ function EventCard({
           <div className="flex flex-[1_1_240px] flex-wrap gap-x-4 gap-y-1 text-base text-[var(--muted)]">
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="h-3.5 w-3.5" />
-              {formatEventDate(event.date, i18n.language)}
+              {upcoming ? <CardSchedule date={event.date} startsAt={event.starts_at} venueZone={event.venue_time_zone} lang={i18n.language} showTime />
+                : formatEventDate(event.date, i18n.language)}
             </span>
             <span className="inline-flex items-center gap-1">
               <Swords className="h-3.5 w-3.5" />

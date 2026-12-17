@@ -5,6 +5,7 @@ import pandas as pd
 
 from backend.app.routers import mma_library
 from backend.app.services import mma_library as library
+from src.ufc_predictor.event_time import venue_time_zone
 
 
 def test_public_agenda_and_search(client):
@@ -33,6 +34,22 @@ def test_agenda_excludes_past_cards_before_paginating(client, monkeypatch):
     upcoming = client.get("/mma/agenda?limit=1").json()
     assert upcoming == {"events": [cards[1]], "total": 3}
     assert client.get("/mma/agenda?upcoming=false").json() == {"events": cards[:1], "total": 1}
+
+
+def test_agenda_uses_the_venue_zone_or_the_selected_zone_for_date_filters(client, monkeypatch):
+    venue = venue_time_zone("LDLC Arena, Lyon, France")
+    assert venue == "Europe/Paris"
+    assert venue_time_zone("Springfield, USA") is None
+    card = {
+        "name": "Test card", "date": "2099-01-02", "location": "Lyon, France",
+        "starts_at": "2099-01-01T20:30:00-05:00", "venue_time_zone": venue,
+    }
+    monkeypatch.setattr(library, "event_rows", lambda _upcoming, _market, **_: [card])
+    params = {"market": "BR", "start": "2099-01-02", "end": "2099-01-02"}
+
+    assert client.get("/mma/agenda", params={**params, "time_zone": "venue"}).json()["events"] == [card]
+    assert client.get("/mma/agenda", params={**params, "time_zone": "America/Sao_Paulo"}).json()["events"] == []
+    assert client.get("/mma/agenda", params={**params, "time_zone": "Pacific/Unknown"}).status_code == 422
 
 
 def test_nationality_finds_fighters_independently_of_the_host_country(client, monkeypatch):

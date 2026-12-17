@@ -152,9 +152,9 @@ describe('the pages that depend on the API', () => {
     }
   })
 
-  it('shows the Brazilian broadcast and uses the Brasília day and time on its card', async () => {
+  it('keeps the Brazilian broadcast independent of the selected time zone', async () => {
     const event = { id: 'brazil-broadcast', org: 'one', name: 'Brazilian broadcast card', path: '/one/events',
-      date: '2099-01-02', starts_at: '2099-01-02T01:30:00+00:00', upcoming: true,
+      date: '2099-01-02', starts_at: '2099-01-02T01:30:00+00:00', venue_time_zone: 'Asia/Tokyo', upcoming: true,
       broadcast_url: 'https://example.test/brazil' }
     localStorage.setItem('vektor:watch-market', 'BR')
     routes['/mma/agenda'] = { events: [event], total: 1 }
@@ -163,9 +163,14 @@ describe('the pages that depend on the API', () => {
       expect(screen.getByRole('combobox', { name: 'Broadcast country' })).toHaveValue('BR')
       const link = await screen.findByRole('link', { name: 'Where to watch' })
       expect(link).toHaveAttribute('href', event.broadcast_url)
-      expect(screen.getByText(/10:30 PM · Brasília time/i)).toHaveAttribute('datetime', event.starts_at)
+      expect(screen.getByText(/10:30 AM.*local time/i)).toHaveAttribute('datetime', event.starts_at)
+      expect(screen.getByRole('heading', { name: /January 2, 2099/ })).toBeVisible()
+      await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Time zone' }), 'America/Sao_Paulo')
+      expect(await screen.findByText(/10:30 PM/i)).toHaveAttribute('datetime', event.starts_at)
       expect(screen.getByRole('heading', { name: /January 1, 2099/ })).toBeVisible()
+      expect(screen.getByRole('combobox', { name: 'Broadcast country' })).toHaveValue('BR')
     } finally {
+      localStorage.removeItem('vektor:formats')
       localStorage.removeItem('vektor:watch-market')
       delete routes['/mma/agenda']
     }

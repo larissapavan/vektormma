@@ -46,6 +46,7 @@ class ResultEvent(BaseModel):
     date: str
     location: str | None = None
     starts_at: str | None = None
+    venue_time_zone: str | None = None
     fights: list[ResultFight]
     decided: int  # bouts with a result
     total: int
@@ -75,6 +76,7 @@ class EventPage(BaseModel):
     name: str
     date: str | None = None
     starts_at: str | None = None
+    venue_time_zone: str | None = None
     location: str | None = None
     source_url: str | None = None
     status: str  # "upcoming" | "in_progress" | "past"

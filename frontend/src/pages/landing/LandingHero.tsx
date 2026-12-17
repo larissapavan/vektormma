@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { L } from '../../i18n/lang'
 import { athletePath, athleteSlug, fightPath } from '../../seo/athletes'
 import { eventPath } from '../../seo/events'
-import { CardSchedule } from '../../shared/components/EventCardInfo'
+import { CardSchedule, EventTimeZoneSelect } from '../../shared/components/EventCardInfo'
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
 declare const __PORTRAIT_FILES__: Record<string,string>
 import './landing.css'
@@ -45,7 +45,7 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
           {featured ? (
             <>
               <h2 id="next-ufc-card" className="font-display">{featured.name}</h2>
-              <p><CardSchedule date={featured.date} startsAt={featured.starts_at} lang={lang} /> · {featured.org_name}</p>
+              <p><CardSchedule date={featured.date} startsAt={featured.starts_at} venueZone={featured.venue_time_zone} lang={lang} /> · {featured.org_name}</p>
               <p className="mt-2 text-sm text-slate-300">
                 {L(lang, `${featured.decided} de ${featured.total} lutas com resultado`, `${featured.decided} of ${featured.total} fights have results`, `${featured.decided} combats sur ${featured.total} avec résultat`, `${featured.decided} de ${featured.total} peleas con resultado`)}
               </p>
@@ -59,9 +59,10 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
           ) : nextEvent && slug ? (
             <>
               <h2 id="next-ufc-card" className="font-display">{nextEvent.name}</h2>
-              <p><CardSchedule date={nextEvent.date} startsAt={nextEvent.starts_at} lang={lang} showTime /></p>
+              <p><CardSchedule date={nextEvent.date} startsAt={nextEvent.starts_at} venueZone={nextEvent.venue_time_zone} lang={lang} showTime /></p>
               {nextEvent.starts_at ? <Countdown start={nextEvent.starts_at} /> : null}
               {nextEvent.location && <p className="text-sm text-slate-300">{nextEvent.location}</p>}
+              {nextEvent.starts_at ? <EventTimeZoneSelect lang={lang} className="mt-2" /> : null}
               <div className="poster-actions">
                 <Link
                   to={eventPath(slug)}

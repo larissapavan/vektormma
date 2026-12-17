@@ -7,6 +7,7 @@ from datetime import date
 
 import pandas as pd
 
+from src.ufc_predictor.event_time import venue_time_zone
 from src.ufc_predictor.config import RAW_DATA_DIR
 
 from .bmf_service import BMF_FIGHTS_SOURCE_PATH, is_bmf_title_fight, is_listed_bmf_bout
@@ -98,6 +99,7 @@ def _build_events(source_path, *, ascending: bool, infer_title_fights: bool = Fa
                 "date": date_parsed.date().isoformat() if pd.notna(date_parsed) else None,
                 "_sort_date": date_parsed if pd.notna(date_parsed) else pd.Timestamp.min,
                 "location": _nullable_string(first.get("location")),
+                "venue_time_zone": venue_time_zone(_nullable_string(first.get("location"))),
                 "fight_count": int(group["fighter_1"].notna().sum()),
                 "fights": [
                     {**_format_fight(row, champions), "card_segment": segments.get((first["event_date"], _pair_key(row["fighter_1"], row["fighter_2"])))}

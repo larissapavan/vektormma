@@ -111,7 +111,8 @@ def event_rows(upcoming, market=None, *, include_lineup=False, nationality=None,
             location = event.get("location") or ""
             row = {
                 "id": event["slug"], "org": org, "name": event["name"], "date": event.get("date"),
-                "location": location, "country": _COUNTRIES.get(search_key(location.split(",")[-1])),
+                "location": location, "venue_time_zone": event.get("venue_time_zone"),
+                "country": _COUNTRIES.get(search_key(location.split(",")[-1])),
                 "source_url": _source_url(event.get("event_url")), "upcoming": upcoming,
                 "fight_count": event.get("fight_count", len(event["fights"])),
                 "path": f'/events/{event["slug"]}' if org == "ufc" else f'/{org}/events?' + urlencode({"q": event["name"]}),
@@ -189,17 +190,22 @@ def search_library(query, org=None):
     return [row for _, row in results]
 
 
-def filter_events(upcoming, org=None, country=None, query="", start=None, end=None, market=None, *, nationality=None):
+def filter_events(upcoming, org=None, country=None, query="", start=None, end=None, market=None, *, nationality=None, time_zone=None):
     tokens = search_key(query).split()
-    zone = ZoneInfo("America/Sao_Paulo") if market == "BR" else None
-    today = datetime.now(zone).date().isoformat() if zone else date.today().isoformat()
+    venue_mode = time_zone == "venue"
+    zone_name = time_zone or ("America/Sao_Paulo" if market == "BR" else None)
+    zone = ZoneInfo(zone_name) if zone_name and not venue_mode else None
+    now = datetime.now(ZoneInfo("UTC"))
+    today = now.astimezone(zone).date().isoformat() if zone else date.today().isoformat()
     events = []
     for row in event_rows(upcoming, market, nationality=nationality, organization=org):
         day = row["date"]
-        if zone and (timestamp := parse_scheduled_start(row.get("starts_at"))):
-            day = timestamp.astimezone(zone).date().isoformat()
+        row_zone = ZoneInfo(row.get("venue_time_zone") or "UTC") if venue_mode else zone
+        row_today = now.astimezone(row_zone).date().isoformat() if venue_mode and row_zone else today
+        if row_zone and (timestamp := parse_scheduled_start(row.get("starts_at"))):
+            day = timestamp.astimezone(row_zone).date().isoformat()
         if (
-            (not upcoming or not day or day >= today)
+            (not upcoming or not day or day >= row_today)
             and (not org or row["org"] == org)
             and (not country or row["country"] == country)
             and (not start or day and day >= start)
@@ -207,7 +213,7 @@ def filter_events(upcoming, org=None, country=None, query="", start=None, end=No
             and all(token in search_key(f'{row["name"]} {row["location"]} {" ".join(row.get("fighters", []))}') for token in tokens)
         ):
             events.append((day, row))
-    if zone and upcoming:
+    if (zone or time_zone) and upcoming:
         events.sort(key=lambda event: event[0] or "9999")
     return [row for _, row in events]
 

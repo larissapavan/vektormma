@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 const key = 'vektor:formats'
-const defaults = { weight: 'lb', length: 'cm', date: 'auto', time: 'auto' }
+const defaults = { weight: 'lb', length: 'cm', date: 'auto', time: 'auto', eventTimeZone: 'venue' }
 export type Formats = typeof defaults
 function read() {
   try {
@@ -45,7 +45,7 @@ export function preferredDate(locale: string, options: Intl.DateTimeFormatOption
 export function measure(
   value: number | undefined,
   field: 'weight' | 'height' | 'reach',
-  formats: Formats,
+  formats: Pick<Formats, 'weight' | 'length'>,
   locale: string,
 ) {
   if (!value) return '—'

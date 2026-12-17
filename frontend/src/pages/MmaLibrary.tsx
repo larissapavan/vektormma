@@ -13,7 +13,9 @@ import { deviceFavorites, favoritesKey } from '../shared/data/mmaFavorites'
 import { useTranslation } from 'react-i18next'
 
 import { L, localeTag, uiLang } from '../i18n/lang'
-import { agendaDayInZone, agendaNationalityId, brasiliaTimeZone, saveAgendaNationality } from '../shared/data/agenda'
+import { agendaDayInZone, agendaNationalityId, saveAgendaNationality } from '../shared/data/agenda'
+import { isTimeZone, scheduleDay, scheduledStart, scheduleTimeZone, venueTime } from '../shared/data/eventTime'
+import { CardSchedule, EventTimeZoneSelect } from '../shared/components/EventCardInfo'
 import { translateHometown } from '../shared/data/fightLabels'
 import { useSpoilers } from '../shared/hooks/useSpoilers'
 import { ORGS, type OrgId } from '../shared/data/orgs'
@@ -90,13 +92,13 @@ function MmaBrowse() {
   const agendaDay = view === 'favorites' || (view === 'agenda' && upcoming) ? day : null
   const [savedMarket, setSavedMarket] = useState(() => localStorage.getItem('vektor:watch-market'))
   const market = savedMarket ?? (uiLang(lang) === 'pt' ? 'BR' : '')
-  const timeZone = market === 'BR' ? brasiliaTimeZone : undefined
   const [recent,setRecent]=useState(recentQueries)
   const [suggestion,setSuggestion]=useState('')
   const [draft, setDraft] = useState({ query: q, text: q })
   const text = draft.query === q ? draft.text : q
   const [page, setPage] = useState(0)
-  const {current:formats}=useFormats()
+  const { current: formats } = useFormats()
+  const timeZone = isTimeZone(formats.eventTimeZone) ? formats.eventTimeZone : venueTime
   const {saved: watching, matched} = useWatch()
   useEffect(()=>{
     if(view!=='search')return
@@ -118,7 +120,7 @@ function MmaBrowse() {
   } | null>(null)
 
   const size = view === 'favorites' ? 200 : 24
-  const filter = JSON.stringify({ view, q, org, country, nationality, start, end, kind, upcoming, market, page: onlyFavorites ? 0 : page, onlyFavorites, agendaDay })
+  const filter = JSON.stringify({ view, q, org, country, nationality, start, end, kind, upcoming, market, timeZone, page: onlyFavorites ? 0 : page, onlyFavorites, agendaDay })
   const invalidDates = Boolean(start && end && start > end)
 
   useEffect(() => {
@@ -152,13 +154,13 @@ function MmaBrowse() {
             if (import.meta.env.PROD && !items.length) track('MMA search no results', { kind: kind || 'all', org: org || 'all' })
           }
         } else {
-          const response = view === 'favorites' ? await getMmaAgenda({ upcoming: true, limit: size, ...(market && { market }) }, controller.signal)
+          const response = view === 'favorites' ? await getMmaAgenda({ upcoming: true, limit: size, time_zone: timeZone, ...(market && { market }) }, controller.signal)
             : await getMmaAgenda({
-              upcoming, limit: onlyFavorites ? 200 : size, offset: requestPage * size, ...(q && { q }), ...(org && { org }),
+              upcoming, limit: onlyFavorites ? 200 : size, offset: requestPage * size, time_zone: timeZone, ...(q && { q }), ...(org && { org }),
               ...(country && { country }), ...(nationality && { nationality }), ...(start && { start }), ...(end && { end }), ...(market && { market }),
             }, controller.signal)
           if (onlyFavorites || view === 'favorites') {
-            const agendaFilters = view === 'favorites' ? { upcoming: true, limit: 200, ...(market && { market }) } : { upcoming: true, limit: 200, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(nationality && { nationality }),
+            const agendaFilters = view === 'favorites' ? { upcoming: true, limit: 200, time_zone: timeZone, ...(market && { market }) } : { upcoming: true, limit: 200, time_zone: timeZone, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(nationality && { nationality }),
               ...(start && { start }), ...(end && { end }), ...(market && { market }) }
             for (let offset = 200; offset < response.total; offset += 200) {
               const next = await getMmaAgenda({ ...agendaFilters, offset }, controller.signal)
@@ -173,7 +175,7 @@ function MmaBrowse() {
     }
     void load()
     return () => controller.abort()
-  }, [filter, view, q, org, kind, upcoming, country, nationality, start, end, market, invalidDates, requestPage, size, onlyFavorites, loadAttempt])
+  }, [filter, view, q, org, kind, upcoming, country, nationality, start, end, market, timeZone, invalidDates, requestPage, size, onlyFavorites, loadAttempt])
 
   useEffect(() => {
     if (view !== 'favorites' || !account?.email) return
@@ -242,7 +244,7 @@ function MmaBrowse() {
     setExporting(true)
     setProblem('')
     try {
-      await downloadMmaAgenda({ upcoming, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(nationality && { nationality }), ...(start && { start }), ...(end && { end }) })
+      await downloadMmaAgenda({ upcoming, time_zone: timeZone, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(nationality && { nationality }), ...(start && { start }), ...(end && { end }) })
       if (import.meta.env.PROD) track('MMA agenda exported')
     } catch {
       setProblem(L(lang, 'Não foi possível exportar a agenda.', 'Could not export the schedule.', 'Impossible d’exporter le calendrier.', 'No se pudo exportar el calendario.'))
@@ -289,16 +291,15 @@ function MmaBrowse() {
   }
 
   function eventsList(events: MmaAgendaEvent[]) {
-    const today = agendaDayInZone(new Date(), timeZone)
-    const next = events.find((event) =>
-      event.upcoming && (event.starts_at ? Date.parse(event.starts_at) > Date.now() : event.date && event.date >= today))
-    const time = new Intl.DateTimeFormat(localeTag(lang), {
-      hour: '2-digit', minute: '2-digit', timeZone, timeZoneName: timeZone ? undefined : 'short',
-      hour12: formats.time === 'auto' ? undefined : formats.time === '12',
+    const next = events.find((event) => {
+      const start = scheduledStart(event.starts_at)
+      const zone = scheduleTimeZone(timeZone, event.venue_time_zone)
+      return event.upcoming && (start ? start.getTime() > Date.now() : event.date && event.date >= agendaDayInZone(new Date(), zone))
     })
     const groups = new Map<string, MmaAgendaEvent[]>()
     for (const event of events) {
-      const key = event.starts_at ? agendaDayInZone(new Date(event.starts_at), timeZone) : event.date ?? ''
+      const zone = scheduleTimeZone(timeZone, event.venue_time_zone)
+      const key = scheduleDay(event.date, event.starts_at, zone) ?? ''
       const group = groups.get(key)
       if (group) group.push(event)
       else groups.set(key, [event])
@@ -320,10 +321,9 @@ function MmaBrowse() {
             <div className="min-w-0 space-y-0.5">
               <p className="text-xs font-semibold text-[var(--muted)]">
                 {orgName(event.org)}
-                {event.starts_at ? <time className="ml-2 font-bold text-[var(--ink)]" dateTime={event.starts_at}>
-                  {time.format(new Date(event.starts_at))}
-                  {timeZone ? <> · {L(lang, 'Horário de Brasília', 'Brasília time', 'Heure de Brasília', 'Hora de Brasilia')}</> : ''}
-                </time> : event.upcoming ? <span className="ml-2 font-normal">{L(lang, 'Horário a confirmar', 'Time TBD', 'Heure à confirmer', 'Hora por confirmar')}</span> : null}
+                {event.starts_at || event.upcoming ? <span className="ml-2 text-[var(--ink)]">
+                  <CardSchedule date={event.date} startsAt={event.starts_at} venueZone={event.venue_time_zone} lang={lang} showTime showDate={false} />
+                </span> : null}
               </p>
               <Link to={event.path} state={agendaState} className="block break-words font-bold leading-snug hover:underline">{event.name}</Link>
               {event.matching_bouts?.length ? (
@@ -522,7 +522,10 @@ function MmaBrowse() {
               </>
             )}
           </div>
-          {view === 'agenda' && upcoming ? viewingCountry : null}
+          {view === 'agenda' && upcoming ? <div className="flex flex-wrap items-end gap-3">
+            {viewingCountry}
+            <EventTimeZoneSelect lang={lang} onChange={() => setPage(0)} />
+          </div> : null}
           {view === 'agenda' ? (
             <details className="border-t border-[var(--rule)] pt-1">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">
