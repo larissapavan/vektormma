@@ -28,7 +28,7 @@ def sources(monkeypatch):
         event("UFC Fight Night: Smith vs. Jones", "2026-03-01", [fight("A", "B", "A", "SUB")]),
         event("UFC Fight Night: Smith vs. Jones", "2025-03-01", [fight("C", "D", "D", "SUB")]),
     ]
-    upcoming = [event("UFC 335: Next", "2026-12-05", [fight("Eli Souza", "Fabio Dias")])]
+    upcoming = [{**event("UFC 335: Next", "2026-12-05", [fight("Eli Souza", "Fabio Dias")]), "starts_at": "2026-12-06T00:30:00+00:00"}]
     monkeypatch.setattr(service, "get_events", lambda: past)
     monkeypatch.setattr(service, "get_upcoming_events", lambda: upcoming)
     monkeypatch.setattr(service, "load_log", lambda: LOG)
@@ -58,6 +58,7 @@ def test_a_past_event_has_its_results_the_saved_picks_and_its_neighbours(sources
 def test_an_announced_event_shows_the_pick_without_a_verdict(sources):
     page = service.get_event_page("ufc-335-next")
     assert page["status"] == "upcoming" and page["next"] is None
+    assert page["starts_at"] == "2026-12-06T00:30:00+00:00"
     assert page["fights"][0]["pick"] == {"predicted_winner": "Fabio Dias", "confidence": 0.58, "correct": None}
     assert page["picks_resolved"] == 0
 

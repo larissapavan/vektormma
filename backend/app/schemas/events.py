@@ -24,6 +24,7 @@ class FightResult(BaseModel):
 class EventSummary(BaseModel):
     name: str
     date: str | None = None
+    starts_at: str | None = None
     location: str | None = None
     fight_count: int
     fights: list[FightResult]

@@ -231,6 +231,7 @@ export interface FightResult {
 export interface EventSummary {
   name: string
   date: string | null
+  starts_at?: string | null
   location: string | null
   fight_count: number
   fights: FightResult[]
@@ -878,6 +879,7 @@ export interface EventPage {
   org_name: string
   name: string
   date: string | null
+  starts_at?: string | null
   location: string | null
   source_url?: string | null
   status: 'upcoming' | 'in_progress' | 'past'

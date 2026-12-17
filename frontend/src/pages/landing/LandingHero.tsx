@@ -5,12 +5,14 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { L } from '../../i18n/lang'
-import { athletePath, athleteSlug, eventDay, fightPath } from '../../seo/athletes'
+import { athletePath, athleteSlug, fightPath } from '../../seo/athletes'
 import { eventPath } from '../../seo/events'
+import { CardSchedule } from '../../shared/components/EventCardInfo'
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
 declare const __PORTRAIT_FILES__: Record<string,string>
 import './landing.css'
 import { DIRECTORY_HASH } from '../../shared/data/orgs'
+import { featuredCardFight } from '../../shared/data/cardSegments'
 import { useUpcomingEvents } from '../../shared/hooks/useUpcomingEvents'
 import type { ResultEvent } from '../../shared/types/api'
 import { featuredResult, resultCardPath } from './landingNews'
@@ -25,13 +27,15 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
   const { i18n: { language: lang } } = useTranslation()
   const { nextEvent, loading } = useUpcomingEvents()
   const featured = featuredResult(results, today, nextEvent)
-  const mainEvent = featured ? undefined : nextEvent?.fights[0]
+  const mainEvent = !featured && nextEvent
+    ? featuredCardFight(nextEvent.name, nextEvent.fights, (fight) => ({ a: fight.fighter_1, b: fight.fighter_2 }), true)
+    : undefined
   const slug = nextEvent?.slug
 
   return (
     <>
       <h1 className="sr-only">{L(lang, 'MMA em um só lugar', 'MMA in one place', 'Le MMA au même endroit', 'El MMA en un solo lugar')}</h1>
-      <section aria-labelledby="next-ufc-card" id="predictions" className={featured ? 'fight-poster fight-poster-results' : 'fight-poster'}>
+      <section aria-labelledby="next-ufc-card" id="predictions" className={mainEvent ? 'fight-poster' : 'fight-poster fight-poster-single'}>
         <div className="poster-copy">
           <p className="poster-label">{featured
             ? featured.decided < featured.total
@@ -41,15 +45,12 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
           {featured ? (
             <>
               <h2 id="next-ufc-card" className="font-display">{featured.name}</h2>
-              <p><time dateTime={featured.date}>{eventDay(featured.date, lang)}</time> · {featured.org_name}</p>
+              <p><CardSchedule date={featured.date} startsAt={featured.starts_at} lang={lang} /> · {featured.org_name}</p>
               <p className="mt-2 text-sm text-slate-300">
                 {L(lang, `${featured.decided} de ${featured.total} lutas com resultado`, `${featured.decided} of ${featured.total} fights have results`, `${featured.decided} combats sur ${featured.total} avec résultat`, `${featured.decided} de ${featured.total} peleas con resultado`)}
               </p>
               <div className="poster-actions">
-                <Link to="/mma" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">
-                  {L(lang, 'Ver agenda', 'See schedule', 'Voir le calendrier', 'Ver agenda')}
-                </Link>
-                <Link to={resultCardPath(featured)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                <Link to={resultCardPath(featured)} className="poster-primary inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
                   {L(lang, 'Ver resultados', 'See results', 'Voir les résultats', 'Ver resultados')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -58,23 +59,24 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
           ) : nextEvent && slug ? (
             <>
               <h2 id="next-ufc-card" className="font-display">{nextEvent.name}</h2>
-              {nextEvent.date && <time dateTime={nextEvent.date}>{eventDay(nextEvent.date, lang)}<Countdown start={nextEvent.date}/></time>}
+              <p><CardSchedule date={nextEvent.date} startsAt={nextEvent.starts_at} lang={lang} showTime /></p>
+              {nextEvent.starts_at ? <Countdown start={nextEvent.starts_at} /> : null}
               {nextEvent.location && <p className="text-sm text-slate-300">{nextEvent.location}</p>}
               <div className="poster-actions">
+                <Link
+                  to={eventPath(slug)}
+                  onClick={() => { if (import.meta.env.PROD) track('Next UFC card opened', { event: slug, source: 'landing' }) }}
+                  className="poster-primary inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
+                >
+                  {L(lang, 'Ver card completo', 'See full card', 'Voir la carte complète', 'Ver cartelera completa')}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
                 {mainEvent ? (
                   <Link to={fightPath(mainEvent.fighter_1, mainEvent.fighter_2, slug)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">
                     {L(lang, 'Ver análise da luta', 'Explore the fight', 'Voir l’analyse du combat', 'Ver análisis de la pelea')}
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 ) : null}
-                <Link
-                  to={eventPath(slug)}
-                  onClick={() => { if (import.meta.env.PROD) track('Next UFC card opened', { event: slug, source: 'landing' }) }}
-                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
-                >
-                  {L(lang, 'Ver card completo', 'See full card', 'Voir la carte complète', 'Ver cartelera completa')}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
               </div>
             </>
           ) : (
@@ -82,7 +84,7 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
               <h2 id="next-ufc-card" className="mt-2 text-left text-2xl font-bold" aria-busy={loading}>
                 {L(lang, 'Agenda do UFC', 'UFC schedule', 'Calendrier de l’UFC', 'Calendario de UFC')}
               </h2>
-              <Link to="/events" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">
+              <Link to="/events" className="poster-primary mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
                 {L(lang, 'Consultar eventos', 'Browse events', 'Voir les événements', 'Consultar eventos')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
