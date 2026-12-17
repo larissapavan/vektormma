@@ -55,7 +55,7 @@ export function MobileTabBar() {
           />
           <div
             id="mobile-more-menu"
-            className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg max-h-[70dvh] overflow-y-auto border-[1.5px] border-[var(--ink)] bg-[var(--panel)]"
+            className="fixed inset-x-3 bottom-[calc(var(--mobile-nav-height)+0.5rem)] z-40 mx-auto max-w-lg max-h-[70dvh] overflow-y-auto border-[1.5px] border-[var(--ink)] bg-[var(--panel)]"
           >
             <p className="border-b border-[var(--rule)] px-4 py-2 text-sm font-semibold text-[var(--muted)]">
               {moreLabel} · {org.shortName}
@@ -83,7 +83,7 @@ export function MobileTabBar() {
 
       <nav
         aria-label={L(i18n.language, 'Navegação principal', 'Main navigation', 'Navigation principale', 'Navegación principal')}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--rule)] bg-[var(--panel)] pb-[env(safe-area-inset-bottom)]"
+        className="mobile-section-nav fixed inset-x-0 bottom-0 z-40 border-t border-[var(--rule)] bg-[var(--panel)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="mx-auto flex h-16 max-w-lg items-stretch gap-1 p-1.5">
           {primary.map((item) => {

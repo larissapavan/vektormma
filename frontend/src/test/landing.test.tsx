@@ -6,8 +6,8 @@ import App from '../App'
 import i18n from '../i18n'
 import { headToHeadPath } from '../shared/components/FeaturedMatchup'
 import { featuredPick } from '../shared/data/featuredPick'
-import type { UpcomingPick } from '../shared/types/api'
-import { respond } from './fixtures'
+import type { EventSummary, UpcomingPick } from '../shared/types/api'
+import { respond, routes } from './fixtures'
 
 const get = vi.fn(async (url: string) => ({ data: respond(url) }))
 
@@ -55,6 +55,24 @@ describe('Landing', () => {
     expect(within(card).getByText('Beta Two')).toBeInTheDocument()
     expect(card.querySelector('time')).toHaveAttribute('datetime', '2030-01-01')
     expect(within(card).getByRole('link', { name: label })).toHaveAttribute('href', `${prefix}/fight/alpha-one-vs-beta-two?event=ufc-900-alpha-vs-beta`)
+    for (const image of within(card).getAllByRole('img')) {
+      expect(image).toHaveAttribute('fetchpriority', 'high')
+      expect(image).toHaveAttribute('loading', 'eager')
+    }
+  })
+
+  it('shows the confirmed start in Brasília even when the UTC date is different', async () => {
+    await i18n.changeLanguage('pt-BR')
+    const previous = routes['/events/upcoming'] as EventSummary[]
+    routes['/events/upcoming'] = [{ ...previous[0], starts_at: '2030-01-02T00:30:00Z' }]
+    try {
+      renderAt('/')
+      const card = await screen.findByRole('region', { name: 'UFC 900: Alpha vs. Beta' })
+      expect(within(card).getByText('21:30 de Brasília')).toHaveAttribute('datetime', '2030-01-02T00:30:00Z')
+      expect(card.querySelector('time')).toHaveAttribute('datetime', '2030-01-01')
+    } finally {
+      routes['/events/upcoming'] = previous
+    }
   })
 
   it('links to the schedule and keeps the directory accessible', async () => {

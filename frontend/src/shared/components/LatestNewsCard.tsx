@@ -80,7 +80,7 @@ function NewsRow({ item, quiet = false }: { item: NewsItem; quiet?: boolean }) {
     >
       <div className={`relative shrink-0 overflow-hidden border border-[var(--rule)] bg-[var(--surface-3)] ${quiet ? 'h-12 w-16' : 'h-[72px] w-[104px]'}`}>
         {item.image_url ? (
-          <img src={item.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+          <img src={item.image_url} alt="" loading="lazy" decoding="async" fetchPriority="low" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         ) : (
           <Newspaper className={`m-auto text-[var(--text-muted)] ${quiet ? 'mt-3 h-4 w-4' : 'mt-6 h-6 w-6'}`} />
         )}

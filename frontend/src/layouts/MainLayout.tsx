@@ -96,7 +96,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
     <div
       className={`dashboard-shell w-full max-w-full min-h-screen transition-colors duration-200 bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col overflow-x-clip ${
         // Room for the bottom bar a phone shows on section pages.
-        hasSectionNav(pathname) || landing ? 'max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]' : ''
+        hasSectionNav(pathname) ? 'max-lg:pb-[calc(var(--mobile-nav-height)+0.75rem)]' : ''
       }`}
     >
       <a

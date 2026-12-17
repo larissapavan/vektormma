@@ -7,21 +7,21 @@
   border-radius: 14px;
 }
 .poster-copy { padding: clamp(18px,2vw,28px) clamp(20px,2.5vw,36px); }
-.fight-poster-results { grid-template-columns: minmax(0, 1fr); }
+.fight-poster-single { grid-template-columns: minmax(0, 1fr); background:#101929; }
 .poster-label { color:#ffcc39; font-size: .82rem; font-weight: 800; letter-spacing:.13em; text-transform:uppercase; }
 .poster-label::before { content:''; display:inline-block; width:26px; height:3px; background:currentColor; vertical-align:middle; margin-right:10px; }
 .fight-poster h2 { color:white; font-size:clamp(1.875rem,3.2vw,2.875rem); line-height:1.04; margin:10px 0; text-wrap:balance; }
 .poster-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin-top:14px; }
-.poster-actions a:last-child { order:-1; color:#101929; background:#ffcc39; padding:0 16px; border-radius:6px; text-decoration:none; }
+.poster-primary { color:#101929; background:#ffcc39; padding:0 16px; border-radius:6px; }
 .poster-actions a:hover { opacity:.85; }
 .poster-fighters { display:flex; align-items:stretch; position:relative; }
 .poster-fighters a { position:relative; width:50%; }
 .poster-fighters img { transform:scale(1.17); transform-origin:bottom; }
 .poster-name { position:absolute; bottom:0; width:100%; padding:40px 4px 12px; text-align:center; font-size:clamp(1.125rem,1.6vw,1.5rem); background:linear-gradient(transparent,#09101ef5); }
 .poster-fighters a:hover .poster-name { color:#ffcc39; }
-.home-tools { display:grid; gap:20px; grid-template-columns:repeat(4,1fr); }
-.home-tools a { display:flex; justify-content:space-between; align-items:center; gap:6px; border-top:1px solid var(--ink); padding:14px 0; font-weight:700; }
-.home-tools a:hover { border-color:#eeb729; }
+.home-tools { display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.home-tools a { display:flex; min-height:3rem; justify-content:space-between; align-items:center; gap:6px; border:1px solid var(--rule); border-radius:6px; background:var(--panel); padding:8px 12px; font-weight:700; }
+.home-tools a:hover { background:var(--panel-hover); border-color:var(--ink); }
 .home-tools svg { width:18px; flex-shrink:0; }
 @media(max-width:960px) {
   .home-tools { grid-template-columns:1fr 1fr; }
@@ -34,26 +34,4 @@
   .poster-actions { margin-top:8px; gap:2px 12px; }
   .poster-name { padding-bottom:10px; }
   .home-tools { font-size:.875rem; }
-}
-
-@media(max-width:639px) {
-  .home-tools {
-    position:fixed;
-    z-index:40;
-    bottom:0;
-    inset-inline:0;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:0;
-    background:var(--panel);
-    border-top:1px solid var(--rule);
-    padding-bottom:env(safe-area-inset-bottom);
-  }
-  .home-tools a {
-    flex-direction:column-reverse;
-    justify-content:center;
-    min-height:4rem;
-    padding:4px 0;
-    border:0;
-    font-size:clamp(.68rem,3vw,.8rem);
-  }
 }

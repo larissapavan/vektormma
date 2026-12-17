@@ -7,6 +7,7 @@ import { track } from '@vercel/analytics'
 import { L } from '../../i18n/lang'
 import { fightPath } from '../../seo/athletes'
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
+import { fullCardLabel, modelPredictionsLabel } from '../../shared/components/EventCardInfo'
 import { cardSegmentLabel, groupByCardSegment } from '../../shared/data/cardSegments'
 import { getDivisionName } from '../../shared/data/divisions'
 import { edgeLabel, formatProbabilityPair, isEvenProbability } from '../../shared/data/probability'
@@ -54,6 +55,12 @@ export function UpcomingCard({ fights, mainEvent, eventSlug, summary }: {
         </ul>
       ) : null}
       {summary ? <p className="max-w-[80ch] text-sm leading-relaxed text-[var(--muted)] sm:text-base">{summary}</p> : null}
+      {groups.length ? (
+        <header>
+          <h2 className="section-title">{fullCardLabel(lang)}</h2>
+          {remaining.some((fight) => fight.pick) ? <p className="text-sm text-[var(--muted)]">{modelPredictionsLabel(lang)}</p> : null}
+        </header>
+      ) : null}
       {groups.map(({ id, label, fights: bouts }) => (
         <div key={id}>
           <h3 id={id} tabIndex={-1} className="scroll-mt-24 border-b border-[var(--ink)] pb-2 text-lg sm:text-xl">{label}</h3>
@@ -135,7 +142,7 @@ function UpcomingFight({ fight, eventSlug, featuredPhotos }: {
               <span className="bg-[var(--red-deep)]" style={{ width: `${probabilityA * 100}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-[var(--muted)] sm:text-sm">
-              {L(lang, 'Chance de vitória estimada', 'Estimated win chance', 'Chance de victoire estimée', 'Probabilidad de victoria estimada')}
+              {modelPredictionsLabel(lang)}
               {isEvenProbability(probabilityA) ? '' : ` · ${edgeLabel(Math.max(probabilityA, 1 - probabilityA), lang)}`}
             </p>
           </>

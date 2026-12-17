@@ -1,10 +1,11 @@
 import { Changes } from '../../shared/components/Personal'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { CalendarClock, CalendarDays, ChevronDown, MapPin, Search, Swords } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { LoadingSkeleton } from '../../shared/components/LoadingSkeleton'
+import { CardSchedule, cardStatusLabel, fullCardLabel, officialResultsLabel } from '../../shared/components/EventCardInfo'
 import { OrgFightRow } from '../../shared/components/OrgFightRow'
 import { OrgFighterModal } from '../../shared/components/OrgFighterModal'
 import { MobileFilters } from '../../shared/components/ui/MobileFilters'
@@ -262,40 +263,42 @@ function EventCard({
   pickFor?: (event: string, fighterA: string, fighterB: string) => UpcomingPick | undefined
 }) {
   const { i18n } = useTranslation()
+  const headingId = useId()
   const names = (fight: OrgFightResult) => ({ a: fight.fighter_1, b: fight.fighter_2 })
-  const featured = isOpen ? featuredCardFight(event.name, event.fights, names) : undefined
-  const ordered = isOpen ? fightsInChronologicalOrder(event.name, event.fights, names).filter((fight) => fight !== featured) : []
+  // The PFL source puts the main event first. Match the event name for other cards.
+  const main = isOpen ? featuredCardFight(event.name, event.fights, names, org === 'pfl') : undefined
+  const featured = main ?? (isOpen ? event.fights.find((fight) => fight.title_fight) : undefined)
+  const ordered = isOpen ? fightsInChronologicalOrder(event.name, event.fights, names, org === 'pfl').filter((fight) => fight !== featured) : []
   const count = event.fights.filter(fight => fight.winner || fight.method).length
   const scheduled = count === 0 && (!event.date || isUpcoming(event.date))
-  const status = scheduled ? null
-    : !count ? L(i18n.language, 'Aguardando confirmação', 'Awaiting confirmation', 'En attente de confirmation', 'Pendiente de confirmación')
-    : count < event.fight_count ? L(i18n.language, 'Resultados parciais', 'Partial results', 'Résultats partiels', 'Resultados parciales')
-    : L(i18n.language, 'Encerrado', 'Completed', 'Terminé', 'Finalizado')
+  const status = cardStatusLabel(scheduled ? 'announced' : !count ? 'awaiting' : count < event.fight_count ? 'partial' : 'completed', i18n.language)
   return (
     <article className="border-b border-[var(--rule)]">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-2 py-4 lg:grid-cols-[minmax(0,1fr)_auto_auto] text-left hover:bg-[var(--panel)]"
-        aria-expanded={isOpen}
-      >
-        <div className="contents">
-          <h3 className="min-w-0 text-balance font-display text-[24px] font-bold leading-tight sm:text-[28px]">{event.name}</h3>
-          <div className="col-start-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:col-start-2 text-[var(--muted)]">
-            <span className="inline-flex items-center gap-1">
-              <CalendarDays className="h-3.5 w-3.5" />
-              {formatDate(event.date, true, i18n.language)}
+      <h3 aria-labelledby={headingId}>
+        <button
+          type="button"
+          onClick={onToggle}
+          className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-2 py-4 lg:grid-cols-[minmax(0,1fr)_auto_auto] text-left hover:bg-[var(--panel)]"
+          aria-expanded={isOpen}
+        >
+          <span className="contents">
+            <span id={headingId} className="min-w-0 text-balance font-display text-[24px] font-bold leading-tight sm:text-[28px]">{event.name}</span>
+            <span className="col-start-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:col-start-2 text-[var(--muted)]">
+              <span className="inline-flex items-center gap-1">
+                <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <CardSchedule date={event.date} startsAt={event.starts_at} lang={i18n.language} showTime={scheduled || Boolean(event.starts_at)} />
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Swords className="h-3.5 w-3.5" />
+                {event.fight_count} {event.fight_count === 1 ? L(i18n.language, 'luta', 'fight', 'combat', 'pelea') : L(i18n.language, 'lutas', 'fights', 'combats', 'peleas')}
+              </span>
+              {event.circuit && event.circuit !== 'PFL' && event.circuit !== 'ONE Championship' && !event.name.startsWith(event.circuit) ? <span className="selector-chip !px-1.5 !py-0 text-label text-[var(--text-primary)]">{event.circuit}</span> : null}
+              <span className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2 py-0.5 text-xs font-semibold">{status}</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <Swords className="h-3.5 w-3.5" />
-              {event.fight_count} {event.fight_count === 1 ? L(i18n.language, 'luta', 'fight', 'combat', 'pelea') : L(i18n.language, 'lutas', 'fights', 'combats', 'peleas')}
-            </span>
-            {event.circuit && event.circuit !== 'PFL' && event.circuit !== 'ONE Championship' && !event.name.startsWith(event.circuit) ? <span className="selector-chip !px-1.5 !py-0 text-label text-[var(--text-primary)]">{event.circuit}</span> : null}
-            {status && <span className="rounded border border-[var(--rule)] bg-[var(--panel)] px-2 py-0.5 text-xs font-semibold">{status}</span>}
-          </div>
-        </div>
-        <ChevronDown className={`col-start-2 row-start-1 h-5 w-5 lg:col-start-3 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
+          </span>
+          <ChevronDown aria-hidden="true" className={`col-start-2 row-start-1 h-5 w-5 lg:col-start-3 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+      </h3>
 
       {isOpen ? (
         <div className="border-t border-[var(--border-subtle)] py-3 sm:px-2">
@@ -310,9 +313,12 @@ function EventCard({
             <div className="grid gap-3 lg:grid-cols-2">
               {featured ? (
                 <section className="col-span-full">
-                  <h4 className="mb-2 text-lg font-bold">{mainEventLabel(i18n.language)}</h4>
+                  <h4 className="mb-2 text-lg font-bold">{main ? mainEventLabel(i18n.language) : L(i18n.language, 'Luta em destaque', 'Featured fight', 'Combat à l’affiche', 'Pelea destacada')}</h4>
                   <OrgFightRow org={org} fight={featured} scheduled={scheduled} pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)} onOpenFighter={onOpenFighter} />
                 </section>
+              ) : null}
+              {ordered.length ? (
+                <h4 className="col-span-full text-lg font-bold">{count ? officialResultsLabel(i18n.language) : fullCardLabel(i18n.language)}</h4>
               ) : null}
               {ordered.map((fight, index) => (
                 <OrgFightRow key={fight.fight_url ?? index} org={org} fight={fight} scheduled={scheduled} pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)} onOpenFighter={onOpenFighter} />

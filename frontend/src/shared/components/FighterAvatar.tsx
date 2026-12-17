@@ -7,8 +7,9 @@ type FighterAvatarProps = {
   name: string
   imageUrl: string | null
   className?: string
-  /** Gold/red ring for belt holders. */
+  /** Load the portraits in the home page highlight before thumbnails. */
   priority?: boolean
+  /** Gold/red ring for belt holders. */
   highlight?: boolean
 }
 
@@ -39,7 +40,7 @@ export function FighterAvatar({ name, imageUrl, className = 'h-14 w-14', priorit
           src={imageUrl ?? undefined}
           alt={name}
           loading={priority?'eager':'lazy'}
-          fetchPriority={priority?'high':'auto'}
+          fetchPriority={priority?'high':'low'}
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedUrl(imageUrl)}

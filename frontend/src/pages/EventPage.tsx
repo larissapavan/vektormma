@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ChevronDown, Swords } from 'lucide-react'
 
 import { L, localeTag } from '../i18n/lang'
 import { CorrectionLink, SourceLink } from '../shared/components/DataLinks'
+import { CardSchedule, cardStatusLabel, fullCardLabel, officialResultsLabel } from '../shared/components/EventCardInfo'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { eventPreview, headliner, isDecision, isKnockout, isSubmission } from '../shared/data/eventText'
 import { translateHometown } from '../shared/data/fightLabels'
@@ -76,11 +77,7 @@ export function EventPage() {
             <h1 className="max-w-[32ch] break-words text-balance font-display text-[28px] font-black leading-tight sm:text-[42px]">{event.name}</h1>
             <Changes org="ufc" name={event.name} date={event.date}/>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
-              <span>{inProgress
-                ? L(lang, 'Resultados parciais', 'Partial results', 'Résultats partiels', 'Resultados parciales')
-                : past ? L(lang, 'Card encerrado', 'Card completed', 'Carte terminée', 'Cartelera finalizada')
-                  : awaiting ? L(lang, 'Aguardando confirmação', 'Awaiting confirmation', 'En attente de confirmation', 'Pendiente de confirmación')
-                  : L(lang, 'Card anunciado', 'Card announced', 'Carte annoncée', 'Cartelera anunciada')}</span>
+              <span>{cardStatusLabel(inProgress ? 'partial' : past ? 'completed' : awaiting ? 'awaiting' : 'announced', lang)}</span>
               <span className="font-normal text-[var(--muted)]">
                 <span aria-hidden="true">· </span>
                 {inProgress
@@ -90,9 +87,7 @@ export function EventPage() {
               </span>
             </p>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-[var(--muted)]">
-              {event.date ? (
-                <time dateTime={event.date}>{new Date(`${event.date}T00:00:00Z`).toLocaleDateString(localeTag(lang), { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })}</time>
-              ) : formatDate(null, lang)}
+              <CardSchedule date={event.date} startsAt={event.starts_at} lang={lang} showTime={announced || Boolean(event.starts_at)} />
               {event.location ? <span><span aria-hidden="true">· </span>{shortLocation(event.location, lang)}</span> : null}
             </p>
           </div>
@@ -150,7 +145,12 @@ export function EventPage() {
       {error ? <p role="alert" className="error-note">{error}</p> : null}
       {event.fights.length ? (
         past || inProgress || awaiting
-          ? <EventResults fights={event.fights} eventSlug={slug} eventName={event.name} />
+          ? (
+            <section aria-labelledby="ufc-card-results" className="space-y-4">
+              <h2 id="ufc-card-results" className="section-title">{event.decided ? officialResultsLabel(lang) : fullCardLabel(lang)}</h2>
+              <EventResults fights={event.fights} eventSlug={slug} eventName={event.name} />
+            </section>
+          )
           : <UpcomingCard key={slug} fights={event.fights} mainEvent={mainEvent} eventSlug={slug} summary={summary.join(' ')} />
       ) : (
         <p className="text-base text-[var(--muted)]">{L(lang, 'As lutas deste card ainda não foram anunciadas.', 'The fights of this card have not been announced yet.', 'Les combats de cette carte n’ont pas encore été annoncés.', 'Las peleas de esta cartelera aún no se han anunciado.')}</p>

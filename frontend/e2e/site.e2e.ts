@@ -178,20 +178,26 @@ test.describe('mobile home navigation', () => {
     await expect(nationality).toHaveValue('')
   })
 
-  test('stays flush with the bottom while the page scrolls', async ({ page }) => {
+  test('shows shortcuts below the home highlight and keeps the section menu clear of the footer', async ({ page }) => {
     await blockAds(page)
     await page.goto('/')
     const shortcuts = page.getByRole('navigation', { name: 'Atalhos' })
     await expect(shortcuts).toBeVisible()
-    const viewportHeight = page.viewportSize()!.height
-    const bottomGap = async () => {
-      const box = await shortcuts.boundingBox()
-      return box ? Math.abs(box.y + box.height - viewportHeight) : Infinity
-    }
+    await expect(shortcuts).toHaveCSS('position', 'static')
+    const highlight = await page.locator('#predictions').boundingBox()
+    expect((await shortcuts.boundingBox())!.y).toBeGreaterThanOrEqual(highlight!.y + highlight!.height)
 
-    await expect.poll(bottomGap).toBeLessThanOrEqual(1)
-    await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
-    await expect.poll(bottomGap).toBeLessThanOrEqual(1)
+    await shortcuts.getByRole('link', { name: 'Rankings', exact: true }).tap()
+    await expect(page).toHaveURL(/\/rankings$/)
+    const menu = page.getByRole('navigation', { name: 'Navegação principal' })
+    const lastLink = page.getByRole('contentinfo').getByRole('link').last()
+    await expect(menu).toHaveCSS('position', 'fixed')
+    await lastLink.scrollIntoViewIfNeeded()
+    await expect.poll(async () => {
+      const footer = await lastLink.boundingBox()
+      const bar = await menu.boundingBox()
+      return Boolean(footer && bar && footer.y >= 0 && footer.y + footer.height <= bar.y)
+    }).toBe(true)
   })
 })
 
