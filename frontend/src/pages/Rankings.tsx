@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Crown, Sparkles, Trophy } from 'lucide-react'
 
 import { L, formatShare, localeTag } from '../i18n/lang'
+import { CopyLinkButton } from '../shared/components/CopyLinkButton'
 import { DivisionMatrixCard } from '../shared/components/DivisionMatrixCard'
 import { FighterAvatar } from '../shared/components/FighterAvatar'
 import { FighterBadges, FlagList } from '../shared/components/FighterBadges'
@@ -69,16 +70,31 @@ export function Rankings() {
   const selectedP4p = searchParams.get('p4p') ?? readRankingSelection('p4p')
   const activeP4p = p4pCategories.find((category) => category.category === selectedP4p) ?? p4pCategories[0] ?? null
 
+  const activeCategory = tab === 'division' ? activeDivision : activeP4p
+  const shareParams = new URLSearchParams()
+  if (tab === 'p4p') shareParams.set('view', 'p4p')
+  if (activeCategory) shareParams.set(tab, activeCategory.category)
+
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader title={t('rankings.title')} description={t('rankings.description')}>
-        <div className="chip-scroll inline-flex max-w-full overflow-x-auto rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
-          <TabButton active={tab === 'division'} onClick={() => setTab('division')}>
-            {t('rankings.categoryRanking')}
-          </TabButton>
-          <TabButton active={tab === 'p4p'} onClick={() => setTab('p4p')}>
-            {t('rankings.p4p')}
-          </TabButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="chip-scroll inline-flex max-w-full overflow-x-auto rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
+            <TabButton active={tab === 'division'} onClick={() => setTab('division')}>
+              {t('rankings.categoryRanking')}
+            </TabButton>
+            <TabButton active={tab === 'p4p'} onClick={() => setTab('p4p')}>
+              {t('rankings.p4p')}
+            </TabButton>
+          </div>
+          {!loading && activeCategory ? (
+            <CopyLinkButton
+              href={`/rankings?${shareParams}`}
+              label={L(i18n.language, 'Compartilhar ranking', 'Share rankings', 'Partager le classement', 'Compartir ranking')}
+              className="min-h-10"
+              nativeShare
+            />
+          ) : null}
         </div>
       </PageHeader>
 
