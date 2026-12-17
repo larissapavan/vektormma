@@ -169,6 +169,40 @@ test.describe('mobile home navigation', () => {
   })
 })
 
+test.describe('mobile UFC rankings', () => {
+  test.use({ viewport: devices['Pixel 7'].viewport, isMobile: true, hasTouch: true, locale: 'pt-BR' })
+
+  test('keeps the selected pound-for-pound list when the language menu changes the address', async ({ page }) => {
+    await blockAds(page)
+    const category = (name: string, fighter: string) => ({
+      category: name,
+      is_p4p: true,
+      entries: [{ rank: 1, fighter, rank_change: null, win_rate: null, last_fight: null, athlete_url: null }],
+    })
+    await page.route('**/api/rankings?*', (route) => route.fulfill({
+      json: [category("Pound-for-Pound (Men's)", 'First Male Fighter'), category("Pound-for-Pound (Women's)", 'First Female Fighter')],
+    }))
+    await page.goto('/rankings')
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    await button('P4P (peso por peso)').tap()
+    await button('Feminino').tap()
+    await button('Mudar idioma').tap()
+    await button('EN').tap()
+    await expect(page).toHaveURL(/\/en\/rankings\?/)
+    await expect(button('P4P (pound-for-pound)')).toHaveAttribute('aria-pressed', 'true')
+    await expect(button('Women’s')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByText('First Female Fighter', { exact: true })).toBeVisible()
+
+    await button('Men’s').tap()
+    await button('Switch language').tap()
+    await button('FR').tap()
+    await expect(page).toHaveURL(/\/fr\/rankings\?/)
+    await expect(button('Livre pour livre (P4P)')).toHaveAttribute('aria-pressed', 'true')
+    await expect(button('Masculin')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByText('First Male Fighter', { exact: true })).toBeVisible()
+  })
+})
+
 test('an address that is not a page tells search engines not to index it', async ({ page }) => {
   await blockAds(page)
   await page.goto('/this-page-does-not-exist')
