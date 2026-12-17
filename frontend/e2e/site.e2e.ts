@@ -277,7 +277,7 @@ test.describe('mobile UFC rankings', () => {
       localStorage.setItem('vektor:ufc-rankings-p4p', "Pound-for-Pound (Women's)")
       Object.defineProperty(navigator, 'share', {
         configurable: true,
-        value: async ({ url }: ShareData) => sessionStorage.setItem('test:shared-ranking', url ?? ''),
+        value: async ({ url }: { url?: string }) => sessionStorage.setItem('test:shared-ranking', url ?? ''),
       })
       Object.defineProperty(navigator, 'clipboard', {
         value: { writeText: async (url: string) => sessionStorage.setItem('test:copied-ranking', url) },
