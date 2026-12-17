@@ -11,6 +11,7 @@ import { CardSchedule, EventTimeZoneSelect } from '../../shared/components/Event
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
 declare const __PORTRAIT_FILES__: Record<string,string>
 import './landing.css'
+import { agendaShortcutPath } from '../../shared/data/agenda'
 import { DIRECTORY_HASH } from '../../shared/data/orgs'
 import { featuredCardFight } from '../../shared/data/cardSegments'
 import { useUpcomingEvents } from '../../shared/hooks/useUpcomingEvents'
@@ -102,7 +103,7 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
         </div>}
       </section>
       <nav className="home-tools" aria-label={L(lang,'Atalhos','Shortcuts','Raccourcis','Accesos directos')}>
-        <Link to="/mma"><span className="max-sm:sr-only">{L(lang,'Ver agenda de MMA','Open MMA schedule','Voir le calendrier MMA','Ver calendario de MMA')}</span><span aria-hidden="true" className="sm:hidden">{L(lang,'Agenda','Schedule','Agenda','Agenda')}</span> <ArrowUpRight /></Link>
+        <Link to={agendaShortcutPath()}><span className="max-sm:sr-only">{L(lang,'Ver agenda de MMA','Open MMA schedule','Voir le calendrier MMA','Ver calendario de MMA')}</span><span aria-hidden="true" className="sm:hidden">{L(lang,'Agenda','Schedule','Agenda','Agenda')}</span> <ArrowUpRight /></Link>
         <Link to="/results">{L(lang,'Resultados','Results','Résultats','Resultados')} <ArrowUpRight /></Link>
         <Link to="/rankings">{L(lang,'Rankings','Rankings','Classements','Clasificaciones')} <ArrowUpRight /></Link>
         <Link to={{ hash: DIRECTORY_HASH }}><span className="max-sm:sr-only">{L(lang,'Explorar organizações','Explore organizations','Explorer les organisations','Explorar organizaciones')}</span><span aria-hidden="true" className="sm:hidden">{L(lang,'Explorar','Explore','Explorer','Explorar')}</span> <ArrowUpRight /></Link>

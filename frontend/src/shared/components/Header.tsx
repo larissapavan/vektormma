@@ -1,3 +1,4 @@
+import { agendaShortcutPath } from '../data/agenda'
 import {FormatSettings} from './FormatSettings'
 import { ChevronDown, Menu, Moon, Settings2, Sun, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -178,7 +179,7 @@ export function Header() {
                 </li>
                 {landing ? (
                   <li className="hidden sm:list-item">
-                    <NavLink to="/mma" className={navLinkClass(false)}>
+                    <NavLink to={agendaShortcutPath()} className={navLinkClass(false)}>
                       {t('nav.agenda')}
                     </NavLink>
                   </li>

@@ -13,7 +13,7 @@ import { deviceFavorites, favoritesKey } from '../shared/data/mmaFavorites'
 import { useTranslation } from 'react-i18next'
 
 import { L, localeTag, uiLang } from '../i18n/lang'
-import { agendaDayInZone, agendaNationalityId, saveAgendaNationality } from '../shared/data/agenda'
+import { agendaDayInZone, agendaNationalityId, saveAgendaDates, saveAgendaNationality } from '../shared/data/agenda'
 import { isTimeZone, scheduleDay, scheduledStart, scheduleTimeZone, venueTime } from '../shared/data/eventTime'
 import { CardSchedule, EventTimeZoneSelect } from '../shared/components/EventCardInfo'
 import { translateHometown } from '../shared/data/fightLabels'
@@ -75,10 +75,9 @@ function MmaBrowse() {
       nationalitySelect.current?.focus({ preventScroll: true })
     }
   }, [hash, view])
-  // Switching the site language remounts the router. Keep the panel state for this tab.
   const [filtersOpen, setFiltersOpen] = useState(() => {
     try {
-      return sessionStorage.getItem(agendaFiltersKey) === '1'
+      return localStorage.getItem(agendaFiltersKey) === '1'
     } catch {
       return false
     }
@@ -222,6 +221,7 @@ function MmaBrowse() {
       if (value) next.set(key, value)
       else next.delete(key)
     }
+    if (view === 'agenda' && ('start' in values || 'end' in values)) saveAgendaDates(next)
     setParams(next)
   }
 
@@ -540,7 +540,7 @@ function MmaBrowse() {
               const open = event.currentTarget.open
               setFiltersOpen(open)
               try {
-                sessionStorage.setItem(agendaFiltersKey, open ? '1' : '0')
+                localStorage.setItem(agendaFiltersKey, open ? '1' : '0')
               } catch {
                 // The panel can still be opened and closed when storage is unavailable.
               }
