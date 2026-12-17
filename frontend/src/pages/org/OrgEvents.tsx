@@ -5,7 +5,7 @@ import { CalendarClock, CalendarDays, ChevronDown, MapPin, Search, Swords } from
 import { useTranslation } from 'react-i18next'
 
 import { LoadingSkeleton } from '../../shared/components/LoadingSkeleton'
-import { CardSchedule, cardStatusLabel, fullCardLabel, officialResultsLabel } from '../../shared/components/EventCardInfo'
+import { CardSchedule, EventTimeZoneSelect, cardStatusLabel, fullCardLabel, officialResultsLabel } from '../../shared/components/EventCardInfo'
 import { OrgFightRow } from '../../shared/components/OrgFightRow'
 import { OrgFighterModal } from '../../shared/components/OrgFighterModal'
 import { MobileFilters } from '../../shared/components/ui/MobileFilters'
@@ -139,6 +139,7 @@ function OrgEventList({ initialQuery }: { initialQuery: string }) {
           </select>
           </MobileFilters>
         </div>
+        {visibleUpcoming.some(event => event.starts_at) ? <EventTimeZoneSelect lang={i18n.language} className="mt-3" /> : null}
       </PageHeader>
 
       {upcoming.loading ? (
@@ -286,7 +287,7 @@ function EventCard({
             <span className="col-start-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:col-start-2 text-[var(--muted)]">
               <span className="inline-flex items-center gap-1">
                 <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <CardSchedule date={event.date} startsAt={event.starts_at} lang={i18n.language} showTime={scheduled || Boolean(event.starts_at)} />
+                <CardSchedule date={event.date} startsAt={event.starts_at} venueZone={event.venue_time_zone} lang={i18n.language} showTime={scheduled || Boolean(event.starts_at)} />
               </span>
               <span className="inline-flex items-center gap-1">
                 <Swords className="h-3.5 w-3.5" />

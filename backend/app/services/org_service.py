@@ -21,6 +21,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from src.ufc_predictor.event_time import venue_time_zone
 from src.ufc_predictor.config import RAW_DATA_DIR
 
 
@@ -251,6 +252,7 @@ def _build_events(fight_rows: list[dict]) -> list[dict]:
                 "name": first["event_name"],
                 "date": _text(first.get("event_date")),
                 "location": _text(first.get("location")),
+                "venue_time_zone": venue_time_zone(_text(first.get("location"))),
                 "circuit": _text(first.get("circuit")),
                 "event_url": _text(first.get("event_url")),
                 **({"starts_at": start} if (start := _text(first.get("starts_at"))) else {}),

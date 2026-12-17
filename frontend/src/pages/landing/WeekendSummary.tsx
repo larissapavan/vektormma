@@ -1,9 +1,10 @@
+import { CardSchedule, EventTimeZoneSelect } from '../../shared/components/EventCardInfo'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import { L, localeTag } from '../../i18n/lang'
+import { L } from '../../i18n/lang'
 import { eventDay } from '../../seo/athletes'
 import { agendaDayInZone, brasiliaTimeZone, readAgendaNationality } from '../../shared/data/agenda'
 import { ORGS, type OrgId } from '../../shared/data/orgs'
@@ -22,6 +23,7 @@ type WeekendCard = {
   org: string
   day: string
   startsAt?: string | null
+  venueZone?: string | null
   path: string
   result?: ResultEvent
 }
@@ -87,7 +89,7 @@ export function WeekendSummary({ results, nationality, full = false, resultsLoad
     const day = weekendCardDay(event.date, event.starts_at)
     if (!day || day < today || day < start || day > end) continue
     const key = cardKey(event.org, event.name, event.date)
-    cards.set(key, { key, name: event.name, org: event.org, day, path: event.path, startsAt: event.starts_at })
+    cards.set(key, { key, name: event.name, org: event.org, day, path: event.path, startsAt: event.starts_at, venueZone: event.venue_time_zone })
   }
   for (const result of results ?? []) {
     const day = weekendCardDay(result.date, result.starts_at)
@@ -104,7 +106,6 @@ export function WeekendSummary({ results, nationality, full = false, resultsLoad
   if (!full && !visible.length) return null
 
   const title = L(lang, 'Resumo do fim de semana', 'Weekend roundup', 'Résumé du week-end', 'Resumen del fin de semana')
-  const time = new Intl.DateTimeFormat(localeTag(lang), { hour: '2-digit', minute: '2-digit', timeZone: brasiliaTimeZone })
   return (
     <section aria-labelledby="weekend-roundup" className="space-y-2 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
@@ -120,6 +121,7 @@ export function WeekendSummary({ results, nationality, full = false, resultsLoad
           <time dateTime={start}>{eventDay(start, lang)}</time> – <time dateTime={end}>{eventDay(end, lang)}</time>
         </p>
       ) : null}
+      {full && visible.some(card => card.startsAt) ? <EventTimeZoneSelect lang={lang} /> : null}
       {full && !visible.length ? <p role="status" className="text-sm text-[var(--muted)]">
         {!schedule || resultsLoading ? L(lang, 'Carregando cards…', 'Loading cards…', 'Chargement des cartes…', 'Cargando carteleras…')
           : resultsError || (schedule.failed ? L(lang, 'Não foi possível carregar a agenda.', 'Could not load the schedule.', 'Impossible de charger le calendrier.', 'No se pudo cargar el calendario.')
@@ -132,13 +134,11 @@ export function WeekendSummary({ results, nationality, full = false, resultsLoad
               <div className="min-w-0">
                 <strong className="block break-words">{card.name}</strong>
                 <p className="text-sm text-[var(--muted)]">
-                  {ORGS[card.org as OrgId]?.shortName ?? card.org} · <time dateTime={card.day}>{eventDay(card.day, lang)}</time>
-                  {' · '}
-                  {card.result ? (hideSpoilers
+                  {ORGS[card.org as OrgId]?.shortName ?? card.org} · {' '}
+                  {card.result ? <><time dateTime={card.day}>{eventDay(card.day, lang)}</time>{' · '}{hideSpoilers
                     ? L(lang, 'Resultados publicados', 'Results published', 'Résultats publiés', 'Resultados publicados')
-                    : L(lang, `${card.result.decided} de ${card.result.total} lutas com resultado`, `${card.result.decided} of ${card.result.total} fights have results`, `${card.result.decided} combats sur ${card.result.total} avec résultat`, `${card.result.decided} de ${card.result.total} peleas con resultado`))
-                    : card.startsAt ? <time dateTime={card.startsAt}>{time.format(new Date(card.startsAt))} {L(lang, 'de Brasília', 'Brasília time', 'heure de Brasília', 'hora de Brasilia')}</time>
-                      : L(lang, 'Horário a confirmar', 'Time TBD', 'Heure à confirmer', 'Hora por confirmar')}
+                    : L(lang, `${card.result.decided} de ${card.result.total} lutas com resultado`, `${card.result.decided} of ${card.result.total} fights have results`, `${card.result.decided} combats sur ${card.result.total} avec résultat`, `${card.result.decided} de ${card.result.total} peleas con resultado`)}</>
+                    : <CardSchedule date={card.day} startsAt={card.startsAt} venueZone={card.venueZone} lang={lang} showTime />}
                 </p>
               </div>
               <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />

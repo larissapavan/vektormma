@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ChevronDown, Swords } from 'lucide-react'
 
 import { L, localeTag } from '../i18n/lang'
 import { CorrectionLink, SourceLink } from '../shared/components/DataLinks'
-import { CardSchedule, cardStatusLabel, fullCardLabel, officialResultsLabel } from '../shared/components/EventCardInfo'
+import { CardSchedule, EventTimeZoneSelect, cardStatusLabel, fullCardLabel, officialResultsLabel } from '../shared/components/EventCardInfo'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { eventPreview, headliner, isDecision, isKnockout, isSubmission } from '../shared/data/eventText'
 import { translateHometown } from '../shared/data/fightLabels'
@@ -87,9 +87,10 @@ export function EventPage() {
               </span>
             </p>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-[var(--muted)]">
-              <CardSchedule date={event.date} startsAt={event.starts_at} lang={lang} showTime={announced || Boolean(event.starts_at)} />
+              <CardSchedule date={event.date} startsAt={event.starts_at} venueZone={event.venue_time_zone} lang={lang} showTime={announced || Boolean(event.starts_at)} />
               {event.location ? <span><span aria-hidden="true">· </span>{shortLocation(event.location, lang)}</span> : null}
             </p>
+            {event.starts_at ? <EventTimeZoneSelect lang={lang} /> : null}
           </div>
           {simulation ? (
             <Link to={`/predictor?${simulation}`} className="primary-action inline-flex min-h-11 items-center gap-2 px-4">

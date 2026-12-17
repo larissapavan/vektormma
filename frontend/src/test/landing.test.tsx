@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -61,16 +62,25 @@ describe('Landing', () => {
     }
   })
 
-  it('shows the confirmed start in Brasília even when the UTC date is different', async () => {
+  it('defaults to the venue, converts the date in a selected zone, and remembers the choice', async () => {
     await i18n.changeLanguage('pt-BR')
     const previous = routes['/events/upcoming'] as EventSummary[]
-    routes['/events/upcoming'] = [{ ...previous[0], starts_at: '2030-01-02T00:30:00Z' }]
+    routes['/events/upcoming'] = [{ ...previous[0], starts_at: '2030-01-02T00:30:00Z', venue_time_zone: 'America/Chicago' }]
     try {
-      renderAt('/')
+      const home = renderAt('/')
       const card = await screen.findByRole('region', { name: 'UFC 900: Alpha vs. Beta' })
-      expect(within(card).getByText('21:30 de Brasília')).toHaveAttribute('datetime', '2030-01-02T00:30:00Z')
+      const zone = within(card).getByRole('combobox', { name: 'Fuso horário' })
+      expect(zone).toHaveValue('venue')
+      expect(within(card).getByText(/18:30.*hora local/)).toHaveAttribute('datetime', '2030-01-02T00:30:00Z')
       expect(card.querySelector('time')).toHaveAttribute('datetime', '2030-01-01')
+      await userEvent.selectOptions(zone, 'Asia/Tokyo')
+      expect(within(card).getByText(/09:30/)).toHaveAttribute('datetime', '2030-01-02T00:30:00Z')
+      expect(card.querySelector('time')).toHaveAttribute('datetime', '2030-01-02')
+      home.unmount()
+      renderAt('/')
+      expect(await screen.findByRole('combobox', { name: 'Fuso horário' })).toHaveValue('Asia/Tokyo')
     } finally {
+      localStorage.removeItem('vektor:formats')
       routes['/events/upcoming'] = previous
     }
   })

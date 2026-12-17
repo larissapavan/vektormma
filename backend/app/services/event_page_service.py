@@ -80,6 +80,7 @@ def get_event_page(slug: str, picks: dict | None = None) -> dict | None:
         "name": event["name"],
         "date": event.get("date"),
         "starts_at": event.get("starts_at"),
+        "venue_time_zone": event.get("venue_time_zone"),
         "location": event.get("location"),
         "source_url": event.get("source_url") or event.get("event_url") or next(
             (fight["fight_url"] for fight in event["fights"] if fight.get("fight_url")), None,

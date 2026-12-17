@@ -4,9 +4,10 @@ import csv
 import io
 import json
 from datetime import date
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from backend.app.rate_limit import limiter
@@ -15,6 +16,18 @@ from backend.app.services.mma_library import agenda_nationalities, csv_cell, eve
 from backend.app.services.org_service import list_orgs
 
 router = APIRouter(prefix="/mma", tags=["mma"])
+
+
+AgendaTimeZone = Annotated[str | None, Query(max_length=64, pattern=r"^(venue|UTC|[A-Za-z_]+/[A-Za-z0-9_+/-]+)$")]
+
+
+def _agenda_zone(time_zone: AgendaTimeZone = None):
+    if time_zone and time_zone != "venue":
+        try:
+            ZoneInfo(time_zone)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise HTTPException(422, "Unknown time zone") from exc
+    return time_zone
 
 
 def _org(org):
@@ -29,11 +42,13 @@ def agenda(request: Request, response: Response, upcoming: bool = True, org: str
            country: str | None = Query(None, pattern=r"^[A-Z]{2}$"), q: str = Query("", max_length=100),
            offset: int = Query(0, ge=0), limit: int = Query(24, ge=1, le=200), start: date | None = None,
            end: date | None = None, market: str | None = Query(None, pattern=r"^[A-Z]{2}$"),
-           nationality: str | None = Query(None, pattern=r"^[A-Z]{2}$")):
+           nationality: str | None = Query(None, pattern=r"^[A-Z]{2}$"),
+           time_zone: str | None = Depends(_agenda_zone)):
     response.headers["Cache-Control"] = "public, max-age=120"
     if start and end and start > end:
         raise HTTPException(422, "Invalid date range")
-    rows = filter_events(upcoming, _org(org), country, q, start.isoformat() if start else None, end.isoformat() if end else None, market, nationality=nationality)
+    rows = filter_events(upcoming, _org(org), country, q, start.isoformat() if start else None,
+                         end.isoformat() if end else None, market, nationality=nationality, time_zone=time_zone)
     return {"events": rows[offset:offset + limit], "total": len(rows)}
 
 
@@ -152,12 +167,14 @@ def save_favorite(request: Request, response: Response, value: Favorite):
 @limiter.limit("10/minute")
 def export(request: Request, org: str | None = None, country: str | None = Query(None, pattern=r"^[A-Z]{2}$"),
            q: str = Query("", max_length=100), start: date | None = None, end: date | None = None,
-           upcoming: bool = False, nationality: str | None = Query(None, pattern=r"^[A-Z]{2}$")):
+           upcoming: bool = False, nationality: str | None = Query(None, pattern=r"^[A-Z]{2}$"),
+           time_zone: str | None = Depends(_agenda_zone)):
     if not has_premium(member(request, required=True)):
         raise HTTPException(403, "Premium access required")
     if start and end and start > end:
         raise HTTPException(422, "Invalid date range")
-    rows = filter_events(upcoming, _org(org), country, q, start.isoformat() if start else None, end.isoformat() if end else None, nationality=nationality)
+    rows = filter_events(upcoming, _org(org), country, q, start.isoformat() if start else None, end.isoformat() if end else None,
+                         nationality=nationality, time_zone=time_zone)
     output = io.StringIO()
     fields = ["org", "name", "date", "location", "country", "fight_count", "source_url"]
     writer = csv.writer(output)

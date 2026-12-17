@@ -112,6 +112,7 @@ def _event(org_id: str, org_name: str, event: dict, picks: dict) -> dict | None:
         "date": event["date"],
         "location": event.get("location"),
         "starts_at": start.isoformat() if start else None,
+        "venue_time_zone": event.get("venue_time_zone"),
         "slug": event.get("slug") if org_id == UFC_ID else None,
         "fights": fights,
         "decided": decided,
