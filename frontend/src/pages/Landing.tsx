@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 
 import { L } from '../i18n/lang'
 import { agendaNationalityId, readAgendaNationality } from '../shared/data/agenda'
+import { DailyQuiz } from './landing/DailyQuiz'
 import { LandingHero } from './landing/LandingHero'
 import { OrganizationsSection } from './landing/OrganizationsSection'
 import { FavoriteNews } from './landing/FavoriteNews'
@@ -30,6 +31,7 @@ export function Landing() {
           {L(language, 'Agenda por nacionalidade', 'Schedule by nationality', 'Calendrier par nationalité', 'Calendario por nacionalidad')}
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
         </Link>
+        <DailyQuiz />
         <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />
         <FavoriteNews results={data?.events ?? null} today={today} />
         <OrganizationsSection />

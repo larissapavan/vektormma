@@ -69,6 +69,32 @@ test.describe('languages', () => {
 test.describe('mobile home navigation', () => {
   test.use({ viewport: devices['Pixel 7'].viewport, isMobile: true, hasTouch: true, locale: 'pt-BR' })
 
+  test('answers the daily MMA quiz and opens the full event card without signing in', async ({ page }) => {
+    await blockAds(page)
+    await page.clock.setFixedTime(new Date('2026-12-17T15:00:00Z'))
+    await page.goto('/')
+    const quiz = page.getByRole('region', { name: 'Quiz diário de MMA' })
+    const card = quiz.getByRole('link', { name: 'Ver card completo' })
+    const choice = quiz.getByRole('button').first()
+    const question = await quiz.locator('p').first().innerText()
+    await expect(card).toHaveCount(0)
+    await choice.tap()
+    await expect(quiz.getByRole('status')).toContainText(/Você (acertou|errou)/)
+    await expect(choice).toBeDisabled()
+    const path = await card.getAttribute('href')
+    expect(path).toMatch(/^\/events\/ufc-\d+-/)
+    await page.reload()
+    await expect(quiz.getByRole('status')).toContainText(/Você (acertou|errou)/)
+    await card.tap()
+    await expect(page).toHaveURL(path!)
+
+    await page.clock.setFixedTime(new Date('2026-12-18T15:00:00Z'))
+    await page.goto('/')
+    await expect(quiz.locator('p').first()).not.toHaveText(question)
+    await expect(choice).toBeEnabled()
+    await expect(card).toHaveCount(0)
+  })
+
   test('opens quick search from the magnifying glass and links to an athlete, card and organization', async ({ page }) => {
     await blockAds(page)
     await page.route('**/profiles.json', (route) => route.fulfill({
