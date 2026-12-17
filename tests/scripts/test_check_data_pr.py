@@ -9,6 +9,7 @@ def test_accepts_generated_data_and_images():
     assert rejected_paths(
         entry("data/raw/one/fights.csv")
         + entry("frontend/src/seo/dailyQuiz.json")
+        + entry("frontend/public/og/manifest.json")
         + entry("frontend/public/og/athletes/old.jpg", new="000000", status="D")
     ) == []
 
