@@ -180,12 +180,12 @@ export interface BodyLink {
   href: string
 }
 
-/** A list item: plain text, or text with links in it ("1. ", {Islam Makhachev → /athlete/islam-makhachev}). */
+/** Text with optional links ("1. ", {Islam Makhachev → /athlete/islam-makhachev}). */
 export type BodyItem = string | (string | BodyLink)[]
 
 export interface BodySection {
   heading: string
-  paragraphs?: string[]
+  paragraphs?: BodyItem[]
   bullets?: BodyItem[]
   links?: BodyLink[]
 }
@@ -216,7 +216,7 @@ function linkList(links: BodyLink[]): string {
 export function bodyHtml(page: BodyPage, nav: BodyLink[]): string {
   const sections = (page.sections ?? []).map((section) => {
     const parts = [`<h2>${escapeHtml(section.heading)}</h2>`]
-    for (const paragraph of section.paragraphs ?? []) parts.push(`<p>${escapeHtml(paragraph)}</p>`)
+    for (const paragraph of section.paragraphs ?? []) parts.push(`<p>${itemHtml(paragraph)}</p>`)
     if (section.bullets?.length) parts.push(`<ul>${section.bullets.map((bullet) => `<li>${itemHtml(bullet)}</li>`).join('')}</ul>`)
     if (section.links?.length) parts.push(linkList(section.links))
     return `<section>${parts.join('')}</section>`
