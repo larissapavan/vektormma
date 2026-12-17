@@ -165,7 +165,7 @@ describe('the pages that depend on the API', () => {
       expect(announcement).toHaveAttribute('href', external)
       expect(announcement).toHaveAttribute('target', '_blank')
       expect(announcement).toHaveAttribute('rel', 'noopener noreferrer')
-      expect(screen.getByRole('link', { name: 'PFL Lyon', exact: true })).not.toHaveAttribute('target')
+      expect(screen.getByRole('link', { name: /^PFL Lyon$/ })).not.toHaveAttribute('target')
     } finally {
       delete routes['/mma/agenda']
     }
