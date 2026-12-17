@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
+import i18n from '../i18n'
 import { newsSnapshotKey, readNewsSnapshot } from '../pages/landing/landingNews'
 import type { EventPage, RecentResults } from '../shared/types/api'
 import { respond, routes } from './fixtures'
@@ -195,6 +196,23 @@ describe('the pages that depend on the API', () => {
     renderAt('/rankings')
     await userEvent.click(await screen.findByRole('button', { name: /Beta Two, rank 1/i }, { timeout: 10000 }))
     await waitFor(() => expect(screen.getByRole('button', { name: /close performance profile/i })).toBeInTheDocument())
+  })
+
+  it.each([
+    ['pt-BR', 'P4P (peso por peso)', 'Masculino', 'Feminino'],
+    ['es-419', 'P4P (libra por libra)', 'Masculino', 'Femenino'],
+    ['fr-FR', 'Livre pour livre (P4P)', 'Masculin', 'Féminin'],
+  ])('switches between localized UFC pound-for-pound buttons in %s', async (locale, tab, men, women) => {
+    await i18n.changeLanguage(locale)
+    renderAt('/rankings')
+    await userEvent.click(await screen.findByRole('button', { name: tab }))
+    const masculine = await screen.findByRole('button', { name: men, exact: true })
+    const feminine = screen.getByRole('button', { name: women, exact: true })
+    expect(masculine).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(feminine)
+    expect(feminine).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(masculine)
+    expect(masculine).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('uses the rankings source date and describes an unchanged official check', async () => {
