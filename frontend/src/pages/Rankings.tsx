@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Crown, Sparkles, Trophy } from 'lucide-react'
 
 import { L, formatShare, localeTag } from '../i18n/lang'
@@ -26,7 +27,15 @@ export function Rankings() {
   const refresh = dataInfo?.refresh?.find((source) => source.source === 'rankings')
   const checked = refresh?.last_success
   const moved = rankings.some((category) => category.entries.some((entry) => entry.rank_change))
-  const [tab, setTab] = useState<Tab>('division')
+  // The language menu remounts the router and carries the query to the new address.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = searchParams.get('view') === 'p4p' ? 'p4p' : 'division'
+  const setTab = (next: Tab) => {
+    const params = new URLSearchParams(searchParams)
+    if (next === 'p4p') params.set('view', 'p4p')
+    else params.delete('view')
+    setSearchParams(params, { replace: true })
+  }
 
   const divisions = useMemo(() => rankings.filter((category) => !category.is_p4p), [rankings])
   const p4pCategories = useMemo(() => rankings.filter((category) => category.is_p4p), [rankings])
@@ -34,7 +43,12 @@ export function Rankings() {
   const [selectedDivision, setSelectedDivision] = useState<string | null>(null)
   const activeDivision = divisions.find((category) => category.category === selectedDivision) ?? divisions[0] ?? null
 
-  const [selectedP4p, setSelectedP4p] = useState<string | null>(null)
+  const selectedP4p = searchParams.get('p4p')
+  const setSelectedP4p = (category: string) => {
+    const params = new URLSearchParams(searchParams)
+    params.set('p4p', category)
+    setSearchParams(params, { replace: true })
+  }
   const activeP4p = p4pCategories.find((category) => category.category === selectedP4p) ?? p4pCategories[0] ?? null
 
   return (
@@ -168,9 +182,9 @@ function P4pView({
           const fallbackLabel = poundForPoundLabel(category.category, i18n.language)
           const group = category.category.match(/\b(women|men)['’]s\b/i)?.[1].toLowerCase()
           const label = group === 'women'
-            ? L(i18n.language, 'Feminino', fallbackLabel, 'Féminin', 'Femenino')
+            ? L(i18n.language, 'Feminino', 'Women’s', 'Féminin', 'Femenino')
             : group === 'men'
-              ? L(i18n.language, 'Masculino', fallbackLabel, 'Masculin', 'Masculino')
+              ? L(i18n.language, 'Masculino', 'Men’s', 'Masculin', 'Masculino')
               : fallbackLabel
           return (
             <button
