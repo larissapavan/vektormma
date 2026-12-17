@@ -26,18 +26,36 @@ function dailyQuestion(day: string, language: string) {
   }
   const method = card.method === 'KO/TKO' ? 'knockout' : card.method === 'SUB' ? 'submission' : card.method?.endsWith('-DEC') ? 'decision' : null
   let type = 'winner'
-  let prompt = L(language, `Quem venceu ${matchup} no ${event}?`, `Who won ${matchup} at ${event}?`, `Qui a remporté le combat ${matchup} à l’${event} ?`, `¿Quién ganó ${matchup} en el ${event}?`)
+  let prompt = L(
+    language,
+    `Quem venceu a luta entre ${first} e ${second} no ${event}?`,
+    `Who won the fight between ${first} and ${second} at ${event}?`,
+    `Qui a gagné le combat entre ${first} et ${second} à l’${event} ?`,
+    `¿Quién ganó la pelea entre ${first} y ${second} en el ${event}?`,
+  )
   let choices = card.fighters.map((name) => ({ id: name, label: name }))
   let correct = card.winner
 
   if (dayNumber % 3 === 1 && method) {
     type = 'method'
-    prompt = L(language, `Como terminou ${matchup} no ${event}?`, `How did ${matchup} end at ${event}?`, `Comment s’est terminé le combat ${matchup} à l’${event} ?`, `¿Cómo terminó ${matchup} en el ${event}?`)
+    prompt = L(
+      language,
+      `Como terminou a luta entre ${first} e ${second} no ${event}?`,
+      `How did the fight between ${first} and ${second} end at ${event}?`,
+      `Comment s’est terminé le combat entre ${first} et ${second} à l’${event} ?`,
+      `¿Cómo terminó la pelea entre ${first} y ${second} en el ${event}?`,
+    )
     choices = Object.entries(methods).map(([id, label]) => ({ id, label }))
     correct = method
   } else if (dayNumber % 3 === 2) {
     type = 'event'
-    prompt = L(language, `Em qual evento ${matchup} foi a luta principal?`, `Which event did ${matchup} headline?`, `De quel événement ${matchup} était-il le combat principal ?`, `¿En qué evento fue ${matchup} la pelea estelar?`)
+    prompt = L(
+      language,
+      `Em qual evento ${matchup} foi a luta principal?`,
+      `Which event did ${matchup} headline?`,
+      `Quel événement avait pour combat principal ${matchup} ?`,
+      `¿En qué evento fue ${matchup} la pelea estelar?`,
+    )
     const distractors = [...cards.slice(index + 1), ...cards.slice(0, index)]
       .filter((other) => other.fighters[0] !== first || other.fighters[1] !== second)
       .slice(0, 2)
@@ -68,6 +86,9 @@ function QuizQuestion({ day }: { day: string }) {
     }
   })
   const answered = question.choices.some(({ id }) => id === answer)
+  const { winner, method, number } = question.card
+  const methodLabel = getMethodLabel(method === 'SUB' ? 'Submission' : method, language)
+  const finish = methodLabel[0].toLowerCase() + methodLabel.slice(1)
 
   function guess(value: string) {
     if (answered) return
@@ -105,8 +126,14 @@ function QuizQuestion({ day }: { day: string }) {
           <p className="mt-3 text-sm text-[var(--ink)]">
             <strong>{answer === question.correct
               ? L(language, 'Você acertou!', 'You got it!', 'Bonne réponse !', '¡Acertaste!')
-              : L(language, 'Você errou.', 'Incorrect guess.', 'Mauvaise réponse.', 'No acertaste.')}</strong>{' '}
-            {L(language, `${question.card.winner} venceu por ${getMethodLabel(question.card.method, language)} no UFC ${question.card.number}.`, `${question.card.winner} won by ${getMethodLabel(question.card.method, language)} at UFC ${question.card.number}.`, `${question.card.winner} a gagné par ${getMethodLabel(question.card.method, language)} à l’UFC ${question.card.number}.`, `${question.card.winner} ganó por ${getMethodLabel(question.card.method, language)} en el UFC ${question.card.number}.`)}
+              : L(language, 'Você errou.', 'Not quite.', 'Raté !', 'No acertaste.')}</strong>{' '}
+            {L(
+              language,
+              `${winner} venceu por ${finish} no UFC ${number}.`,
+              `${winner} won by ${method === 'KO/TKO' ? methodLabel : finish} at UFC ${number}.`,
+              `${winner} a gagné par ${method === 'KO/TKO' ? methodLabel : finish} à l’UFC ${number}.`,
+              `${winner} ganó por ${finish} en el UFC ${number}.`,
+            )}
           </p>
         ) : null}
       </div>

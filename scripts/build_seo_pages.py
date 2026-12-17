@@ -359,7 +359,7 @@ def write_daily_quiz(index: list[dict], details: dict[str, list[dict]]) -> None:
         if not number or not 220 <= int(number[1]) <= 319 or event["status"] != "past" or not event["main"]:
             continue
         fight = details[event["slug"]][0]
-        if not fight["winner"] or fight["winner"] not in (fight["a"], fight["b"]):
+        if not fight["method"] or not fight["winner"] or fight["winner"] not in (fight["a"], fight["b"]):
             continue
         cards.append({
             "number": int(number[1]),
