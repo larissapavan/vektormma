@@ -8,6 +8,7 @@ from pathlib import PurePosixPath
 EXACT_FILES = {
     "frontend/public/profiles.json",
     "frontend/public/mma-updates.json",
+    "frontend/public/og/manifest.json",
     *(f"frontend/src/seo/{name}.json" for name in (
         "athletes", "athleteDetails", "pages", "events", "eventDetails", "recentResults", "dailyQuiz",
     )),
