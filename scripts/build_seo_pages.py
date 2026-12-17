@@ -12,6 +12,7 @@ frontend/src/seo/pages.ts. Only the build reads it, so the app never downloads i
 from __future__ import annotations
 
 import json
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -32,6 +33,7 @@ OUTPUT_PATH = Path(__file__).resolve().parent.parent / "frontend" / "src" / "seo
 EVENTS_PATH = OUTPUT_PATH.parent / "events.json"
 EVENT_DETAILS_PATH = OUTPUT_PATH.parent / "eventDetails.json"
 RECENT_RESULTS_PATH = OUTPUT_PATH.parent / "recentResults.json"
+DAILY_QUIZ_PATH = OUTPUT_PATH.parent / "dailyQuiz.json"
 
 UPCOMING_EVENTS = 6
 RESULT_EVENTS = 5
@@ -344,5 +346,28 @@ def write_events() -> Path:
     index, details = build_events()
     EVENTS_PATH.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     EVENT_DETAILS_PATH.write_text(json.dumps(details, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    write_daily_quiz(index, details)
     write_recent_results()
     return EVENTS_PATH
+
+
+def write_daily_quiz(index: list[dict], details: dict[str, list[dict]]) -> None:
+    """Keep a fixed historical rotation so newly finished cards do not change today's question."""
+    cards = []
+    for event in index:
+        number = re.match(r"^UFC (\d+)\b", event["name"])
+        if not number or not 220 <= int(number[1]) <= 319 or event["status"] != "past" or not event["main"]:
+            continue
+        fight = details[event["slug"]][0]
+        if not fight["winner"] or fight["winner"] not in (fight["a"], fight["b"]):
+            continue
+        cards.append({
+            "number": int(number[1]),
+            "slug": event["slug"],
+            "fighters": sorted([fight["a"], fight["b"]]),
+            "winner": fight["winner"],
+            "method": fight["method"],
+        })
+    cards.sort(key=lambda card: card["number"])
+    if cards:
+        DAILY_QUIZ_PATH.write_text(json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
