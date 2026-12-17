@@ -165,7 +165,13 @@ function P4pView({
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         {categories.map((category) => {
-          const label = poundForPoundLabel(category.category, i18n.language)
+          const fallbackLabel = poundForPoundLabel(category.category, i18n.language)
+          const group = category.category.match(/\b(women|men)['’]s\b/i)?.[1].toLowerCase()
+          const label = group === 'women'
+            ? L(i18n.language, 'Feminino', fallbackLabel, 'Féminin', 'Femenino')
+            : group === 'men'
+              ? L(i18n.language, 'Masculino', fallbackLabel, 'Masculin', 'Masculino')
+              : fallbackLabel
           return (
             <button
               key={category.category}
