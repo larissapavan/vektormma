@@ -334,7 +334,9 @@ function MmaBrowse() {
                   <CardSchedule date={event.date} startsAt={event.starts_at} venueZone={event.venue_time_zone} lang={lang} showTime showDate={false} />
                 </span> : null}
               </p>
-              <Link to={event.path} state={agendaState} className="block break-words font-bold leading-snug hover:underline">{event.name}</Link>
+              <Link to={event.path} state={agendaState}
+                {...(event.path.startsWith('https://') && { target: '_blank', rel: 'noopener noreferrer' })}
+                className="block break-words font-bold leading-snug hover:underline">{event.name}</Link>
               {event.matching_bouts?.length ? (
                 <ul className="space-y-1 py-1 text-sm">
                   {event.matching_bouts.map((bout, index) => (
