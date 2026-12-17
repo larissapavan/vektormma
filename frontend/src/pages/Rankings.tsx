@@ -40,15 +40,15 @@ export function Rankings() {
   const divisions = useMemo(() => rankings.filter((category) => !category.is_p4p), [rankings])
   const p4pCategories = useMemo(() => rankings.filter((category) => category.is_p4p), [rankings])
 
-  const [selectedDivision, setSelectedDivision] = useState<string | null>(null)
+  const selectCategory = (parameter: 'division' | 'p4p', category: string) => {
+    const params = new URLSearchParams(searchParams)
+    params.set(parameter, category)
+    setSearchParams(params, { replace: true })
+  }
+  const selectedDivision = searchParams.get('division')
   const activeDivision = divisions.find((category) => category.category === selectedDivision) ?? divisions[0] ?? null
 
   const selectedP4p = searchParams.get('p4p')
-  const setSelectedP4p = (category: string) => {
-    const params = new URLSearchParams(searchParams)
-    params.set('p4p', category)
-    setSearchParams(params, { replace: true })
-  }
   const activeP4p = p4pCategories.find((category) => category.category === selectedP4p) ?? p4pCategories[0] ?? null
 
   return (
@@ -89,9 +89,9 @@ export function Rankings() {
           ))}
         </section>
       ) : tab === 'division' ? (
-        <DivisionView divisions={divisions} active={activeDivision} onSelect={setSelectedDivision} />
+        <DivisionView divisions={divisions} active={activeDivision} onSelect={(category) => selectCategory('division', category)} />
       ) : (
-        <P4pView categories={p4pCategories} active={activeP4p} onSelect={setSelectedP4p} />
+        <P4pView categories={p4pCategories} active={activeP4p} onSelect={(category) => selectCategory('p4p', category)} />
       )}
     </div>
   )
