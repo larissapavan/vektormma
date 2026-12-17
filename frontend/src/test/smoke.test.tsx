@@ -152,6 +152,25 @@ describe('the pages that depend on the API', () => {
     }
   })
 
+  it('opens an official agenda announcement in a new tab and keeps internal cards in the current tab', async () => {
+    const external = 'https://pflmma.com/news/mvp-dubai'
+    const cards = [
+      { id: 'lyon', name: 'PFL Lyon', path: '/pfl/events?q=PFL+Lyon' },
+      { id: 'dubai', name: 'Jake Paul vs. Cédric Doumbé', path: external, promotion_label: 'MVP' },
+    ].map((card) => ({ ...card, org: 'pfl', date: '2099-01-17', upcoming: true }))
+    routes['/mma/agenda'] = { total: cards.length, events: cards }
+    try {
+      renderAt('/mma?org=pfl')
+      const announcement = await screen.findByRole('link', { name: cards[1].name })
+      expect(announcement).toHaveAttribute('href', external)
+      expect(announcement).toHaveAttribute('target', '_blank')
+      expect(announcement).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(screen.getByRole('link', { name: /^PFL Lyon$/ })).not.toHaveAttribute('target')
+    } finally {
+      delete routes['/mma/agenda']
+    }
+  })
+
   it('keeps the Brazilian broadcast independent of the selected time zone', async () => {
     const event = { id: 'brazil-broadcast', org: 'one', name: 'Brazilian broadcast card', path: '/one/events',
       date: '2099-01-02', starts_at: '2099-01-02T01:30:00+00:00', venue_time_zone: 'Asia/Tokyo', upcoming: true,
