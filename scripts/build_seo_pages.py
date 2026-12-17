@@ -87,6 +87,21 @@ def _rankings(rankings: list[dict]) -> list[dict]:
     ]
 
 
+def _ufc_rankings(rankings: list[dict]) -> list[dict]:
+    return [
+        {
+            "category": group["category"],
+            "p4p": group["is_p4p"],
+            "entries": [
+                {"fighter": entry["fighter"], "rank": entry["rank"]}
+                for entry in sorted(group["entries"], key=lambda entry: entry["rank"])
+            ],
+        }
+        for group in rankings
+        if group["entries"]
+    ]
+
+
 def _picks() -> dict[tuple[str, str, str], dict]:
     """The model's saved pick of each UFC fight, by day and the two names in alphabetical order."""
     picks: dict[tuple[str, str, str], dict] = {}
@@ -128,7 +143,7 @@ def _ufc(today: str) -> dict:
     return {
         "upcoming": _with_picks(_events([event for event in get_upcoming_events() if str(event.get("date") or "") >= today], UPCOMING_EVENTS), saved),
         "results": _with_picks(_events([event for event in get_events() if str(event.get("date") or "") < today], RESULT_EVENTS), saved),
-        "rankings": _rankings(get_rankings()),
+        "rankings": _ufc_rankings(get_rankings()),
         "champions": champions,
         "trackRecord": {"since": record.get("tracking_since"), "resolved": record.get("resolved"), "correct": record.get("correct"), "accuracy": record.get("accuracy"), "picks": picks},
         "cancelled": cancelled,

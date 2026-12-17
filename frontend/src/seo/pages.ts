@@ -11,7 +11,7 @@ import { ABOUT_SOURCES, sourceName, sourceUse } from '../shared/data/aboutSource
 import { baselineName, localizeApiText } from '../shared/data/apiText'
 import { DATA_ECOSYSTEM_SOURCES, dataSteps, sourceOrg, sourceScope } from '../shared/data/dataPipeline'
 import { careerRules } from '../shared/data/careerRules'
-import { getDivisionName } from '../shared/data/divisions'
+import { championLabel, getDivisionName } from '../shared/data/divisions'
 import { localizeCountryName } from '../shared/data/fightLabels'
 import { eventPreview, eventRecap } from '../shared/data/eventText'
 import { shownMetrics } from '../shared/data/modelAccuracy'
@@ -48,6 +48,12 @@ export interface PageRanking {
   fighters: string[]
 }
 
+interface UfcPageRanking {
+  category: string
+  p4p: boolean
+  entries: { fighter: string; rank: number }[]
+}
+
 export interface PageChampion {
   division: string
   champion: string
@@ -79,7 +85,7 @@ export interface PagesData {
   ufc: {
     upcoming: PageEvent[]
     results: PageEvent[]
-    rankings: PageRanking[]
+    rankings: UfcPageRanking[]
     champions: PageChampion[]
     trackRecord: { since: string | null; resolved: number | null; correct: number | null; accuracy: number | null; picks: { event: string; date: string; a: string; b: string; pick: string; confidence: number; correct: boolean }[] }
     cancelled: { a: string; b: string; event: string | null; date: string | null; weightClass: string | null; title: boolean }[]
@@ -161,7 +167,7 @@ function eventSections(lang: UiLang, events: PageEvent[], context?: PageContext)
 }
 
 /** "Pound-for-Pound (Men's)" and the division names, in the language of the page. */
-function categoryName(lang: UiLang, ranking: PageRanking): string {
+function categoryName(lang: UiLang, ranking: Pick<PageRanking, 'category' | 'p4p'>): string {
   if (!ranking.p4p) return getDivisionName(ranking.category, lang)
   if (ranking.category.includes("Women's")) return L(lang, 'Peso por Peso Feminino', 'Women’s pound-for-pound', 'Livre pour livre féminin', 'Libra por libra femenino')
   if (ranking.category.includes("Men's")) return L(lang, 'Peso por Peso Masculino', 'Men’s pound-for-pound', 'Livre pour livre masculin', 'Libra por libra masculino')
@@ -173,6 +179,19 @@ function rankingSections(lang: UiLang, rankings: PageRanking[], context?: PageCo
     heading: categoryName(lang, ranking),
     bullets: ranking.fighters.map((name, index): BodyItem => [`${index + 1}. `, athleteItem(lang, name, context)]),
   }))
+}
+
+function ufcRankingSections(lang: UiLang, rankings: UfcPageRanking[], context: PageContext): BodySection[] {
+  return rankings.map((ranking) => {
+    const champion = ranking.entries.find((entry) => entry.rank === 0)
+    const label = championLabel(lang, ranking.category.startsWith("Women's"))
+    return {
+      heading: categoryName(lang, ranking),
+      paragraphs: champion ? [[`${label} · `, athleteItem(lang, champion.fighter, context)]] : undefined,
+      bullets: ranking.entries.filter((entry) => entry.rank > 0)
+        .map((entry) => [`${entry.rank}. `, athleteItem(lang, entry.fighter, context)]),
+    }
+  })
 }
 
 function championsSection(lang: UiLang, champions: PageChampion[], context?: PageContext): BodySection[] {
@@ -441,7 +460,7 @@ function ufcSections(lang: UiLang, path: string, data: PagesData, context: PageC
     case '/results':
       return eventSections(lang, ufc.results)
     case '/rankings':
-      return rankingSections(lang, ufc.rankings, context)
+      return ufcRankingSections(lang, ufc.rankings, context)
     case '/champions':
       return championsSection(lang, ufc.champions, context)
     case '/track-record':

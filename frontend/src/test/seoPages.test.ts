@@ -7,7 +7,7 @@ import fr from '../i18n/locales/fr-FR.json'
 import pt from '../i18n/locales/pt-BR.json'
 import type { SeoData } from '../seo/athletes'
 import seo from '../seo/athletes.json'
-import { bodyHtml } from '../seo/htmlMeta'
+import { bodyHtml, itemText } from '../seo/htmlMeta'
 import { aboutBody, dataBody, listPageBody, modelBody, type PagesData } from '../seo/pages'
 import pagesJson from '../seo/pages.json'
 import { GENERIC_ORGS } from '../shared/data/orgs'
@@ -55,6 +55,29 @@ describe('static text of the list pages', () => {
     expect(bodyHtml(listPageBody('en', '/results', text, data, context)!, [])).toContain(' def. ')
     expect(bodyHtml(listPageBody('fr', '/results', text, data, context)!, [])).toContain(' bat ')
     expect(bodyHtml(listPageBody('es', '/rankings', text, data, context)!, [])).toContain('href="/es/athlete/')
+  })
+
+  it('separates the UFC champion and renders official contender and pound-for-pound positions', () => {
+    const rankings: PagesData['ufc']['rankings'] = [
+      { category: "Women's Flyweight", p4p: false, entries: [
+        { fighter: 'Title Holder', rank: 0 },
+        { fighter: 'First Contender', rank: 1 },
+        { fighter: 'Tied Contender', rank: 1 },
+        { fighter: 'Third Contender', rank: 3 },
+      ] },
+      { category: "Pound-for-Pound (Women's)", p4p: true, entries: [{ fighter: 'Division Leader', rank: 1 }] },
+    ]
+    const snapshot = { ...data, ufc: { ...data.ufc, rankings } }
+    const championLabels = { pt: 'Campeã', en: 'Champion', es: 'Campeona', fr: 'Championne' }
+    for (const lang of UI_LANGS) {
+      const page = listPageBody(lang, '/rankings', text, snapshot, context)!
+      const [division, poundForPound] = page.sections!
+      expect(division.paragraphs?.map(itemText)).toEqual([`${championLabels[lang]} · Title Holder`])
+      expect(division.bullets?.map(itemText)).toEqual(['1. First Contender', '1. Tied Contender', '3. Third Contender'])
+      expect(poundForPound.paragraphs).toBeUndefined()
+      expect(poundForPound.bullets?.map(itemText)).toEqual(['1. Division Leader'])
+      expect(bodyHtml(page, [])).toContain(`<p>${championLabels[lang]} · Title Holder</p><ul><li>1. First Contender</li>`)
+    }
   })
 
   it('writes the Data and Model pages with their steps, sources and numbers, in each language', () => {
