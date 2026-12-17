@@ -225,6 +225,45 @@ test.describe('mobile UFC rankings', () => {
     await expect(division).toHaveValue('Lightweight')
     await expect(page.getByText('Lightweight Leader', { exact: true })).toBeVisible()
   })
+
+  test('remembers both ranking selections when returning through the mobile menu', async ({ page }) => {
+    await blockAds(page)
+    const groups = [
+      ['Bantamweight', false, 'Bantamweight Leader'],
+      ['Lightweight', false, 'Lightweight Leader'],
+      ["Pound-for-Pound (Men's)", true, 'First Male Fighter'],
+      ["Pound-for-Pound (Women's)", true, 'First Female Fighter'],
+    ] as const
+    await page.route('**/api/rankings?*', (route) => route.fulfill({
+      json: groups.map(([category, is_p4p, fighter]) => ({
+        category,
+        is_p4p,
+        entries: [{ rank: 1, fighter, rank_change: null, win_rate: null, last_fight: null, athlete_url: null }],
+      })),
+    }))
+    await page.goto('/rankings')
+    const division = page.locator('#ranking-division')
+    const p4p = page.getByRole('button', { name: 'P4P (peso por peso)' })
+    const female = page.getByRole('button', { name: 'Feminino', exact: true })
+    await division.selectOption('Lightweight')
+    await p4p.tap()
+    await female.tap()
+
+    const navigation = page.getByRole('navigation', { name: 'Navegação principal' })
+    await navigation.getByRole('link', { name: 'Resultados', exact: true }).tap()
+    await expect(page).toHaveURL(/\/results$/)
+    await navigation.getByRole('button', { name: 'Mais', exact: true }).tap()
+    await page.locator('#mobile-more-menu').getByRole('link', { name: 'Rankings', exact: true }).tap()
+    await expect(page).toHaveURL(/\/rankings$/)
+    await expect(division).toHaveValue('Lightweight')
+    await expect(page.getByText('Lightweight Leader', { exact: true })).toBeVisible()
+    await p4p.tap()
+    await expect(female).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByText('First Female Fighter', { exact: true })).toBeVisible()
+
+    await page.goto('/rankings?division=Bantamweight')
+    await expect(division).toHaveValue('Bantamweight')
+  })
 })
 
 test('an address that is not a page tells search engines not to index it', async ({ page }) => {

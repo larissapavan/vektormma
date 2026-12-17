@@ -20,6 +20,19 @@ import type { FighterProfile, RankingCategory, RankingEntry } from '../shared/ty
 
 type Tab = 'division' | 'p4p'
 
+const selectionKeys: Record<Tab, string> = {
+  division: 'vektor:ufc-rankings-division',
+  p4p: 'vektor:ufc-rankings-p4p',
+}
+
+function readRankingSelection(tab: Tab) {
+  try {
+    return localStorage.getItem(selectionKeys[tab])
+  } catch {
+    return null
+  }
+}
+
 export function Rankings() {
   const { t, i18n } = useTranslation()
   const { rankings, loading, error } = useRankings()
@@ -40,15 +53,20 @@ export function Rankings() {
   const divisions = useMemo(() => rankings.filter((category) => !category.is_p4p), [rankings])
   const p4pCategories = useMemo(() => rankings.filter((category) => category.is_p4p), [rankings])
 
-  const selectCategory = (parameter: 'division' | 'p4p', category: string) => {
+  const selectCategory = (parameter: Tab, category: string) => {
     const params = new URLSearchParams(searchParams)
     params.set(parameter, category)
+    try {
+      localStorage.setItem(selectionKeys[parameter], category)
+    } catch {
+      // The query still preserves the selection if storage is unavailable.
+    }
     setSearchParams(params, { replace: true })
   }
-  const selectedDivision = searchParams.get('division')
+  const selectedDivision = searchParams.get('division') ?? readRankingSelection('division')
   const activeDivision = divisions.find((category) => category.category === selectedDivision) ?? divisions[0] ?? null
 
-  const selectedP4p = searchParams.get('p4p')
+  const selectedP4p = searchParams.get('p4p') ?? readRankingSelection('p4p')
   const activeP4p = p4pCategories.find((category) => category.category === selectedP4p) ?? p4pCategories[0] ?? null
 
   return (
