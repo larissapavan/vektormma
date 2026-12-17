@@ -201,6 +201,30 @@ test.describe('mobile UFC rankings', () => {
     await expect(button('Masculin')).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByText('First Male Fighter', { exact: true })).toBeVisible()
   })
+
+  test('keeps the selected division when the language menu changes the address', async ({ page }) => {
+    await blockAds(page)
+    await page.route('**/api/rankings?*', (route) => route.fulfill({
+      json: [
+        { category: 'Bantamweight', fighter: 'Bantamweight Leader' },
+        { category: 'Lightweight', fighter: 'Lightweight Leader' },
+      ].map(({ category, fighter }) => ({
+        category,
+        is_p4p: false,
+        entries: [{ rank: 1, fighter, rank_change: null, win_rate: null, last_fight: null, athlete_url: null }],
+      })),
+    }))
+    await page.goto('/rankings')
+    const division = page.getByRole('combobox')
+    await expect(division).toHaveValue('Bantamweight')
+    await division.selectOption('Lightweight')
+    await page.getByRole('button', { name: 'Mudar idioma' }).tap()
+    await page.getByRole('button', { name: 'EN', exact: true }).tap()
+    await expect(page).toHaveURL(/\/en\/rankings\?division=Lightweight$/)
+    await expect(page.getByRole('button', { name: 'Divisions' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(division).toHaveValue('Lightweight')
+    await expect(page.getByText('Lightweight Leader', { exact: true })).toBeVisible()
+  })
 })
 
 test('an address that is not a page tells search engines not to index it', async ({ page }) => {
