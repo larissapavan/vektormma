@@ -178,7 +178,7 @@ test.describe('mobile home navigation', () => {
     await expect(nationality).toHaveValue('')
   })
 
-  test('keeps the agenda date filters open when changing the language on mobile', async ({ page }) => {
+  test('keeps the agenda date filters across languages and restores them from the home shortcut', async ({ page }) => {
     await blockAds(page)
     await page.clock.setFixedTime(new Date('2026-12-17T15:00:00Z'))
     const day = '2027-01-17'
@@ -217,6 +217,23 @@ test.describe('mobile home navigation', () => {
     await expect(page.getByRole('combobox', { name: 'Fuso horário' })).toHaveValue('Asia/Tokyo')
     await expect(page.getByLabel('De', { exact: true })).toBeHidden()
     await expect(event).toBeVisible()
+
+    await page.locator('summary').filter({ hasText: 'Mais filtros' }).tap()
+    await expect(page.getByLabel('De', { exact: true })).toBeVisible()
+    await page.evaluate('sessionStorage.clear()')
+    await page.goto('/')
+    const agenda = page.getByRole('navigation', { name: 'Atalhos' }).getByRole('link', { name: 'Ver agenda de MMA' })
+    await agenda.tap()
+    await expect(page).toHaveURL(/\/mma\?start=2027-01-17&end=2027-01-17$/)
+    await expect(page.getByRole('combobox', { name: 'Fuso horário' })).toHaveValue('Asia/Tokyo')
+    await expect(page.getByLabel('De', { exact: true })).toBeVisible()
+    await expect(page.getByLabel('De', { exact: true })).toHaveValue(day)
+    await expect(page.getByLabel('Até', { exact: true })).toHaveValue(day)
+    await expect(event).toBeVisible()
+
+    await page.getByRole('button', { name: 'Limpar filtros', exact: true }).tap()
+    await page.goto('/')
+    await expect(agenda).toHaveAttribute('href', '/mma')
   })
 
   test('shows shortcuts below the home highlight and keeps the section menu clear of the footer', async ({ page }) => {
