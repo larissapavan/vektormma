@@ -159,6 +159,21 @@ jobs:
             exit 1
           fi
 
+      - name: Check out the trusted publishing policy
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
+      - name: Verify the candidate data files
+        run: |
+          git fetch --no-tags --depth=2 origin "$CANDIDATE_SHA"
+          if [[ "$(git rev-parse "$CANDIDATE_SHA^")" != "$BASE_SHA" ]]; then
+            echo "::error::The candidate does not descend from the verified base."
+            exit 1
+          fi
+          python3 scripts/check_data_pr.py "$BASE_SHA" "$CANDIDATE_SHA"
+
       - name: Create repository-scoped publishing token
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
