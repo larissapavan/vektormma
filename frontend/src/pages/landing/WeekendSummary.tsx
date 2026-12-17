@@ -24,6 +24,7 @@ type WeekendCard = {
   day: string
   startsAt?: string | null
   venueZone?: string | null
+  promotionLabel?: string
   path: string
   result?: ResultEvent
 }
@@ -89,7 +90,7 @@ export function WeekendSummary({ results, nationality, full = false, resultsLoad
     const day = weekendCardDay(event.date, event.starts_at)
     if (!day || day < today || day < start || day > end) continue
     const key = cardKey(event.org, event.name, event.date)
-    cards.set(key, { key, name: event.name, org: event.org, day, path: event.path, startsAt: event.starts_at, venueZone: event.venue_time_zone })
+    cards.set(key, { key, name: event.name, org: event.org, day, path: event.path, startsAt: event.starts_at, venueZone: event.venue_time_zone, promotionLabel: event.promotion_label })
   }
   for (const result of results ?? []) {
     const day = weekendCardDay(result.date, result.starts_at)
@@ -134,7 +135,7 @@ export function WeekendSummary({ results, nationality, full = false, resultsLoad
               <div className="min-w-0">
                 <strong className="block break-words">{card.name}</strong>
                 <p className="text-sm text-[var(--muted)]">
-                  {ORGS[card.org as OrgId]?.shortName ?? card.org} · {' '}
+                  {card.promotionLabel ?? ORGS[card.org as OrgId]?.shortName ?? card.org} · {' '}
                   {card.result ? <><time dateTime={card.day}>{eventDay(card.day, lang)}</time>{' · '}{hideSpoilers
                     ? L(lang, 'Resultados publicados', 'Results published', 'Résultats publiés', 'Resultados publicados')
                     : L(lang, `${card.result.decided} de ${card.result.total} lutas com resultado`, `${card.result.decided} of ${card.result.total} fights have results`, `${card.result.decided} combats sur ${card.result.total} avec résultat`, `${card.result.decided} de ${card.result.total} peleas con resultado`)}</>

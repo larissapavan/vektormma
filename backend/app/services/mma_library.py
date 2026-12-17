@@ -28,6 +28,14 @@ _COUNTRIES = {
 }
 
 
+# The PFL announced this MVP boxing event in its transition notice. It belongs
+# in the agenda, independently of the organization's MMA fight catalogue.
+_MVP_DUBAI_SOURCE = (
+    "https://pflmma.com/news/"
+    "most-valuable-promotions-christmas-eve-spectacle-jake-paul-vs-cdric-doumb-kickoff-press-conference-in-paris-quotes-photos"
+)
+
+
 _SEARCH_NICKNAMES = {"do bronx": "Charles Oliveira", "volka": "Alexander Volkanovski"}
 
 
@@ -144,6 +152,15 @@ def event_rows(upcoming, market=None, *, include_lineup=False, nationality=None,
                     if name and name.upper() not in {"TBA", "TBD"}
                 })
             rows.append(row)
+    if upcoming and organization in {None, "pfl"} and not nationality:
+        rows.append({
+            "id": "mvp-paul-vs-doumbe-2026",
+            "org": "pfl", "promotion_label": "MVP", "name": "Jake Paul vs. Cédric Doumbé",
+            "date": "2026-12-24", "location": "Coca-Cola Arena, Dubai, United Arab Emirates",
+            "country": "AE", "venue_time_zone": "Asia/Dubai",
+            "source_url": _MVP_DUBAI_SOURCE, "path": _MVP_DUBAI_SOURCE,
+            "upcoming": True, "fight_count": 1, "fighters": ["Jake Paul", "Cédric Doumbé"],
+        })
     dated = sorted((row for row in rows if row["date"]), key=lambda row: row["date"], reverse=not upcoming)
     return dated + [row for row in rows if not row["date"]]
 

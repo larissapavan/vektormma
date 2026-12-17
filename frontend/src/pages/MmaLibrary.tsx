@@ -329,7 +329,7 @@ function MmaBrowse() {
           <li key={`${event.org}:${event.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5 sm:px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)_auto]">
             <div className="min-w-0 space-y-0.5">
               <p className="text-xs font-semibold text-[var(--muted)]">
-                {orgName(event.org)}
+                {event.promotion_label ?? orgName(event.org)}
                 {event.starts_at || event.upcoming ? <span className="ml-2 text-[var(--ink)]">
                   <CardSchedule date={event.date} startsAt={event.starts_at} venueZone={event.venue_time_zone} lang={lang} showTime showDate={false} />
                 </span> : null}
