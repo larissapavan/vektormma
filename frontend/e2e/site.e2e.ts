@@ -192,7 +192,7 @@ test.describe('mobile home navigation', () => {
     const menu = page.getByRole('navigation', { name: 'Navegação principal' })
     const lastLink = page.getByRole('contentinfo').getByRole('link').last()
     await expect(menu).toHaveCSS('position', 'fixed')
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+    await lastLink.scrollIntoViewIfNeeded()
     await expect.poll(async () => {
       const footer = await lastLink.boundingBox()
       const bar = await menu.boundingBox()
