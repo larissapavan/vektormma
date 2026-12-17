@@ -940,6 +940,7 @@ export interface MmaLibraryItem {
 }
 
 export interface MmaAgendaEvent extends Omit<MmaLibraryItem, 'kind'> {
+  promotion_label?: string
   location: string
   country: string | null
   source_url: string | null

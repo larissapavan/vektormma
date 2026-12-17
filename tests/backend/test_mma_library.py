@@ -21,6 +21,19 @@ def test_public_agenda_and_search(client):
     assert "fighter=Charles+Oliveira" in names[0]["path"]
 
 
+def test_mvp_dubai_is_in_the_agenda_without_changing_the_pfl_archive(monkeypatch):
+    lyon_card = {"slug": "pfl-lyon-2026", "name": "PFL Lyon", "date": "2026-12-19", "fights": []}
+    monkeypatch.setattr(library, "get_org_upcoming_events", lambda _org: [lyon_card])
+    upcoming = library.event_rows(True, organization="pfl")
+    dubai = next(row for row in upcoming if row["id"] == "mvp-paul-vs-doumbe-2026")
+    assert dubai["promotion_label"] == "MVP"
+    assert dubai["date"] == "2026-12-24"
+    assert dubai["path"] == dubai["source_url"]
+    lyon = next(row for row in upcoming if row["id"] == "pfl-lyon-2026")
+    assert lyon["org"] == "pfl" and "promotion_label" not in lyon
+    assert all(row["id"] != dubai["id"] for row in library.event_rows(False, organization="pfl"))
+
+
 def test_agenda_excludes_past_cards_before_paginating(client, monkeypatch):
     today = date.today()
     cards = [

@@ -113,6 +113,20 @@ export function OrgHome() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
+      {org.id === 'pfl' ? (
+        <aside className="rounded-md border border-[var(--rule)] bg-[var(--panel)] p-4 text-sm">
+          <p>{L(i18n.language,
+            'PFL Lyon, em 19 de dezembro de 2026, é o último evento sob a marca PFL. A programação passa para a Most Valuable Promotions (MVP) em 1º de janeiro de 2027.',
+            'PFL Lyon on December 19, 2026, is the final event under the PFL banner. Events move under the Most Valuable Promotions (MVP) brand on January 1, 2027.',
+            'PFL Lyon, le 19 décembre 2026, est le dernier événement sous la marque PFL. Les événements passent sous la marque Most Valuable Promotions (MVP) le 1er janvier 2027.',
+            'PFL Lyon, el 19 de diciembre de 2026, es el último evento bajo la marca PFL. Los eventos pasan a la marca Most Valuable Promotions (MVP) el 1 de enero de 2027.',
+          )}</p>
+          <a className="mt-1 inline-flex min-h-11 items-center font-semibold underline" target="_blank" rel="noreferrer"
+            href="https://pflmma.com/news/pfl-lyon-full-card-confirmed-for-december-19-at-ldlc-arena">
+            {L(i18n.language, 'Comunicado oficial', 'Official announcement', 'Annonce officielle', 'Comunicado oficial')}
+          </a>
+        </aside>
+      ) : null}
       {featured ? (
         <FeaturedHero org={org} event={nextEvent} onOpenFighter={setProfileName} />
       ) : (
