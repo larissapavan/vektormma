@@ -265,8 +265,10 @@ function EventCard({
   const { i18n } = useTranslation()
   const headingId = useId()
   const names = (fight: OrgFightResult) => ({ a: fight.fighter_1, b: fight.fighter_2 })
-  const featured = isOpen ? featuredCardFight(event.name, event.fights, names) : undefined
-  const ordered = isOpen ? fightsInChronologicalOrder(event.name, event.fights, names).filter((fight) => fight !== featured) : []
+  // The PFL source puts the main event first. Match the event name for other cards.
+  const main = isOpen ? featuredCardFight(event.name, event.fights, names, org === 'pfl') : undefined
+  const featured = main ?? (isOpen ? event.fights.find((fight) => fight.title_fight) : undefined)
+  const ordered = isOpen ? fightsInChronologicalOrder(event.name, event.fights, names, org === 'pfl').filter((fight) => fight !== featured) : []
   const count = event.fights.filter(fight => fight.winner || fight.method).length
   const scheduled = count === 0 && (!event.date || isUpcoming(event.date))
   const status = cardStatusLabel(scheduled ? 'announced' : !count ? 'awaiting' : count < event.fight_count ? 'partial' : 'completed', i18n.language)
@@ -311,7 +313,7 @@ function EventCard({
             <div className="grid gap-3 lg:grid-cols-2">
               {featured ? (
                 <section className="col-span-full">
-                  <h4 className="mb-2 text-lg font-bold">{mainEventLabel(i18n.language)}</h4>
+                  <h4 className="mb-2 text-lg font-bold">{main ? mainEventLabel(i18n.language) : L(i18n.language, 'Luta em destaque', 'Featured fight', 'Combat à l’affiche', 'Pelea destacada')}</h4>
                   <OrgFightRow org={org} fight={featured} scheduled={scheduled} pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)} onOpenFighter={onOpenFighter} />
                 </section>
               ) : null}
