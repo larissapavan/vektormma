@@ -226,8 +226,7 @@ test.describe('mobile UFC rankings', () => {
     await expect(page.getByText('Lightweight Leader', { exact: true })).toBeVisible()
   })
 
-  test('remembers both ranking selections when returning through the mobile menu', async ({ page }) => {
-    await blockAds(page)
+  async function mockRankingSelections(page: Page) {
     const groups = [
       ['Bantamweight', false, 'Bantamweight Leader'],
       ['Lightweight', false, 'Lightweight Leader'],
@@ -241,6 +240,11 @@ test.describe('mobile UFC rankings', () => {
         entries: [{ rank: 1, fighter, rank_change: null, win_rate: null, last_fight: null, athlete_url: null }],
       })),
     }))
+  }
+
+  test('remembers both ranking selections when returning through the mobile menu', async ({ page }) => {
+    await blockAds(page)
+    await mockRankingSelections(page)
     await page.goto('/rankings')
     const division = page.locator('#ranking-division')
     const p4p = page.getByRole('button', { name: 'P4P (peso por peso)' })
@@ -263,6 +267,53 @@ test.describe('mobile UFC rankings', () => {
 
     await page.goto('/rankings?division=Bantamweight')
     await expect(division).toHaveValue('Bantamweight')
+  })
+
+  test('shared ranking links override the recipient’s saved selections', async ({ page, browser }) => {
+    await blockAds(page)
+    await mockRankingSelections(page)
+    await page.addInitScript(() => {
+      localStorage.setItem('vektor:ufc-rankings-division', 'Lightweight')
+      localStorage.setItem('vektor:ufc-rankings-p4p', "Pound-for-Pound (Women's)")
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async ({ url }: ShareData) => sessionStorage.setItem('test:shared-ranking', url ?? ''),
+      })
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (url: string) => sessionStorage.setItem('test:copied-ranking', url) },
+      })
+    })
+    await page.goto('/rankings')
+    const share = page.getByRole('button', { name: 'Compartilhar ranking' })
+    await expect(page.locator('#ranking-division')).toHaveValue('Lightweight')
+    await share.tap()
+    const divisionUrl = await page.evaluate(() => sessionStorage.getItem('test:shared-ranking'))
+    expect(divisionUrl).toMatch(/\/rankings\?division=Lightweight$/)
+
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+    await page.getByRole('button', { name: 'P4P (peso por peso)' }).tap()
+    await expect(page.getByRole('button', { name: 'Feminino', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await share.tap()
+    await expect(page.getByRole('status').filter({ hasText: 'Link copiado' })).toBeVisible()
+    const p4pUrl = await page.evaluate(() => sessionStorage.getItem('test:copied-ranking'))
+    expect(p4pUrl).toContain('/rankings?view=p4p&p4p=')
+
+    const recipient = await browser.newPage({ viewport: devices['Pixel 7'].viewport, isMobile: true, hasTouch: true, locale: 'pt-BR' })
+    try {
+      await blockAds(recipient)
+      await mockRankingSelections(recipient)
+      await recipient.addInitScript(() => {
+        localStorage.setItem('vektor:ufc-rankings-division', 'Bantamweight')
+        localStorage.setItem('vektor:ufc-rankings-p4p', "Pound-for-Pound (Men's)")
+      })
+      await recipient.goto(divisionUrl!)
+      await expect(recipient.locator('#ranking-division')).toHaveValue('Lightweight')
+      await recipient.goto(p4pUrl!)
+      await expect(recipient.getByRole('button', { name: 'P4P (peso por peso)' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(recipient.getByRole('button', { name: 'Feminino', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    } finally {
+      await recipient.close()
+    }
   })
 })
 
