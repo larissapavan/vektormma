@@ -178,6 +178,47 @@ test.describe('mobile home navigation', () => {
     await expect(nationality).toHaveValue('')
   })
 
+  test('keeps the agenda date filters open when changing the language on mobile', async ({ page }) => {
+    await blockAds(page)
+    await page.clock.setFixedTime(new Date('2026-12-17T15:00:00Z'))
+    const day = '2027-01-17'
+    const card = {
+      id: 'test-dallas-card', name: 'Test Dallas card', date: '2027-01-16',
+      starts_at: '2027-01-16T22:00:00Z', venue_time_zone: 'America/Chicago',
+      org: 'ufc', path: '/events/test-dallas-card', upcoming: true, fight_count: 1,
+    }
+    await page.route('**/api/mma/agenda?*', (route) => {
+      const params = new URL(route.request().url()).searchParams
+      const match = params.get('time_zone') === 'Asia/Tokyo' && params.get('start') === day && params.get('end') === day
+      return route.fulfill({ json: { events: match ? [card] : [], total: Number(match) } })
+    })
+    await page.goto('/mma')
+    await page.getByRole('combobox', { name: 'Fuso horário' }).selectOption('Asia/Tokyo')
+    await page.locator('summary').filter({ hasText: 'Mais filtros' }).tap()
+    await page.getByLabel('De', { exact: true }).fill(day)
+    await page.getByLabel('Até', { exact: true }).fill(day)
+    const event = page.getByRole('link', { name: card.name })
+    await expect(event).toBeVisible()
+
+    await page.getByRole('button', { name: 'Mudar idioma' }).tap()
+    await page.getByRole('button', { name: 'EN', exact: true }).tap()
+    await expect(page).toHaveURL(/\/en\/mma\?start=2027-01-17&end=2027-01-17$/)
+    await expect(page.getByRole('combobox', { name: 'Time zone' })).toHaveValue('Asia/Tokyo')
+    await expect(page.getByLabel('From', { exact: true })).toBeVisible()
+    await expect(page.getByLabel('From', { exact: true })).toHaveValue(day)
+    await expect(page.getByLabel('Through', { exact: true })).toBeVisible()
+    await expect(page.getByLabel('Through', { exact: true })).toHaveValue(day)
+    await expect(event).toBeVisible()
+
+    await page.locator('summary').filter({ hasText: 'More filters' }).tap()
+    await expect(page.getByLabel('From', { exact: true })).toBeHidden()
+    await page.getByRole('button', { name: 'Switch language' }).tap()
+    await page.getByRole('button', { name: 'PT', exact: true }).tap()
+    await expect(page.getByRole('combobox', { name: 'Fuso horário' })).toHaveValue('Asia/Tokyo')
+    await expect(page.getByLabel('De', { exact: true })).toBeHidden()
+    await expect(event).toBeVisible()
+  })
+
   test('shows shortcuts below the home highlight and keeps the section menu clear of the footer', async ({ page }) => {
     await blockAds(page)
     await page.goto('/')

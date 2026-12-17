@@ -30,6 +30,7 @@ import type { MmaAgendaEvent, MmaFavoriteAlert, MmaLibraryItem } from '../shared
 import { MmaResearch } from './event/MmaResearch'
 import { WeekendPage } from './landing/WeekendSummary'
 
+const agendaFiltersKey = 'vektor:agenda-filters-open'
 const input = 'min-h-11 min-w-0 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 text-sm'
 const panel = 'rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)]'
 const action = 'ghost-action inline-flex min-h-11 items-center justify-center gap-2 px-3 text-sm'
@@ -74,6 +75,14 @@ function MmaBrowse() {
       nationalitySelect.current?.focus({ preventScroll: true })
     }
   }, [hash, view])
+  // Switching the site language remounts the router. Keep the panel state for this tab.
+  const [filtersOpen, setFiltersOpen] = useState(() => {
+    try {
+      return sessionStorage.getItem(agendaFiltersKey) === '1'
+    } catch {
+      return false
+    }
+  })
   const [availableNationalities, setAvailableNationalities] = useState<string[]>([])
   useEffect(() => {
     if (view !== 'agenda') return
@@ -527,7 +536,15 @@ function MmaBrowse() {
             <EventTimeZoneSelect lang={lang} onChange={() => setPage(0)} />
           </div> : null}
           {view === 'agenda' ? (
-            <details className="border-t border-[var(--rule)] pt-1">
+            <details className="border-t border-[var(--rule)] pt-1" open={filtersOpen} onToggle={(event) => {
+              const open = event.currentTarget.open
+              setFiltersOpen(open)
+              try {
+                sessionStorage.setItem(agendaFiltersKey, open ? '1' : '0')
+              } catch {
+                // The panel can still be opened and closed when storage is unavailable.
+              }
+            }}>
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">
                 <span>{L(lang, 'Mais filtros', 'More filters', 'Plus de filtres', 'Más filtros')}</span> {activeFilters.length>0&&'('+activeFilters.length+')'}
               </summary>
