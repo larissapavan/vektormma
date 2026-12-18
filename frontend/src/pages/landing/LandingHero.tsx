@@ -10,6 +10,7 @@ import { eventPath } from '../../seo/events'
 import { CardSchedule, EventTimeZoneSelect } from '../../shared/components/EventCardInfo'
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
 declare const __PORTRAIT_FILES__: Record<string,string>
+import { useUpcomingPicks } from '../../shared/hooks/useUpcomingPicks'
 import './landing.css'
 import { agendaShortcutPath } from '../../shared/data/agenda'
 import { DIRECTORY_HASH } from '../../shared/data/orgs'
@@ -31,6 +32,9 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
   const mainEvent = !featured && nextEvent
     ? featuredCardFight(nextEvent.name, nextEvent.fights, (fight) => ({ a: fight.fighter_1, b: fight.fighter_2 }), true)
     : undefined
+  const pickFor = useUpcomingPicks('ufc', Boolean(mainEvent))
+  const pick = mainEvent && nextEvent ? pickFor(nextEvent.name, mainEvent.fighter_1, mainEvent.fighter_2) : undefined
+  const red = pick ? Math.round(100 * pick.fighter_1_probability) : null
   const slug = nextEvent?.slug
 
   return (
@@ -93,13 +97,21 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
             </>
           )}
         </div>
-        {mainEvent && <div className="poster-fighters">
-          {[mainEvent.fighter_1, mainEvent.fighter_2].map(name => (
-            <Link key={name} to={athletePath(name)} aria-label={name}>
-              <FighterAvatar priority name={name} imageUrl={portrait(name)} className="landing-fight-portrait h-full w-full" />
-              <span className="poster-name font-display">{name}</span>
-            </Link>
-          ))}
+        {mainEvent && <div className="match-stage">
+          <div className="poster-fighters">
+            {[mainEvent.fighter_1, mainEvent.fighter_2].map(name => (
+              <Link key={name} to={athletePath(name)} aria-label={name}>
+                <FighterAvatar priority name={name} imageUrl={portrait(name)} className="landing-fight-portrait h-full w-full" />
+                <span className="poster-name font-display">{name}</span>
+              </Link>
+            ))}
+          </div>
+          {red != null && (
+            <div className="forecast">
+              <div><b>{red}%</b><span>{L(lang, 'Chance de vitória', 'Win probability', 'Probabilité de victoire', 'Probabilidad de victoria')}</span><b>{100 - red}%</b></div>
+              <div className="forecast-track" aria-hidden="true"><i style={{ width: red + '%' }} /></div>
+            </div>
+          )}
         </div>}
       </section>
       <nav className="home-tools" aria-label={L(lang,'Atalhos','Shortcuts','Raccourcis','Accesos directos')}>

@@ -336,7 +336,7 @@ function LegacyProfile({
         aria-modal="true"
         aria-labelledby={headingId}
         onKeyDown={handleDialogKey}
-        className="relative flex max-h-[94dvh] w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-xl shadow-2xl border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
+        className="profile-dialog relative flex max-h-[94dvh] w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-xl shadow-2xl border border-[var(--rule)] bg-[var(--mat)] text-[var(--ink)]"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}

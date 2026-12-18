@@ -264,7 +264,7 @@ function RankingList({ entries, womens }: { entries: RankingEntry[]; womens: boo
   const contenders = entries.filter((entry) => entry.rank > 0)
 
   return (
-    <section aria-label={L(i18n.language, 'Atletas ranqueados', 'Ranked athletes', 'Combattants classés', 'Peleadores clasificados')} >
+    <section className="standings" aria-label={L(i18n.language, 'Atletas ranqueados', 'Ranked athletes', 'Combattants classés', 'Peleadores clasificados')} >
       <div className="flex min-h-10 items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2">
         <h2 className="section-title">
           {L(i18n.language, 'Lutadores ranqueados', 'Ranked athletes', 'Combattants classés', 'Peleadores clasificados')}
@@ -334,7 +334,7 @@ function RankingRow({
     <>
       <span
         className={`grid h-9 w-9 shrink-0 place-items-center font-display text-lg font-bold tabular-nums ${
-          isChampion ? 'rounded-sm bg-[var(--ink)] text-[var(--on-ink)]' : 'text-[var(--text-secondary)]'
+          isChampion ? 'title-rank' : 'text-[var(--text-secondary)]'
         }`}
       >
         {isChampion ? <Crown className="h-4 w-4" /> : entry.rank}

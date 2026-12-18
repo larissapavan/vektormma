@@ -46,7 +46,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       const language = chosenLanguage()
       return (
         <div className="flex min-h-[60vh] items-center justify-center px-3 py-8">
-          <div className="surface-card w-full max-w-md rounded-sm p-5 text-center">
+          <div className="error-sheet surface-card w-full max-w-md rounded-sm p-5 text-center">
             <div className="mx-auto inline-flex rounded-sm bg-[var(--panel)] p-3 text-[var(--ink)]">
               <AlertTriangle className="h-6 w-6" />
             </div>

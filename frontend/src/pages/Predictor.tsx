@@ -212,7 +212,7 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
   const showResult = Boolean(prediction) || (predicting && canScore)
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="prediction-screen space-y-5 sm:space-y-6">
       {eventName && nameA && nameB ? (
         <nav aria-label={L(i18n.language, 'Navegação estrutural', 'Breadcrumb', 'Fil d’Ariane', 'Ruta de navegación')}>
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">

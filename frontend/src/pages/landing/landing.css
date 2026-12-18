@@ -1,37 +1,68 @@
 .fight-poster {
-  display: grid;
-  grid-template-columns: 50% 50%;
-  background: linear-gradient(107deg,#101929 54%,#263c56 54%,#172638 74%,#eeb729 74%,#eeb729 75%,#354459 75%,#172334);
-  color: white;
-  overflow: hidden;
-  border-radius: 14px;
+  display:grid;
+  grid-template-columns: 46% minmax(0,1fr);
+  background:#10151e;
+  color:white;
+  overflow:hidden;
+  border:1px solid #303946;
+  border-radius:6px;
 }
-.poster-copy { padding: clamp(18px,2vw,28px) clamp(20px,2.5vw,36px); }
-.fight-poster-single { grid-template-columns: minmax(0, 1fr); background:#101929; }
-.poster-label { color:#ffcc39; font-size: .82rem; font-weight: 800; letter-spacing:.13em; text-transform:uppercase; }
-.poster-label::before { content:''; display:inline-block; width:26px; height:3px; background:currentColor; vertical-align:middle; margin-right:10px; }
-.fight-poster h2 { color:white; font-size:clamp(1.875rem,3.2vw,2.875rem); line-height:1.04; margin:10px 0; text-wrap:balance; }
-.poster-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin-top:14px; }
-.poster-primary { color:#101929; background:#ffcc39; padding:0 16px; border-radius:6px; }
+.poster-copy { padding:clamp(20px,3vw,44px); align-self:center; }
+.fight-poster-single { grid-template-columns:minmax(0,1fr); }
+.poster-label { color:#efc960; font-size:.82rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.poster-label::before { content:''; display:inline-block; width:24px; height:3px; background:currentColor; vertical-align:middle; margin-right:10px; }
+.fight-poster h2 { color:white; font-size:clamp(2rem,4vw,4rem); line-height:1.02; margin:14px 0 18px; text-transform:uppercase; overflow-wrap:anywhere; }
+.poster-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; margin-top:18px; }
+.poster-primary { color:#10151e; background:#efc960; padding:0 16px; border-radius:4px; }
 .poster-actions a:hover { opacity:.85; }
-.poster-fighters { display:flex; align-items:stretch; position:relative; }
+.match-stage { display:flex; flex-direction:column; }
+.poster-fighters { display:flex; flex:1; min-height:260px; position:relative; isolation:isolate; }
+.poster-fighters::after {
+  content:'VS';
+  position:absolute;
+  top:48%;
+  left:50%;
+  transform:translate(-50%,-50%) skew(-10deg);
+  font:900 clamp(24px,3vw,46px)/1 var(--font-display);
+  color:#fff;
+  pointer-events:none;
+  text-shadow:0 2px 5px #10151e;
+}
 .poster-fighters a { position:relative; width:50%; }
-.poster-fighters img { transform:scale(1.17); transform-origin:bottom; }
-.poster-name { position:absolute; bottom:0; width:100%; padding:40px 4px 12px; text-align:center; font-size:clamp(1.125rem,1.6vw,1.5rem); background:linear-gradient(transparent,#09101ef5); }
-.poster-fighters a:hover .poster-name { color:#ffcc39; }
-.home-tools { display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); }
-.home-tools a { display:flex; min-height:3rem; justify-content:space-between; align-items:center; gap:6px; border:1px solid var(--rule); border-radius:6px; background:var(--panel); padding:8px 12px; font-weight:700; }
-.home-tools a:hover { background:var(--panel-hover); border-color:var(--ink); }
-.home-tools svg { width:18px; flex-shrink:0; }
+.poster-fighters a:focus-visible { outline-offset:-4px; }
+.poster-fighters img { transform:scale(1.24); transform-origin:bottom; filter:saturate(.76) contrast(1.08); }
+.poster-name {
+  position:absolute;
+  inset:auto 0 0;
+  padding:56px 6px 12px;
+  text-align:center;
+  font-size:clamp(1.25rem,2vw,2rem);
+  line-height:1.1;
+  font-weight:800;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+  background:linear-gradient(transparent,#10151e 92%);
+}
+.poster-fighters a:hover .poster-name { color:#efc960; }
+.forecast { padding:8px 6% 24px; }
+.forecast > div:first-child { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.forecast b { font:700 clamp(1rem,1.6vw,1.5rem)/1.25 ui-monospace,monospace; }
+.forecast span { text-align:center; font-size:13px; color:#cad4e2; }
+.forecast-track { margin-top:8px; height:6px; background:#427fff; }
+.forecast-track i { display:block; height:100%; background:#ef4949; border-right:2px solid #10151e; }
+.home-tools { display:grid; gap:1px; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--rule); border:1px solid var(--rule); }
+.home-tools a { display:flex; min-height:3.5rem; justify-content:space-between; align-items:center; gap:6px; background:var(--panel); padding:8px 16px; font-weight:700; }
+.home-tools a:hover { background:var(--panel-hover); }
+.home-tools svg { width:18px; flex-shrink:0; color:var(--brand-action); }
 @media(max-width:960px) {
   .home-tools { grid-template-columns:1fr 1fr; }
 }
 @media(max-width:720px) {
-  .fight-poster { grid-template-columns:1fr; }
-  .fight-poster { background:#101929; }
-  .poster-fighters { height:clamp(120px,37vw,180px); background:linear-gradient(107deg,#101929,#344966 49%,#ffcc39 49%,#ffcc39 51%,#344966 51%,#101929); }
+  .fight-poster { grid-template-columns:minmax(0,1fr); }
+  .poster-fighters { min-height:clamp(165px,48vw,250px); }
   .poster-copy { padding:16px; }
   .poster-actions { margin-top:8px; gap:2px 12px; }
-  .poster-name { padding-bottom:10px; }
-  .home-tools { font-size:.875rem; }
+  .poster-name { padding-bottom:8px; }
+  .home-tools a { min-height:44px; font-size:.875rem; padding:8px 10px; }
+  .forecast { padding-bottom:16px; }
 }

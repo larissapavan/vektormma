@@ -95,7 +95,7 @@ export function Champions() {
             ) : null}
 
             {loading || !data ? (
-              <section className="grid gap-2.5 md:grid-cols-2">
+              <section className="belt-grid grid gap-2.5 md:grid-cols-2">
                 {Array.from({ length: 6 }).map((_, index) => (
                   <LoadingSkeleton key={index} className="h-[90px]" />
                 ))}

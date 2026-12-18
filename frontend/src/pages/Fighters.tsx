@@ -280,7 +280,7 @@ export function Fighters() {
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)]">
-        <nav aria-label={L(i18n.language, 'Navegar por divisão', 'Browse divisions', 'Parcourir les catégories', 'Explorar divisiones')} className="hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-2 lg:block">
+        <nav aria-label={L(i18n.language, 'Navegar por divisão', 'Browse divisions', 'Parcourir les catégories', 'Explorar divisiones')} className="division-filter hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-2 lg:block">
           <p className="px-3 pb-2 pt-2 text-xs font-semibold tracking-wide text-[var(--muted)]">{L(i18n.language, 'CATEGORIAS DE PESO', 'WEIGHT CLASSES', 'CATÉGORIES DE POIDS', 'DIVISIONES DE PESO')}</p>
           <ul>
             {[{ key: ALL_DIVISIONS, label: L(i18n.language, 'Todas as categorias', 'All divisions', 'Toutes les catégories', 'Todas las divisiones'), count: visibleFighters.length }, ...divisionGroups.map((group) => ({

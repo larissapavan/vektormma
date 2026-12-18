@@ -25,7 +25,7 @@ export function PageHeader({ title, description, stats, children }: PageHeaderPr
           ) : null}
         </div>
         {stats?.length ? (
-          <div className="flex shrink-0 flex-wrap gap-x-8 gap-y-4 sm:gap-x-10">
+          <div className="stat-line flex shrink-0 flex-wrap gap-x-8 gap-y-4 sm:gap-x-10">
             {stats.map((stat) => (
               <Stat key={stat.label} label={stat.label} value={stat.value} note={stat.note} />
             ))}

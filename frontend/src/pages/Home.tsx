@@ -253,7 +253,7 @@ function NextFightHero({
             {fight.weight_class && !fight.title_fight && !fight.interim_title ? <p className="text-base text-[var(--muted)]">{getDivisionName(fight.weight_class, lang)}</p> : null}
             <TitleFightBadge fight={fight} />
           </div>
-          <div className="grid grid-cols-2 divide-x divide-[var(--rule)] overflow-hidden rounded-[var(--radius-control)] border border-[var(--rule)] bg-[var(--panel-hover)]">
+          <div className="ufc-duel grid grid-cols-2 overflow-hidden">
             {[fight.fighter_1, fight.fighter_2].map((name) => (
               <div key={name} className="min-w-0 p-2 text-center">
                 {photo(name)}

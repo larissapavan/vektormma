@@ -69,7 +69,7 @@ export function FightMatchupCard({
   const thin = pick?.data_level === 'thin'
 
   return (
-    <article className="relative flex flex-col gap-4 border-t-4 border-[var(--ink)] bg-[var(--panel)] p-4 hover:bg-[var(--panel-hover)] sm:p-5">
+    <article className="bout relative flex flex-col gap-4 bg-[var(--panel)] p-4 hover:bg-[var(--panel-hover)] sm:p-5">
       {!isTbdMatchup && <Link to={to} aria-label={`${fight.fighter_1} vs ${fight.fighter_2}`} className="absolute inset-0 z-0" />}
 
       {weightClassDisplay || titleFightInfo.title_fight || titleFightInfo.bmf_title ? (

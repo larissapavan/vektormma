@@ -141,7 +141,7 @@ export function Results() {
 function EventBlock({ event }: { event: ResultEvent }) {
   const { i18n: { language: lang } } = useTranslation()
   return (
-    <article className="space-y-3 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3 sm:p-5">
+    <article className="result-sheet space-y-3 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3 sm:p-5">
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <div className="min-w-0">
           <h3 className="break-words font-display text-[28px] font-extrabold leading-none sm:text-[32px]">

@@ -74,7 +74,7 @@ function NavTabs({ path }: { path: string }) {
       style={{ borderTopColor: accents[org.id] }}
       className="mb-5 flex min-w-0 flex-wrap items-center justify-between gap-x-3 border-t-[3px] border-b border-[var(--rule)]"
     >
-      <div className="flex max-w-full flex-wrap gap-x-3 text-xs sm:gap-x-4 sm:text-sm font-semibold">
+      <div className="league-tabs flex max-w-full flex-wrap gap-x-3 text-xs sm:gap-x-4 sm:text-sm font-semibold">
         {tabs.map(([section, title]) => {
           const url = orgPath(org, section)
           const active =
