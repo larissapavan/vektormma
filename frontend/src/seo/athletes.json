@@ -2088,9 +2088,9 @@
    "draws": 0,
    "belt": false,
    "titles": [],
-   "country": null,
-   "countryCode": null,
-   "photo": null
+   "country": "Poland",
+   "countryCode": "pl",
+   "photo": "damian-piwowarczyk.webp"
   },
   {
    "name": "Damian Rzepecki",
@@ -7278,15 +7278,15 @@
    "name": "Preston LaGrange",
    "slug": "preston-lagrange",
    "nickname": null,
-   "division": "Light Heavyweight",
+   "division": "Middleweight",
    "wins": 7,
    "losses": 1,
    "draws": 0,
    "belt": false,
    "titles": [],
-   "country": null,
-   "countryCode": null,
-   "photo": null
+   "country": "United States",
+   "countryCode": "us",
+   "photo": "preston-lagrange.webp"
   },
   {
    "name": "Priscila Cachoeira",
@@ -10687,9 +10687,9 @@
     "draws": 0,
     "belt": false,
     "titles": [],
-    "country": null,
-    "countryCode": null,
-    "photo": null
+    "country": "Poland",
+    "countryCode": "pl",
+    "photo": "damian-piwowarczyk.webp"
    },
    "b": {
     "name": "Felipe Franco",
@@ -10704,6 +10704,11 @@
     "country": "Brazil",
     "countryCode": "br",
     "photo": "felipe-franco.webp"
+   },
+   "pick": {
+    "winner": "Damian Piwowarczyk",
+    "probability": 0.5187,
+    "winnerIsA": true
    }
   },
   {
@@ -11553,15 +11558,20 @@
     "name": "Preston LaGrange",
     "slug": "preston-lagrange",
     "nickname": null,
-    "division": "Light Heavyweight",
+    "division": "Middleweight",
     "wins": 7,
     "losses": 1,
     "draws": 0,
     "belt": false,
     "titles": [],
-    "country": null,
-    "countryCode": null,
-    "photo": null
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "preston-lagrange.webp"
+   },
+   "pick": {
+    "winner": "Preston LaGrange",
+    "probability": 0.6559,
+    "winnerIsA": false
    }
   },
   {
@@ -11598,6 +11608,11 @@
     "country": "Austria",
     "countryCode": "at",
     "photo": "ismail-naurdiev.webp"
+   },
+   "pick": {
+    "winner": "Ismail Naurdiev",
+    "probability": 0.5447,
+    "winnerIsA": false
    }
   },
   {
@@ -12087,6 +12102,11 @@
     "country": "Brazil",
     "countryCode": "br",
     "photo": "gregory-rodrigues.webp"
+   },
+   "pick": {
+    "winner": "Caio Borralho",
+    "probability": 0.5648,
+    "winnerIsA": true
    }
   },
   {
@@ -12123,6 +12143,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "carli-judice.webp"
+   },
+   "pick": {
+    "winner": "Maycee Barber",
+    "probability": 0.5423,
+    "winnerIsA": true
    }
   },
   {
@@ -12159,6 +12184,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "allen-frye-jr.webp"
+   },
+   "pick": {
+    "winner": "Anthony Wint",
+    "probability": 0.6214,
+    "winnerIsA": true
    }
   },
   {
@@ -12195,6 +12225,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "adam-livingston.webp?v=23e68c61"
+   },
+   "pick": {
+    "winner": "Adam Livingston",
+    "probability": 0.6925,
+    "winnerIsA": false
    }
   },
   {
@@ -12231,6 +12266,11 @@
     "country": "Brazil",
     "countryCode": "br",
     "photo": "brunno-ferreira.webp"
+   },
+   "pick": {
+    "winner": "Ryan Gandra",
+    "probability": 0.6758,
+    "winnerIsA": true
    }
   },
   {
@@ -12267,6 +12307,11 @@
     "country": "Brazil",
     "countryCode": "br",
     "photo": "valesca-machado.webp?v=9ebfb7af"
+   },
+   "pick": {
+    "winner": "Valesca Machado",
+    "probability": 0.6424,
+    "winnerIsA": false
    }
   },
   {
@@ -12303,6 +12348,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "mickey-gall.webp"
+   },
+   "pick": {
+    "winner": "Luis Hernandez",
+    "probability": 0.7756,
+    "winnerIsA": true
    }
   },
   {
@@ -12339,6 +12389,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "richie-miranda.webp"
+   },
+   "pick": {
+    "winner": "Mike Davis",
+    "probability": 0.6214,
+    "winnerIsA": true
    }
   }
  ]
