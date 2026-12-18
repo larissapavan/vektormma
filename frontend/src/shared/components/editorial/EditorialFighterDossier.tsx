@@ -262,7 +262,7 @@ export function EditorialFighterDossier({
 
         {/* HERO SECTION: ATHLETE HEADER */}
         <section className="relative overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3 sm:p-5">
-          <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center lg:grid-cols-[minmax(0,1fr)_13rem]">
+          <div className="athlete-lead relative z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center lg:grid-cols-[minmax(0,1fr)_13rem]">
             {/* Left / Info Column */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}

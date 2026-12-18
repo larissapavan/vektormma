@@ -94,7 +94,7 @@ function StatCard({ stat, onOpenProfile }: { stat: RecordBookStat; onOpenProfile
   const note = stat.note ? localizedLabel(i18n.language, stat.note, STAT_NOTE_TABLES, stat.note) : stat.note
 
   return (
-    <section className="surface-card overflow-hidden">
+    <section className="record-group surface-card overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -137,7 +137,7 @@ function LeaderRow({
       type="button"
       onClick={() => onOpenProfile(leader.fighter)}
       aria-label={L(i18n.language, `${leader.fighter}, #${leader.rank}. Ver perfil`, `${leader.fighter}, rank ${leader.rank}. View profile`, `${leader.fighter}, rang ${leader.rank}. Voir le profil`, `${leader.fighter}, puesto ${leader.rank}. Ver perfil`)}
-      className="flex w-full cursor-pointer items-center text-left gap-2.5 px-2 py-1.5 transition-colors hover:bg-[var(--gold-fill)] focus-visible:bg-[var(--gold-fill)] focus-visible:outline-none"
+      className="flex w-full cursor-pointer items-center text-left gap-2.5 px-2 py-1.5 transition-colors min-h-11 hover:bg-[var(--brand-wash)] focus-visible:bg-[var(--brand-wash)] focus-visible:outline-offset-[-2px]"
     >
       <span className="type-num w-4 shrink-0 text-right text-label text-[var(--text-muted)]">{leader.rank}</span>
       <div className="min-w-0 flex-1">

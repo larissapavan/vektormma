@@ -35,6 +35,23 @@ describe('headToHeadPath', () => {
 })
 
 describe('Landing', () => {
+  it('shows complementary probabilities in corner order for the featured bout only', async () => {
+    const previous = routes['/predict/upcoming']
+    routes['/predict/upcoming'] = [
+      ...(previous as UpcomingPick[]),
+      { event_name: 'UFC 900: Alpha vs. Beta', event_date: '2030-01-01', fighter_1: 'Alpha One',
+        fighter_2: 'Beta Two', predicted_winner: 'Beta Two', probability: 0.565, fighter_1_probability: 0.435 },
+    ]
+    try {
+      renderAt('/')
+      const card = within(await screen.findByRole('region', { name: 'UFC 900: Alpha vs. Beta' }))
+      await card.findByText('44%')
+      expect(card.getAllByText(/^\d+%$/).map(node => node.textContent)).toEqual(['44%', '56%'])
+    } finally {
+      routes['/predict/upcoming'] = previous
+    }
+  })
+
   it('links to results and rankings without loading extra lists', async () => {
     renderAt('/')
     expect(await screen.findByRole('link', { name: 'Results' })).toHaveAttribute('href', '/results')

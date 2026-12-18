@@ -147,7 +147,7 @@ export function HeadToHead() {
 
   return (
     <div className="space-y-7">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <div className="brand-page-header flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           <h1 className="text-[40px] leading-none sm:text-[52px]">{L(i18n.language, 'Confronto direto', 'Head-to-head', 'Face-à-face', 'Cara a cara')}</h1>
           <p className="mt-2 max-w-[60ch] text-base sm:text-lg">

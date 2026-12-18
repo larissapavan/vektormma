@@ -183,7 +183,7 @@ export function Career() {
   }
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="career-screen space-y-5 sm:space-y-6">
       <header>
         <SectionHeading
           level={1}

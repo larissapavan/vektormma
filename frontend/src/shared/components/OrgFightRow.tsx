@@ -34,8 +34,7 @@ export function OrgFightRow({
   const stage = fight.stage && !fight.title_fight ? fight.stage : null
 
   return (
-    <article className="metric-tile relative flex min-w-0 flex-col overflow-hidden rounded-lg px-3 pb-3 pt-4 sm:px-4">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#b91c30_50%,#244bbb_50%)]" />
+    <article className="bout metric-tile relative flex min-w-0 flex-col overflow-hidden rounded-lg px-3 pb-3 pt-4 sm:px-4">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-x-1.5 xs:gap-x-2 gap-y-1">
         <FighterAvatar name={fight.fighter_1} imageUrl={lookup(fight.fighter_1)?.image_url ?? null} className="h-10 w-9 sm:h-12 sm:w-10" />
         <Corner name={fight.fighter_1} align="right" won={!hidden && fight.winner === fight.fighter_1} onOpen={onOpenFighter} known={lookup(fight.fighter_1) !== undefined} />

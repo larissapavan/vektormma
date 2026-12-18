@@ -153,7 +153,7 @@ export function Header() {
   const mainNavLabel = L(lang, 'Navegação principal', 'Main navigation', 'Navigation principale', 'Navegación principal')
 
   return (
-    <header className="w-full shrink-0">
+    <header className="masthead w-full shrink-0">
       <div className="flex h-14 w-full items-center justify-between gap-2 sm:h-[60px] sm:gap-5">
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 xl:gap-6">
           <Link

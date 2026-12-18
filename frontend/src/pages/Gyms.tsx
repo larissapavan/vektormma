@@ -128,7 +128,7 @@ export function Gyms() {
               `Mostrando ${Math.min(shown, matches.length).toLocaleString('es-419')} de ${matches.length.toLocaleString('es-419')}`,
             )}
           </p>
-          <ul aria-label={L(i18n.language, 'Academias', 'Gyms', 'Salles', 'Gimnasios')} className="border-t-[3px] border-[var(--ink)]">
+          <ul aria-label={L(i18n.language, 'Academias', 'Gyms', 'Salles', 'Gimnasios')} className="gym-roster border-t-[3px] border-[var(--ink)]">
             {matches.slice(0, shown).map((gym) => (
               <li key={gym.slug} className="border-b border-[var(--rule)]">
                 <GymRow gym={gym} orgName={org.shortName} to={`${orgPath(org, 'gyms')}/${gym.slug}`} inOrg={inOrg(gym)} />

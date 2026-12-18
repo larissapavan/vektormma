@@ -59,9 +59,9 @@ export function WinProbabilityBar({
             <p className={`${number} text-[var(--blue-text)]`}>{formatProbability(probabilityB)}</p>
           </div>
         </div>
-        <div className={`mt-2 flex ${compact ? 'h-3' : 'h-5'}`} aria-hidden="true">
+        <div className={`mt-2 flex ${compact ? 'h-2' : 'h-3'}`} aria-hidden="true">
           <div className="bg-[var(--red-deep)]" style={{ flex: `0 0 ${split}%` }} />
-          <div className="flex-1 bg-[var(--blue-deep)]" />
+          <div className="flex-1 border-l-2 border-[var(--panel)] bg-[var(--blue-deep)]" />
         </div>
       </div>
 

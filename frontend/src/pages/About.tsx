@@ -12,7 +12,7 @@ export function About() {
   const { t, i18n: { language: lang } } = useTranslation()
 
   return (
-    <article className="max-w-3xl space-y-5 leading-7 sm:space-y-6" aria-labelledby="about-title">
+    <article className="reading-column max-w-3xl space-y-5 leading-7 sm:space-y-6" aria-labelledby="about-title">
       <header>
         <h1 id="about-title" className="text-3xl font-bold md:text-4xl">{t('about.title')}</h1>
         <p className="mt-2 text-[var(--muted)]">{t('about.description')}</p>
