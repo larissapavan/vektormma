@@ -262,7 +262,7 @@ export function EditorialFighterDossier({
 
         {/* HERO SECTION: ATHLETE HEADER */}
         <section className="relative overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3 sm:p-5">
-          <div className="athlete-lead relative z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center lg:grid-cols-[minmax(0,1fr)_13rem]">
+          <div className="athlete-lead relative z-10 grid grid-cols-[minmax(0,1fr)_30%] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center lg:grid-cols-[minmax(0,1fr)_18rem]">
             {/* Left / Info Column */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -338,15 +338,16 @@ export function EditorialFighterDossier({
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
+              transition={{ duration: 0.2 }}
               className="relative flex min-w-0 justify-center sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:justify-end"
             >
-              <div className="relative aspect-square w-full overflow-hidden rounded-md bg-[var(--avatar-bg)] sm:aspect-[4/3]">
+              <div className="portrait-plate relative aspect-[4/5] w-full overflow-hidden sm:aspect-square">
 
                 <PhotoCredit imageUrl={primaryImageUrl} className="bottom-0 right-0" horizontal />
                 {primaryImageUrl ? (
                   <img
                     src={primaryImageUrl}
+                    fetchPriority="high"
                     decoding="async"
                     alt={profile?.name ?? 'Fighter'}
                     className="relative z-10 h-full w-full object-contain object-bottom"
@@ -373,7 +374,7 @@ export function EditorialFighterDossier({
               <button
                 type="button"
                 onClick={() => setSelectingCorner('a')}
-                className="inline-flex items-center gap-2 border border-[var(--rule)] bg-[var(--panel)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)] hover:text-[var(--ink)] transition cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-2 border border-[var(--rule)] bg-[var(--panel)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)] hover:text-[var(--ink)] transition cursor-pointer"
               >
                 <Search className="h-3.5 w-3.5" />
                 {L(i18n.language, 'Trocar lutador', 'Change fighter', 'Changer de combattant', 'Cambiar de peleador')}

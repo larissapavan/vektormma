@@ -101,13 +101,13 @@ function Career({ person }: { person: Person }) {
   const card = 'rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-4'
   return (
     <article className="profile-view mx-auto max-w-5xl space-y-5">
-      <header className={card + ' flex flex-wrap items-center gap-4'}>
+      <header className={card + ' profile-banner flex flex-wrap items-center gap-4'}>
         <div className="grid min-w-0 flex-[1_1_25rem] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 sm:gap-x-4">
           <FighterAvatar
             priority
             name={name}
             imageUrl={person.photo}
-            className="size-20 sm:row-span-2 sm:size-28"
+            className="profile-photo size-24 sm:row-span-2 sm:size-36"
           />
           <div>
             <p className="text-sm text-[var(--muted)]">
@@ -125,7 +125,7 @@ function Career({ person }: { person: Person }) {
           </div>
         </div>
         {!hidden && rows.length > 0 && (
-          <div className="grid min-w-0 flex-[1_1_27rem] grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3 [overflow-wrap:anywhere]">
+          <div className="profile-stats grid min-w-0 flex-[1_1_27rem] grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3 [overflow-wrap:anywhere]">
             {recordSource && (
               <div>
                 <span className="text-sm text-[var(--muted)]">

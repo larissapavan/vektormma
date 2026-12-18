@@ -112,7 +112,7 @@ export function OrgHome() {
   }, [reignsByDivision])
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="league-home space-y-6 sm:space-y-8">
       {org.id === 'pfl' ? (
         <aside className="rounded-md border border-[var(--rule)] bg-[var(--panel)] p-4 text-sm">
           <p>{L(i18n.language,
@@ -156,7 +156,7 @@ export function OrgHome() {
               </Link>
             </div>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-x-8 gap-y-5 sm:gap-x-10">
+          <div className="stat-line flex shrink-0 flex-wrap gap-x-8 gap-y-5 sm:gap-x-10">
             <Tile
               label={L(i18n.language, 'Lutadores', 'Fighters', 'Combattants', 'Peleadores')}
               value={fighters.length.toLocaleString(localeTag(i18n.language))}

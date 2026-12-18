@@ -56,7 +56,7 @@ export function FeaturedHero({ org, event, onOpenFighter }: {
         {main.title_fight && <OrgTitleBadge weightClass={main.weight_class} />}
         <OrgSportTag discipline={main.discipline} />
       </div>
-      <div className="grid grid-cols-2 divide-x divide-[var(--rule)] overflow-hidden rounded-[var(--radius-control)] border border-[var(--rule)] bg-[var(--panel-hover)]">
+      <div className="league-duel grid grid-cols-2 overflow-hidden">
         <MainEventName org={org} name={main.fighter_1} onOpen={onOpenFighter} />
         <MainEventName org={org} name={main.fighter_2} onOpen={onOpenFighter} />
       </div>
@@ -69,8 +69,8 @@ function MainEventName({ org, name, onOpen }: { org: OrgConfig; name: string; on
 
   const body = (
     <>
-      <FighterAvatar name={name} imageUrl={profile?.image_url ?? null} className="landing-fight-portrait h-24 w-full sm:h-32" />
-      <span className="type-display block w-full break-words text-base leading-tight text-[var(--text-primary)] sm:text-xl">{name}</span>
+      <FighterAvatar priority name={name} imageUrl={profile?.image_url ?? null} className="landing-fight-portrait h-24 w-full sm:h-32" />
+      <span className="type-display block w-full break-words text-xl leading-tight text-white sm:text-3xl">{name}</span>
       {profile?.country_code ? <FlagIcon code={profile.country_code} country={profile.country} /> : null}
     </>
   )

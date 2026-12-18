@@ -592,7 +592,12 @@ function Drivers({ factors, names }: { factors: MainFactor[]; names: { a: string
         <h2 className="text-2xl leading-none">{L(i18n.language, 'O que mais pesou', 'What weighed most', 'Ce qui a le plus pesé', 'Lo que más pesó')}</h2>
       </div>
 
-      <div className="space-y-3 p-4 sm:p-5">
+      <div className="driver-list space-y-3 p-4 sm:p-5">
+        <p className="text-sm text-[var(--muted)]">{L(i18n.language,
+          'A barra mais longa indica o fator de maior peso. As outras mostram o peso relativo a ele. A cor indica o canto favorecido.',
+          'The longest bar marks the strongest factor. Other bars show relative weight. Color identifies the favored corner.',
+          'La barre la plus longue indique le facteur principal. Les autres montrent leur poids relatif. La couleur indique le coin favorisé.',
+          'La barra más larga indica el factor de mayor peso. Las demás muestran su peso relativo. El color indica la esquina favorecida.')}</p>
         {rows.length ? (
           rows.map((factor, index) => (
             <div key={factor.feature}>
@@ -600,11 +605,11 @@ function Drivers({ factors, names }: { factors: MainFactor[]; names: { a: string
                 <span className="poster-display w-5 shrink-0 text-lg text-[var(--ink)]">{index + 1}</span>
                 {/* The name takes the room it needs and the dotted leader fills what is left: with both at flex-1 the name was
                     cut at half the row ("Diferença de golpes recebidos p...") while the dots took the other half. */}
-                <span className="min-w-0 truncate text-xs font-bold sm:text-sm text-[var(--text-primary)]">
+                <span className="min-w-0 break-words text-sm font-bold text-[var(--ink)]">
                   {localizeFeature(factor.feature, i18n.language)}
                 </span>
                 <span className="poster-leader min-w-3 border-dotted border-[var(--border-default)]" aria-hidden="true" />
-                <span className="poster-display max-w-[45%] shrink-0 truncate text-sm text-[var(--text-secondary)]">{factor.impact}</span>
+                <span className="max-w-[42%] shrink-0 break-words text-right text-sm font-bold text-[var(--ink)]">{factor.impact}</span>
               </div>
               <div className="mt-1 h-2 rounded-sm overflow-hidden bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)]">
                 <div className={`h-full ${factor.impact === names?.a ? 'bg-[var(--red)]' : 'bg-[var(--blue)]'}`} style={{ width: `${Math.min(100, (factor.magnitude / max) * 100)}%` }} />

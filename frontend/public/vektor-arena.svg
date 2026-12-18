@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+  <defs>
+    <path id="ring" d="M152 28H328L452 152V328L328 452H152L28 328V152Z"/>
+  </defs>
+  <g stroke="#92accd" opacity=".32">
+    <use href="#ring" stroke-width="2"/>
+    <use href="#ring" transform="translate(12 12) scale(.95)" stroke-dasharray="2 7" stroke-width="7"/>
+    <use href="#ring" transform="translate(26.4 26.4) scale(.89)"/>
+    <path d="M28 152h24m376 0h24M28 328h24m376 0h24M152 28v24m0 376v24M328 28v24m0 376v24"/>
+  </g>
+  <path stroke="#e3b950" stroke-width="5" d="M204 28h72m-72 424h72"/>
+  <path fill="#92accd" opacity=".07" d="m75 124 78 16 87 161 87-161 78-16-123 236h-84z"/>
+</svg>

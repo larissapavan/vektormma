@@ -66,3 +66,24 @@
   .home-tools a { min-height:44px; font-size:.875rem; padding:8px 10px; }
   .forecast { padding-bottom:16px; }
 }
+
+/* Reserve the results panel while the two event feeds resolve. */
+.fight-poster-single { min-height: 340px; }
+.fight-poster-single:has(.result-mark) { grid-template-columns:minmax(0, 1fr) 36%; }
+.result-mark {
+  display:grid;
+  align-content:center;
+  justify-items:center;
+  background:url('/vektor-arena.svg') center / contain no-repeat;
+  text-align:center;
+  padding:36px;
+}
+.result-mark strong { font:900 clamp(4rem,7vw,7rem)/1 var(--font-display); font-variant-numeric:tabular-nums; }
+.result-mark strong span { font-size:.58em; color:#efc960; }
+.result-mark > span { margin-top:10px; color:#c5d3e7; font-size:14px; font-weight:700; }
+@media(max-width:720px) {
+  .fight-poster-single:has(.result-mark) { grid-template-columns:minmax(0,1fr); }
+  .fight-poster-single { background:#10151e url('/vektor-arena.svg') right -120px center / 340px no-repeat; }
+  .fight-poster-single .poster-copy { background:linear-gradient(90deg,#10151e 30%,#10151e88); }
+  .result-mark { display:none; }
+}

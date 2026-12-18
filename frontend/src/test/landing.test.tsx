@@ -40,13 +40,13 @@ describe('Landing', () => {
     routes['/predict/upcoming'] = [
       ...(previous as UpcomingPick[]),
       { event_name: 'UFC 900: Alpha vs. Beta', event_date: '2030-01-01', fighter_1: 'Alpha One',
-        fighter_2: 'Beta Two', predicted_winner: 'Beta Two', probability: 0.565, fighter_1_probability: 0.435 },
+        fighter_2: 'Beta Two', predicted_winner: 'Beta Two', probability: 0.625, fighter_1_probability: 0.375 },
     ]
     try {
       renderAt('/')
       const card = within(await screen.findByRole('region', { name: 'UFC 900: Alpha vs. Beta' }))
-      await card.findByText('44%')
-      expect(card.getAllByText(/^\d+%$/).map(node => node.textContent)).toEqual(['44%', '56%'])
+      await card.findByText('37%')
+      expect(card.getAllByText(/^\d+%$/).map(node => node.textContent)).toEqual(['37%', '63%'])
     } finally {
       routes['/predict/upcoming'] = previous
     }
