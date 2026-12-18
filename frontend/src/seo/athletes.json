@@ -2079,6 +2079,20 @@
    "photo": "damian-pinas.webp"
   },
   {
+   "name": "Damian Piwowarczyk",
+   "slug": "damian-piwowarczyk",
+   "nickname": null,
+   "division": "Light Heavyweight",
+   "wins": 12,
+   "losses": 4,
+   "draws": 0,
+   "belt": false,
+   "titles": [],
+   "country": null,
+   "countryCode": null,
+   "photo": null
+  },
+  {
    "name": "Damian Rzepecki",
    "slug": "damian-rzepecki",
    "nickname": "The Butcher",
@@ -7261,6 +7275,20 @@
    "photo": "polyana-viana.webp"
   },
   {
+   "name": "Preston LaGrange",
+   "slug": "preston-lagrange",
+   "nickname": null,
+   "division": "Light Heavyweight",
+   "wins": 7,
+   "losses": 1,
+   "draws": 0,
+   "belt": false,
+   "titles": [],
+   "country": null,
+   "countryCode": null,
+   "photo": null
+  },
+  {
    "name": "Priscila Cachoeira",
    "slug": "priscila-cachoeira",
    "nickname": "Zombie Girl",
@@ -10643,6 +10671,42 @@
    }
   },
   {
+   "slug": "damian-piwowarczyk-vs-felipe-franco",
+   "event": "UFC Fight Night: Bonfim vs. Brady",
+   "date": "2027-01-23",
+   "position": 12,
+   "titleFight": false,
+   "weightClass": "Light Heavyweight",
+   "a": {
+    "name": "Damian Piwowarczyk",
+    "slug": "damian-piwowarczyk",
+    "nickname": null,
+    "division": "Light Heavyweight",
+    "wins": 12,
+    "losses": 4,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": null,
+    "countryCode": null,
+    "photo": null
+   },
+   "b": {
+    "name": "Felipe Franco",
+    "slug": "felipe-franco",
+    "nickname": null,
+    "division": "Light Heavyweight",
+    "wins": 11,
+    "losses": 3,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "felipe-franco.webp"
+   }
+  },
+  {
    "slug": "joshua-van-vs-manel-kape",
    "event": "UFC 336: Van vs. Kape",
    "date": "2027-01-30",
@@ -11465,6 +11529,78 @@
    }
   },
   {
+   "slug": "ben-johnston-vs-preston-lagrange",
+   "event": "UFC Fight Night: Salkilld vs. Saint Denis",
+   "date": "2027-02-06",
+   "position": 12,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Ben Johnston",
+    "slug": "ben-johnston",
+    "nickname": null,
+    "division": "Middleweight",
+    "wins": 5,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Australia",
+    "countryCode": "au",
+    "photo": "ben-johnston.webp"
+   },
+   "b": {
+    "name": "Preston LaGrange",
+    "slug": "preston-lagrange",
+    "nickname": null,
+    "division": "Light Heavyweight",
+    "wins": 7,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": null,
+    "countryCode": null,
+    "photo": null
+   }
+  },
+  {
+   "slug": "cam-rowston-vs-ismail-naurdiev",
+   "event": "UFC Fight Night: Salkilld vs. Saint Denis",
+   "date": "2027-02-06",
+   "position": 13,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Cam Rowston",
+    "slug": "cam-rowston",
+    "nickname": null,
+    "division": "Middleweight",
+    "wins": 15,
+    "losses": 4,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Australia",
+    "countryCode": "au",
+    "photo": "cam-rowston.webp"
+   },
+   "b": {
+    "name": "Ismail Naurdiev",
+    "slug": "ismail-naurdiev",
+    "nickname": null,
+    "division": "Middleweight",
+    "wins": 26,
+    "losses": 8,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Austria",
+    "countryCode": "at",
+    "photo": "ismail-naurdiev.webp"
+   }
+  },
+  {
    "slug": "joe-pyfer-vs-bo-nickal",
    "event": "UFC Fight Night: Pyfer vs. Nickal",
    "date": "2027-02-13",
@@ -11629,10 +11765,51 @@
    }
   },
   {
-   "slug": "mitch-raposo-vs-alex-perez",
+   "slug": "taner-trembley-vs-manolo-zecchini",
    "event": "UFC Fight Night: Pyfer vs. Nickal",
    "date": "2027-02-13",
    "position": 5,
+   "titleFight": false,
+   "weightClass": "Featherweight",
+   "a": {
+    "name": "Taner Trembley",
+    "slug": "taner-trembley",
+    "nickname": null,
+    "division": "Featherweight",
+    "wins": 7,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "taner-trembley.webp?v=539f6f0d"
+   },
+   "b": {
+    "name": "Manolo Zecchini",
+    "slug": "manolo-zecchini",
+    "nickname": "Angelo Veneziano",
+    "division": "Featherweight",
+    "wins": 11,
+    "losses": 5,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Italy",
+    "countryCode": "it",
+    "photo": "manolo-zecchini.webp"
+   },
+   "pick": {
+    "winner": "Taner Trembley",
+    "probability": 0.5566,
+    "winnerIsA": true
+   }
+  },
+  {
+   "slug": "mitch-raposo-vs-alex-perez",
+   "event": "UFC Fight Night: Pyfer vs. Nickal",
+   "date": "2027-02-13",
+   "position": 6,
    "titleFight": false,
    "weightClass": "Flyweight",
    "a": {
@@ -11673,7 +11850,7 @@
    "slug": "sean-king-iii-vs-ollie-schmid",
    "event": "UFC Fight Night: Pyfer vs. Nickal",
    "date": "2027-02-13",
-   "position": 6,
+   "position": 7,
    "titleFight": false,
    "weightClass": "Featherweight",
    "a": {
@@ -11714,7 +11891,7 @@
    "slug": "cezary-oleksiejczuk-vs-ryan-loder",
    "event": "UFC Fight Night: Pyfer vs. Nickal",
    "date": "2027-02-13",
-   "position": 7,
+   "position": 8,
    "titleFight": false,
    "weightClass": "Middleweight",
    "a": {
@@ -11748,47 +11925,6 @@
    "pick": {
     "winner": "Cezary Oleksiejczuk",
     "probability": 0.6954,
-    "winnerIsA": true
-   }
-  },
-  {
-   "slug": "taner-trembley-vs-manolo-zecchini",
-   "event": "UFC Fight Night: Pyfer vs. Nickal",
-   "date": "2027-02-13",
-   "position": 8,
-   "titleFight": false,
-   "weightClass": "Featherweight",
-   "a": {
-    "name": "Taner Trembley",
-    "slug": "taner-trembley",
-    "nickname": null,
-    "division": "Featherweight",
-    "wins": 7,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "taner-trembley.webp?v=539f6f0d"
-   },
-   "b": {
-    "name": "Manolo Zecchini",
-    "slug": "manolo-zecchini",
-    "nickname": "Angelo Veneziano",
-    "division": "Featherweight",
-    "wins": 11,
-    "losses": 5,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Italy",
-    "countryCode": "it",
-    "photo": "manolo-zecchini.webp"
-   },
-   "pick": {
-    "winner": "Taner Trembley",
-    "probability": 0.5566,
     "winnerIsA": true
    }
   },
@@ -11915,6 +12051,294 @@
     "winner": "Charles Jourdain",
     "probability": 0.5929,
     "winnerIsA": true
+   }
+  },
+  {
+   "slug": "caio-borralho-vs-gregory-rodrigues",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 4,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Caio Borralho",
+    "slug": "caio-borralho",
+    "nickname": "The Natural",
+    "division": "Middleweight",
+    "wins": 19,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "caio-borralho.webp"
+   },
+   "b": {
+    "name": "Gregory Rodrigues",
+    "slug": "gregory-rodrigues",
+    "nickname": "Robocop",
+    "division": "Middleweight",
+    "wins": 20,
+    "losses": 6,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "gregory-rodrigues.webp"
+   }
+  },
+  {
+   "slug": "maycee-barber-vs-carli-judice",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 5,
+   "titleFight": false,
+   "weightClass": "Women's Flyweight",
+   "a": {
+    "name": "Maycee Barber",
+    "slug": "maycee-barber",
+    "nickname": "The Future",
+    "division": "Women's Flyweight",
+    "wins": 15,
+    "losses": 3,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "maycee-barber.webp"
+   },
+   "b": {
+    "name": "Carli Judice",
+    "slug": "carli-judice",
+    "nickname": "Crispy",
+    "division": "Women's Flyweight",
+    "wins": 7,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "carli-judice.webp"
+   }
+  },
+  {
+   "slug": "anthony-wint-vs-allen-frye-jr",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 6,
+   "titleFight": false,
+   "weightClass": "Heavyweight",
+   "a": {
+    "name": "Anthony Wint",
+    "slug": "anthony-wint",
+    "nickname": "Bow Down",
+    "division": "Heavyweight",
+    "wins": 9,
+    "losses": 0,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "anthony-wint.webp"
+   },
+   "b": {
+    "name": "Allen Frye Jr.",
+    "slug": "allen-frye-jr",
+    "nickname": null,
+    "division": "Heavyweight",
+    "wins": 7,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "allen-frye-jr.webp"
+   }
+  },
+  {
+   "slug": "billy-quarantillo-vs-adam-livingston",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 7,
+   "titleFight": false,
+   "weightClass": "Lightweight",
+   "a": {
+    "name": "Billy Quarantillo",
+    "slug": "billy-quarantillo",
+    "nickname": null,
+    "division": "Lightweight",
+    "wins": 18,
+    "losses": 8,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "billy-quarantillo.webp"
+   },
+   "b": {
+    "name": "Adam Livingston",
+    "slug": "adam-livingston",
+    "nickname": "Bomb",
+    "division": "Lightweight",
+    "wins": 8,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "adam-livingston.webp?v=23e68c61"
+   }
+  },
+  {
+   "slug": "ryan-gandra-vs-brunno-ferreira",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 8,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Ryan Gandra",
+    "slug": "ryan-gandra",
+    "nickname": "Problema",
+    "division": "Middleweight",
+    "wins": 11,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "ryan-gandra.webp"
+   },
+   "b": {
+    "name": "Brunno Ferreira",
+    "slug": "brunno-ferreira",
+    "nickname": "The Hulk",
+    "division": "Middleweight",
+    "wins": 15,
+    "losses": 5,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "brunno-ferreira.webp"
+   }
+  },
+  {
+   "slug": "jessica-andrade-vs-valesca-machado",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 9,
+   "titleFight": false,
+   "weightClass": "Women's Strawweight",
+   "a": {
+    "name": "Jessica Andrade",
+    "slug": "jessica-andrade",
+    "nickname": "Bate Estaca",
+    "division": "Women's Strawweight",
+    "wins": 26,
+    "losses": 15,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "jessica-andrade.webp"
+   },
+   "b": {
+    "name": "Valesca Machado",
+    "slug": "valesca-machado",
+    "nickname": "Tina Black",
+    "division": "Women's Strawweight",
+    "wins": 16,
+    "losses": 4,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "valesca-machado.webp?v=9ebfb7af"
+   }
+  },
+  {
+   "slug": "luis-hernandez-vs-mickey-gall",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 10,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Luis Hernandez",
+    "slug": "luis-hernandez",
+    "nickname": null,
+    "division": "Light Heavyweight",
+    "wins": 9,
+    "losses": 0,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "luis-hernandez.webp"
+   },
+   "b": {
+    "name": "Mickey Gall",
+    "slug": "mickey-gall",
+    "nickname": null,
+    "division": "Middleweight",
+    "wins": 7,
+    "losses": 8,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "mickey-gall.webp"
+   }
+  },
+  {
+   "slug": "mike-davis-vs-richie-miranda",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 11,
+   "titleFight": false,
+   "weightClass": "Lightweight",
+   "a": {
+    "name": "Mike Davis",
+    "slug": "mike-davis",
+    "nickname": "Beast Boy",
+    "division": "Lightweight",
+    "wins": 12,
+    "losses": 4,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "mike-davis.webp"
+   },
+   "b": {
+    "name": "Richie Miranda",
+    "slug": "richie-miranda",
+    "nickname": "El Machete",
+    "division": "Lightweight",
+    "wins": 13,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "richie-miranda.webp"
    }
   }
  ]
