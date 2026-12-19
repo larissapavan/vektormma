@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { L, localeTag } from '../i18n/lang'
 import { useUpdates } from '../shared/data/watch'
@@ -28,7 +29,7 @@ export function TitleCalendar({ lang }: { lang: string }) {
             {getDivisionName(weight, lang)}
           </span>
           <strong className="block text-xl">
-            {a} × {b} ↗
+            {a} × {b} <ArrowUpRight aria-hidden="true" className="inline size-4" />
           </strong>
         </Link>
       ))}
@@ -68,7 +69,10 @@ export function DivisionPulse({
   const reign =
     org === 'ufc' && places.at(-1) === 0 ? data?.reigns?.[item.fighter + '|' + active.category] : undefined
   const days = Math.floor((now - Date.parse(reign || points[0][0])) / 86400000)
-  const coords = places.map((n, i) => [10 + (i * 280) / Math.max(1, places.length - 1), 6 + n * 3])
+  const first = Date.parse(points[0][0])
+  const span = Math.max(1, Date.parse(points[points.length - 1][0]) - first)
+  const scale = 45 / Math.max(15, ...places)
+  const coords = places.map((n, i) => [10 + ((Date.parse(points[i][0]) - first) * 280) / span, 6 + n * scale])
   return (
     <aside className="division-desk">
       <div className="flex flex-wrap justify-between gap-2">
@@ -77,7 +81,7 @@ export function DivisionPulse({
         </h3>
         {org === 'ufc' && (
           <Link className="text-sm underline underline-offset-4" to={divisionPath(active.category)}>
-            {getDivisionName(active.category, lang)} ↗
+            {getDivisionName(active.category, lang)} <ArrowUpRight aria-hidden="true" className="inline size-4" />
           </Link>
         )}
       </div>
@@ -115,7 +119,7 @@ export function DivisionPulse({
               'Mejor puesto registrado',
             )}{' '}
             <b>{label(Math.min(...places))}</b>
-            {days >= 0 && (
+            {days > 0 && (
               <span className="block">
                 {reign
                   ? L(lang, 'Reinado atual', 'Current reign', 'Règne actuel', 'Reinado actual')

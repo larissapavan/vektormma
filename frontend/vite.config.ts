@@ -8,7 +8,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 import { UI_LANGS, langPath, localeTag, type UiLang } from './src/i18n/lang'
-import { athleteBody, athleteText, fightBody, fightText, fightersListBody, homeBody, type AthleteDetails, type SeoData } from './src/seo/athletes'
+import { athleteSlug, athleteBody, athleteText, fightBody, fightText, fightersListBody, homeBody, type AthleteDetails, type SeoData } from './src/seo/athletes'
 import { bodyHtml, routeHtml, sitemapXml, type BodyLink, type RouteText, type SiteInfo } from './src/seo/htmlMeta'
 import { aboutBody, dataBody, listPageBody, modelBody, type PagesData } from './src/seo/pages'
 import { athleteJsonLd, fightJsonLd, type Trail } from './src/seo/structuredData'
@@ -85,7 +85,9 @@ function seoPages(): Plugin {
           const text=divisionText(lang,category)
           const subset={...pages,ufc:{...pages.ufc,rankings:pages.ufc.rankings.filter(r=>r.category===category)}}
           const body=bodyHtml(listPageBody(lang,'/rankings',text,subset,pageContext) ?? {title:text.title,intro:text.description},nav)
-          write(lang,path,routeHtml(template,data.site,path,text,body,{lang,siteDescription}))
+          const champion = subset.ufc.rankings[0]?.entries.find(entry=>entry.rank===0)
+          const image = champion ? imageFor('athletes',athleteSlug(champion.fighter)) : undefined
+          write(lang,path,routeHtml(template,data.site,path,text,body,{lang,siteDescription,image}))
         }
         for (const path of paths) {
           const text = table(path)

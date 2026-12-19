@@ -137,6 +137,7 @@ export default function Movements() {
             className="grid items-center gap-1 p-4 transition-colors hover:bg-[var(--panel-hover)] sm:grid-cols-[9rem_1fr_auto]"
           >
             <span className="text-sm text-[var(--muted)]">
+              {!date && L(l, 'Sem data confirmada', 'Date unconfirmed', 'Date à confirmer', 'Fecha sin confirmar')}
               {date && new Date(date + 'T12:00:00Z').toLocaleDateString(localeTag(l), { timeZone: 'UTC' })}
             </span>
             <div>
@@ -156,6 +157,16 @@ export default function Movements() {
                         ' · ' +
                         new Date(detail + 'T12:00Z').toLocaleDateString(localeTag(l), { timeZone: 'UTC' })
                       : detail}
+                </p>
+              )}
+              {['division', 'return'].includes(type) && (
+                <p className="text-sm text-[var(--muted)]">
+                  UFC Stats · ESPN{' '}
+                  {data?.info.ufc &&
+                    ' · ' +
+                      L(l, 'Consulta', 'Checked', 'Vérifié', 'Consulta') +
+                      ' ' +
+                      new Date(data.info.ufc + 'T12:00Z').toLocaleDateString(localeTag(l), { timeZone: 'UTC' })}
                 </p>
               )}
               {data?.sources?.[[id, date, type, name].join('|')] && (
