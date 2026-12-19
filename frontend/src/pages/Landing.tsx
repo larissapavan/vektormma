@@ -31,8 +31,9 @@ export function Landing() {
           {L(language, 'Agenda por nacionalidade', 'Schedule by nationality', 'Calendrier par nationalité', 'Calendario por nacionalidad')}
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
         </Link>
-        <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />
+        {/* Keep the quiz buttons stationary when the schedule arrives. */}
         <DailyQuiz />
+        <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />
         <FavoriteNews results={data?.events ?? null} today={today} />
         <OrganizationsSection />
       </div>
