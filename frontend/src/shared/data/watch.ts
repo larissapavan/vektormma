@@ -8,6 +8,9 @@ type Updates = {
   review?: Record<string,{failed:boolean;pending:number}>
   seen: Record<string, string>
   latest: Record<string, [string, string]>
+  reigns?: Record<string,string>
+  titles?: [string,string,string,string,string][]
+  sources?: Record<string,string>
   feed: Entry[]
   info: Record<string, string>
   history: Record<string, [string, string][]>

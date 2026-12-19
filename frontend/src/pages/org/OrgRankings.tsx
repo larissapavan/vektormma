@@ -1,3 +1,4 @@
+import { DivisionPulse } from '../DivisionPulse'
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Crown, Sparkles, Trophy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -110,6 +111,7 @@ export function OrgRankings() {
             </div>
           )}
 
+          {tab==='division' && <DivisionPulse org={org.id} key={org.id+active.category} active={active} lang={i18n.language}/>}
           <RankingList org={org.id} category={active} vacantLabel={tab === 'division'} onOpenProfile={setProfileName} />
         </div>
       )}

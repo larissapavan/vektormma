@@ -1,3 +1,4 @@
+import {TitleCalendar} from './DivisionPulse'
 import { listGrid, sidebar, option } from '../shared/components/ui/listLayout'
 import { createContext, useContext, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -299,6 +300,7 @@ function CurrentChampionsSection({ reigns, history, titleHistories }: { reigns: 
 
   return (
     <section className="space-y-3">
+      <TitleCalendar lang={lang}/>
       <div className="flex flex-wrap items-end justify-between gap-x-4 pb-2">
         <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{t('champions.current')}</h2>
         <p className="text-sm text-[var(--muted)]">

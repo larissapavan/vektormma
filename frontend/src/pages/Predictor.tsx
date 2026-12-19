@@ -1,3 +1,4 @@
+import {MatchPlan} from "./MatchPlan"
 import {SharePoster} from "../shared/components/SharePoster"
 import { track } from '@vercel/analytics'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -241,6 +242,7 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
       {showResult ? (
         <div ref={resultRef} tabIndex={-1} className="scroll-mt-4 space-y-3 outline-none">
           <Scorecard prediction={prediction} evaluation={modelInfo?.recent_evaluation ?? null} fighterA={fighterA} fighterB={fighterB} scheduled={scheduled} />
+          {prediction && <MatchPlan lang={i18n.language} pick={prediction}/>}
           {prediction && <SharePoster a={prediction.fighter_a_profile} b={prediction.fighter_b_profile} p={prediction.fighter_a_probability}/>}
           {prediction ? (
             <div className="flex flex-wrap gap-2">
