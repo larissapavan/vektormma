@@ -89,6 +89,11 @@ def database():
                 member_id TEXT NOT NULL, kind TEXT NOT NULL, org TEXT NOT NULL, item_id TEXT NOT NULL,
                 snapshot TEXT NOT NULL, PRIMARY KEY(member_id, kind, org, item_id)
             );
+            CREATE TABLE IF NOT EXISTS league_players (id INTEGER PRIMARY KEY, member_id TEXT UNIQUE NOT NULL);
+            CREATE TABLE IF NOT EXISTS league_choices (
+                member_id TEXT NOT NULL, slug TEXT NOT NULL, day TEXT NOT NULL, a TEXT NOT NULL, b TEXT NOT NULL,
+                winner TEXT NOT NULL, PRIMARY KEY(member_id,day,a,b)
+            );
             CREATE TABLE IF NOT EXISTS followed_cards (
                 member_id TEXT NOT NULL, slug TEXT NOT NULL, name TEXT NOT NULL, event_date TEXT,
                 saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),

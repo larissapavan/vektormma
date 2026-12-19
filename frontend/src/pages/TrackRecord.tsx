@@ -1,3 +1,4 @@
+import {ForecastHistory} from "./ForecastHistory"
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { CalendarClock, Check, Scale, Target, X } from 'lucide-react'
@@ -108,6 +109,7 @@ export function TrackRecord() {
 
           </section>
 
+          <ForecastHistory />
           {data.resolved === 0 ? <WaitingCard data={data} /> : null}
 
           <DetailSection title={L(i18n.language, 'Calibração e métricas do modelo', 'Calibration and model metrics', 'Calibration et mesures du modèle', 'Calibración y métricas del modelo')}>

@@ -1,3 +1,4 @@
+import {Scouting} from "../shared/components/Scouting"
 import { useVisit } from '../shared/components/Personal'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { profileSlug, disputed, rivalries } from '../shared/data/unified'
@@ -291,6 +292,7 @@ function Career({ person }: { person: Person }) {
               </select>
             )}
           </div>
+          {tab === 2 && <Scouting name={name} rows={filtered}/>}
           {tab === 1 && <Timeline rows={filtered} />}
           {tab === 3 && <Achievements person={person} rows={filtered} filter={filter} />}
           {tab === 5 && person.names.ufc && <EditorialFighterDossier initialFighterName={name} embedded />}

@@ -1,3 +1,4 @@
+import { League } from "./League"
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -38,6 +39,7 @@ export function MyCard() {
         }
       />
 
+      <League events={events}/>
       {past.length ? (
         <Section title={L(lang, 'Seu histórico', 'Your record', 'Votre bilan', 'Tu historial')} rows>
           <div className="space-y-2 border-b border-[var(--rule)] py-4">

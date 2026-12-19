@@ -1,3 +1,4 @@
+import {FightNight} from "./event/FightNight"
 import { Changes } from '../shared/components/Personal'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router-dom'
@@ -113,6 +114,7 @@ export function EventPage() {
           </div>
         </details>
       </header>
+      <FightNight checked={refreshedAt} event={event}/>
 
       {!past ? (
         <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4">

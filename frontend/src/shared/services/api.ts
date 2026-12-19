@@ -436,3 +436,9 @@ export const getGym = async (slug: string) => {
   const response = await api.get<GymDetail>(`/gyms/${encodeURIComponent(slug)}`)
   return response.data
 }
+
+export type RankedResult = {player:string; day:string; correct:boolean; model:boolean|null; own?:boolean}
+export type LeagueChoice = {a:string; b:string; winner:string; day:string}
+export const leagueBoard = async () => (await api.get<{enabled:boolean;rows:RankedResult[];mine:LeagueChoice[]}>('/membership/league',{headers:membershipAuthorization()})).data
+export const submitChoice = (choice:LeagueChoice,slug:string) => api.post('/membership/league',{...choice,slug},{headers:membershipAuthorization()})
+export const forecastArchive = async () => (await api.get<(import('../types/api').TrackedFight & {division:string|null})[]>('/track-record/history')).data

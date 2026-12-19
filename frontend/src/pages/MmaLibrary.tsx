@@ -1,3 +1,4 @@
+import {AlertSwitch} from "../shared/components/MatchAlerts"
 import {recentQueries,rememberQuery,clearQueries} from '../shared/data/searchHistory'
 import {findPerson,searchPeople,useDirectory} from '../shared/data/unified'
 import {preferredDate,useFormats} from '../shared/data/measurements'
@@ -472,6 +473,7 @@ function MmaBrowse() {
   return (
     <section aria-labelledby="mma-library-heading" className="space-y-4">
       <Notices/>
+      <AlertSwitch lang={lang}/>
       <header>
         <h1 id="mma-library-heading" className="text-4xl font-bold">{L(lang, 'Central de MMA', 'MMA hub', 'Centre MMA', 'Central de MMA')}</h1>
       </header>

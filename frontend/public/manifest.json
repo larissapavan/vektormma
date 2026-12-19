@@ -25,6 +25,8 @@
     "sports"
   ],
   "shortcuts": [
+    {"name": "Fight Night", "url": "/events"},
+    {"name": "Liga de palpites", "url": "/my-card#league"},
     {
       "name": "Agenda",
       "url": "/mma"
