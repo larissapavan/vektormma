@@ -379,7 +379,15 @@ def merge_event(stored: list[dict], event: dict, profiles: Profiles, womens: set
     order = max((int(row["card_order"] or 0) for row in rows), default=-1) + 1
     used: set[int] = set()
 
+    # An archived event page may still list a cancelled pairing.
+    cancelled = {
+        frozenset(name_key(r[k]) for k in ("fighter_1", "fighter_2"))
+        for r in load_csv(OUTPUT_DIR / "cancelled_fights.csv")[1]
+        if r["event_date"] == meta["event_date"] and r["event_name"] == meta["event_name"]
+    }
     for bout in event["bouts"]:
+        if frozenset(name_key(n) for _, n in bout["fighters"]) in cancelled:
+            continue
         best = max(((index, _pair_matches(bout, row)) for index, row in enumerate(rows) if index not in used), key=lambda item: item[1], default=(None, 0))
         index, hits = best
         if index is not None and hits == 2:

@@ -171,6 +171,9 @@ def generate(today):
     completed = set()
     cancelled = set()
     roster = {}
+    for f in rows(RAW / "one/cancelled_fights.csv"):
+        cancelled.add(("one", f["event_date"], *sorted([f["fighter_1"], f["fighter_2"]])))
+        feed.append([f["event_date"], "one", "cancelled", f"{f['fighter_1']} × {f['fighter_2']}", f["event_name"]])
     for f in rows(RAW / "cancelled_fights.csv"):
         cancelled.add(
             ("ufc", f["event_date"], *sorted([f["fighter_1"], f["fighter_2"]]))

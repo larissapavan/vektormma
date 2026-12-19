@@ -184,7 +184,7 @@ export default function Movements() {
               className="text-sm font-semibold underline underline-offset-4"
               to={
                 type === 'cancelled'
-                  ? '/cancelled-fights'
+                  ? id === 'ufc' ? '/cancelled-fights' : ORGS[id].basePath + '/events'
                   : ['bout', 'return', 'division'].includes(type)
                     ? ORGS[id].basePath + '/events'
                     : '/mma?view=search&q=' + encodeURIComponent(name.split(' → ').pop()!)
