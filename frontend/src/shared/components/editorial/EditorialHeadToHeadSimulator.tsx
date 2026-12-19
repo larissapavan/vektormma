@@ -1,3 +1,4 @@
+import {SharePoster} from "../SharePoster"
 import { useEffect, useId, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, Search, X } from 'lucide-react'
@@ -96,6 +97,7 @@ export function EditorialHeadToHeadSimulator({
       {current ? (
         <>
           <ProbabilityBand nameA={fighterA} nameB={fighterB} probabilityA={current.fighter_a_probability} />
+          <SharePoster a={current.fighter_a_profile} b={current.fighter_b_profile} p={current.fighter_a_probability}/>
           <p className="mt-4 max-w-[70ch] text-base sm:text-lg">{predictionSentence(lang, current.predicted_winner, current.probability)}</p>
           {current.data_confidence ? (
             <div className="mt-3 max-w-[70ch]">

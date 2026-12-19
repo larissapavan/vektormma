@@ -1,3 +1,4 @@
+import {MatchAlerts} from "../shared/components/MatchAlerts"
 import { L, splitLangPath } from '../i18n/lang'
 import { useSpoilers, setHideSpoilers } from '../shared/hooks/useSpoilers'
 import { OrgNav } from '../shared/components/Watch'
@@ -105,6 +106,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
       >
         {t('common.skipToContent', 'Skip to content')}
       </a>
+      <MatchAlerts lang={locale}/>
       {/* The header stays pinned to the top of the screen. */}
       <div className="sticky top-0 z-50 w-full border-b border-[var(--rule)] bg-[var(--mat)]">
         <div className="mx-auto w-full max-w-[1376px] px-4 sm:px-6 lg:px-12">

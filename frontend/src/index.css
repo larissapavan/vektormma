@@ -930,3 +930,43 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
 .league-duel .type-display { text-transform:uppercase; }
 .league-duel button:focus-visible { outline-offset:-4px; outline-color:white; }
 .league-home h1 { font-size:clamp(2rem,3.5vw,3.5rem); line-height:1.08; overflow-wrap:anywhere; }
+
+/* Fight desk */
+.arena {
+  background:var(--panel);
+  border:1px solid var(--rule);
+  border-radius:5px;
+  padding:clamp(12px,2vw,24px);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  scroll-margin-top:90px;
+}
+.arena summary { min-height:44px; cursor:pointer; font-weight:700; padding-block:10px; }
+.arena h2 { font-size:clamp(1.9rem,3vw,2.6rem); }
+.arena h3 { font-size:1.5rem; }
+.arena-row,.arena-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.arena-row { border-top:1px solid var(--rule); padding-block:12px; justify-content:space-between; }
+.arena-tools.grid { display:grid; align-items:stretch; }
+.arena-tools :is(a,button) { display:inline-flex; min-height:44px; justify-content:center; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--border-mid); border-radius:4px; font-weight:700; font-size:.9rem; }
+.arena-tools :is(a,button):hover { background:var(--panel-hover); }
+.arena-tools button[aria-pressed=true] { color:var(--on-ink); background:var(--ink); }
+.arena-tools button:disabled { opacity:.6; }
+.night-score { display:grid; grid-template-columns:auto 1fr; background:#101926 url('/vektor-arena.svg') left -52px center / 220px no-repeat; color:white; padding:18px; gap:24px; align-items:center; }
+.night-score b { display:block; font:850 3rem/1.1 var(--font-display); }
+.night-score span,.night-score small { color:#efc960; font-size:.82rem; font-weight:700; }
+.night-score p+p { margin-top:8px; }
+.night-score strong,.night-row strong,.night-row small { display:block; }
+.night-row small { color:var(--muted); font-size:.85rem; }
+.night-row { display:grid; grid-template-columns:2fr 1fr 1fr; padding-block:14px; gap:10px; border-top:1px solid var(--rule); }
+.night-row >:only-child { grid-column:1/-1; }
+.night-row strong { font-size:1.1rem; }
+.upset { margin-left:6px; padding:2px 7px; color:#10151e; background:var(--gold-fill); }
+.radar { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(0,1.45fr); gap:20px; margin:20px auto; max-width:900px; }
+.radar svg { width:100%; max-width:320px; margin:auto; }
+.radar figcaption { font-size:.92rem; }
+@media(max-width:640px) {
+ .night-row { grid-template-columns:1fr 1fr; }
+ .night-row >:first-child { grid-column:1/-1; }
+ .radar,.night-score { grid-template-columns:1fr; gap:12px; }
+ .night-score { background-position:right -75px top -20px; }
+}

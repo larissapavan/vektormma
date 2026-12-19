@@ -22,6 +22,7 @@ from backend.app.routers.fight_history import router as fight_history_router
 from backend.app.routers.fighters import router as fighters_router
 from backend.app.routers.game import build_game_router
 from backend.app.routers.gyms import router as gyms_router
+from backend.app.routers.league import router as league_router
 from backend.app.routers.membership import router as membership_router
 from backend.app.routers.meta import build_meta_router
 from backend.app.routers.mma_library import router as mma_library_router
@@ -170,5 +171,6 @@ app.include_router(track_record_router)
 app.include_router(results_router)
 app.include_router(build_prediction_router(get_prediction_service))
 app.include_router(membership_router)
+app.include_router(league_router)
 app.include_router(card_follow_router)
 app.include_router(mma_library_router)

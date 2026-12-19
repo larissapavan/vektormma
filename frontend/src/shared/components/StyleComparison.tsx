@@ -1,3 +1,4 @@
+import {Radar} from "./Scouting"
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -37,6 +38,7 @@ export function StyleComparison({ fighterA, fighterB }: { fighterA: FighterProfi
         <span className="inline-flex items-center gap-2"><Mark side="a" /> {fighterA.name}</span>
         <span className="inline-flex items-center gap-2"><Mark side="b" /> {fighterB.name}</span>
       </div>
+      <Radar a={styleA} b={styleB}/>
       <dl className="mt-2 border-t border-[var(--rule)]">
         {rows.map((metric) => {
           const a = styleA[metric.key]

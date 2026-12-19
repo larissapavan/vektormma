@@ -34,3 +34,11 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(event.request).catch(() => caches.match('/favicon.svg')))
   }
 })
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close()
+  const path = event.notification.data?.path
+  if (typeof path === 'string' && /^\/(?:en\/|fr\/|es\/)?mma$/.test(path)) {
+    event.waitUntil(self.clients.openWindow(path))
+  }
+})

@@ -1,0 +1,123 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { L } from '../i18n/lang'
+import { forecastArchive } from '../shared/services/api'
+import { getDivisionName } from '../shared/data/divisions'
+import { formatProbability } from '../shared/data/probability'
+export function ForecastHistory() {
+  const {
+    i18n: { language: l },
+  } = useTranslation()
+  const [rows, set] = useState<Awaited<ReturnType<typeof forecastArchive>>>()
+  const [status, change] = useState('')
+  const [division, filter] = useState('')
+  const [misses, toggle] = useState(false)
+  const [limit, more] = useState(20)
+  async function load() {
+    change('loading')
+    try {
+      set(await forecastArchive())
+      change('')
+    } catch {
+      change('error')
+    }
+  }
+  const divisions = [...new Set(rows?.map((r) => r.division || '—'))].sort()
+  const list = rows?.filter((r) => !division || (r.division || '—') === division) ?? []
+  const filtered = list.filter((r) => !misses || !r.correct)
+  const months = [...new Set(list.map((r) => r.event_date.slice(0, 7)))]
+  return (
+    <details
+      className="arena"
+      onToggle={(e) => {
+        if (e.currentTarget.open && !rows && !status) void load()
+      }}
+    >
+      <summary>
+        {L(
+          l,
+          'Histórico completo por mês e categoria',
+          'Full history by month and division',
+          'Historique par mois et catégorie',
+          'Historial por mes y división',
+        )}
+      </summary>
+      {status === 'loading' && <p role="status">…</p>}
+      {status === 'error' && (
+        <button className="ghost-action px-4" onClick={load}>
+          {L(l, 'Tentar novamente', 'Retry', 'Réessayer', 'Reintentar')}
+        </button>
+      )}
+      {rows && (
+        <div className="space-y-3">
+          <select
+            aria-label={L(l, 'Categoria', 'Division', 'Catégorie', 'División')}
+            className="soft-input w-full p-3"
+            value={division}
+            onChange={(e) => {
+              filter(e.target.value)
+              more(20)
+            }}
+          >
+            <option value="">
+              {L(l, 'Todas as categorias', 'All divisions', 'Toutes les catégories', 'Todas las divisiones')}
+            </option>
+            {divisions.map((d) => (
+              <option key={d} value={d}>
+                {d === '—' ? d : getDivisionName(d, l)}
+              </option>
+            ))}
+          </select>
+          {months.map((m) => {
+            const fights = list.filter((r) => r.event_date.startsWith(m))
+            const n = fights.filter((f) => f.correct).length
+            const pct = Math.round((100 * n) / fights.length)
+            return (
+              <div className="flex items-center gap-3 tabular-nums" key={m}>
+                <span>{m}</span>
+                <div className="h-2 flex-1 bg-[var(--track)]">
+                  <div className="h-full bg-[var(--brand-action)]" style={{ width: pct + '%' }} />
+                </div>
+                <b>
+                  {n}/{fights.length} · {pct}%
+                </b>
+              </div>
+            )
+          })}
+          <label className="flex min-h-11 items-center gap-2">
+            <input type="checkbox" checked={misses} onChange={(e) => toggle(e.target.checked)} />
+            {L(l, 'Listar só os erros', 'List misses only', 'Afficher les erreurs', 'Mostrar solo errores')} ·{' '}
+            {filtered.length}
+          </label>
+          <ol>
+            {filtered.slice(0, limit).map((r, i) => (
+              <li key={i} className="night-row">
+                <div>
+                  <small>
+                    {r.event_date} · {r.division ? getDivisionName(r.division, l) : '—'}
+                  </small>
+                  <strong>
+                    {r.fighter_1} × {r.fighter_2}
+                  </strong>
+                </div>
+                <div>
+                  <small>Vektor</small>
+                  {r.predicted_winner} · {formatProbability(r.confidence)}
+                </div>
+                <div>
+                  <small>{L(l, 'Vencedor', 'Winner', 'Vainqueur', 'Ganador')}</small>
+                  {r.correct ? '✓' : '✕'} {r.winner}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {limit < filtered.length && (
+            <button className="ghost-action px-4" onClick={() => more(limit + 20)}>
+              {L(l, 'Ver mais', 'Show more', 'Voir plus', 'Ver más')}
+            </button>
+          )}
+        </div>
+      )}
+    </details>
+  )
+}

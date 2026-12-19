@@ -122,6 +122,8 @@ export function LandingHero({ results, today, resultsLoading }: { resultsLoading
         </div>}
       </section>
       <nav className="home-tools" aria-label={L(lang,'Atalhos','Shortcuts','Raccourcis','Accesos directos')}>
+        <Link to={slug ? eventPath(slug) + "#fight-night" : "/events"}>Fight Night <ArrowUpRight /></Link>
+        <Link to="/my-card#league">{L(lang,"Liga de palpites","Picks league","Pronostics","Pronósticos")} <ArrowUpRight /></Link>
         <Link to={agendaShortcutPath()}><span className="max-sm:sr-only">{L(lang,'Ver agenda de MMA','Open MMA schedule','Voir le calendrier MMA','Ver calendario de MMA')}</span><span aria-hidden="true" className="sm:hidden">{L(lang,'Agenda','Schedule','Agenda','Agenda')}</span> <ArrowUpRight /></Link>
         <Link to="/results">{L(lang,'Resultados','Results','Résultats','Resultados')} <ArrowUpRight /></Link>
         <Link to="/rankings">{L(lang,'Rankings','Rankings','Classements','Clasificaciones')} <ArrowUpRight /></Link>
