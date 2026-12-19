@@ -75,7 +75,7 @@ export function HeaderSearch() {
   }, [open])
 
   const [gyms,saveGyms]=useState<Awaited<ReturnType<typeof getGyms>>>()
-  useEffect(()=>{if(open && searchable && !gyms)void getGyms().then(saveGyms).catch(()=>saveGyms([]))},[open,searchable,gyms])
+  useEffect(()=>{if(open && searchable && !gyms)void getGyms().then(data=>saveGyms(Array.isArray(data)?data.filter(g=>typeof g?.name==='string'&&typeof g.slug==='string'):[])).catch(()=>saveGyms([]))},[open,searchable,gyms])
   const term = normalizeFighterName(query)
   const organizations = searchable && term ? Object.values(ORGS).filter((org) =>
     [org.name, org.shortName, org.id].some((name) => normalizeFighterName(name).includes(term)),
@@ -154,7 +154,7 @@ export function HeaderSearch() {
             <Search className="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
             <input
               ref={input} type="search" value={text} maxLength={100} onChange={(event) => setText(event.target.value)}
-              placeholder={L(language, 'Lutador, card ou organização', 'Fighter, event or organization', 'Combattant, carte ou organisation', 'Peleador, cartelera u organización')}
+              placeholder={L(language, 'Atleta, card, academia ou organização', 'Fighter, event, gym or promotion', 'Athlète, carte, salle ou organisation', 'Atleta, cartelera, gimnasio u organización')}
               aria-label={L(language, 'Buscar lutador, card ou organização', 'Find a fighter, event or organization', 'Chercher un combattant, une carte ou une organisation', 'Buscar peleador, cartelera u organización')}
               autoComplete="off" enterKeyHint="search"
               className="h-11 min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none"

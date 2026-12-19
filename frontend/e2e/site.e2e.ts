@@ -126,6 +126,16 @@ test.describe('mobile home navigation', () => {
     await expect(search).toBeHidden()
   })
 
+  test('finds a gym directly from quick search', async ({ page }) => {
+    await blockAds(page)
+    await page.route('**/api/gyms', route => route.fulfill({ json: [{ name: 'Iron Gym', slug: 'iron-gym', fighters_count: 4 }] }))
+    await page.route('**/api/mma/search?*', route => route.fulfill({ json: { items: [] } }))
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Busca rápida' }).tap()
+    await page.getByRole('searchbox').fill('Iron Gym')
+    await expect(page.getByRole('link', { name: /Iron Gym/ })).toHaveAttribute('href', '/gyms/iron-gym')
+  })
+
   test('shows three weekend cards with the saved nationality first and links to the full list', async ({ page }) => {
     await blockAds(page)
     await page.clock.setFixedTime(new Date('2026-12-18T16:00:00Z'))
