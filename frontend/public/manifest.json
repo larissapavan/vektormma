@@ -26,7 +26,7 @@
   ],
   "shortcuts": [
     {"name": "Fight Night", "url": "/events"},
-    {"name": "Liga de palpites", "url": "/my-card#league"},
+    {"name": "Rankings por categoria", "url": "/rankings"},
     {
       "name": "Agenda",
       "url": "/mma"
