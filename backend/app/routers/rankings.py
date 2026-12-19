@@ -26,3 +26,27 @@ def elo_rankings(
 ) -> list[dict]:
     response.headers["Cache-Control"] = "public, max-age=600"
     return get_elo_leaderboard(division=division, active_only=active_only, limit=limit)
+
+
+@router.get("/explorer")
+@limiter.limit("40/minute")
+def explorer(request: Request, response: Response, org: str = ""):
+    from datetime import datetime, timezone
+    from scripts.explorer import explore, ledger
+
+    response.headers["Cache-Control"] = "public, max-age=1800"
+    if org and org != "rising":
+        return ledger(org)
+    stats = explore(datetime.now(timezone.utc).date().isoformat())
+    if org == "rising":
+        leaders: dict[str, dict] = {}
+        for entry in stats["board"]:
+            trend = entry["history"]
+            if len(trend) < 4:
+                continue
+            gain = trend[-1][1] - trend[-4][1]
+            for code in ("all", entry["code"]):
+                if gain > leaders.get(code, {}).get("gain", 0):
+                    leaders[code] = {"name": entry["name"], "gain": gain}
+        return leaders
+    return stats

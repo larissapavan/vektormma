@@ -1,0 +1,89 @@
+fight_key,a,b,price_a,price_b,url
+2026-10-17|cody chovancek|suyoung you,Cody Chovancek,SuYoung You,1.67,2.24,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401919643/odds
+2026-10-17|chelsea chandler|melissa croden,Melissa Croden,Chelsea Chandler,1.42,2.95,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401908373/odds
+2026-10-17|chad anheliger|steven koslow,Chad Anheliger,Steven Koslow,1.76,2.1,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401914039/odds
+2026-10-17|katlyn cerminara|mackenzie stiller,Katlyn Cerminara,Mackenzie Stiller,1.4,3.0,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401929675/odds
+2026-10-17|javad mahjoub|joel faglier,Javad Mahjoub,Joel Faglier,1.8,2.05,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401929676/odds
+2026-10-17|julien leblanc|nick galanti,Julien Leblanc,Nick Galanti,5.1,1.18,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401911807/odds
+2026-10-17|jhonata diniz|tanner boser,Tanner Boser,Jhonata Diniz,3.05,1.4,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401908371/odds
+2026-10-17|mandel nallo|nate landwehr,Mandel Nallo,Nate Landwehr,1.35,3.25,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401905374/odds
+2026-10-17|louis jourdain|timmy cuamba,Louis Jourdain,Timmy Cuamba,1.6,2.4,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401909783/odds
+2026-10-17|kyle daukaus|marc andre barriault,Marc-Andre Barriault,Kyle Daukaus,2.85,1.44,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401908372/odds
+2026-10-17|cristian perez|kyle nelson,Kyle Nelson,Cristian Perez,3.35,1.34,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401923630/odds
+2026-10-17|erin blanchfield|jasmine jasudavicius,Erin Blanchfield,Jasmine Jasudavicius,1.4,3.05,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401897729/odds
+2026-10-17|joaquin buckley|mike malott,Joaquin Buckley,Mike Malott,2.3,1.64,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600060773/competitions/401897388/odds
+2026-10-24|asaf chopurov|colby thicknesse,Colby Thicknesse,Asaf Chopurov,4.9,1.19,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401928047/odds
+2026-10-24|aaron pico|losene keita,Aaron Pico,Losene Keita,1.95,1.86,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401929495/odds
+2026-10-24|grant dawson|nurullo aliev,Grant Dawson,Nurullo Aliev,1.86,1.95,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401911640/odds
+2026-10-24|abus magomedov|cam rowston,Abus Magomedov,Cam Rowston,1.95,1.86,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401911638/odds
+2026-10-24|abdul rakhman yakhyaev|nikita krylov,Nikita Krylov,Abdul Rakhman Yakhyaev,4.5,1.21,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401911639/odds
+2026-10-24|azamat murzakanov|dominick reyes,Azamat Murzakanov,Dominick Reyes,1.44,2.85,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401911637/odds
+2026-10-24|alexander volkov|rizvan kuniev,Alexander Volkov,Rizvan Kuniev,1.86,1.95,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401911635/odds
+2026-10-24|lone er kavanagh|ramazan temirov,Lone'er Kavanagh,Ramazan Temirov,1.92,1.89,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401911634/odds
+2026-10-24|alexander volkanovski|movsar evloev,Alexander Volkanovski,Movsar Evloev,1.92,1.89,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401911632/odds
+2026-10-31|lucia szabova|tainara lisboa,Lucia Szabova,Tainara Lisboa,1.18,5.1,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401914105/odds
+2026-10-31|piera rodriguez|talita alencar,Talita Alencar,Piera Rodriguez,3.1,1.38,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401928105/odds
+2026-10-31|joe kropschot|nick klein,Nick Klein,Joe Kropschot,3.5,1.32,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401914106/odds
+2026-10-31|rodrigo sezinando|theodor berggren,Rodrigo Sezinando,Theodor Berggren,1.55,2.5,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401928106/odds
+2026-10-31|farman hasanov|jean paul lebosnoyani,Jean-Paul Lebosnoyani,Farman Hasanov,1.4,3.0,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401928107/odds
+2026-10-31|luana santos|yana santos,Yana Santos,Luana Santos,2.85,1.44,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401928104/odds
+2026-10-31|renato moicano|tom nolan,Renato Moicano,Tom Nolan,2.02,1.81,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401921310/odds
+2026-11-07|jonny parsons|jose souza,Jonny Parsons,Jose Souza,2.5,1.55,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401928118/odds
+2026-11-07|keiichiro nakamura|ollie schmid,Keiichiro Nakamura,Ollie Schmid,1.28,3.75,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401911642/odds
+2026-11-07|gabriella fernandes|karine silva,Karine Silva,Gabriella Fernandes,1.61,2.36,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401928115/odds
+2026-11-07|billy elekana|lucas fernando,Billy Elekana,Lucas Fernando,3.1,1.38,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401928113/odds
+2026-11-07|davey grant|elijah smith,Davey Grant,Elijah Smith,2.85,1.44,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401928119/odds
+2026-11-07|tatiana suarez|virna jandiroba,Tatiana Suarez,Virna Jandiroba,1.52,2.6,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401928111/odds
+2026-11-14|bia mesquita|macy chiasson,Bia Mesquita,Macy Chiasson,1.45,2.8,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401922645/odds
+2026-11-14|jim miller|terrance mckinney,Jim Miller,Terrance McKinney,2.8,1.45,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401922643/odds
+2026-11-14|chris duncan|drew dober,Drew Dober,Chris Duncan,2.42,1.58,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401922642/odds
+2026-11-14|charles radtke|stephen thompson,Stephen Thompson,Charles Radtke,1.7,2.2,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401913647/odds
+2026-11-14|bilal hasan|luis gurule,Bilal Hasan,Luis Gurule,1.1,7.25,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401922641/odds
+2026-11-14|caio borralho|yousri belgaroui,Caio Borralho,Yousri Belgaroui,1.74,2.14,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401922639/odds
+2026-11-14|amanda nunes|kayla harrison,Kayla Harrison,Amanda Nunes,1.52,2.6,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401922638/odds
+2026-11-14|ciryl gane|josh hokit,Ciryl Gane,Josh Hokit,1.37,3.15,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401913646/odds
+2026-11-21|asu almabayev|kyoji horiguchi,Asu Almabayev,Kyoji Horiguchi,2.7,1.48,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401927855/odds
+2026-11-21|aleksandre topuria|santiago luna,Aleksandre Topuria,Santiago Luna,1.34,3.35,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401927854/odds
+2026-11-21|jake matthews|tahir abdullayev,Jake Matthews,Tahir Abdullayev,1.6,2.4,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401927853/odds
+2026-11-21|shamil gaziev|tallison teixeira,Shamil Gaziev,Tallison Teixeira,1.44,2.85,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401927852/odds
+2026-11-21|ikram aliskerov|jared cannonier,Jared Cannonier,Ikram Aliskerov,3.8,1.28,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401927851/odds
+2026-11-21|brian ortega|dan hooker,Dan Hooker,Brian Ortega,1.61,2.36,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401922278/odds
+2026-11-21|aljamain sterling|kevin vallejos,Aljamain Sterling,Kevin Vallejos,2.02,1.81,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401927850/odds
+2026-11-21|jiri prochazka|navajo stirling,Jiri Prochazka,Navajo Stirling,2.24,1.67,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401922277/odds
+2026-12-12|alex pereira|sergei pavlovich,Sergei Pavlovich,Alex Pereira,1.74,2.14,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401928327/odds
+2026-12-12|charles oliveira|diego lopes,Charles Oliveira,Diego Lopes,1.55,2.5,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401913649/odds
+2026-10-24|abubakar vagaev|jacob malkoun,Abubakar Vagaev,Jacob Malkoun,1.54,2.54,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401930357/odds
+2026-10-24|bolaji oki|daniel santos,Bolaji Oki,Daniel Santos,2.05,1.8,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401930915/odds
+2026-10-24|kody steele|noah gugnon,Kody Steele,Noah Gugnon,1.64,2.3,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401930916/odds
+2026-10-24|iasmin lucindo|nicolle caliari,Iasmin Lucindo,Nicolle Caliari,1.26,3.95,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401930917/odds
+2026-12-12|brandon moreno|charles johnson,Brandon Moreno,Charles Johnson,1.48,2.7,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401913651/odds
+2026-12-12|junior tafa|quentin pasley,Quentin Pasley,Junior Tafa,1.28,3.8,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401930356/odds
+2026-10-31|cody durden|ode osbourne,Ode Osbourne,Cody Durden,1.8,2.05,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401931555/odds
+2026-10-31|dakota hope|francis marshall,Francis Marshall,Dakota Hope,1.38,3.1,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401931615/odds
+2026-10-31|jacobe smith|randy brown,Randy Brown,Jacobe Smith,3.25,1.35,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401931616/odds
+2026-10-31|mickey gall|zach reese,Zach Reese,Mickey Gall,1.32,3.45,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061420/competitions/401931617/odds
+2026-11-07|marcos degli|mitch raposo,Marcos Degli,Mitch Raposo,1.4,3.0,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401932012/odds
+2026-11-07|andre petroski|mantas kondratavicius,Mantas Kondratavicius,Andre Petroski,1.35,3.25,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401932011/odds
+2026-11-14|evan elder|samuel sanches,Evan Elder,Samuel Sanches,1.86,1.95,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401932013/odds
+2026-11-14|jared gordon|melquizael costa,Jared Gordon,Melquizael Costa,3.85,1.27,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401931774/odds
+2026-11-14|cesar almeida|donte johnson,Donte Johnson,Cesar Almeida,1.58,2.42,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401931773/odds
+2026-11-21|dom mar fan|nikolas motta,Nikolas Motta,Dom Mar Fan,2.45,1.57,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401934355/odds
+2026-11-21|alik lorenz|diyar nurgozhay,Diyar Nurgozhay,Alik Lorenz,1.4,3.05,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401934356/odds
+2026-12-05|matthieu duclos|modestino rodrigues,Matthieu Duclos,Modestino Rodrigues,1.7,2.2,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401933605/odds
+2026-12-05|abdul hussein|hecher sosa,Hecher Sosa,Abdul Hussein,2.24,1.67,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401933606/odds
+2026-12-05|islam dulatov|levan chokheli,Islam Dulatov,Levan Chokheli,1.45,2.8,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401933598/odds
+2026-12-12|nilson rojas|roque conceicao,Roque Conceicao,Nilson Rojas,1.45,2.8,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401936140/odds
+2026-11-07|gabriel lorenco|thomas petersen,Thomas Petersen,Gabriel Lorenco,1.58,2.42,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401932716/odds
+2026-12-12|angela hill|shanelle dyer,Angela Hill,Shanelle Dyer,3.0,1.4,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401938971/odds
+2026-11-07|johnny walker|waldo cortes acosta,Waldo Cortes Acosta,Johnny Walker,1.52,2.6,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061268/competitions/401932715/odds
+2026-12-05|ian machado garry|yaroslav amosov,Ian Machado Garry,Yaroslav Amosov,1.58,2.42,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401933596/odds
+2026-12-05|akbar abdullaev|mairon santos,Mairon Santos,Akbar Abdullaev,3.45,1.32,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401933599/odds
+2026-12-05|ion cutelaba|magomed tuchalov,Magomed Tuchalov,Ion Cutelaba,1.52,2.6,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401933600/odds
+2026-12-05|gabriel santos|luke riley,Luke Riley,Gabriel Santos,1.67,2.24,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401936244/odds
+2026-12-12|ethyn ewing|kyler phillips,Kyler Phillips,Ethyn Ewing,3.25,1.35,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401936138/odds
+2026-12-05|elves brener|mateusz rebecki,Mateusz Rebecki,Elves Brener,1.67,2.24,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401936473/odds
+2026-12-12|jacqueline cavalcanti|michelle montague,Jacqueline Cavalcanti,Michelle Montague,2.2,1.7,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401936998/odds
+2026-12-05|anvarbek daniyalbekov|robert bryczek,Anvarbek Daniyalbekov,Robert Bryczek,1.44,2.85,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600062700/competitions/401937586/odds
+2026-12-12|chris gutierrez|cody haddon,Chris Gutierrez,Cody Haddon,3.85,1.27,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401937588/odds
+2026-12-12|chris ewert|damian pinas,Damian Pinas,Chris Ewert,1.12,6.5,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401938150/odds
+2026-12-12|john yannis|malcolm wellmaker,Malcolm Wellmaker,John Yannis,1.57,2.45,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401938970/odds

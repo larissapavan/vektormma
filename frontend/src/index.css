@@ -993,3 +993,15 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
  .division-desk :is(select,button) {font-size:1rem}
  .division-desk :is(select,summary,a) {max-width:100%;overflow-wrap:anywhere}
 }
+
+.vx-strip {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--rule);margin-block:1rem}
+.vx-strip a {padding:1.2rem;display:grid;align-content:start;gap:.4rem;transition:background-color .18s}
+.vx-strip a+a {border-inline-start:1px solid var(--rule)}
+.vx-strip small {color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.71rem}
+.vx-strip strong {font-size:clamp(1rem,1.4vw,1.22rem);letter-spacing:-.022em;line-height:1.25}
+.vx-strip a:hover {background:var(--panel-hover)}
+@media(max-width:700px) {
+ .vx-strip {grid-template-columns:1fr}
+ .vx-strip a {padding:1rem .25rem}
+ .vx-strip a+a {border-inline-start:0;border-top:1px solid var(--rule)}
+}

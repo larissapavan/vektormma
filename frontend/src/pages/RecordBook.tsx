@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, Trophy } from 'lucide-react'
@@ -35,7 +36,8 @@ export function RecordBook() {
           description={t('recordBook.description')}
         />
 
-        {categories.length ? (
+        <Link className="ghost-action inline-flex min-h-11 items-center px-4" to="/explore?tab=records">{L(i18n.language,'Filtrar recordes','Filter records','Filtrer les records','Filtrar récords')} ↗</Link>
+      {categories.length ? (
           <div role="group" aria-label={L(i18n.language, 'Categorias de recordes', 'Record categories', 'Catégories de records', 'Categorías de récords')} className="mt-4 inline-flex max-w-full overflow-x-auto border-2 border-[var(--rule)] bg-[var(--card-bg)] chip-scroll">
             {categories.map((category) => (
               <button

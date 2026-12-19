@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {DivisionPulse} from './DivisionPulse'
@@ -101,6 +102,7 @@ export function Rankings({category:routeDivision}:{category?:string}={}) {
           ) : null}
         </div>
       </PageHeader>
+      <Link className="ghost-action inline-flex min-h-11 items-center px-4" to="/explore?tab=rating">{L(i18n.language,'Vektor Rating','Vektor Rating','Vektor Rating','Vektor Rating')} ↗</Link>
 
       {checked ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-muted)]">

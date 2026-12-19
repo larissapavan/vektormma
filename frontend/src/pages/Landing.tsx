@@ -1,3 +1,4 @@
+import {Spotlight} from './landing/Spotlight'
 import { ArrowUpRight, Globe } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,6 +35,7 @@ export function Landing() {
         {/* Keep the quiz buttons stationary when the schedule arrives. */}
         <DailyQuiz />
         <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />
+        <Spotlight today={today} code={lastNationality}/>
         <FavoriteNews results={data?.events ?? null} today={today} />
         <OrganizationsSection />
       </div>
