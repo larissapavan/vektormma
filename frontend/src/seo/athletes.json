@@ -2088,9 +2088,9 @@
    "draws": 0,
    "belt": false,
    "titles": [],
-   "country": null,
-   "countryCode": null,
-   "photo": null
+   "country": "Poland",
+   "countryCode": "pl",
+   "photo": "damian-piwowarczyk.webp"
   },
   {
    "name": "Damian Rzepecki",
@@ -7278,15 +7278,15 @@
    "name": "Preston LaGrange",
    "slug": "preston-lagrange",
    "nickname": null,
-   "division": "Light Heavyweight",
+   "division": "Middleweight",
    "wins": 7,
    "losses": 1,
    "draws": 0,
    "belt": false,
    "titles": [],
-   "country": null,
-   "countryCode": null,
-   "photo": null
+   "country": "United States",
+   "countryCode": "us",
+   "photo": "preston-lagrange.webp"
   },
   {
    "name": "Priscila Cachoeira",
@@ -10687,9 +10687,9 @@
     "draws": 0,
     "belt": false,
     "titles": [],
-    "country": null,
-    "countryCode": null,
-    "photo": null
+    "country": "Poland",
+    "countryCode": "pl",
+    "photo": "damian-piwowarczyk.webp"
    },
    "b": {
     "name": "Felipe Franco",
@@ -11558,15 +11558,15 @@
     "name": "Preston LaGrange",
     "slug": "preston-lagrange",
     "nickname": null,
-    "division": "Light Heavyweight",
+    "division": "Middleweight",
     "wins": 7,
     "losses": 1,
     "draws": 0,
     "belt": false,
     "titles": [],
-    "country": null,
-    "countryCode": null,
-    "photo": null
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "preston-lagrange.webp"
    },
    "pick": {
     "winner": "Preston LaGrange",

@@ -1,5 +1,5 @@
 slug,name,url,fighters_count,checked
-american-top-team,American Top Team,https://fighthub-app.com/br/gyms/american-top-team/,65,2026-11-24
+american-top-team,American Top Team,https://fighthub-app.com/br/gyms/american-top-team/,66,2026-12-19
 kill-cliff-fc,Kill Cliff FC,https://fighthub-app.com/br/gyms/kill-cliff-fc/,44,2026-11-24
 xtreme-couture,Xtreme Couture,https://fighthub-app.com/br/gyms/xtreme-couture/,39,2026-11-30
 syndicate-mma,Syndicate MMA,https://fighthub-app.com/br/gyms/syndicate-mma/,24,2026-11-26
@@ -17,11 +17,11 @@ mma-factory,MMA Factory,https://fighthub-app.com/en/gyms/mma-factory/,13,2026-11
 city-kickboxing,City Kickboxing,https://fighthub-app.com/br/gyms/city-kickboxing/,12,2026-10-26
 manchester-top-team,Manchester Top Team,https://fighthub-app.com/en/gyms/manchester-top-team/,11,2026-11-24
 mma-masters,MMA Masters,https://fighthub-app.com/br/gyms/mma-masters/,11,2026-10-26
+tristar-gym,Tristar Gym,https://fighthub-app.com/br/gyms/tristar-gym/,11,2026-12-19
 ufd-gym,UFD Gym,https://fighthub-app.com/en/gyms/ufd-gym/,11,2026-11-24
 boxing-squad,Boxing Squad,https://fighthub-app.com/en/gyms/boxing-squad/,10,2026-12-16
 chute-boxe-diego-lima,Chute Boxe Diego Lima,https://fighthub-app.com/br/gyms/chute-boxe-diego-lima/,10,2026-11-24
 tiger-muay-thai,Tiger Muay Thai,https://fighthub-app.com/br/gyms/tiger-muay-thai/,10,2026-11-24
-tristar-gym,Tristar Gym,https://fighthub-app.com/br/gyms/tristar-gym/,10,2026-10-21
 allstars-training-center,Allstars Training Center,https://fighthub-app.com/br/gyms/allstars-training-center/,9,2026-10-21
 american-kickboxing-academy,American Kickboxing Academy,https://fighthub-app.com/br/gyms/american-kickboxing-academy/,8,2026-11-24
 entram-gym,Entram Gym,https://fighthub-app.com/br/gyms/entram-gym/,8,2026-10-26
@@ -82,6 +82,7 @@ spitfire-gym-berlin,Spitfire Gym Berlin,https://fighthub-app.com/en/gyms/spitfir
 taz-jinamar,Taz Jinamar,https://fighthub-app.com/en/gyms/taz-jinamar/,4,2026-10-21
 team-quest,Team Quest,https://fighthub-app.com/en/gyms/team-quest/,4,2026-10-21
 team-tiger-schulmann,Team Tiger Schulmann,https://fighthub-app.com/en/gyms/team-tiger-schulmann/,4,2026-10-21
+the-blackbelt-japan,The Blackbelt Japan,https://fighthub-app.com/en/gyms/the-blackbelt-japan/,4,2026-12-19
 the-fighting-nerds,The Fighting Nerds,https://fighthub-app.com/en/gyms/the-fighting-nerds/,4,2026-10-26
 wca-fight-team,WCA Fight Team,https://fighthub-app.com/en/gyms/wca-fight-team/,4,2026-11-24
 adrenaline-training-center,Adrenaline Training Center,https://fighthub-app.com/en/gyms/adrenaline-training-center/,3,2026-10-21
@@ -111,6 +112,8 @@ gracie-tampa-south,Gracie Tampa South,https://fighthub-app.com/en/gyms/gracie-ta
 gracie-technics,Gracie Technics,https://fighthub-app.com/en/gyms/gracie-technics/,3,2026-10-26
 inside-muay-thai,Inside Muay Thai,https://fighthub-app.com/en/gyms/inside-muay-thai/,3,2026-10-21
 khk-mma,KHK MMA,https://fighthub-app.com/en/gyms/khk-mma/,3,2026-10-21
+long-island-mma,Long Island MMA,https://fighthub-app.com/en/gyms/long-island-mma/,3,2026-12-19
+marajo-brothers-team,Marajó Brothers Team,https://fighthub-app.com/en/gyms/marajo-brothers-team/,3,2026-12-19
 martinez-bjj,Martinez BJJ,https://fighthub-app.com/en/gyms/martinez-bjj/,3,2026-10-21
 mma-fight-academy,MMA Fight Academy,https://fighthub-app.com/en/gyms/mma-fight-academy/,3,2026-11-24
 mma-vlaardingen,MMA Vlaardingen,https://fighthub-app.com/en/gyms/mma-vlaardingen/,3,2026-11-24
@@ -124,12 +127,12 @@ roufusport-mma-academy,Roufusport MMA Academy,https://fighthub-app.com/en/gyms/r
 saracens-team,Saracens Team,https://fighthub-app.com/en/gyms/saracens-team/,3,2026-10-21
 soma-fight-club,Soma Fight Club,https://fighthub-app.com/en/gyms/soma-fight-club/,3,2026-11-24
 tata-fight-team,Tata Fight Team,https://fighthub-app.com/en/gyms/tata-fight-team/,3,2026-11-24
+team-borracha,Team Borracha,https://fighthub-app.com/en/gyms/team-borracha/,3,2026-12-19
 team-chapa-quente,Team Chapa Quente,https://fighthub-app.com/en/gyms/team-chapa-quente/,3,2026-10-21
 team-nurmagomedov,Team Nurmagomedov,https://fighthub-app.com/en/gyms/team-nurmagomedov/,3,2026-10-21
 team-ryano-mma,Team Ryano MMA,https://fighthub-app.com/en/gyms/team-ryano-mma/,3,2026-11-24
 team-terranova-asbl,Team Terranova ASBL,https://fighthub-app.com/en/gyms/team-terranova-asbl/,3,2026-11-24
 thai-brasil,Thai Brasil,https://fighthub-app.com/en/gyms/thai-brasil/,3,2026-11-24
-the-blackbelt-japan,The Blackbelt Japan,https://fighthub-app.com/en/gyms/the-blackbelt-japan/,3,2026-10-21
 the-mma-academy-liverpool,The MMA Academy Liverpool,https://fighthub-app.com/en/gyms/the-mma-academy-liverpool/,3,2026-10-21
 tkmmafit,TKMMAFIT,https://fighthub-app.com/en/gyms/tkmmafit/,3,2026-10-21
 trojan-free-fighters,Trojan Free Fighters,https://fighthub-app.com/en/gyms/trojan-free-fighters/,3,2026-11-24
@@ -199,10 +202,8 @@ labonne-ecole,LaBonne Ecole,https://fighthub-app.com/en/gyms/labonne-ecole/,2,20
 lauzon-mma,Lauzon MMA,https://fighthub-app.com/en/gyms/lauzon-mma/,2,2026-10-21
 life-mma,LIFE MMA,https://fighthub-app.com/en/gyms/life-mma/,2,2026-10-21
 lions-high-performance-centre,Lions High Performance Centre,https://fighthub-app.com/en/gyms/lions-high-performance-centre/,2,2026-10-21
-long-island-mma,Long Island MMA,https://fighthub-app.com/en/gyms/long-island-mma/,2,2026-10-21
 longos-mma,Longo's MMA,https://fighthub-app.com/en/gyms/longos-mma/,2,2026-10-21
 luistro-combat-academy,Luistro Combat Academy,https://fighthub-app.com/en/gyms/luistro-combat-academy/,2,2026-11-30
-marajo-brothers-team,Marajó Brothers Team,https://fighthub-app.com/en/gyms/marajo-brothers-team/,2,2026-10-21
 marcelo-ribas-team,Marcelo Ribas Team,https://fighthub-app.com/en/gyms/marcelo-ribas-team/,2,2026-10-21
 maximum-training-centre,Maximum Training Centre,https://fighthub-app.com/en/gyms/maximum-training-centre/,2,2026-10-26
 metro-fight-club,Metro Fight Club,https://fighthub-app.com/en/gyms/metro-fight-club/,2,2026-10-21
@@ -238,6 +239,7 @@ resilience-training-centre,Resilience Training Centre,https://fighthub-app.com/e
 ribas-family,Ribas Family,https://fighthub-app.com/en/gyms/ribas-family/,2,2026-11-27
 ricardo-almeida-jiu-jitsu,Ricardo Almeida Jiu-Jitsu,https://fighthub-app.com/en/gyms/ricardo-almeida-jiu-jitsu/,2,2026-10-21
 ronin-training-center,Ronin Training Center,https://fighthub-app.com/en/gyms/ronin-training-center/,2,2026-10-21
+rplay-thai,RPLAY THAI,https://fighthub-app.com/en/gyms/rplay-thai/,2,2026-12-19
 rvca,RVCA,https://fighthub-app.com/en/gyms/rvca/,2,2026-10-21
 saekson-muay-thai,Saekson Muay Thai,https://fighthub-app.com/en/gyms/saekson-muay-thai/,2,2026-10-21
 sanford-mma,Sanford MMA,https://fighthub-app.com/en/gyms/sanford-mma/,2,2026-10-21
@@ -245,7 +247,6 @@ sensei-mma,Sensei MMA,https://fighthub-app.com/en/gyms/sensei-mma/,2,2026-11-24
 strong-style-fight-team,Strong Style Fight Team,https://fighthub-app.com/en/gyms/strong-style-fight-team/,2,2026-10-21
 team-balance,Team Balance,https://fighthub-app.com/en/gyms/team-balance/,2,2026-10-26
 team-bodyshop-mma,Team Bodyshop MMA,https://fighthub-app.com/en/gyms/team-bodyshop-mma/,2,2026-10-21
-team-borracha,Team Borracha,https://fighthub-app.com/en/gyms/team-borracha/,2,2026-12-15
 team-boughanem,Team Boughanem,https://fighthub-app.com/en/gyms/team-boughanem/,2,2026-12-03
 team-figueiredo,Team Figueiredo,https://fighthub-app.com/en/gyms/team-figueiredo/,2,2026-10-21
 team-lloyd-irvin,Team Lloyd Irvin,https://fighthub-app.com/en/gyms/team-lloyd-irvin/,2,2026-10-21
@@ -258,6 +259,7 @@ tft-mma-team-fish-tank,TFT MMA 'Team Fish Tank',https://fighthub-app.com/en/gyms
 the-academy-mn,The Academy MN,https://fighthub-app.com/en/gyms/the-academy-mn/,2,2026-10-21
 tillery-combat-mma-academy,Tillery Combat MMA Academy,https://fighthub-app.com/en/gyms/tillery-combat-mma-academy/,2,2026-10-21
 topuria-team,Topuria Team,https://fighthub-app.com/en/gyms/topuria-team/,2,2026-10-26
+tribe-tokyo-mma,Tribe Tokyo MMA,https://fighthub-app.com/en/gyms/tribe-tokyo-mma/,2,2026-12-19
 triple-one-gym,Triple One Gym,https://fighthub-app.com/en/gyms/triple-one-gym/,2,2026-10-26
 tristar-gym-lebanon,Tristar Gym Lebanon,https://fighthub-app.com/en/gyms/tristar-gym-lebanon/,2,2026-10-21
 tropa-thai,Tropa Thai,https://fighthub-app.com/en/gyms/tropa-thai/,2,2026-10-21
@@ -348,6 +350,7 @@ atr-vecinadario,ATR VECINADARIO,https://fighthub-app.com/en/gyms/atr-vecinadario
 ats-team,ATS Team,https://fighthub-app.com/en/gyms/ats-team/,1,2026-10-21
 ats-team-tres-rios,ATS Team Tres Rios,https://fighthub-app.com/en/gyms/ats-team-tres-rios/,1,2026-10-21
 att,ATT,https://fighthub-app.com/en/gyms/att/,1,2026-10-21
+auckland-mma,Auckland MMA,https://fighthub-app.com/en/gyms/auckland-mma/,1,2026-12-19
 aurum,Aurum,https://fighthub-app.com/en/gyms/aurum/,1,2026-10-21
 azteca-san-diego-boxing-club,Azteca San Diego Boxing Club,https://fighthub-app.com/en/gyms/azteca-san-diego-boxing-club/,1,2026-10-21
 babuino-gold-team,Babuino Gold Team,https://fighthub-app.com/en/gyms/babuino-gold-team/,1,2026-10-21
@@ -523,6 +526,7 @@ falcons-mma,Falcons MMA,https://fighthub-app.com/en/gyms/falcons-mma/,1,2026-10-
 fc-universal-fighters,FC Universal Fighters,https://fighthub-app.com/en/gyms/fc-universal-fighters/,1,2026-10-21
 fearless-mma,Fearless MMA,https://fighthub-app.com/en/gyms/fearless-mma/,1,2026-10-21
 fedorteam,FedorTeam,https://fighthub-app.com/en/gyms/fedorteam/,1,2026-10-21
+fight-academy-jmf,Fight Academy JMF,https://fighthub-app.com/en/gyms/fight-academy-jmf/,1,2026-12-19
 fight-club-berkut,Fight Club Berkut,https://fighthub-app.com/en/gyms/fight-club-berkut/,1,2026-10-21
 fight-club-krepost,Fight Club Krepost,https://fighthub-app.com/en/gyms/fight-club-krepost/,1,2026-11-24
 fight-club-no-1,Fight Club No. 1,https://fighthub-app.com/en/gyms/fight-club-no-1/,1,2026-10-26
@@ -625,6 +629,7 @@ industrials,Industrials,https://fighthub-app.com/en/gyms/industrials/,1,2026-10-
 indy-boxing-grappling,Indy Boxing & Grappling,https://fighthub-app.com/en/gyms/indy-boxing-grappling/,1,2026-10-21
 infinity-jiu-jitsu,Infinity Jiu Jitsu,https://fighthub-app.com/en/gyms/infinity-jiu-jitsu/,1,2026-10-21
 inside-mma,Inside MMA,https://fighthub-app.com/en/gyms/inside-mma/,1,2026-10-21
+instituto-sargento-aldo-pires,Instituto Sargento Aldo Pires,https://fighthub-app.com/en/gyms/instituto-sargento-aldo-pires/,1,2026-12-19
 iofctv,IOFCTV,https://fighthub-app.com/en/gyms/iofctv/,1,2026-11-24
 iron-team-reggio-emilia,Iron Team Reggio Emilia,https://fighthub-app.com/en/gyms/iron-team-reggio-emilia/,1,2026-11-24
 jackson-wink-mma-academy,Jackson Wink MMA Academy,https://fighthub-app.com/en/gyms/jackson-wink-mma-academy/,1,2026-10-21
@@ -681,6 +686,7 @@ lionheart,LionHeart,https://fighthub-app.com/en/gyms/lionheart/,1,2026-10-21
 lions-den-academy,Lions Den Academy,https://fighthub-app.com/en/gyms/lions-den-academy/,1,2026-10-21
 lions-gym-coventry,Lions Gym Coventry,https://fighthub-app.com/en/gyms/lions-gym-coventry/,1,2026-10-21
 lions-martial-arts-gym,Lions Martial Arts Gym,https://fighthub-app.com/en/gyms/lions-martial-arts-gym/,1,2026-10-21
+lions-mma-club,Lions MMA Club,https://fighthub-app.com/en/gyms/lions-mma-club/,1,2026-12-19
 lobato-top-team,Lobato Top Team,https://fighthub-app.com/en/gyms/lobato-top-team/,1,2026-10-21
 locknroll-mma-nepal,LocknRoll MMA Nepal,https://fighthub-app.com/en/gyms/locknroll-mma-nepal/,1,2026-11-24
 longo-and-weidman-mma,Longo and Weidman MMA,https://fighthub-app.com/en/gyms/longo-and-weidman-mma/,1,2026-10-21
@@ -854,8 +860,8 @@ roker-rough-house-mma,Roker Rough House MMA,https://fighthub-app.com/en/gyms/rok
 rose-city-fight-club,Rose City Fight Club,https://fighthub-app.com/en/gyms/rose-city-fight-club/,1,2026-10-21
 round-1-mma,Round 1 MMA,https://fighthub-app.com/en/gyms/round-1-mma/,1,2026-10-21
 roundkick-gym,RoundKick Gym,https://fighthub-app.com/en/gyms/roundkick-gym/,1,2026-10-21
+roxo-strike-team,Roxo Strike Team,https://fighthub-app.com/en/gyms/roxo-strike-team/,1,2026-12-19
 royal-martial-arts,Royal Martial Arts,https://fighthub-app.com/en/gyms/royal-martial-arts/,1,2026-10-21
-rplay-thai,RPLAY THAI,https://fighthub-app.com/en/gyms/rplay-thai/,1,2026-10-21
 rubicon-fight-sport,Rubicon Fight Sport,https://fighthub-app.com/en/gyms/rubicon-fight-sport/,1,2026-10-21
 rumble-fight-club-dortmund,Rumble Fight Club Dortmund,https://fighthub-app.com/en/gyms/rumble-fight-club-dortmund/,1,2026-12-06
 rumble-sports,Rumble Sports,https://fighthub-app.com/en/gyms/rumble-sports/,1,2026-10-21
@@ -913,6 +919,7 @@ squadron-orlando-jr,Squadron Orlando Jr.,https://fighthub-app.com/en/gyms/squadr
 st-charles-mma,St Charles MMA,https://fighthub-app.com/en/gyms/st-charles-mma/,1,2026-10-21
 st-charles-mma-2,St. Charles MMA,https://fighthub-app.com/en/gyms/st-charles-mma-2/,1,2026-10-21
 star-boxing-max-sport-gym,Star Boxing/Max Sport Gym,https://fighthub-app.com/en/gyms/star-boxing-max-sport-gym/,1,2026-12-03
+stewies-house-of-bjj,Stewie's House of BJJ,https://fighthub-app.com/en/gyms/stewies-house-of-bjj/,1,2026-12-19
 storm-fight-club,Storm Fight Club,https://fighthub-app.com/en/gyms/storm-fight-club/,1,2026-10-21
 storm-shlemenko-fight-team,Storm Shlemenko Fight Team,https://fighthub-app.com/en/gyms/storm-shlemenko-fight-team/,1,2026-10-21
 storm-team,Storm Team,https://fighthub-app.com/en/gyms/storm-team/,1,2026-10-21
@@ -1042,13 +1049,13 @@ tnt,TNT,https://fighthub-app.com/en/gyms/tnt/,1,2026-10-21
 tobet-top-team,Tobet Top Team,https://fighthub-app.com/en/gyms/tobet-top-team/,1,2026-10-21
 top-brother-mma,Top Brother MMA,https://fighthub-app.com/en/gyms/top-brother-mma/,1,2026-11-24
 top-life-amazonas,Top Life Amazonas,https://fighthub-app.com/en/gyms/top-life-amazonas/,1,2026-10-21
+top-team-fight,Top Team Fight,https://fighthub-app.com/en/gyms/top-team-fight/,1,2026-12-19
 top-team-salzburg,Top Team Salzburg,https://fighthub-app.com/en/gyms/top-team-salzburg/,1,2026-10-21
 torture-athletics,Torture Athletics,https://fighthub-app.com/en/gyms/torture-athletics/,1,2026-10-21
 toshido-mixed-martial-arts,Toshido Mixed Martial Arts,https://fighthub-app.com/en/gyms/toshido-mixed-martial-arts/,1,2026-10-21
 tp-fight-team,TP Fight Team,https://fighthub-app.com/en/gyms/tp-fight-team/,1,2026-10-21
 training-day-boxing,Training Day Boxing,https://fighthub-app.com/en/gyms/training-day-boxing/,1,2026-10-21
 trevor-prangleys-american-kickboxing-academy,Trevor Prangley's American Kickboxing Academy,https://fighthub-app.com/en/gyms/trevor-prangleys-american-kickboxing-academy/,1,2026-10-21
-tribe-tokyo-mma,Tribe Tokyo MMA,https://fighthub-app.com/en/gyms/tribe-tokyo-mma/,1,2026-11-24
 tripl3-mma,Tripl3 MMA,https://fighthub-app.com/en/gyms/tripl3-mma/,1,2026-10-21
 triple-mma-dubai,Triple MMA Dubai,https://fighthub-app.com/en/gyms/triple-mma-dubai/,1,2026-10-21
 tristar-lebanon,Tristar Lebanon,https://fighthub-app.com/en/gyms/tristar-lebanon/,1,2026-10-21
@@ -1063,6 +1070,7 @@ ultimate-training-centre,Ultimate Training Centre,https://fighthub-app.com/en/gy
 umf-johannesburg,UMF Johannesburg,https://fighthub-app.com/en/gyms/umf-johannesburg/,1,2026-10-21
 underground-mma-fight-team,Underground MMA Fight Team,https://fighthub-app.com/en/gyms/underground-mma-fight-team/,1,2026-10-21
 unified-martial-arts,Unified Martial Arts,https://fighthub-app.com/en/gyms/unified-martial-arts/,1,2026-10-21
+uniq-fight-club,Uniq Fight Club,https://fighthub-app.com/en/gyms/uniq-fight-club/,1,2026-12-19
 unrivaled-athletics,Unrivaled Athletics,https://fighthub-app.com/en/gyms/unrivaled-athletics/,1,2026-10-21
 upa-gym,UPA GYM,https://fighthub-app.com/en/gyms/upa-gym/,1,2026-11-24
 uprising-mma,Uprising MMA,https://fighthub-app.com/en/gyms/uprising-mma/,1,2026-10-21
