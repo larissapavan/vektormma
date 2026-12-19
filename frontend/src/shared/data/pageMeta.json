@@ -319,6 +319,14 @@
       "/calendar": {
         "title": "Calendário de MMA",
         "description": "Eventos por mês, país, organização e modalidade, com horário local."
+      },
+      "/live": {
+        "title": "Central de resultados",
+        "description": "Acompanhe resultados e o andamento dos cards de MMA dos últimos sete dias."
+      },
+      "/bout": {
+        "title": "Ficha da luta",
+        "description": "Compare o histórico dos atletas antes do confronto."
       }
     },
     "en": {
@@ -605,6 +613,14 @@
       "/calendar": {
         "title": "MMA calendar",
         "description": "Monthly events by country, promotion and discipline in local time."
+      },
+      "/live": {
+        "title": "Results desk",
+        "description": "Follow MMA card progress and results from the past seven days."
+      },
+      "/bout": {
+        "title": "Bout report",
+        "description": "Compare both fighters before the bout."
       }
     },
     "fr": {
@@ -891,6 +907,14 @@
       "/calendar": {
         "title": "Calendrier MMA",
         "description": "Événements par mois, pays, organisation et discipline en heure locale."
+      },
+      "/live": {
+        "title": "Résultats en direct",
+        "description": "Suivez les résultats et les combats des sept derniers jours."
+      },
+      "/bout": {
+        "title": "Fiche du combat",
+        "description": "Comparez les parcours avant le combat."
       }
     },
     "es": {
@@ -1177,6 +1201,14 @@
       "/calendar": {
         "title": "Calendario de MMA",
         "description": "Eventos por mes, país, organización y disciplina en horario local."
+      },
+      "/live": {
+        "title": "Central de resultados",
+        "description": "Sigue los resultados de MMA de los últimos siete días."
+      },
+      "/bout": {
+        "title": "Ficha de pelea",
+        "description": "Compara el historial previo al combate."
       }
     }
   }

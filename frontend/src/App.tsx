@@ -17,6 +17,8 @@ const Movements = lazy(() => import("./pages/Movements"))
 const MmaLibrary = lazy(() => import('./pages/MmaLibrary').then((module) => ({ default: module.MmaLibrary })))
 const Home = lazy(() => import('./pages/Home').then((module) => ({ default: module.Home })))
 const UnifiedProfile = lazy(() => import("./pages/UnifiedProfile"))
+const Bout=lazy(()=>import('./pages/Bout'))
+const Live=lazy(()=>import('./pages/Live'))
 const Fighters = lazy(() => import('./pages/Fighters').then((module) => ({ default: module.Fighters })))
 const Events = lazy(() => import('./pages/Events').then((module) => ({ default: module.Events })))
 const Results = lazy(() => import('./pages/Results').then((module) => ({ default: module.Results })))
@@ -80,6 +82,8 @@ function App() {
           <Suspense fallback={<ServerLoadingState />}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/bout" element={<Bout/>}/>
+              <Route path="/live" element={<Live/>}/>
               <Route path="/mma" element={<MmaLibrary />} />
               <Route path="/status" element={<Status />} />
               <Route path="/movements" element={<Movements />} />

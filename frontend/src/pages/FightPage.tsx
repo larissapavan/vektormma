@@ -59,6 +59,7 @@ function FightRecord({ event, fight, lang }: { event: EventPage; fight: ResultFi
     <article className="space-y-5">
       <Link to={`/events/${event.slug}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{event.name}</Link>
       <PageHeader title={`${fight.fighter_1} vs. ${fight.fighter_2}`} />
+      {event.date&&<Link className="underline" to={'/bout?'+new URLSearchParams({org:'ufc',event:event.name,day:event.date,a:fight.fighter_1,b:fight.fighter_2})}>{L(lang,'Histórico pré-luta','Pre-fight history','Historique avant le combat','Historial previo')} ↗</Link>}
       <RecordedFightSummary fight={fight} lang={lang} />
       {pick ? <SavedPredictionFactors snapshot={pick.snapshot} lang={lang} /> : null}
       <Link to={`/predictor?${simulation}`} className="primary-action inline-flex min-h-11 items-center px-4">

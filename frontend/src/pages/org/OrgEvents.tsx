@@ -1,6 +1,6 @@
 import { Changes } from '../../shared/components/Personal'
 import { useCallback, useId, useMemo, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { CalendarClock, CalendarDays, ChevronDown, MapPin, Search, Swords } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -264,6 +264,7 @@ function EventCard({
   pickFor?: (event: string, fighterA: string, fighterB: string) => UpcomingPick | undefined
 }) {
   const { i18n } = useTranslation()
+  const report=(f:OrgFightResult)=> event.date && <Link className="inline-flex items-center min-h-11 text-sm underline underline-offset-4" to={'/bout?'+new URLSearchParams({org,event:event.name,day:event.date,a:f.fighter_1,b:f.fighter_2})}>{L(i18n.language,'Ficha da luta','Bout report','Fiche du combat','Ficha de pelea')} ↗</Link>
   const headingId = useId()
   const names = (fight: OrgFightResult) => ({ a: fight.fighter_1, b: fight.fighter_2 })
   // The PFL source puts the main event first. Match the event name for other cards.
@@ -316,13 +317,13 @@ function EventCard({
                 <section className="col-span-full">
                   <h4 className="mb-2 text-lg font-bold">{main ? mainEventLabel(i18n.language) : L(i18n.language, 'Luta em destaque', 'Featured fight', 'Combat à l’affiche', 'Pelea destacada')}</h4>
                   <OrgFightRow org={org} fight={featured} scheduled={scheduled} pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)} onOpenFighter={onOpenFighter} />
-                </section>
+                {report(featured)}</section>
               ) : null}
               {ordered.length ? (
                 <h4 className="col-span-full text-lg font-bold">{count ? officialResultsLabel(i18n.language) : fullCardLabel(i18n.language)}</h4>
               ) : null}
               {ordered.map((fight, index) => (
-                <OrgFightRow key={fight.fight_url ?? index} org={org} fight={fight} scheduled={scheduled} pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)} onOpenFighter={onOpenFighter} />
+                <div key={fight.fight_url ?? index}><OrgFightRow org={org} fight={fight} scheduled={scheduled} pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)} onOpenFighter={onOpenFighter} />{report(fight)}</div>
               ))}
             </div>
           ) : (

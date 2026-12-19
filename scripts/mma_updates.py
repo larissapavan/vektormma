@@ -144,7 +144,8 @@ def roster_delta(before, current):
     return changes
 
 
-def generate(today):
+def generate(today, photo_root=None):
+    photo_root = photo_root or PUBLIC
     refresh = json.loads((RAW / "refresh_status.json").read_text())
     history_file = RAW / "ranking_observations.json"
     history = json.loads(history_file.read_text()) if history_file.exists() else {}
@@ -188,7 +189,8 @@ def generate(today):
             feed.append([entry["day"],entry["org"],"cancelled",a+" × "+b,entry["event"]])
             sources["|".join([entry["org"],entry["day"],"cancelled",a+" × "+b])]=entry["source"]
     seen_dates = {}
-    report = {}
+    from scripts.ranking_audit import inspect_table
+    report = {"ranking_review": []}
     for org, source in SOURCES.items():
         ufc = org == "ufc"
         folder = RAW if ufc else RAW / org
@@ -228,7 +230,9 @@ def generate(today):
             photos,
             issues,
         )
-        for r in rows(folder / "rankings.csv"):
+        table = rows(folder / "rankings.csv")
+        report["ranking_review"].extend(inspect_table(org, table, refresh.get("rankings" if ufc else source, {}), today))
+        for r in table:
             if r["is_p4p"].lower() == "true":
                 continue
             observe(
@@ -375,7 +379,7 @@ def generate(today):
     images = {}
     for photo in rows(RAW / "fighter_photos.csv"):
         path = photo.get("local_path")
-        if path and (ROOT / path).is_file() and (ROOT / path).resolve().is_relative_to(PUBLIC.resolve()):
+        if path and (ROOT / path).is_file() and (ROOT / path).resolve().is_relative_to(photo_root.resolve()):
             images.setdefault(sha256((ROOT / path).read_bytes()).hexdigest(), set()).add(aliases.get(photo["name"], photo["name"]))
     report["shared_photos"] = [sorted(names) for names in images.values() if len(names) > 1]
     report["stale_sources"] = sorted(org for org, checked in info.items()
@@ -408,6 +412,7 @@ def generate(today):
         + "\n"
     )
     for key in [
+        "ranking_review",
         "unconfirmed_removals",
         "schedule_conflicts",
         "shared_photos",

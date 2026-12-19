@@ -533,7 +533,20 @@ def _in_results(event: dict, today: str) -> bool:
     )
 
 
-def _build(org: Org) -> dict:
+_event_cache: dict[str, tuple[tuple, dict]] = {}
+
+
+def _event_lists(org: Org) -> dict:
+    """Build the fight schedule without loading fighter profiles or rankings."""
+    with _build_lock:
+        stamp = (org.data_dir, *_signature(org)[:2])
+        cached = _event_cache.get(org.id)
+        if cached is None or cached[0] != stamp:
+            cached = _event_cache[org.id] = (stamp, _schedule(org))
+        return cached[1]
+
+
+def _schedule(org: Org) -> dict:
     fight_rows = _read_rows(org.data_dir / "fights.csv")
     events = _build_events(fight_rows)
     today = date.today().isoformat()
@@ -541,7 +554,14 @@ def _build(org: Org) -> dict:
     past = sorted((event for event in events if _in_results(event, today)), key=lambda event: event["date"] or "", reverse=True)
     upcoming = sorted((event for event in events if not _in_results(event, today)), key=lambda event: event["date"] or "9999")
 
-    history = _fighter_history(events)
+    return {"all": events, "events": past, "upcoming": upcoming}
+
+
+def _build(org: Org) -> dict:
+    schedule = _event_lists(org)
+    past, upcoming = schedule["events"], schedule["upcoming"]
+    today = date.today().isoformat()
+    history = _fighter_history(schedule["all"])
     # A fighter's last fight is the last one that happened, not the one booked for next month.
     last_fight = {}
     for key, fights in history.items():
@@ -604,12 +624,12 @@ def get_org_fighters(org_id: str) -> list[dict]:
 
 def get_org_events(org_id: str) -> list[dict]:
     """Past events, newest first."""
-    return _data(org_id)["events"]
+    return _event_lists(get_org(org_id))["events"]
 
 
 def get_org_upcoming_events(org_id: str) -> list[dict]:
     """Today's and future events, soonest first."""
-    return _data(org_id)["upcoming"]
+    return _event_lists(get_org(org_id))["upcoming"]
 
 
 def get_org_rankings(org_id: str) -> list[dict]:

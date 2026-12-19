@@ -1,0 +1,52 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Redação · Vektor MMA</title>
+<style>
+*{box-sizing:border-box}body{color:#f1f4f9;background:#101720;font:16px/1.55 system-ui;margin:0 auto;padding:24px;max-width:750px}
+header{font-weight:800;letter-spacing:.1em;border-bottom:2px solid #dda953;padding-bottom:14px}small,summary{color:#e5bc77}
+form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}label{min-width:0}
+input,select,button{display:block;width:100%;border:1px solid #485362;border-radius:6px;color:inherit;background:#1a2532;padding:12px;font:inherit}
+button{cursor:pointer;font-weight:bold;margin-top:12px}button:disabled{opacity:.6}button.primary{background:#e5bc77;color:#101720}
+pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}details{margin-top:16px}summary{cursor:pointer;padding:8px 0}
+</style><header>VEKTOR MMA　/　REDAÇÃO</header>
+<h1>Correções</h1><p id="mode"></p><form id="desk">
+<label>Operação<select name="action"><option value="cancelar">Cancelar luta</option><option value="adicionar">Adicionar luta</option><option value="resultado">Resultado</option><option value="cartel">Cartel</option><option value="foto">Foto</option><option value="nome">Nome alternativo</option><option value="ranking">Posição</option><option value="campeao">Campeão</option><option value="desfazer">Desfazer edição</option></select></label>
+<label>Organização<select name="org"></select></label>
+<label>Evento ou divisão<input name="event"></label><label>Data do evento<input name="day" type="date"></label>
+<label>Atleta ou ID da edição<input name="athlete" required></label><label>Adversário<input name="opponent"></label>
+<label>Valor<input name="value"></label><label>Fonte pública HTTPS<input name="source" type="url"></label>
+</form><small id="hint"></small><button id="preview">Revisar alteração</button><pre id="status" role="status"></pre>
+<div hidden id="approval"><button class="primary" id="apply">Confirmar alteração</button></div>
+<details><summary>Histórico de edições</summary><pre id="entries"></pre></details>
+<details><summary>Qualidade dos dados</summary><button id="check">Executar auditoria</button><div id="report"></div></details>
+<script>
+const el=id=>document.getElementById(id),form=el('desk')
+for(const org of 'ufc one pfl bellator rizin ksw oktagon lfa cage-warriors invicta jungle-fight'.split(' '))form.elements.org.add(new Option(org.toUpperCase(),org))
+const fields={cancelar:'Informe o evento, a data e os dois atletas.',adicionar:'Informe também a categoria em Valor.',resultado:'Em Valor use vencedor | método | round | tempo.',cartel:'Use vitórias-derrotas-empates.',foto:'Caminho do retrato local em /fighter-photos/.',nome:'Use o nome oficial do UFC em Valor.',ranking:'Divisão, atleta e nova posição.',campeao:'Divisão, atleta e data. Use o nome do evento em Valor.',desfazer:'Informe o ID do histórico no campo Atleta.'}
+let proposal
+function reset(){proposal=null;el('approval').hidden=true;el('hint').textContent=fields[form.elements.action.value]}
+form.oninput=reset;reset()
+async function call(path,body){
+ const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(body)}:{})
+ if(!r.ok)throw Error((await r.json()).detail||'Falha na operação')
+ return r.json()
+}
+async function refresh(){const x=await call('/history');el('mode').textContent='Modo de edição · '+x.mode;el('entries').textContent=JSON.stringify(x.entries,null,2)}
+refresh()
+async function edit(commit){
+ if(!form.reportValidity()||commit&&!proposal)return
+ const params=Object.fromEntries(new FormData(form))
+ if(commit&&JSON.stringify(params)!==proposal)return reset()
+ reset();el('apply').disabled=el('preview').disabled=true
+ try{
+ const r=await call('/edit',{...params,confirm:commit?'yes':'no'})
+ el('status').textContent=r.status||JSON.stringify(r.preview,null,2)
+ if(!commit){proposal=JSON.stringify(params);el('approval').hidden=false}else await refresh()
+ }catch(e){el('status').textContent=e.message}finally{el('apply').disabled=el('preview').disabled=false}
+}
+el('preview').onclick=()=>edit(false);el('apply').onclick=()=>edit(true)
+el('check').onclick=async()=>{
+ const dest=el('report');dest.textContent='Verificando…';el('check').disabled=true
+ try{const data=await call('/audit',{});dest.textContent=''
+ for(const [key,value] of Object.entries(data)){const box=document.createElement('details'),title=document.createElement('summary'),list=document.createElement('pre');title.textContent=key+' · '+Object.keys(value).length;list.textContent=JSON.stringify(value,null,2);box.append(title,list);dest.append(box)}
+ }catch{dest.textContent='Falha na auditoria.'}finally{el('check').disabled=false}
+}
+</script></html>

@@ -1031,3 +1031,22 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
 .month-grid button:not(:disabled):hover {outline:1px solid var(--gold)}
 .month-grid button>span {font-variant-numeric:tabular-nums;font-weight:600}
 @media(max-width:767px){.month-grid button>span{display:table;margin:.25rem auto 0;min-width:1.25rem;border-radius:1rem;background:var(--ink);color:var(--mat);padding:.1rem}}
+
+.desk-nav{display:flex;flex-wrap:wrap;gap:.35rem 1.75rem;align-items:center;border-block:1px solid var(--rule);font-weight:650}
+.desk-nav a{min-height:48px;display:flex;align-items:center}
+.desk-nav a:hover,.sheet a:hover{color:var(--gold)}
+.sheet{margin-inline:auto;max-width:62rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sheet section{border-top:3px solid var(--gold);padding:.75rem .25rem;min-width:0}
+.sheet progress{accent-color:var(--gold);height:.45rem}
+.sheet .primary-action{min-height:46px}
+.sheet details{border-top:1px solid var(--rule);padding-block:.6rem;content-visibility:auto;contain-intrinsic-size:auto 86px}
+.sheet summary{cursor:pointer;padding-block:.5rem}
+.sheet summary small{font:500 .85rem/1.6 system-ui;letter-spacing:.025em}
+main table{font-variant-numeric:tabular-nums}
+main th{letter-spacing:.025em}
+main :is(button,a,summary):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ .sheet,.desk-nav{animation:desk-open .2s ease-out}
+ main :is(a,button){transition:background-color .14s,color .14s,border-color .14s}
+ @keyframes desk-open{from{opacity:.6;transform:translateY(3px)}}
+}
