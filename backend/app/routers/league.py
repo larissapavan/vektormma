@@ -1,5 +1,6 @@
 """Opt-in competition, separate from the private picks stored on a device."""
 from datetime import datetime, timezone
+from itertools import groupby
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -66,23 +67,27 @@ def board(request: Request, response: Response):
         rows = db.execute("""SELECT p.id, p.member_id, c.slug,c.day,c.a,c.b,c.winner
             FROM league_choices c JOIN league_players p USING(member_id) ORDER BY c.day,c.slug,c.rowid""").fetchall()
     snapshots = _picks_by_fight(load_log()) if rows else {}
-    cards: dict = {}
     scores, mine = [], []
-    for row in rows:
-        slug = row["slug"]
-        if slug not in cards:
-            cards[slug] = get_event_page(slug, snapshots)
-        card = cards[slug]
-        if not card or card["date"] != row["day"]:
+    # Cards are stored main event first. Score in scheduled order, independently of ballot submission order.
+    for (day, slug), entries in groupby(rows, key=lambda r: (r["day"], r["slug"])):
+        card = get_event_page(slug, snapshots)
+        if not card or card["date"] != day:
             continue
-        own = bool(account and account["id"] == row["member_id"])
-        if own:
-            mine.append({key: row[key] for key in ("day", "a", "b", "winner")})
+        ballots: dict[tuple[str, str], list] = {}
+        for row in entries:
+            ballots.setdefault((row["a"], row["b"]), []).append(row)
+            if account and account["id"] == row["member_id"]:
+                mine.append({key: row[key] for key in ("day", "a", "b", "winner")})
         for fight in reversed(card["fights"]):
-            if (fight["outcome"] == "win" and fight["winner"] in (row["a"], row["b"])
-                    and sorted([fight["fighter_1"], fight["fighter_2"]]) == [row["a"], row["b"]]):
-                scores.append({"player": f"V-{row['id']:04d}", "own": own, "day": row["day"],
-                               "correct": row["winner"] == fight["winner"],
-                               "model": (fight.get("pick") or {}).get("correct")})
-                break
+            a, b = sorted([fight["fighter_1"], fight["fighter_2"]])
+            if fight["outcome"] != "win" or fight["winner"] not in (a, b):
+                continue
+            for row in ballots.pop((a, b), []):
+                scores.append({
+                    "player": f"V-{row['id']:04d}",
+                    "own": bool(account and account["id"] == row["member_id"]),
+                    "day": day,
+                    "correct": row["winner"] == fight["winner"],
+                    "model": (fight.get("pick") or {}).get("correct"),
+                })
     return {"enabled": True, "rows": scores, "mine": mine}

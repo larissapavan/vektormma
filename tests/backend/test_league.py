@@ -35,11 +35,15 @@ def test_ranked_choices_are_private_until_settlement(client, monkeypatch, tmp_pa
     assert client.post(url, json=choice).status_code == 200
     assert client.post(url, json={**choice, "winner": "B"}).status_code == 200
     assert client.get(url).json() == {"enabled": True, "rows": [], "mine": []}
+    card["fights"].append(dict(fighter_1="C", fighter_2="D", outcome="pending"))
+    assert client.post(url, json=dict(slug="card", a="C", b="D", winner="D")).status_code == 200
+    card["fights"][1].update(outcome="win", winner="C")
     card["status"] = "past"
     card["fights"][0].update(outcome="win", winner="B", pick={"correct": False})
     response = client.get(url)
     assert "private-id" not in response.text
     assert response.headers["cache-control"] == "private, no-store"
-    assert response.json()["rows"] == [{"player": "V-0001", "day": card["date"], "correct": True,
+    assert [score["correct"] for score in response.json()["rows"]] == [False, True]
+    assert response.json()["rows"][1:] == [{"player": "V-0001", "day": card["date"], "correct": True,
                                        "model": False, "own": False}]
     assert client.post(url, json=choice).status_code == 409
