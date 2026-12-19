@@ -50,3 +50,21 @@ def explorer(request: Request, response: Response, org: str = ""):
                     leaders[code] = {"name": entry["name"], "gain": gain}
         return leaders
     return stats
+
+
+@router.get("/career-comparison")
+@limiter.limit("30/minute")
+def compare_careers(request: Request, response: Response, a: str = Query(max_length=120), b: str = Query(max_length=120)):
+    from datetime import date
+    from scripts.competition import compare
+    response.headers["Cache-Control"]="public, max-age=1800"
+    return compare(a,b,date.today().isoformat())
+
+
+@router.get("/team-form/{slug}")
+@limiter.limit("30/minute")
+def team_form(request: Request, response: Response, slug: str):
+    from datetime import date
+    from scripts.competition import gym_form
+    response.headers["Cache-Control"]="public, max-age=1800"
+    return gym_form(slug,date.today().isoformat())

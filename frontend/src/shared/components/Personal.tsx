@@ -74,7 +74,6 @@ export function RecentVisits() {
   )
 }
 
-
 export function Countdown({ start }: { start: string }) {
   const [now, set] = useState(Date.now)
   const {
@@ -120,11 +119,65 @@ export function Changes({ org, date, name }: { org: string; date?: string | null
         o === org &&
         (k === 'replacement' || (k === 'cancelled' && (name.includes(detail) || detail.includes(name)))),
     ) ?? []
-  if (!changes.length) return null
+  const entries = (updates?.timeline ?? [])
+    .filter((x) => x[1] === org && x[2] === date && x[3] === name)
+    .sort((a, b) => b[0].localeCompare(a[0]))
+  const labels: Record<string, string> = {
+    added: L(l, 'Luta registrada', 'Bout listed', 'Combat enregistré', 'Pelea registrada'),
+    removed: L(
+      l,
+      'Ausente da fonte · em revisão',
+      'Missing from source · under review',
+      'Absence à vérifier',
+      'Ausente de la fuente · en revisión',
+    ),
+    replacement: L(
+      l,
+      'Possível substituição',
+      'Potential replacement',
+      'Remplacement possible',
+      'Posible sustitución',
+    ),
+    time: L(l, 'Horário', 'Time', 'Horaire', 'Horario'),
+    weight: L(l, 'Categoria', 'Division', 'Catégorie', 'Categoría'),
+    order: L(l, 'Ordem no card', 'Bout order', 'Ordre des combats', 'Orden del evento'),
+    segment: L(l, 'Parte do card', 'Card section', 'Partie de la carte', 'Sección del evento'),
+  }
+  if (!changes.length && !entries.length) return null
   return (
     <div className="border-l-2 border-[var(--gold)] pl-2 text-sm">
+      {!!entries.length && (
+        <details className="ops">
+          <summary>
+            {L(l, 'Alterações no card', 'Card changes', 'Modifications de la carte', 'Cambios en la cartelera')}
+          </summary>
+          {entries.map(([at, , , , kind, pair, detail, source], i) => (
+            <p key={i}>
+              <small>
+                {at.slice(0, 10)} ·{' '}
+                {source.startsWith('https://') ? (
+                  <a target="_blank" rel="noreferrer" href={source}>
+                    {org.toUpperCase()} ↗
+                  </a>
+                ) : (
+                  source
+                )}
+              </small>
+              <b>{labels[kind]}</b> · {pair} {detail}
+            </p>
+          ))}
+        </details>
+      )}
       {changes.map(([, , k, p, detail]) => (
         <p key={k + p}>
+          <small>
+            {updates?.seen[[org, k, date, p].join('|')]?.slice(0, 10)}{' '}
+            {updates?.sources?.[[org, date, k, p].join('|')]?.startsWith('https://') && (
+              <a href={updates.sources[[org, date, k, p].join('|')]} rel="noreferrer" target="_blank">
+                {L(l, 'Fonte', 'Source', 'Source', 'Fuente')} ↗
+              </a>
+            )}
+          </small>
           <strong>
             {k === 'replacement'
               ? L(l, 'Substituição', 'Replacement', 'Remplacement', 'Sustitución')

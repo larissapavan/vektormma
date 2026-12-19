@@ -119,6 +119,9 @@ def event_rows(upcoming, market=None, *, include_lineup=False, nationality=None,
             location = event.get("location") or ""
             row = {
                 "id": event["slug"], "org": org, "name": event["name"], "date": event.get("date"),
+                "disciplines": sorted({f.get("discipline") or "MMA" for f in event["fights"]}),
+                "has_title": any(f.get("title_fight") or f.get("interim_title") for f in event["fights"]),
+                "starts_at": event.get("starts_at"),
                 "location": location, "venue_time_zone": event.get("venue_time_zone"),
                 "country": _COUNTRIES.get(search_key(location.split(",")[-1])),
                 "source_url": _source_url(event.get("event_url")), "upcoming": upcoming,

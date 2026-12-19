@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-export type ThemeMode = 'dark' | 'light'
+export type ThemeMode = 'dark' | 'light' | 'auto'
 const THEME_STORAGE_KEY = 'ufc-predictor:theme-v2'
 
 interface ThemeContextValue {
@@ -15,7 +15,7 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)
 function readThemePreference(): ThemeMode {
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    return stored === 'light' ? 'light' : 'dark'
+    return stored === 'auto' || stored === 'light' ? stored : 'dark'
   } catch {
     return 'dark'
   }
@@ -24,9 +24,19 @@ function readThemePreference(): ThemeMode {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(() => readThemePreference())
 
+  const [prefersLight, setLight] = useState(
+    () => window.matchMedia?.('(prefers-color-scheme: light)').matches ?? false,
+  )
+  const resolved = theme === 'auto' ? (prefersLight ? 'light' : 'dark') : theme
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    if (theme === 'dark') {
+    const query = window.matchMedia?.('(prefers-color-scheme: light)')
+    const sync = () => setLight(query.matches)
+    query?.addEventListener?.('change', sync)
+    return () => query?.removeEventListener?.('change', sync)
+  }, [])
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolved
+    if (resolved === 'dark') {
       document.documentElement.classList.add('dark')
     } else {
       document.documentElement.classList.remove('dark')
@@ -36,10 +46,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-  }, [theme])
+  }, [theme, resolved])
 
   const toggleTheme = () => {
-    setThemeState((current) => (current === 'dark' ? 'light' : 'dark'))
+    setThemeState(resolved === 'dark' ? 'light' : 'dark')
   }
 
   const setTheme = (mode: ThemeMode) => {
@@ -47,7 +57,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, isLight: theme === 'light', toggleTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, isLight: resolved === 'light', toggleTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   )

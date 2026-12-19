@@ -91,8 +91,8 @@ def score(elo, recent, efficiency):
     return round(elo + 60 * (sum(recent) / len(recent) - 0.5) + 60 * (efficiency - 0.5))
 
 
-@lru_cache(maxsize=1)
-def explore(today):
+@lru_cache(maxsize=2)
+def explore(today, career_only=False):
     aliases = {r["alias"]: r["canonical"] for r in rows("name_aliases")}
 
     def name(n):
@@ -162,6 +162,8 @@ def explore(today):
             if code and origins.get(other) and code != origins[other]:
                 nations[code][day[:4]][1] += 1
                 nations[code][day[:4]][0] += win
+    if career_only:
+        return dict(series)
     champions = []
     for r in rows("title_reigns"):
         n = name(r["champion"])

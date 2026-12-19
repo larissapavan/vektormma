@@ -4,6 +4,7 @@ import type { OrgId } from './orgs'
 
 export type Entry = [string, OrgId, string, string, string]
 type Updates = {
+  timeline?: [string,string,string,string,string,string,string,string][]
   changes?: Entry[]
   review?: Record<string,{failed:boolean;pending:number}>
   seen: Record<string, string>

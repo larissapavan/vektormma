@@ -1,3 +1,4 @@
+import {CareerPair} from './Competition'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -172,6 +173,7 @@ export function HeadToHead() {
         </div>
       </div>
 
+      {fighterAName && fighterBName && <CareerPair key={fighterAName+'|'+fighterBName} a={fighterAName} b={fighterBName}/>}
       {viewMode === 'editorial' ? (
         <EditorialHeadToHeadSimulator
           fighterA={fighterAName}

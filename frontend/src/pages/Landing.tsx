@@ -1,3 +1,5 @@
+import {homeSettings} from '../shared/components/Preferences'
+import {useSpoilers} from '../shared/hooks/useSpoilers'
 import {Spotlight} from './landing/Spotlight'
 import { ArrowUpRight, Globe } from 'lucide-react'
 import { useState } from 'react'
@@ -16,6 +18,8 @@ import { useRecentResults } from '../shared/hooks/useRecentResults'
 
 export function Landing() {
   const { i18n: { language } } = useTranslation()
+  const [off]=useState(homeSettings)
+  const hidden=useSpoilers()
   const today = useEventDay()
   const [lastNationality] = useState(readAgendaNationality)
   const { data, loading } = useRecentResults(14, true)
@@ -33,10 +37,11 @@ export function Landing() {
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
         </Link>
         {/* Keep the quiz buttons stationary when the schedule arrives. */}
-        <DailyQuiz />
-        <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />
-        <Spotlight today={today} code={lastNationality}/>
-        <FavoriteNews results={data?.events ?? null} today={today} />
+        {!off.includes('quiz') && !hidden && <DailyQuiz />}
+        {!off.includes('week') && !hidden && <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />}
+        {!off.includes('spot') && !hidden && <Spotlight today={today} code={lastNationality}/>}
+        {!off.includes('news') && <FavoriteNews results={data?.events ?? null} today={today} />}
+        <Link className="underline underline-offset-4" to="/calendar">{L(language,"Calendário mensal","Monthly calendar","Calendrier mensuel","Calendario mensual")}</Link>
         <OrganizationsSection />
       </div>
     </div>

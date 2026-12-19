@@ -1,3 +1,4 @@
+import {useWatch} from '../../shared/data/watch'
 import {accents} from '../../shared/data/accents'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -8,6 +9,7 @@ import { DIRECTORY_ORDER, orgPath } from '../../shared/data/orgs'
 
 export function OrganizationsSection() {
   const { i18n } = useTranslation()
+  const {saved}=useWatch()
   const lang = i18n.language
   return (
     <section id="organizations-grid" className="scroll-mt-24 border-t border-[var(--rule)] pt-4 sm:pt-5" aria-labelledby="organizations-title">
@@ -15,7 +17,7 @@ export function OrganizationsSection() {
         {L(lang, 'Organizações', 'Organizations', 'Organisations', 'Organizaciones')}
       </h2>
       <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-        {DIRECTORY_ORDER.map((org) => (
+        {[...DIRECTORY_ORDER].sort((a,b)=>Number(!!saved[b.id])-Number(!!saved[a.id])).map((org) => (
           <li key={org.id} className="min-w-0">
             <Link
               to={orgPath(org)}

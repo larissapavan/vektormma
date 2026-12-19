@@ -311,6 +311,8 @@ def main(argv: list[str] | None = None) -> int:
         if quarantine.ESPN in restored and track:
             # The picks saved at the start went back with the results: save them again, from the cards as they are now.
             run_step("Log predictions again", lambda: print(f"[info] predictions logged: {log_predictions.log_upcoming()}"))
+        from scripts.editorial import preserve
+        preserve()
         results["Refresh status"] = run_step("Refresh status", lambda: print(len(refresh_status.update_status(source_results(results, restored))), "sources"))
         # The static pages and their share images: the roster, the records and the announced fights as of this refresh.
         results["SEO pages data"] = run_step("SEO pages data (athletes and fights)", build_seo_athletes.main)
