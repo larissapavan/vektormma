@@ -315,6 +315,10 @@
       "/explore": {
         "title": "Vektor Rating · MMA",
         "description": "Classificação dos atletas, mapa mundial, talentos, recordes e desempenho das previsões."
+      },
+      "/calendar": {
+        "title": "Calendário de MMA",
+        "description": "Eventos por mês, país, organização e modalidade, com horário local."
       }
     },
     "en": {
@@ -597,6 +601,10 @@
       "/explore": {
         "title": "Vektor Rating · MMA",
         "description": "Fighter ratings, world map, prospects, records and prediction performance."
+      },
+      "/calendar": {
+        "title": "MMA calendar",
+        "description": "Monthly events by country, promotion and discipline in local time."
       }
     },
     "fr": {
@@ -879,6 +887,10 @@
       "/explore": {
         "title": "Vektor Rating · MMA",
         "description": "Classement des athlètes, carte mondiale, espoirs, records et prévisions."
+      },
+      "/calendar": {
+        "title": "Calendrier MMA",
+        "description": "Événements par mois, pays, organisation et discipline en heure locale."
       }
     },
     "es": {
@@ -1161,6 +1173,10 @@
       "/explore": {
         "title": "Vektor Rating · MMA",
         "description": "Clasificación de atletas, mapa mundial, talentos, récords y pronósticos."
+      },
+      "/calendar": {
+        "title": "Calendario de MMA",
+        "description": "Eventos por mes, país, organización y disciplina en horario local."
       }
     }
   }

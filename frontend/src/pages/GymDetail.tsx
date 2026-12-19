@@ -1,3 +1,4 @@
+import {TeamForm} from './Competition'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Crown } from 'lucide-react'
@@ -89,6 +90,7 @@ export function GymDetail() {
           </div>
         </div>
 
+        <TeamForm key={gym.slug} gym={gym}/>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <div role="group" aria-label={L(i18n.language, 'Filtrar atletas', 'Which fighters', 'Quels combattants', 'Qué peleadores')} className="inline-flex border-[1.5px] border-[var(--ink)] bg-[var(--panel)]">
             {(['org', 'all'] as const).map((value) => (

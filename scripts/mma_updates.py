@@ -178,6 +178,15 @@ def generate(today):
         cancelled.add(
             ("ufc", f["event_date"], *sorted([f["fighter_1"], f["fighter_2"]]))
         )
+    from scripts.editorial import active
+    from scripts.card_changes import compare, conflicts
+    cards = {}
+    for entry in active() if RAW == ROOT/"data/raw" else []:
+        if entry["action"]=="cancelar":
+            a,b=sorted([entry["athlete"],entry["opponent"]])
+            cancelled.add((entry["org"],entry["day"],a,b))
+            feed.append([entry["day"],entry["org"],"cancelled",a+" × "+b,entry["event"]])
+            sources["|".join([entry["org"],entry["day"],"cancelled",a+" × "+b])]=entry["source"]
     seen_dates = {}
     report = {}
     for org, source in SOURCES.items():
@@ -284,6 +293,7 @@ def generate(today):
                 .isoformat(timespec="milliseconds")
                 .replace("+00:00", "Z"),
             )
+            cards[identity] = dict(event=f["event_name"],weight=f.get("weight_class",""),time=f.get("starts_at",""),segment=f.get("card_segment",""),order=f.get("card_order",""),source=f.get("event_url") or source or org)
             feed.append([d, org, "bout", f"{a} × {b}", f["event_name"]])
             if ufc:
                 weight = f.get("weight_class")
@@ -313,6 +323,8 @@ def generate(today):
                 f["event_name"],
             ]
         )
+        if f.get("source_url", "").startswith("https://"):
+            sources["|".join(["ufc", f["event_date"], "cancelled", feed[-1][3]])] = f["source_url"]
     for f in rows(RAW / "confirmed_moves.csv"):
         if (
             f["org"] not in SOURCES
@@ -339,6 +351,14 @@ def generate(today):
                 identity, now if d >= today or state else d + "T00:00:00Z"
             )
     expected, missing = check_bookings(expected, completed, cancelled, today)
+    new_entries,gaps=compare(old.get("cards",{}),cards,{"|".join(c) for c in cancelled},now)
+    timeline=old.get("timeline",[])
+    for entry in new_entries:
+        if entry[4]=="added" and not old.get("cards"):
+            entry[0]=previous.get("|".join([entry[1],entry[2],*entry[5].split(" × ")]),now)
+        timeline.append(entry)
+    report["unconfirmed_removals"]=gaps
+    report["schedule_conflicts"]=conflicts(cards,rows(RAW/"roster_watch.csv"))
     profiles = json.loads((PUBLIC / "profiles.json").read_text())
     report.update(profile_issues(profiles))
     aliases = {r["alias"]: r["canonical"] for r in rows(RAW / "name_aliases.csv")}
@@ -388,6 +408,8 @@ def generate(today):
         + "\n"
     )
     for key in [
+        "unconfirmed_removals",
+        "schedule_conflicts",
         "shared_photos",
         "stale_sources",
         "possible_duplicates",
@@ -426,6 +448,8 @@ def generate(today):
                     for r in rows(RAW / "title_reigns.csv")
                     if r["is_current"] == "True" and r["date_won"]
                 },
+                "cards": cards,
+                "timeline": timeline[-3000:],
                 "titles": sorted(titles),
                 "sources": sources,
                 "feed": feed,

@@ -1,3 +1,4 @@
+import {Preferences} from '../shared/components/Preferences'
 import {AlertSwitch} from "../shared/components/MatchAlerts"
 import {recentQueries,rememberQuery,clearQueries} from '../shared/data/searchHistory'
 import {findPerson,searchPeople,useDirectory} from '../shared/data/unified'
@@ -485,8 +486,10 @@ function MmaBrowse() {
             <Icon size={17} aria-hidden="true" />{label}
           </Link>
         ))}
+        <Link className={action} to="/calendar">{L(lang,"Calendário mensal","Monthly calendar","Calendrier mensuel","Calendario mensual")}</Link>
         <Link className={action} to="/movements">{L(lang,'Movimentações','Roster and fight updates','Mouvements et combats','Movimientos')} ↗</Link>
       </nav>
+      <Preferences/>
 
       {view !== 'favorites' ? (
         <div className={`${panel} space-y-3 p-3 sm:p-4`}>

@@ -37,7 +37,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const path = splitLangPath(pathname).path
   const protectedView =
     hidden &&
-    ((/\/(rankings|champions|record-book|track-record|head-to-head|predictor|career|athlete|fight|gyms|my-card|movements|home|model|data|matchup-intelligence|fighters)(\/|$)/.test(
+    ((/\/(explore|rankings|champions|record-book|track-record|head-to-head|predictor|career|athlete|fight|gyms|my-card|movements|home|model|data|matchup-intelligence|fighters)(\/|$)/.test(
       path,
     ) &&
       !path.startsWith('/fighters/')) ||
