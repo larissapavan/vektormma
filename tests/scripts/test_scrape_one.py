@@ -531,3 +531,16 @@ def test_a_normal_run_also_adds_the_column_and_the_disciplines_of_new_bouts(site
 def test_the_sport_is_read_from_the_bout_title_wherever_it_stands(title, discipline):
     assert one.discipline_of(title) == discipline
     assert one.split_title(title)["discipline"] == discipline
+
+
+def test_one_50_cancelled_pair_stays_out_even_in_reverse_order():
+    a, b = "Dzhabir Dzhabrailov", "Maurice Abevi"
+    page = event_page(name="ONE Fight Night 50", start="2026-12-19T09:00:00+07:00",
+                      bouts=[("Welterweight MMA", a, b), ("Welterweight MMA", "Other Fighter", "New Opponent")])
+    event = one.parse_event_page(page, f"{BASE}/events/onefightnight50/")
+    assert event and len(event["bouts"]) == 2
+    rows, _ = one.merge_all([], [event], profiles(a, b, "Other Fighter", "New Opponent"))
+    assert [r["fighter_1"] for r in rows] == ["Other Fighter"]
+    event["date"] += timedelta(days=30)
+    rows, _ = one.merge_all([], [event], profiles(a, b, "Other Fighter", "New Opponent"))
+    assert len(rows) == 2
