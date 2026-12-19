@@ -128,7 +128,7 @@ test.describe('mobile home navigation', () => {
 
   test('finds a gym directly from quick search', async ({ page }) => {
     await blockAds(page)
-    await page.route('**/api/gyms', route => route.fulfill({ json: [{ name: 'Iron Gym', slug: 'iron-gym', fighters_count: 4 }] }))
+    await page.route('**/api/gyms?*', route => route.fulfill({ json: [{ name: 'Iron Gym', slug: 'iron-gym', fighters_count: 4 }] }))
     await page.route('**/api/mma/search?*', route => route.fulfill({ json: { items: [] } }))
     await page.goto('/')
     await page.getByRole('button', { name: 'Busca rápida' }).tap()
