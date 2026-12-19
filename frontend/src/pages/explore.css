@@ -1,0 +1,217 @@
+.vx {
+  max-width: 1120px;
+  margin: auto;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 4rem;
+}
+.vx header {
+  border-left: 5px solid var(--brand-action);
+  padding-left: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+.vx h1 {
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 850;
+}
+.vx h2,
+.vx h3 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.3rem;
+}
+.vx h2 {
+  font-size: 2rem;
+}
+.vx small,
+.vx label {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.vx header small {
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  margin-bottom: 0.5rem;
+}
+.vx nav,
+.vx-controls,
+.vx-grid,
+.vx-history > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.vx nav {
+  gap: 0.35rem 1.2rem;
+  border-block: 1px solid var(--rule);
+}
+.vx a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.vx nav a {
+  padding: 0.8rem 0;
+  font-size: 0.93rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  min-height: 44px;
+}
+.vx nav a[aria-current],
+.vx nav a:hover {
+  border-color: var(--brand-action);
+}
+.vx-controls,
+.vx-grid {
+  margin: 1.2rem 0;
+}
+.vx-controls label,
+.vx-grid > div {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.vx select,
+.vx input {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--rule);
+  padding: 0.65rem 0.8rem;
+  background: var(--panel);
+  border-radius: 5px;
+  color: var(--ink);
+  font-size: 1rem;
+  margin-top: 0.35rem;
+  min-height: 46px;
+}
+.vx p,
+.vx-history {
+  font-size: 0.94rem;
+  line-height: 1.65;
+  max-width: 80ch;
+  margin: 1rem 0;
+}
+.vx summary {
+  cursor: pointer;
+  min-height: 46px;
+  padding: 0.85rem 0;
+  font-weight: 600;
+}
+.vx details,
+.vx-list li {
+  border-bottom: 1px solid var(--rule);
+}
+.vx :is(summary, li):hover,
+.vx details[open] {
+  background: var(--panel);
+}
+.vx-athlete summary,
+.vx-list li {
+  display: grid;
+  grid-template-columns: 2rem auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem;
+}
+.vx-athlete summary::-webkit-details-marker {
+  display: none;
+}
+.vx-list li {
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+}
+.vx strong {
+  display: block;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.vx-athlete b,
+.vx-list b {
+  font-size: 1.27rem;
+  letter-spacing: -0.03em;
+}
+.vx-history {
+  margin: 0 auto;
+  padding: 1rem;
+}
+.vx-history svg {
+  max-height: 130px;
+  width: 100%;
+  margin: 1rem 0;
+}
+.vx-history span {
+  background: var(--mat);
+  padding: 0.4rem;
+  font-size: 0.8rem;
+}
+.vx-history b {
+  font-size: 0.9rem;
+}
+.vx-map {
+  background: #101c29;
+  padding: 1rem;
+  border-radius: 8px;
+}
+.vx-map path {
+  stroke: #101c29;
+  stroke-width: 0.65;
+}
+.vx-map path:hover {
+  stroke: #ff6346;
+  stroke-width: 2;
+}
+.vx-map small {
+  color: #ced7df;
+}
+.vx-grid > div {
+  background: var(--panel);
+  border-top: 2px solid var(--rule);
+  padding: 1rem;
+}
+.vx-grid b {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.vx-year {
+  display: grid;
+  grid-template-columns: 4rem 1fr 8rem;
+  align-items: center;
+  padding: 0.4rem 0;
+}
+.vx progress {
+  width: 92%;
+  height: 0.55rem;
+  accent-color: var(--brand-action);
+}
+@media (max-width: 640px) {
+  .vx :is(.vx-athlete summary, .vx-list li) {
+    gap: 0.45rem;
+    padding: 0.7rem 0;
+    grid-template-columns: 1.35rem auto minmax(0, 1fr) auto;
+  }
+  .vx .vx-list li {
+    grid-template-columns: 1.35rem 1fr auto;
+  }
+  .vx nav {
+    gap: 0 0.95rem;
+  }
+  .vx-controls label,
+  .vx-grid > div {
+    flex-basis: 140px;
+  }
+  .vx nav a,
+  .vx small {
+    font-size: 0.81rem;
+  }
+  .vx-grid b {
+    font-size: 1.6rem;
+  }
+}
+@media(max-width:640px){
+  .vx nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 .25rem}
+  .vx nav a{text-align:center;align-content:center}
+  .vx nav a:last-child{grid-column:span 2}
+  .vx-grid>div:last-child:nth-child(3){flex-basis:100%}
+}

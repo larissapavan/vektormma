@@ -336,12 +336,24 @@ def generate(today):
                 identity, now if d >= today or state else d + "T00:00:00Z"
             )
     expected, missing = check_bookings(expected, completed, cancelled, today)
-    report.update(profile_issues(json.loads((PUBLIC / "profiles.json").read_text())))
+    profiles = json.loads((PUBLIC / "profiles.json").read_text())
+    report.update(profile_issues(profiles))
+    aliases = {r["alias"]: r["canonical"] for r in rows(RAW / "name_aliases.csv")}
+    review = json.loads((ROOT / "frontend/src/shared/data/reviews.json").read_text())
+    reviewed = []
+    for slug in report["record_conflicts"]:
+        person = profiles[slug]
+        n = person["names"].get("ufc")
+        latest_check = max((r.get("checked") or "" for r in person["records"]), default="")
+        if n in review["records"] and max(latest_check, last_bout.get(n, ("",))[0]) <= review["day"]:
+            reviewed.append(slug)
+    report["editorial_reviews"] = reviewed
+    report["record_conflicts"] = [s for s in report["record_conflicts"] if s not in reviewed]
     images = {}
     for photo in rows(RAW / "fighter_photos.csv"):
         path = photo.get("local_path")
         if path and (ROOT / path).is_file() and (ROOT / path).resolve().is_relative_to(PUBLIC.resolve()):
-            images.setdefault(sha256((ROOT / path).read_bytes()).hexdigest(), set()).add(photo["name"])
+            images.setdefault(sha256((ROOT / path).read_bytes()).hexdigest(), set()).add(aliases.get(photo["name"], photo["name"]))
     report["shared_photos"] = [sorted(names) for names in images.values() if len(names) > 1]
     report["stale_sources"] = sorted(org for org, checked in info.items()
                                      if SOURCES[org] and (not checked or checked < (date.fromisoformat(today) - timedelta(days=7)).isoformat()))
@@ -428,3 +440,6 @@ def generate(today):
 
 if __name__ == "__main__":
     generate(datetime.now(timezone.utc).date().isoformat())
+    if os.getenv("GITHUB_ACTIONS"):
+        from scripts.market_archive import collect
+        collect()

@@ -1,3 +1,4 @@
+import {ArrowUpRight} from 'lucide-react'
 import {ForecastHistory} from "./ForecastHistory"
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -43,6 +44,7 @@ export function TrackRecord() {
     <div className="space-y-12">
       <PageHeader title={t('trackRecord.title')} description={t('trackRecord.description')} />
 
+      <Link className="ghost-action inline-flex min-h-11 items-center px-4" to="/explore?tab=market">{L(i18n.language,'Comparar com o mercado','Compare with market','Comparer au marché','Comparar con el mercado')} <ArrowUpRight className="inline size-4" aria-hidden="true"/></Link>
       {error ? <p role="alert" className="error-note">{error}</p> : null}
 
       {loading ? (

@@ -311,6 +311,10 @@
       "/status": {
         "title": "Status dos dados",
         "description": "Veja quando cada organização teve os dados atualizados e quais resultados estão pendentes."
+      },
+      "/explore": {
+        "title": "Vektor Rating · MMA",
+        "description": "Classificação dos atletas, mapa mundial, talentos, recordes e desempenho das previsões."
       }
     },
     "en": {
@@ -589,6 +593,10 @@
       "/status": {
         "title": "Data status",
         "description": "Check the latest refresh and outstanding results for each promotion."
+      },
+      "/explore": {
+        "title": "Vektor Rating · MMA",
+        "description": "Fighter ratings, world map, prospects, records and prediction performance."
       }
     },
     "fr": {
@@ -867,6 +875,10 @@
       "/status": {
         "title": "État des données",
         "description": "Consultez la dernière mise à jour et les résultats en attente pour chaque organisation."
+      },
+      "/explore": {
+        "title": "Vektor Rating · MMA",
+        "description": "Classement des athlètes, carte mondiale, espoirs, records et prévisions."
       }
     },
     "es": {
@@ -1145,6 +1157,10 @@
       "/status": {
         "title": "Estado de los datos",
         "description": "Consulta la última actualización y los resultados pendientes de cada organización."
+      },
+      "/explore": {
+        "title": "Vektor Rating · MMA",
+        "description": "Clasificación de atletas, mapa mundial, talentos, récords y pronósticos."
       }
     }
   }

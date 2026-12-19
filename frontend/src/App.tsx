@@ -20,6 +20,7 @@ const UnifiedProfile = lazy(() => import("./pages/UnifiedProfile"))
 const Fighters = lazy(() => import('./pages/Fighters').then((module) => ({ default: module.Fighters })))
 const Events = lazy(() => import('./pages/Events').then((module) => ({ default: module.Events })))
 const Results = lazy(() => import('./pages/Results').then((module) => ({ default: module.Results })))
+const Explore=lazy(()=>import('./pages/Explore'))
 const Rankings = lazy(() => import('./pages/Rankings').then((module) => ({ default: module.Rankings })))
 const TrackRecord = lazy(() => import('./pages/TrackRecord').then((module) => ({ default: module.TrackRecord })))
 const RecordBook = lazy(() => import('./pages/RecordBook').then((module) => ({ default: module.RecordBook })))
@@ -96,6 +97,7 @@ function App() {
               <Route path="/events" element={<Events />} />
               <Route path="/events/:slug" element={<EventPage />} />
               <Route path="/results" element={<Results />} />
+              <Route path="/explore" element={<Explore/>}/>
               <Route path="/rankings" element={<Rankings />} />
               {classes.map(category=><Route key={category} path={divisionPath(category)} element={<Rankings category={category}/>}/>)}
               <Route path="/gyms" element={<Gyms />} />
