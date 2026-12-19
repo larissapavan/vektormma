@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +18,7 @@ export function Spotlight({ code, today }: { code: string; today: string }) {
     const c = new AbortController()
     fetch(apiBaseURL + '/explorer?org=rising', { signal: c.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((rows: Record<string,{name:string;gain:number}>) => set(rows[code.toLowerCase()] ?? rows.all))
+      .then((rows: Record<string, { name: string; gain: number }>) => set(rows[code.toLowerCase()] ?? rows.all))
       .catch(() => {})
     getUpcomingPicks()
       .then((items) => {
@@ -44,7 +45,7 @@ export function Spotlight({ code, today }: { code: string; today: string }) {
             'Classement des athlètes',
             'Clasificación de atletas',
           )}{' '}
-          ↗
+          <ArrowUpRight className="inline size-4" aria-hidden="true" />
         </strong>
       </Link>
       <Link to="/explore?tab=talent">

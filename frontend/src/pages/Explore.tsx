@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -63,7 +64,7 @@ function useData<T>(suffix: string) {
 }
 const gain = (a: Athlete) => a.history.at(-1)![1] - a.history[Math.max(0, a.history.length - 4)][1]
 const distinct = (a: string[]) => [...new Set(a.filter(Boolean))].sort()
-const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) + '%' : '—')
+const pct = (n: number, d: number) => (d ? Number(((n / d) * 100).toFixed(1)).toLocaleString() + '%' : '—')
 function Filter({
   title,
   options,
@@ -230,8 +231,10 @@ function Board({ data, t, lang, talent }: { data: Data; t: Tr; lang: string; tal
                   <b>{talent && mode === 'rise' ? '+' + gain(a) : a.rating}</b>
                 </summary>
                 <div className="vx-history">
-                  <Link to={athletePath(a.name)}>{a.name} ↗</Link> · Vektor {a.rating}{' '}
-                  {a.penalty > 0 && ' (−' + a.penalty + ')'}
+                  <Link to={athletePath(a.name)}>
+                    {a.name} <ArrowUpRight className="inline size-4" aria-hidden="true" />
+                  </Link>{' '}
+                  · Vektor {a.rating} {a.penalty > 0 && ' (−' + a.penalty + ')'}
                   {values.length > 1 && (
                     <svg aria-hidden="true" viewBox="0 0 400 78">
                       <polyline
@@ -366,7 +369,7 @@ function Atlas({ data, lang, t }: { data: Data; lang: string; t: Tr }) {
         {distinct(champs.map((c) => c[0])).map((n) => (
           <Link key={n} to={athletePath(n)}>
             {n}
-            {champs.some((c) => c[0] === n && c[2]) ? ' ★' : ''} 
+            {champs.some((c) => c[0] === n && c[2]) ? ' ★' : ''}
           </Link>
         ))}
         {!champs.length && '—'}
@@ -408,11 +411,12 @@ function Records({ data, t, lang, market }: { data: Data; t: Tr; lang: string; m
   const only = market || title || kind === 'upset'
   const source =
     market || kind === 'upset'
-      ? bets.map((r) => [r.day, r.division])
+      ? data.results.map((r) => [r.day, r.division])
       : title
         ? data.champions.map((c) => [c[4], c[5]])
         : fights || []
   const match = (d: string, c: string) => (!division || division === c) && d.startsWith(year)
+  const eligible = data.results.filter((r) => match(r.day, r.division)).length
   const sample = bets.filter((r) => match(r.day, r.division))
   function clear() {
     filter('')
@@ -537,11 +541,15 @@ function Records({ data, t, lang, market }: { data: Data; t: Tr; lang: string; m
               )
             })}
           </div>
+          <p>
+            {t('Cobertura das cotações', 'Price coverage', 'Couverture des cotes', 'Cobertura de cuotas')} ·{' '}
+            {sample.length}/{eligible}
+          </p>
           {sample
             .slice()
             .reverse()
             .map((r) => (
-              <details className="vx-note" key={r.day + r.winner}>
+              <details className="vx-note" key={r.market?.url}>
                 <summary>
                   {r.day} · {r.market?.a} × {r.market?.b}
                 </summary>
@@ -549,9 +557,9 @@ function Records({ data, t, lang, market }: { data: Data; t: Tr; lang: string; m
                   Vektor · {r.pick} ({Math.round(r.confidence * 100)}%)
                   <br />
                   DraftKings · {r.favorite} ({r.market?.price_a} / {r.market?.price_b})<br />
-                  {t('Vencedor', 'Winner', 'Vainqueur', 'Ganador')} · {r.winner} 
+                  {t('Vencedor', 'Winner', 'Vainqueur', 'Ganador')} · {r.winner}
                   <a href={r.market?.url} target="_blank" rel="noreferrer">
-                    ESPN ↗
+                    ESPN <ArrowUpRight className="inline size-4" aria-hidden="true" />
                   </a>
                 </p>
               </details>

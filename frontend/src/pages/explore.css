@@ -209,3 +209,9 @@
     font-size: 1.6rem;
   }
 }
+@media(max-width:640px){
+  .vx nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 .25rem}
+  .vx nav a{text-align:center;align-content:center}
+  .vx nav a:last-child{grid-column:span 2}
+  .vx-grid>div:last-child:nth-child(3){flex-basis:100%}
+}
