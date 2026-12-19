@@ -1,3 +1,4 @@
+import { getDivisionName } from '../shared/data/divisions'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +17,20 @@ export default function Movements() {
   const [limit, setLimit] = useState(20)
   const [query, setQuery] = useState('')
   const labels: Record<string, string> = {
+    division: L(
+      l,
+      'Outra categoria na próxima luta',
+      'Next fight at a different weight',
+      'Prochain combat dans une autre catégorie',
+      'Próxima pelea en otro peso',
+    ),
+    return: L(
+      l,
+      'Retornos após 1 ano ou mais',
+      'Returns after 1+ year',
+      'Retours après au moins un an',
+      'Regresos tras un año o más',
+    ),
     bout: L(l, 'Lutas marcadas', 'Booked fights', 'Combats prévus', 'Peleas programadas'),
     debut: L(l, 'Estreias', 'Debuts', 'Débuts', 'Debuts'),
     signing: L(l, 'Contratações', 'Signings', 'Recrutements', 'Fichajes'),
@@ -34,7 +49,9 @@ export default function Movements() {
           kind === type &&
           (name + ' ' + event).toLowerCase().includes(query.trim().toLowerCase()),
       )
-      .sort(([a], [b]) => (kind === 'bout' ? a.localeCompare(b) : b.localeCompare(a))) ?? []
+      .sort(([a], [b]) =>
+        ['bout', 'division', 'return'].includes(kind) ? a.localeCompare(b) : b.localeCompare(a),
+      ) ?? []
   const input = 'min-w-0 min-h-11 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 text-sm'
   return (
     <section className="mx-auto max-w-5xl space-y-5">
@@ -62,7 +79,13 @@ export default function Movements() {
           aria-label={L(l, 'Organização', 'Organization', 'Organisation', 'Organización')}
         >
           <option value="">
-            {L(l, 'Todas as organizações', 'All organizations', 'Toutes les organisations', 'Todas las organizaciones')}
+            {L(
+              l,
+              'Todas as organizações',
+              'All organizations',
+              'Toutes les organisations',
+              'Todas las organizaciones',
+            )}
           </option>
           {ORG_LIST.map((o) => (
             <option key={o.id} value={o.id}>
@@ -114,6 +137,7 @@ export default function Movements() {
             className="grid items-center gap-1 p-4 transition-colors hover:bg-[var(--panel-hover)] sm:grid-cols-[9rem_1fr_auto]"
           >
             <span className="text-sm text-[var(--muted)]">
+              {!date && L(l, 'Sem data confirmada', 'Date unconfirmed', 'Date à confirmer', 'Fecha sin confirmar')}
               {date && new Date(date + 'T12:00:00Z').toLocaleDateString(localeTag(l), { timeZone: 'UTC' })}
             </span>
             <div>
@@ -121,14 +145,47 @@ export default function Movements() {
                 {follows(saved, id, name.split(' × ')) ? '★ ' : ''}
                 {name}
               </strong>
-              {detail !== ORGS[id].shortName && <p className="text-sm text-[var(--muted)]">{detail}</p>}
+              {detail !== ORGS[id].shortName && (
+                <p className="text-sm text-[var(--muted)]">
+                  {type === 'division'
+                    ? detail
+                        .split(' → ')
+                        .map((d) => getDivisionName(d, l))
+                        .join(' → ')
+                    : type === 'return'
+                      ? L(l, 'Última luta no UFC', 'Last UFC fight', 'Dernier combat UFC', 'Última pelea UFC') +
+                        ' · ' +
+                        new Date(detail + 'T12:00Z').toLocaleDateString(localeTag(l), { timeZone: 'UTC' })
+                      : detail}
+                </p>
+              )}
+              {['division', 'return'].includes(type) && (
+                <p className="text-sm text-[var(--muted)]">
+                  UFC Stats · ESPN{' '}
+                  {data?.info.ufc &&
+                    ' · ' +
+                      L(l, 'Consulta', 'Checked', 'Vérifié', 'Consulta') +
+                      ' ' +
+                      new Date(data.info.ufc + 'T12:00Z').toLocaleDateString(localeTag(l), { timeZone: 'UTC' })}
+                </p>
+              )}
+              {data?.sources?.[[id, date, type, name].join('|')] && (
+                <a
+                  className="underline"
+                  href={data.sources[[id, date, type, name].join('|')]}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  {L(l, 'Fonte', 'Source', 'Source', 'Fuente')} ↗
+                </a>
+              )}
             </div>
             <Link
               className="text-sm font-semibold underline underline-offset-4"
               to={
                 type === 'cancelled'
                   ? '/cancelled-fights'
-                  : type === 'bout'
+                  : ['bout', 'return', 'division'].includes(type)
                     ? ORGS[id].basePath + '/events'
                     : '/mma?view=search&q=' + encodeURIComponent(name.split(' → ').pop()!)
               }

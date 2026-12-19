@@ -1,3 +1,4 @@
+import {classes,divisionPath} from './seo/division'
 import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
@@ -96,6 +97,7 @@ function App() {
               <Route path="/events/:slug" element={<EventPage />} />
               <Route path="/results" element={<Results />} />
               <Route path="/rankings" element={<Rankings />} />
+              {classes.map(category=><Route key={category} path={divisionPath(category)} element={<Rankings category={category}/>}/>)}
               <Route path="/gyms" element={<Gyms />} />
               <Route path="/gyms/:slug" element={<GymDetail />} />
               <Route path="/champions" element={<Champions />} />

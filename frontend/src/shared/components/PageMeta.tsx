@@ -1,3 +1,4 @@
+import {classes,divisionPath,divisionText} from '../../seo/division'
 import {useDirectory} from '../data/unified'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -161,7 +162,9 @@ export function PageMeta() {
     const seoAthlete = athlete && seo ? seo.athletes.find((entry) => entry.slug === athleteSlug(athlete)) : undefined
     const seoFight = fightSlug && seo ? seo.fights.find((entry) => entry.slug === fightSlug) : undefined
     // /athlete with no name is the fighter search: it reads like the Fighters page.
+    const category=classes.find(c=>divisionPath(c)===path)
     const page =
+      (category?divisionText(lang,category):undefined) ??
       PAGE_TABLES[lang][path === '/athlete' ? '/fighters' : path] ??
       (profile ? plainAthleteText(i18n.language,profile.names.ufc ?? Object.values(profile.names)[0]) : undefined) ??
       (seoAthlete ? athleteText(i18n.language, seoAthlete) : undefined) ??

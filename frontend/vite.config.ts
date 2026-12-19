@@ -1,3 +1,4 @@
+import {classes,divisionPath,divisionText} from './src/seo/division'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
@@ -7,7 +8,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 import { UI_LANGS, langPath, localeTag, type UiLang } from './src/i18n/lang'
-import { athleteBody, athleteText, fightBody, fightText, fightersListBody, homeBody, type AthleteDetails, type SeoData } from './src/seo/athletes'
+import { athleteSlug, athleteBody, athleteText, fightBody, fightText, fightersListBody, homeBody, type AthleteDetails, type SeoData } from './src/seo/athletes'
 import { bodyHtml, routeHtml, sitemapXml, type BodyLink, type RouteText, type SiteInfo } from './src/seo/htmlMeta'
 import { aboutBody, dataBody, listPageBody, modelBody, type PagesData } from './src/seo/pages'
 import { athleteJsonLd, fightJsonLd, type Trail } from './src/seo/structuredData'
@@ -79,6 +80,15 @@ function seoPages(): Plugin {
         // The headings and descriptions of the About, Data and Model pages live in the translation file of each language.
         const locale = JSON.parse(readFileSync(resolve(root, `src/i18n/locales/${localeTag(lang)}.json`), 'utf8')) as Record<'about' | 'dataIntelligence' | 'model', Record<string, string>>
 
+        for(const category of classes){
+          const path=divisionPath(category)
+          const text=divisionText(lang,category)
+          const subset={...pages,ufc:{...pages.ufc,rankings:pages.ufc.rankings.filter(r=>r.category===category)}}
+          const body=bodyHtml(listPageBody(lang,'/rankings',text,subset,pageContext) ?? {title:text.title,intro:text.description},nav)
+          const champion = subset.ufc.rankings[0]?.entries.find(entry=>entry.rank===0)
+          const image = champion ? imageFor('athletes',athleteSlug(champion.fighter)) : undefined
+          write(lang,path,routeHtml(template,data.site,path,text,body,{lang,siteDescription,image}))
+        }
         for (const path of paths) {
           const text = table(path)
           const info = INFO_BY_PATH[path]
@@ -138,7 +148,7 @@ function seoPages(): Plugin {
       if (!notFound.includes('noindex') || notFound.includes('<div id="root"></div>')) throw new Error('seo: could not write 404.html')
       writeFileSync(join(distDir, '404.html'), notFound)
 
-      const sitemapPaths =['/', ...paths.filter((path) => path !== '/my-card'), ...seo.athletes.map((athlete) => `/athlete/${athlete.slug}`), ...seo.fights.map((fight) => `/fight/${fight.slug}`), ...events.map((event) => eventPath(event.slug))]
+      const sitemapPaths =['/', ...classes.map(divisionPath), ...paths.filter((path) => path !== '/my-card'), ...seo.athletes.map((athlete) => `/athlete/${athlete.slug}`), ...seo.fights.map((fight) => `/fight/${fight.slug}`), ...events.map((event) => eventPath(event.slug))]
       writeFileSync(join(distDir, 'sitemap.xml'), sitemapXml(data.site.url, sitemapPaths, UI_LANGS))
     },
   }

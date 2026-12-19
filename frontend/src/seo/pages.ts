@@ -6,6 +6,7 @@
  * a crawler that reads the HTML as served finds what the page is about and not only its title. No React here.
  */
 
+import { divisionPath } from './division'
 import { L, langPath, localeTag, type UiLang } from '../i18n/lang'
 import { ABOUT_SOURCES, sourceName, sourceUse } from '../shared/data/aboutSources'
 import { baselineName, localizeApiText } from '../shared/data/apiText'
@@ -187,6 +188,7 @@ function ufcRankingSections(lang: UiLang, rankings: UfcPageRanking[], context: P
     const label = championLabel(lang, ranking.category.startsWith("Women's"))
     return {
       heading: categoryName(lang, ranking),
+      links: !ranking.p4p && rankings.length>1 ? [{ label: categoryName(lang,ranking), href:langPath(lang,divisionPath(ranking.category)) }] : undefined,
       paragraphs: champion ? [[`${label} · `, athleteItem(lang, champion.fighter, context)]] : undefined,
       bullets: ranking.entries.filter((entry) => entry.rank > 0)
         .map((entry) => [`${entry.rank}. `, athleteItem(lang, entry.fighter, context)]),

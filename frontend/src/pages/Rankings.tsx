@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import {DivisionPulse} from './DivisionPulse'
+import {divisionPath,divisionText} from '../seo/division'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Crown, Sparkles, Trophy } from 'lucide-react'
 
 import { L, formatShare, localeTag } from '../i18n/lang'
@@ -34,7 +36,8 @@ function readRankingSelection(tab: Tab) {
   }
 }
 
-export function Rankings() {
+export function Rankings({category:routeDivision}:{category?:string}={}) {
+  const navigate=useNavigate()
   const { t, i18n } = useTranslation()
   const { rankings, loading, error } = useRankings()
   const { dataInfo } = useDataInfo()
@@ -62,9 +65,10 @@ export function Rankings() {
     } catch {
       // The query still preserves the selection if storage is unavailable.
     }
-    setSearchParams(params, { replace: true })
+    if(routeDivision && parameter==='division')navigate(divisionPath(category))
+    else setSearchParams(params, { replace: true })
   }
-  const selectedDivision = searchParams.get('division') ?? readRankingSelection('division')
+  const selectedDivision = routeDivision ?? searchParams.get('division') ?? readRankingSelection('division')
   const activeDivision = divisions.find((category) => category.category === selectedDivision) ?? divisions[0] ?? null
 
   const selectedP4p = searchParams.get('p4p') ?? readRankingSelection('p4p')
@@ -77,7 +81,7 @@ export function Rankings() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <PageHeader title={t('rankings.title')} description={t('rankings.description')}>
+      <PageHeader title={routeDivision && tab==='division'? divisionText(i18n.language,routeDivision).title:t('rankings.title')} description={t('rankings.description')}>
         <div className="flex flex-wrap items-center gap-2">
           <div className="chip-scroll inline-flex max-w-full overflow-x-auto rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
             <TabButton active={tab === 'division'} onClick={() => setTab('division')}>
@@ -89,7 +93,7 @@ export function Rankings() {
           </div>
           {!loading && activeCategory ? (
             <CopyLinkButton
-              href={`/rankings?${shareParams}`}
+              href={routeDivision && tab==='division'?divisionPath(routeDivision):`/rankings?${shareParams}`}
               label={L(i18n.language, 'Compartilhar ranking', 'Share rankings', 'Partager le classement', 'Compartir ranking')}
               className="min-h-10"
               nativeShare
@@ -185,6 +189,7 @@ function DivisionView({
         </select>
       </div>
 
+      <DivisionPulse key={active.category} active={active} lang={i18n.language}/>
       <RankingList entries={active.entries} womens={active.category.startsWith("Women")} />
 
       <DivisionMatrixCard key={active.category} category={active.category} />

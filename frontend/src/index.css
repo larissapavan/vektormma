@@ -970,3 +970,26 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
  .radar,.night-score { grid-template-columns:1fr; gap:12px; }
  .night-score { background-position:right -75px top -20px; }
 }
+
+.division-desk {
+  display:grid;
+  gap:1rem;
+  min-width:0;
+  background:var(--panel);
+  border-block:1px solid var(--rule);
+  padding:clamp(1rem,2vw,1.5rem);
+  font-variant-numeric:tabular-nums;
+}
+.division-desk h3 {font:inherit;font-size:1.15rem;font-weight:800;letter-spacing:-.025em}
+.division-desk :is(select,button,summary) {min-height:44px}
+.division-desk select {text-overflow:ellipsis}
+.division-desk a:hover {text-decoration:underline;text-underline-offset:4px}
+@media (prefers-reduced-motion:no-preference) {
+  .division-desk {animation:desk-in .18s ease-out}
+  @keyframes desk-in {from{opacity:.5;transform:translateY(3px)}}
+}
+#ranking-division {min-height:48px;font-size:1rem;font-weight:600;letter-spacing:-.01em}
+@media(max-width:640px){
+ .division-desk :is(select,button) {font-size:1rem}
+ .division-desk :is(select,summary,a) {max-width:100%;overflow-wrap:anywhere}
+}

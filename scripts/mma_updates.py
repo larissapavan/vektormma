@@ -1,5 +1,6 @@
 """Publish dated observations. A missing listing alone never establishes a release or cancellation."""
 
+from hashlib import sha256
 import csv
 import json
 import os
@@ -43,7 +44,6 @@ def observe(history, key, value, today):
         if series and series[-1][0] == today:
             series.pop()
         series.append([today, value])
-        del series[:-12]
 
 
 def audit(fights, people, photos, issues=None):
@@ -149,6 +149,10 @@ def generate(today):
     history_file = RAW / "ranking_observations.json"
     history = json.loads(history_file.read_text()) if history_file.exists() else {}
     feed, info, latest = [], {}, {}
+    titles, sources = [], {}
+    divisions = {r["category"] for r in rows(RAW / "rankings.csv") if r["is_p4p"].lower() == "false"}
+    last_bout = {}
+
     output = PUBLIC / "mma-updates.json"
     old = json.loads(output.read_text()) if output.exists() else {}
     previous = old.get("seen", {})
@@ -246,6 +250,9 @@ def generate(today):
                         else "former"
                     )
                     feed.append(["", org, kind, p["name"], "UFC"])
+            for bout in sorted(past, key=lambda row: day(row["event_date"])):
+                for fighter in (bout["fighter_1"], bout["fighter_2"]):
+                    last_bout[fighter] = day(bout["event_date"]), bout.get("weight_class")
             future += rows(RAW / "manual_fights.csv")
         seen = set()
         for f in future:
@@ -275,6 +282,18 @@ def generate(today):
                 .replace("+00:00", "Z"),
             )
             feed.append([d, org, "bout", f"{a} × {b}", f["event_name"]])
+            if ufc:
+                weight = f.get("weight_class")
+                if f.get("title_fight", "").lower() in {"true", "1", "yes"}:
+                    titles.append([d, a, b, weight, f["event_name"]])
+                for fighter in (a, b):
+                    if fighter not in last_bout:
+                        continue
+                    when, prior = last_bout[fighter]
+                    if weight in divisions and prior in divisions and weight != prior:
+                        feed.append([d, org, "division", fighter, f"{prior} → {weight}"])
+                    if (date.fromisoformat(d) - date.fromisoformat(when)).days >= 365:
+                        feed.append([d, org, "return", fighter, when])
         info[org] = (refresh.get(source, {}).get("last_success") or "")[:10]
         if checks:
             report[org] = {key: sorted(names) for key, names in issues.items()}
@@ -299,6 +318,8 @@ def generate(today):
             not in {"signing", "transfer", "retired", "released", "replacement"}
         ):
             raise ValueError("Invalid or unsourced confirmed move")
+        if f["source"].startswith("https://"):
+            sources["|".join([f["org"], f["date"], f["kind"], f["name"]])] = f["source"]
         feed.append([f["date"], f["org"], f["kind"], f["name"], f["detail"]])
     for key, observations in history.items():
         if len(observations) < 2:
@@ -316,6 +337,14 @@ def generate(today):
             )
     expected, missing = check_bookings(expected, completed, cancelled, today)
     report.update(profile_issues(json.loads((PUBLIC / "profiles.json").read_text())))
+    images = {}
+    for photo in rows(RAW / "fighter_photos.csv"):
+        path = photo.get("local_path")
+        if path and (ROOT / path).is_file() and (ROOT / path).resolve().is_relative_to(PUBLIC.resolve()):
+            images.setdefault(sha256((ROOT / path).read_bytes()).hexdigest(), set()).add(photo["name"])
+    report["shared_photos"] = [sorted(names) for names in images.values() if len(names) > 1]
+    report["stale_sources"] = sorted(org for org, checked in info.items()
+                                     if SOURCES[org] and (not checked or checked < (date.fromisoformat(today) - timedelta(days=7)).isoformat()))
     report["missing_results"] = missing
     snapshot = {
         row["profile"]: [row["name"], row["status"]]
@@ -344,6 +373,8 @@ def generate(today):
         + "\n"
     )
     for key in [
+        "shared_photos",
+        "stale_sources",
         "possible_duplicates",
         "record_conflicts",
         "missing_results",
@@ -375,6 +406,13 @@ def generate(today):
                     }
                     for org, source in SOURCES.items()
                 },
+                "reigns": {
+                    r["champion"] + "|" + r["division"]: r["date_won"]
+                    for r in rows(RAW / "title_reigns.csv")
+                    if r["is_current"] == "True" and r["date_won"]
+                },
+                "titles": sorted(titles),
+                "sources": sources,
                 "feed": feed,
                 "changes": changes,
                 "info": info,
