@@ -154,7 +154,7 @@ export default function Month() {
             <button
               key={day}
               disabled={!items.length}
-              aria-label={day + ' · ' + items.length}
+              aria-label={day + ' · ' + items.length + L(l, ' eventos', ' events', ' événements', ' eventos')}
               aria-pressed={selected === day}
               style={{ gridColumnStart: i === 0 ? ((cursor.getDay() + 6) % 7) + 1 : undefined }}
               onClick={() => choose(day === selected ? '' : day)}
@@ -198,7 +198,11 @@ export default function Month() {
         const body = (
           <>
             <small>
-              {dateOf(e)}{' '}
+              {new Date(dateOf(e) + 'T12:00:00').toLocaleDateString(lang, {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+              })}{' '}
               {e.starts_at
                 ? new Date(e.starts_at).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
                 : ''}{' '}

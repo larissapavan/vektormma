@@ -163,6 +163,8 @@ def edit(params, actor, uid):
                     ),
                     "Atleta já escalado",
                 )
+                fighter(a)
+                fighter(b)
                 f, r = cards[0]
                 row = {
                     k: r[k]
@@ -347,10 +349,12 @@ def write(f, rs):
     if original == rs:
         return
     line = "\r\n" if b"\r\n" in path.read_bytes() else "\n"
-    with path.open("w", encoding="utf8", newline="") as out:
+    staged = path.with_suffix(".csv.tmp")
+    with staged.open("w", encoding="utf8", newline="") as out:
         writer = csv.DictWriter(out, fieldnames=list((original or rs)[0]), lineterminator=line)
         writer.writeheader()
         writer.writerows(rs)
+    staged.replace(path)
 
 
 def active():

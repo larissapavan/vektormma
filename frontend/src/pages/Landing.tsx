@@ -40,7 +40,7 @@ export function Landing() {
         {!off.includes('quiz') && !hidden && <DailyQuiz />}
         {!off.includes('week') && !hidden && <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />}
         {!off.includes('spot') && !hidden && <Spotlight today={today} code={lastNationality}/>}
-        {!off.includes('news') && <FavoriteNews results={hidden?[]:data?.events ?? null} today={today} />}
+        {!off.includes('news') && <FavoriteNews results={data?.events ?? null} today={today} />}
         <Link className="underline underline-offset-4" to="/calendar">{L(language,"Calendário mensal","Monthly calendar","Calendrier mensuel","Calendario mensual")}</Link>
         <OrganizationsSection />
       </div>

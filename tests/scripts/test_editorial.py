@@ -50,3 +50,18 @@ def test_booking_correction_and_undo(tmp_path, monkeypatch):
     assert not editorial.active()
     with pytest.raises(ValueError):
         editorial.edit({**params, "org": "../"}, "reviewer", "3")
+
+
+def test_swap_and_undo_rank(tmp_path, monkeypatch):
+    monkeypatch.setattr(editorial, "RAW", tmp_path)
+    f = tmp_path / "rankings.csv"
+    f.write_text("category,fighter,rank,rank_change\nFlyweight,A,1,\nFlyweight,B,2,\n")
+    before = f.read_bytes()
+    args = dict(org="ufc", event="Flyweight", athlete="B", action="ranking", value="1")
+    with pytest.raises(ValueError):
+        editorial.edit(args, "writer", "1")
+    assert f.read_bytes() == before
+    editorial.edit(dict(**args, source="https://example.com"), "writer", "2")
+    assert [r["rank"] for r in editorial.load(f)] == ["2", "1"]
+    editorial.edit(dict(org="ufc", action="desfazer", athlete="2"), "writer", "3")
+    assert f.read_bytes() == before
