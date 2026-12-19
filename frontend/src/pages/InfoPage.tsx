@@ -62,12 +62,12 @@ export function InfoPage({ id }: { id: InfoPageId }) {
       </header>
 
       {id === 'privacy' && <section className="border-t border-[var(--rule)] pt-4">
-        <h2 className="section-title">{L(lang,'Liga e avisos','League and alerts','Ligue et alertes','Liga y avisos')}</h2>
+        <h2 className="section-title">{L(lang,'Avisos','Alerts','Alertes','Avisos')}</h2>
         <p className="mt-3 leading-7">{L(lang,
-          'Os apelidos e palpites da liga local ficam neste navegador. Limpar os dados do site apaga a liga local. Se você optar pela liga online quando disponível, os palpites ficam associados à sua conta no servidor. A pontuação aparece com um código de jogador. Os avisos são opcionais e podem ser desativados na Central de MMA.',
-          'Local league names and picks stay in this browser. Clearing site data deletes them. Joining the online league when available saves picks to your account on the server. Scores appear under a player code. Alerts are optional and can be disabled in the MMA hub.',
-          'Pseudos et pronostics locaux restent dans ce navigateur. Effacer les données du site les supprime. La ligue en ligne, si disponible et choisie, enregistre vos pronostics sur le serveur avec votre compte. Les scores utilisent un code joueur. Désactivez les alertes facultatives dans le centre MMA.',
-          'Los apodos y pronósticos locales permanecen en este navegador. Borrar los datos del sitio los elimina. Si eliges la liga en línea cuando esté disponible, se guardan los pronósticos con tu cuenta en el servidor. Los puntos se muestran con un código. Puedes desactivar las alertas opcionales en la Central de MMA.')}</p>
+          'Os avisos são opcionais e podem ser desativados na Central de MMA.',
+          'Alerts are optional and can be disabled in the MMA hub.',
+          'Désactivez les alertes facultatives dans le centre MMA.',
+          'Puedes desactivar las alertas opcionales en la Central de MMA.')}</p>
       </section>}
       {correctionEmail ? (
         <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-6">

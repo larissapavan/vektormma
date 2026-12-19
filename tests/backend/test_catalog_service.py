@@ -204,4 +204,8 @@ def test_every_fighter_of_the_official_rankings_carries_the_rank_and_the_champio
             assert catalog.at[key, "ranking"] == f"#{row.rank}", row.fighter
     # A champion is shown by the belt, not by a number; nobody outside the rankings has one.
     assert catalog.loc[catalog["ranking"].notna(), "ufc_status"].eq("active").all()
-    assert catalog["ranking"].notna().sum() == (divisions["rank"] >= 1).sum()
+    # A fighter can hold a place in two divisions while having one catalog profile.
+    expected = {_normalize_name(row.fighter) for row in divisions.itertuples() if row.rank >= 1}
+    ranked = catalog["ranking"].dropna()
+    assert ranked.index.is_unique
+    assert set(ranked.index) == expected

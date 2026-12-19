@@ -49,8 +49,8 @@ export function FightNight({ event, checked }: { event: EventPage; checked: Date
                 )}
               </a>
             )}
-            <Link to="/my-card#league">
-              {L(l, 'Liga de palpites', 'Picks league', 'Ligue de pronostics', 'Liga de pronósticos')} ↗
+            <Link to="/rankings">
+              {L(l, 'Rankings por categoria', 'Division rankings', 'Classements par catégorie', 'Rankings por categoría')} ↗
             </Link>
           </div>
           {!hidden && (
