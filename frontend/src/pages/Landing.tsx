@@ -17,12 +17,12 @@ export function Landing() {
   const { i18n: { language } } = useTranslation()
   const today = useEventDay()
   const [lastNationality] = useState(readAgendaNationality)
-  const { data } = useRecentResults(14, true)
+  const { data, loading } = useRecentResults(14, true)
   const results = data?.events ?? []
   return (
     <div className="mx-auto w-full max-w-[1376px] px-4 sm:px-6 lg:px-12">
       <div className="flex flex-col gap-4 pt-3 sm:gap-5 sm:pt-5">
-        <LandingHero results={results} today={today} />
+        <LandingHero resultsLoading={loading} results={results} today={today} />
         <Link
           to={{ pathname: '/mma', search: lastNationality ? `?nationality=${lastNationality}` : '', hash: `#${agendaNationalityId}` }}
           className="inline-flex min-h-11 w-fit max-w-full items-center gap-2 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 py-2 text-sm font-semibold hover:bg-[var(--panel-hover)]"

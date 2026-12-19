@@ -37,7 +37,7 @@ function CornerBlock({ corner, side, headingLevel }: { corner: Corner; side: 're
   const fit = `${(100 / (Math.max(surname.length, 3) * 0.54)).toFixed(1)}cqw`
 
   return (
-    <div className={`flex min-w-0 flex-1 basis-0 flex-col justify-between gap-3 p-4 text-white sm:basis-[420px] sm:gap-3 sm:p-5 lg:px-6 ${red ? 'bg-[var(--red)]' : 'bg-[var(--blue)] text-right'}`}>
+    <div className={`broadcast-corner flex min-w-0 flex-1 basis-0 flex-col justify-between gap-3 p-4 text-white sm:basis-[420px] sm:gap-3 sm:p-5 lg:px-6 ${red ? 'corner-a' : 'corner-b text-right'}`}>
       <div className={`flex flex-wrap items-center justify-between gap-3 ${red ? '' : 'flex-row-reverse'}`}>
         <p className="text-sm font-bold sm:text-base">{corner.label}</p>
         {corner.action ? <div className="max-sm:hidden">{corner.action}</div> : null}
@@ -92,4 +92,4 @@ export function CornerSplit({
 
 /** A corner photo: straight edges, a thin light rule, sized for the block. */
 export const cornerPhotoClass =
-  'h-[110px] w-full sm:h-[130px] sm:w-[96px] lg:h-[150px] lg:w-[110px] !rounded-none !border !border-white/55 !bg-black/20'
+  'corner-image h-[128px] w-full sm:h-[144px] sm:w-[126px] lg:h-[176px] lg:w-[156px]'

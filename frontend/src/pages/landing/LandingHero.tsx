@@ -11,6 +11,7 @@ import { CardSchedule, EventTimeZoneSelect } from '../../shared/components/Event
 import { FighterAvatar } from '../../shared/components/FighterAvatar'
 declare const __PORTRAIT_FILES__: Record<string,string>
 import { useUpcomingPicks } from '../../shared/hooks/useUpcomingPicks'
+import { formatProbabilityPair } from '../../shared/data/probability'
 import './landing.css'
 import { agendaShortcutPath } from '../../shared/data/agenda'
 import { DIRECTORY_HASH } from '../../shared/data/orgs'
@@ -25,16 +26,16 @@ function portrait(name: string) {
   return '/fighter-photos/' + (photo || slug + '.webp')
 }
 
-export function LandingHero({ results, today }: { results: ResultEvent[]; today: string }) {
+export function LandingHero({ results, today, resultsLoading }: { resultsLoading?: boolean; results: ResultEvent[]; today: string }) {
   const { i18n: { language: lang } } = useTranslation()
   const { nextEvent, loading } = useUpcomingEvents()
   const featured = featuredResult(results, today, nextEvent)
-  const mainEvent = !featured && nextEvent
+  const mainEvent = !resultsLoading && !featured && nextEvent
     ? featuredCardFight(nextEvent.name, nextEvent.fights, (fight) => ({ a: fight.fighter_1, b: fight.fighter_2 }), true)
     : undefined
   const pickFor = useUpcomingPicks('ufc', Boolean(mainEvent))
   const pick = mainEvent && nextEvent ? pickFor(nextEvent.name, mainEvent.fighter_1, mainEvent.fighter_2) : undefined
-  const red = pick ? Math.round(100 * pick.fighter_1_probability) : null
+  const labels = pick && formatProbabilityPair(pick.fighter_1_probability, 1 - pick.fighter_1_probability)
   const slug = nextEvent?.slug
 
   return (
@@ -61,7 +62,7 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
                 </Link>
               </div>
             </>
-          ) : nextEvent && slug ? (
+          ) : !resultsLoading && nextEvent && slug ? (
             <>
               <h2 id="next-ufc-card" className="font-display">{nextEvent.name}</h2>
               <p><CardSchedule date={nextEvent.date} startsAt={nextEvent.starts_at} venueZone={nextEvent.venue_time_zone} lang={lang} showTime /></p>
@@ -87,7 +88,7 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
             </>
           ) : (
             <>
-              <h2 id="next-ufc-card" className="mt-2 text-left text-2xl font-bold" aria-busy={loading}>
+              <h2 id="next-ufc-card" className="mt-2 text-left text-2xl font-bold" aria-busy={loading || resultsLoading}>
                 {L(lang, 'Agenda do UFC', 'UFC schedule', 'Calendrier de l’UFC', 'Calendario de UFC')}
               </h2>
               <Link to="/events" className="poster-primary mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
@@ -97,6 +98,12 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
             </>
           )}
         </div>
+        {featured && (
+          <div className="result-mark" aria-hidden="true">
+            <strong>{featured.decided}<span>/{featured.total}</span></strong>
+            <span>{L(lang, 'Lutas com resultado', 'Fights decided', 'Combats terminés', 'Peleas resueltas')}</span>
+          </div>
+        )}
         {mainEvent && <div className="match-stage">
           <div className="poster-fighters">
             {[mainEvent.fighter_1, mainEvent.fighter_2].map(name => (
@@ -106,10 +113,10 @@ export function LandingHero({ results, today }: { results: ResultEvent[]; today:
               </Link>
             ))}
           </div>
-          {red != null && (
+          {pick && labels && (
             <div className="forecast">
-              <div><b>{red}%</b><span>{L(lang, 'Chance de vitória', 'Win probability', 'Probabilité de victoire', 'Probabilidad de victoria')}</span><b>{100 - red}%</b></div>
-              <div className="forecast-track" aria-hidden="true"><i style={{ width: red + '%' }} /></div>
+              <div><b>{labels[0]}</b><span>{L(lang, 'Chance de vitória', 'Win probability', 'Probabilité de victoire', 'Probabilidad de victoria')}</span><b>{labels[1]}</b></div>
+              <div className="forecast-track" aria-hidden="true"><i style={{ width: pick.fighter_1_probability * 100 + '%' }} /></div>
             </div>
           )}
         </div>}

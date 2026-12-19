@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 
 import { L } from '../../../i18n/lang'
-import { formatProbability } from '../../data/probability'
+import { formatProbability, formatProbabilityPair } from '../../data/probability'
 
 /**
  * The model's estimate under a corner split: a band from edge to edge, red then blue, split exactly where the probability
- * falls, with both percentages in the display face. On a phone the numbers sit above a thinner band.
+ * falls, with both percentages in the display face. The numbers sit above a thinner band.
  */
 export function ProbabilityBand({
   nameA,
@@ -21,12 +21,11 @@ export function ProbabilityBand({
   const { i18n } = useTranslation()
   const lang = i18n.language
   const probabilityB = 1 - probabilityA
-  const pctA = Math.round(probabilityA * 100)
-  const pctB = Math.round(probabilityB * 100)
+  const [labelA, labelB] = formatProbabilityPair(probabilityA, probabilityB)
+  const pctA = labelA.replace('%', '')
+  const pctB = labelB.replace('%', '')
   // The band splits at the probability itself, not at the rounded label.
   const split = `${Math.min(100, Math.max(0, probabilityA * 100))}%`
-  const labelA = formatProbability(probabilityA)
-  const labelB = formatProbability(probabilityB)
 
   return (
     <div
@@ -39,24 +38,11 @@ export function ProbabilityBand({
         `Probabilidad de victoria estimada por el modelo: ${nameA} ${pctA} por ciento, ${nameB} ${pctB} por ciento`,
       )}
     >
-      {/* Phone: numbers above, band below. */}
-      <div className="sm:hidden" aria-hidden="true">
-        <div className="mt-4 flex items-end justify-between font-display text-[48px] font-black leading-[0.9] tabular-nums">
-          <span className="text-[var(--red-text)]">{labelA}</span>
-          <span className="text-[var(--blue-text)]">{labelB}</span>
-        </div>
-        <div className="mt-2 flex h-4">
-          <div className="bg-[var(--red-deep)]" style={{ flex: `0 0 ${split}` }} />
-          <div className="flex-1 bg-[var(--blue-deep)]" />
-        </div>
-      </div>
-
-      {/* Wider screens: the numbers sit inside the band. */}
-      <div className="hidden h-[60px] font-display text-[44px] font-black leading-none tabular-nums text-white sm:flex lg:h-[68px] lg:text-[52px]" aria-hidden="true">
-        <div className="flex items-center whitespace-nowrap bg-[var(--red-deep)] pl-5 lg:pl-6" style={{ flex: `0 0 ${split}` }}>
-          {labelA}
-        </div>
-        <div className="flex min-w-0 flex-1 items-center justify-end whitespace-nowrap bg-[var(--blue-deep)] pr-5 lg:pr-6">{labelB}</div>
+      <div className="chance-scale" aria-hidden="true">
+        <b>{labelA}</b>
+        <span>{L(lang, 'Chance de vitória', 'Win probability', 'Probabilité de victoire', 'Probabilidad de victoria')}</span>
+        <b>{labelB}</b>
+        <div className="chance-line"><i style={{ width: split }} /></div>
       </div>
     </div>
   )
