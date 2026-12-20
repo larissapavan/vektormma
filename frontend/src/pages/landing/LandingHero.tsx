@@ -105,7 +105,7 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
           </div>
         )}
         {mainEvent && <div className="match-stage">
-          {featured && nextEvent && <Link className="on-deck" to={slug ? eventPath(slug) : "/events"}>{L(lang,'A seguir no UFC','Next in UFC','Prochain UFC','Próximo UFC')} · {nextEvent.name} ↗</Link>}
+          {featured && nextEvent && <Link className="on-deck" to={slug ? eventPath(slug) : "/events"}>{L(lang,'A seguir no UFC','Next in UFC','Prochain UFC','Próximo UFC')} · {nextEvent.name} <ArrowUpRight size={15} className="inline" aria-hidden="true" /></Link>}
           <div className="poster-fighters">
             {[mainEvent.fighter_1, mainEvent.fighter_2].map(name => (
               <Link key={name} to={athletePath(name)} aria-label={name}>

@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -89,7 +90,7 @@ export function ScheduleRail() {
               o && (
                 <p key={id}>
                   <a href={o.sourceUrl} target="_blank" rel="noreferrer">
-                    {o.shortName} · {o.sourceName} ↗
+                    {o.shortName} · {o.sourceName} <ArrowUpRight size={15} className="inline" aria-hidden="true" />
                   </a>{' '}
                   · {updates?.info[id] || '—'}
                 </p>
@@ -113,7 +114,7 @@ export function NewsDesk({ results }: { results: ResultEvent[] }) {
     <section className="edition-news">
       <div>
         <h2>
-          <Link to="/live">{t('Últimos cards', 'Latest cards', 'Dernières cartes', 'Últimas carteleras')} ↗</Link>
+          <Link to="/live">{t('Últimos cards', 'Latest cards', 'Dernières cartes', 'Últimas carteleras')} <ArrowUpRight size={15} className="inline" aria-hidden="true" /></Link>
         </h2>
         {results.slice(0, 3).map((e) => (
           <Link key={e.org_id + e.name + e.date} to={resultCardPath(e)}>
@@ -133,7 +134,7 @@ export function NewsDesk({ results }: { results: ResultEvent[] }) {
       <div>
         <h2>
           <Link to="/movements">
-            {t('Mudanças no ranking', 'Ranking changes', 'Évolution du classement', 'Cambios en el ranking')} ↗
+            {t('Mudanças no ranking', 'Ranking changes', 'Évolution du classement', 'Cambios en el ranking')} <ArrowUpRight size={15} className="inline" aria-hidden="true" />
           </Link>
         </h2>
         {moves.map(([day, o, , n, d]) => {
@@ -146,7 +147,7 @@ export function NewsDesk({ results }: { results: ResultEvent[] }) {
                 {date(day)} · {o.toUpperCase()} · {getDivisionName(d, l)}
               </small>
               <strong>{n}</strong>
-              <span>{at > 0 ? pos(series[at - 1][1]) + ' → ' + pos(series[at][1]) : '↗'}</span>
+              <span>{at > 0 ? pos(series[at - 1][1]) + ' → ' + pos(series[at][1]) : <ArrowUpRight size={15} aria-hidden="true" />}</span>
             </Link>
           )
         })}
