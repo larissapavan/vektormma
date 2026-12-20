@@ -10144,7 +10144,7 @@
 "makhmud-muradov-oktagon":{"names":{"oktagon":"Makhmud Muradov"},"photo":null,"records":[{"wins":30,"losses":8,"draws":0,"nc":0,"checked":"2026-11-02","source":"oktagon"}],"height_cm":188.0},
 "maki-pitolo":{"names":{"ufc":"Maki Pitolo"},"photo":"/fighter-photos/maki-pitolo.webp","records":[{"wins":13,"losses":9,"draws":0,"nc":0,"source":"ufc","checked":""}],"nick":["Coconut Bombz"],"height_cm":177.8,"weight_lbs":185.0,"reach_cm":190.5},
 "maki-pitolo-bellator":{"names":{"bellator":"Maki Pitolo"},"photo":"/fighter-photos/bellator/maki-pitolo.webp","records":[{"wins":15,"losses":11,"draws":0,"nc":0,"checked":"2026-10-21","source":"bellator"}],"nick":["Coconut Bombz"],"height_cm":177.8,"weight_lbs":184.0,"reach_cm":190.5},
-"makkasharip-zaynukov-pfl":{"names":{"pfl":"Makkasharip Zaynukov"},"photo":null},
+"makkasharip-zaynukov-pfl":{"names":{"pfl":"Artur Zaynukov"},"photo":null,"spellings":["Makkasharip Zaynukov"]},
 "makoa-cooper-bellator":{"names":{"bellator":"Makoa Cooper"},"photo":null,"records":[{"wins":1,"losses":1,"draws":0,"nc":0,"checked":"2026-10-21","source":"bellator"}],"nick":["Koa"],"height_cm":175.3,"weight_lbs":170.0,"reach_cm":175.3},
 "makoto-kamaya-rizin":{"names":{"rizin":"Makoto Kamaya"},"photo":null,"records":[{"wins":0,"losses":5,"draws":0,"nc":0,"checked":"2026-11-02","source":"rizin"}],"height_cm":167.6,"weight_lbs":136.0},
 "makoto-komori-one":{"names":{"one":"Makoto Komori"},"photo":null},
