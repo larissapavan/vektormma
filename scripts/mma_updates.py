@@ -85,11 +85,21 @@ def audit(fights, people, photos, issues=None):
     return counts
 
 
+# Reviewed card revisions only. On 15 Dec the same title slot changed opponents
+# (a3cef6d, https://www.onefc.com/events/one-friday-fights-183/#bout-0).
+# Keep checking the replacement until a result is available, even on the live API.
+REVISED_BOOKINGS = {
+    "one|2026-12-18|Aliff Sor.Dechapan|Prajanchai PK Saenchai":
+        "one|2026-12-18|Abdallah Ondash|Aliff Sor.Dechapan",
+}
+
+
 def check_bookings(expected, completed, cancelled, today):
     """Keep missing bouts for review, allowing for cards crossing midnight."""
     missing = []
     pending = {}
-    for identity, label in expected.items():
+    for original, label in expected.items():
+        identity = REVISED_BOOKINGS.get(original, original)
         org, when, a, b = identity.split("|", 3)
         if (org, when, a, b) in cancelled:
             continue
@@ -102,7 +112,8 @@ def check_bookings(expected, completed, cancelled, today):
             continue
         pending[identity] = label
         if age >= 2:
-            missing.append(identity)
+            if identity not in missing:
+                missing.append(identity)
     return pending, missing
 
 

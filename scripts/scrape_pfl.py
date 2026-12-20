@@ -885,6 +885,29 @@ def include_announced(fights: list[dict], announced: list[dict]) -> list[dict]:
     return extra + fights
 
 
+def discover_events(fetcher: Fetcher, previous: dict[str, list[dict]]) -> list[str]:
+    """Use either official index and retain unlisted upcoming cards during an outage."""
+    slugs: dict[str, None] = {}
+    degraded = False
+    for url in (EVENTS_URL, SITEMAP_URL):
+        try:
+            found = parse_event_links(fetcher.get(url))
+            if not found:
+                raise RuntimeError("no event links")
+        except RuntimeError as exc:
+            degraded = True
+            print(f"::warning::PFL index unavailable at {url}: {exc}")
+        else:
+            slugs.update(dict.fromkeys(found))
+    if not slugs:
+        raise RuntimeError("Neither official PFL event index returned cards")
+    if degraded:
+        for slug, bouts in previous.items():
+            if any(not bout.get("outcome") for bout in bouts):
+                slugs.setdefault(slug, None)
+    return list(slugs)
+
+
 def read_event_cards(
     fetcher: Fetcher, slugs: list[str], old_by_event: dict[str, list[dict]], today: date, *, full: bool,
 ) -> tuple[list[dict], list[dict]]:
@@ -913,7 +936,8 @@ def read_event_cards(
             reused.extend(previous)
             continue
         if event is None:
-            print(f"[warn] {slug}: no event data on the page, skipped")
+            print(f"[warn] {slug}: no event data on the page; retained any previous card")
+            reused.extend(previous)
         fights.extend(fresh)
     return fights, reused
 
@@ -941,8 +965,7 @@ def main(argv: list[str] | None = None) -> int:
         old_by_event.setdefault(row["event_slug"], []).append(row)
 
     # 1. events: the listing (upcoming first) and the sitemap (all of them)
-    slugs = parse_event_links(fetcher.get(EVENTS_URL))
-    slugs += [slug for slug in parse_event_links(fetcher.get(SITEMAP_URL)) if slug not in slugs]
+    slugs = discover_events(fetcher, old_by_event)
     print(f"[info] {len(slugs)} event pages listed")
 
     fights, reused = read_event_cards(fetcher, slugs, old_by_event, today, full=args.full)

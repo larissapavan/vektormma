@@ -560,3 +560,31 @@ def test_verified_artur_alias_matches_the_pfl_card_and_winner():
     assert pfl.clean_fighter_name("Magomed Zaynukov") == "Magomed Zaynukov"
     result = pfl.parse_fight_description("Winner: Makkasharip Zaynukov by Decision", "Artur Zaynukov", "Amin Ayoub")
     assert result["winner"] == "Artur Zaynukov"
+
+
+@pytest.mark.parametrize("broken", [pfl.EVENTS_URL, pfl.SITEMAP_URL])
+def test_one_pfl_index_can_cover_an_outage_without_losing_pending_cards(broken):
+    class Index:
+        def get(self, url):
+            if url == broken:
+                raise RuntimeError("HTTP 500")
+            return '<a href="/event/next">Next</a>'
+
+    previous = {"pending": [{"outcome": ""}], "old": [{"outcome": "win"}]}
+    assert pfl.discover_events(Index(), previous) == ["next", "pending"]
+
+
+def test_pfl_must_not_report_success_with_two_empty_indexes():
+    class Empty:
+        def get(self, url):
+            return "<html>Maintenance</html>"
+
+    with pytest.raises(RuntimeError, match="Neither official"):
+        pfl.discover_events(Empty(), {})
+
+
+def test_pending_card_survives_empty_pfl_detail_page(monkeypatch):
+    old = {"event_date": "2026-12-20", "outcome": "", "fight_url": "pending"}
+    monkeypatch.setattr(pfl.Fetcher, "get", lambda self, url: "<html>Maintenance</html>")
+    fresh, reused = pfl.read_event_cards(pfl.Fetcher(delay=0), ["next"], {"next": [old]}, date(2026, 12, 16), full=False)
+    assert not fresh and reused == [old]

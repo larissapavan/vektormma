@@ -73,6 +73,22 @@
       ]
     },
     {
+      "source": "/fighters/:slug",
+      "headers": [{"key":"Link","value":"</profiles.json>; rel=preload; as=fetch; crossorigin=anonymous"}]
+    },
+    {
+      "source": "/:lang(en|fr|es)/fighters/:slug",
+      "headers": [{"key":"Link","value":"</profiles.json>; rel=preload; as=fetch; crossorigin=anonymous"}]
+    },
+    {
+      "source": "/explore",
+      "headers": [{"key":"Link","value":"</api/explorer>; rel=preload; as=fetch; crossorigin=anonymous"}]
+    },
+    {
+      "source": "/:lang(en|fr|es)/explore",
+      "headers": [{"key":"Link","value":"</api/explorer>; rel=preload; as=fetch; crossorigin=anonymous"}]
+    },
+    {
       "source": "/profiles.json",
       "headers": [{"key":"Cache-Control","value":"public, max-age=300, stale-while-revalidate=600"}]
     },

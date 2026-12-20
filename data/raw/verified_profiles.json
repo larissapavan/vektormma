@@ -1,4 +1,8 @@
 {
+  "alber-da-silva-one": {
+    "target": "alber-correia-da-silva-one",
+    "url": "https://www.onefc.com/athletes/alber-correia-da-silva/"
+  },
   "chidi-njokuani-lfa": {
     "target": "chidi-njokuani",
     "url": "https://www.espn.com/mma/fighter/_/id/2959422"
@@ -14,6 +18,10 @@
   "devon-morris-one": {
     "target": "de-von-morris-one",
     "url": "https://www.onefc.com/athletes/devon-morris/"
+  },
+  "fabrice-fairtex-delannon-one": {
+    "target": "fabrice-delannon-one",
+    "url": "https://www.onefc.com/athletes/fabrice-delannon/"
   },
   "hern-nflooksuan-one-one": {
     "target": "hern-nflooksuan-one",
@@ -31,13 +39,33 @@
     "target": "josh-hokit",
     "url": "https://www.espn.com/mma/fighter/_/id/4049391"
   },
+  "kiril-grishenko-one": {
+    "target": "kirill-grishenko-one",
+    "url": "https://www.onefc.com/athletes/kirill-grishenko/"
+  },
   "marcus-buchecha-one": {
     "target": "marcus-buchecha",
     "url": "https://www.onefc.com/athletes/marcus-almeida/"
   },
+  "micha-pasternak-one": {
+    "target": "michal-pasternak-one",
+    "url": "https://www.onefc.com/athletes/michal-pasternak/"
+  },
+  "nat-wondergirl-jaroonsak-one": {
+    "target": "nat-jaroonsak-one",
+    "url": "https://www.onefc.com/athletes/nat-jaroonsak/"
+  },
   "parnpet-sorjorlekmuangnon-one-one": {
     "target": "parnpet-sorjorlekmuangnon-one",
     "url": "https://www.onefc.com/athletes/parnpet-sor-jor-lekmuangnon/"
+  },
+  "priscilla-gaol-one": {
+    "target": "priscilla-hertati-lumban-gaol-one",
+    "url": "https://www.onefc.com/athletes/priscilla-hertati-lumban-gaol/"
+  },
+  "rick-alchin-one": {
+    "target": "ricky-alchin-one",
+    "url": "https://www.onefc.com/athletes/ricky-alchin/"
   },
   "samang-dun-one": {
     "target": "sam-ang-dun-one",
