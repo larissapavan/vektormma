@@ -1,0 +1,44 @@
+name: Temporal model review
+on:
+  schedule:
+    - cron: "17 9 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: temporal-review
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt xgboost-cpu==3.4.1 lightgbm==4.7.0 catboost==1.2.10
+      - run: python -m scripts.temporal_lab > temporal.json
+      - name: Summarize without promoting a production model
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          rows=json.load(open("temporal.json"))
+          print("## Retrospective evaluation")
+          for row in rows:
+              print(row["start"], row["end"], "n =", row["n"])
+              for model, scores in row["models"].items():
+                  print("-",model, "log loss", scores["log_loss"], "Brier", scores["brier"])
+          print("Review only. Production requires a separate prospective comparison.")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: temporal-review
+          path: temporal.json
+          retention-days: 60
