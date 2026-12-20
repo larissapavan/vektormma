@@ -2,7 +2,6 @@ import { Navigate } from 'react-router-dom'
 import {findPerson,useDirectory} from '../shared/data/unified'
 import { useEffect, useMemo } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 
 import { athletePath, athleteSlug } from '../seo/athletes'
 import { EditorialFighterDossier } from '../shared/components/editorial/EditorialFighterDossier'
@@ -25,7 +24,6 @@ export function AthleteDossier() {
   const { name } = useParams<{ name?: string }>()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { i18n } = useTranslation()
   const { fighters, loading } = useFighters()
 
   const addressed = name ? decode(name) : null
@@ -46,11 +44,6 @@ export function AthleteDossier() {
   useEffect(() => {
     if (fighter && name !== athleteSlug(fighter.name)) navigate({ pathname: athletePath(fighter.name), search: window.location.search }, { replace: true })
   }, [fighter, name, navigate])
-
-  // The tab title names the athlete even for one the static pages do not cover (a retired fighter).
-  useEffect(() => {
-    if (fighter) document.title = `${fighter.name} · Vektor MMA`
-  }, [fighter, i18n.language])
 
   const opponentName = useMemo(() => searchParams.get('b') || searchParams.get('vs') || undefined, [searchParams])
 

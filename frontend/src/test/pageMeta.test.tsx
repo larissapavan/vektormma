@@ -96,6 +96,7 @@ describe('PageMeta', () => {
 
   it('gives an athlete of the static data a share image of their own', async () => {
     renderAt('/athlete/aaron-pico')
+    await waitFor(() => expect(document.title).toContain('Aaron Pico – UFC record and stats'))
 
     await waitFor(() => expect(meta('meta[property="og:image"]')).toBe('https://www.vektormma.com/og/athletes/aaron-pico.jpg'))
     expect(meta('meta[name="twitter:image"]')).toBe('https://www.vektormma.com/og/athletes/aaron-pico.jpg')

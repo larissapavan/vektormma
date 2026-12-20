@@ -190,3 +190,34 @@ export function eventRecap(language: string, eventName: string, fights: CardFigh
   }
   return sentences
 }
+
+export function cardAnalysis(lang: string, fights: CardFight[], phase: 'past' | 'upcoming') {
+  if (phase === 'upcoming') {
+    const picks = fights.filter(({ pick, a, b }) =>
+      pick && [a, b].includes(pick.winner) && pick.probability >= 0.5 && pick.probability <= 1)
+    const n = picks.length
+    if (n < 2) return null
+    const close = picks.filter(f => f.pick!.probability < 0.6).length
+    return {
+      heading: L(lang, 'Equilíbrio do card', 'How close is the card?', 'Équilibre de la carte', 'Equilibrio de la cartelera'),
+      paragraphs: [L(lang,
+        `Em ${close} de ${n} lutas com previsão, o modelo dá menos de 60% de chance ao favorito. Nessas condições, a diferença entre os dois atletas fica abaixo de 20 pontos percentuais.`,
+        `In ${close} of ${n} fights with predictions, the model gives the favorite less than a 60% chance. That puts the two fighters less than 20 percentage points apart.`,
+        `Pour ${close} des ${n} combats analysés, le modèle donne moins de 60 % de chances au favori. L’écart est alors inférieur à 20 points de pourcentage.`,
+        `En ${close} de ${n} peleas con pronóstico, el modelo da menos del 60 % de probabilidad al favorito. Esto supone una diferencia inferior a 20 puntos porcentuales.`)]
+    }
+  }
+  const finishes = fights.filter(f => f.winner && (isKnockout(f.method) || isSubmission(f.method)) && f.round && f.round > 0)
+  const n = finishes.length
+  if (n < 2) return null
+  const first = finishes.filter(f => f.round === 1).length
+  const ratio = Math.round(100 * first / n) + '%'
+  return {
+    heading: L(lang, 'Ritmo das lutas', 'Timing of finishes', 'Rythme des combats', 'Ritmo de las peleas'),
+    paragraphs: [L(lang,
+      `Participação do primeiro round nos nocautes e finalizações com round registrado — ${first} de ${n} (${ratio}).`,
+      `The first round accounted for ${first} of ${n} knockouts and submissions with a recorded round (${ratio}).`,
+      `Part du premier round parmi les KO et soumissions dont la reprise est connue — ${first} sur ${n} (${ratio}).`,
+      `El primer asalto concentró ${first} de los ${n} nocauts y sumisiones con asalto registrado (${ratio}).`)]
+  }
+}

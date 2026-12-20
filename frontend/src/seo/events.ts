@@ -1,3 +1,4 @@
+import { cardAnalysis } from '../shared/data/eventText'
 /**
  * The UFC event pages (/events/ufc-334-gane-vs-hokit) as plain text: title, description, body and structured data in every
  * language. events.json (a small index) and eventDetails.json (the fights, read by the build only) are written by
@@ -91,6 +92,7 @@ export function eventBody(lang: UiLang, event: EventSeo, fights: EventFightSeo[]
     .filter((other): other is EventSeo => Boolean(other))
     .map((other) => ({ label: other.name, href: langPath(lang, eventPath(other.slug)) }))
   const upcoming = event.status === 'upcoming'
+  const analysis = event.status === 'in_progress' ? null : cardAnalysis(lang, fights, event.status)
   const segmented = fights.map((fight) => ({ ...fight, card_segment: fight.segment }))
   const featured = featuredCardFight(event.name, segmented, (fight) => fight, upcoming)
   const ordered = fightsInDisplayOrder(event.name, segmented, (fight) => fight, upcoming).filter((fight) => fight !== featured)
@@ -101,6 +103,7 @@ export function eventBody(lang: UiLang, event: EventSeo, fights: EventFightSeo[]
     title: event.name,
     intro: text.description,
     sections: [
+      ...(analysis ? [analysis] : []),
       ...(featured ? [{ heading: mainEventLabel(lang), bullets: [fightLine(lang, featured, athleteSlugs)] }] : []),
       ...(groups?.map((group) => ({
         heading: cardSegmentLabel(group.segment, lang),

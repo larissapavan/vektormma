@@ -116,8 +116,10 @@ export function routeHtml(template: string, site: SiteInfo, path: string, meta: 
   const url = escapeHtml(absoluteUrl(site.url, langPath(lang, path)))
   let html = template
   if (body !== undefined) html = setBody(html, body)
+  const title = escapeHtml(meta ? (options?.rawTitle ? meta.title : pageTitle(site.name, meta.title)) : site.name)
+  const alt = [`<meta property="og:image:alt" content="${title}" />`, `<meta name="twitter:image:alt" content="${title}" />`]
+  html = html.replace('</head>', () => alt.join('\n  ') + '\n  </head>')
   if (meta) {
-    const title = escapeHtml(options?.rawTitle ? meta.title : pageTitle(site.name, meta.title))
     const description = escapeHtml(meta.description)
     html = setTitle(html, title)
     html = setTag(html, '<meta name="description"', 'content', description)
@@ -148,7 +150,9 @@ function localize(template: string, site: SiteInfo, path: string, options: Route
     html = setTag(html, '<meta property="og:image"', 'content', image)
     html = setTag(html, '<meta name="twitter:image"', 'content', image)
   }
-  const alternates = hreflangLinks(site.url, path)
+  const locales = UI_LANGS.filter(l=>l!==options.lang).map(l=>
+    '<meta property="og:locale:alternate" content="'+HTML_LANG[l].replace('-', '_')+'" />').join('\n  ')
+  const alternates = locales+'\n  '+hreflangLinks(site.url, path)
   const structured = options.jsonLd?.length ? `\n${jsonLdScripts(options.jsonLd, absoluteUrl(site.url, langPath(options.lang, path)))}` : ''
   return html.includes('</head>') ? html.replace('</head>', () => `${alternates}${structured}\n  </head>`) : html
 }

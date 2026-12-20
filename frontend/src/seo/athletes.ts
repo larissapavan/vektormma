@@ -145,13 +145,15 @@ export function athleteText(language: string, athlete: AthleteSeo): RouteText {
   const belt = athlete.belt ? L(language, ' Com o cinturão do UFC.', ' Holds a UFC title.', ' Détient une ceinture de l’UFC.', ' Con un título de la UFC.') : ''
   const rest = L(
     language,
-    'Estatísticas, histórico de lutas e probabilidade de vitória na próxima luta.',
-    'Stats, fight history and win probability for the next fight.',
-    'Statistiques, historique des combats et probabilité de victoire pour le prochain combat.',
-    'Estadísticas, historial de peleas y probabilidad de victoria en la próxima pelea.',
+    'Veja o histórico de lutas, adversários e resultados no UFC.',
+    'Explore UFC fight history, opponents and results.',
+    'Consultez les combats, les adversaires et les résultats à l’UFC.',
+    'Consulta el historial de peleas, rivales y resultados en UFC.',
   )
   const colon = L(language, ': ', ': ', ' : ', ': ')
-  return { title: athlete.name, description: `${athlete.name}${nick}${facts ? `${colon}${facts}.` : '.'}${belt} ${rest}` }
+  const topic = L(language,'cartel e estatísticas no UFC','UFC record and stats','palmarès et statistiques UFC','récord y estadísticas UFC')
+  const title = athlete.name+' – '+topic
+  return { title, description: `${athlete.name}${nick}${facts ? `${colon}${facts}.` : '.'}${belt} ${rest}` }
 }
 
 export function fightText(language: string, fight: FightSeo): RouteText {
@@ -355,7 +357,7 @@ export function athleteBody(lang: UiLang, athlete: AthleteSeo, fights: FightSeo[
       { label: t.headToHead, href: langPath(lang, '/head-to-head') },
     ],
   })
-  return { title: text.title, intro: text.description, sections }
+  return { title: athlete.name, intro: text.description, sections }
 }
 
 /** What the build knows about an announced fight beyond the card: both fighters' details and what moved the model's answer. */

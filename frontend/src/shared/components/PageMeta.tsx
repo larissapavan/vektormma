@@ -1,3 +1,4 @@
+import { seriesText, type Series } from '../../seo/rivalries'
 import {classes,divisionPath,divisionText} from '../../seo/division'
 import {useDirectory} from '../data/unified'
 import { useEffect, useState } from 'react'
@@ -5,11 +6,13 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { L, langPath, localeTag, UI_LANGS, uiLang, type UiLang } from '../../i18n/lang'
-import { athleteSlug, athleteText, fightText, type SeoData } from '../../seo/athletes'
+import { fightPath, splitFightSlug, athleteSlug, athleteText, fightText, type SeoData } from '../../seo/athletes'
 import { eventText, type EventSeo } from '../../seo/events'
 import { absoluteUrl, HREFLANG } from '../../seo/htmlMeta'
 import pageMeta from '../data/pageMeta.json'
-import shareImages from '../../../public/og/manifest.json'
+
+declare const __SHARE_FILES__: string[]
+const shareImages = new Set(__SHARE_FILES__)
 
 interface PageText {
   title: string
@@ -125,7 +128,12 @@ export function PageMeta() {
   const profileId = /^\/fighters\/([^/]+)\/?$/.exec(pathname)?.[1]
   const directory = useDirectory(Boolean(profileId))
   const profile = profileId && directory && Object.hasOwn(directory,profileId) ? directory[profileId] : undefined
-  const needsSeo = ATHLETE_PAGE.test(pathname) || FIGHT_PAGE.test(pathname)
+  const needsHistory = FIGHT_PAGE.test(pathname)
+  const [history, setHistory] = useState<Record<string,Series>>()
+  useEffect(() => {
+    if (needsHistory && !history) void import('../../seo/seriesIndex').then(m => setHistory(m.default))
+  },[needsHistory,history])
+  const needsSeo = Boolean(profile?.names.ufc) || ATHLETE_PAGE.test(pathname) || FIGHT_PAGE.test(pathname)
   useEffect(() => {
     if (!needsSeo || seo) return
     let cancelled = false
@@ -159,27 +167,37 @@ export function PageMeta() {
     const eventSlug = EVENT_PAGE.exec(path)?.[1] ?? null
     if (eventSlug && !events) return
     const seoEvent = eventSlug && events ? events.find((entry) => entry.slug === eventSlug) : undefined
-    const seoAthlete = athlete && seo ? seo.athletes.find((entry) => entry.slug === athleteSlug(athlete)) : undefined
+    const rosterName = athlete || profile?.names.ufc
+    const seoAthlete = rosterName && seo ? seo.athletes.find(entry => entry.slug === athleteSlug(rosterName)) : undefined
     const seoFight = fightSlug && seo ? seo.fights.find((entry) => entry.slug === fightSlug) : undefined
     // /athlete with no name is the fighter search: it reads like the Fighters page.
+    const pair = fightSlug && splitFightSlug(fightSlug)
+    const series = history?.[path] ?? (pair ? history?.['/fight/' + pair[1] + '-vs-' + pair[0]] : undefined)
     const category=classes.find(c=>divisionPath(c)===path)
     const page =
       (category?divisionText(lang,category):undefined) ??
       PAGE_TABLES[lang][path === '/athlete' ? '/fighters' : path] ??
-      (profile ? plainAthleteText(i18n.language,profile.names.ufc ?? Object.values(profile.names)[0]) : undefined) ??
       (seoAthlete ? athleteText(i18n.language, seoAthlete) : undefined) ??
+      (profile ? plainAthleteText(i18n.language,profile.names.ufc ?? Object.values(profile.names)[0]) : undefined) ??
       (athlete ? plainAthleteText(i18n.language, prettyName(athlete)) : undefined) ??
       (seoFight ? fightText(i18n.language, seoFight) : undefined) ??
+      (series ? seriesText(lang,series) : undefined) ??
       (fightSlug ? plainAthleteText(i18n.language, prettyName(fightSlug.replace('-vs-', ' vs. '))) : undefined) ??
       (GYM_PAGE.test(path) ? GYM_DETAILS[lang] : undefined) ??
       (seoEvent ? eventText(i18n.language, seoEvent) : undefined) ??
       // An event announced after the build: its name from the address until the next build lists it.
       (eventSlug ? plainEventText(i18n.language, prettyName(eventSlug).replace(/^Ufc\b/, 'UFC').replace(/ Vs /g, ' vs. ')) : undefined)
     const known = path === '/' || page !== undefined
-    const eventImage = seoEvent ? `events/${seoEvent.slug}.jpg` : null
-    const image = profile?.names.ufc && Object.hasOwn(shareImages,'athletes/'+profileId+'.jpg') ? '/og/athletes/'+profileId+'.jpg' : seoAthlete ? `/og/athletes/${seoAthlete.slug}.jpg`
-      : seoFight ? `/og/fights/${seoFight.slug}.jpg`
-      : eventImage && Object.prototype.hasOwnProperty.call(shareImages, eventImage) ? `/og/${eventImage}` : null
+    const candidates = [
+      profile?.names.ufc && 'athletes/' + profileId,
+      seoAthlete && 'athletes/' + seoAthlete.slug,
+      seoFight && 'fights/' + seoFight.slug,
+      series && 'events/' + series.meetings[0].slug,
+      series && 'athletes/' + athleteSlug(series.a),
+      seoEvent && 'events/' + seoEvent.slug,
+    ]
+    const file = candidates.find(key => key && shareImages.has(key + '.jpg'))
+    const image = file ? '/og/' + file + '.jpg' : null
 
     const title = page
       ? `${page.title} · ${SITE}`
@@ -191,7 +209,7 @@ export function PageMeta() {
     // An athlete has one address, the slug: /athlete/Jon%20Jones and /athlete/jon-jones are the same page.
     const fields=new URLSearchParams(search)
     const query=path==='/bout' ? new URLSearchParams(['org','event','day','a','b'].map(k=>[k,fields.get(k)||''])) : null
-    const canonicalPath = query ? path+'?'+query : athlete ? `/athlete/${athleteSlug(athlete)}` : path
+    const canonicalPath = query ? path+'?'+query : athlete ? `/athlete/${athleteSlug(athlete)}` : series && !seoFight ? fightPath(series.a, series.b) : path
     const url = absoluteUrl(SITE_URL, langPath(lang, canonicalPath))
     const shareImage = image ? absoluteUrl(SITE_URL, image) : SITE_IMAGE
 
@@ -201,6 +219,15 @@ export function PageMeta() {
       if (script.getAttribute('data-page-ld') !== url) script.remove()
     })
     setMeta('name', 'description', description)
+    setMeta('property', 'og:image:alt', title)
+    setMeta('name', 'twitter:image:alt', title)
+    document.head.querySelectorAll('meta[property="og:locale:alternate"]').forEach(m => m.remove())
+    for (const other of UI_LANGS.filter(l=>l!==lang)) {
+      const meta = document.createElement('meta')
+      meta.setAttribute('property','og:locale:alternate')
+      meta.content = localeTag(other).replace('-', '_')
+      document.head.append(meta)
+    }
     setMeta('property', 'og:title', title)
     setMeta('property', 'og:description', description)
     setMeta('property', 'og:url', url)
@@ -221,7 +248,7 @@ export function PageMeta() {
       setCanonical(null)
       setAlternates(null)
     }
-  }, [pathname, search, i18n.language, lang, seo, events, profile, profileId])
+  }, [pathname, search, i18n.language, lang, seo, events, profile, profileId, history])
 
   return null
 }

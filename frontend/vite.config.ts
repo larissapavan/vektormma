@@ -1,5 +1,7 @@
+import {buildSeries, seriesBody, seriesText} from './src/seo/rivalries'
+import { L } from './src/i18n/lang'
 import {classes,divisionPath,divisionText} from './src/seo/division'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 import type { Plugin } from 'vite'
@@ -14,6 +16,14 @@ import { aboutBody, dataBody, listPageBody, modelBody, type PagesData } from './
 import { athleteJsonLd, fightJsonLd, type Trail } from './src/seo/structuredData'
 import { eventBody, eventJsonLd, eventPath, eventText, type EventFightSeo, type EventSeo } from './src/seo/events'
 import { CONTACT_EMAIL, infoPage, INFO_PATHS, type InfoPageId } from './src/shared/data/legal'
+
+const roster = JSON.parse(readFileSync(resolve('src/seo/athletes.json'),'utf8')) as SeoData
+const series = buildSeries(
+  JSON.parse(readFileSync(resolve('src/seo/events.json'),'utf8')),
+  JSON.parse(readFileSync(resolve('src/seo/eventDetails.json'),'utf8')),
+  new Set(roster.athletes.map(a=>a.slug)),
+)
+const historyPaths = Object.keys(series).filter(path=>!roster.fights.some(f=>path==='/fight/'+f.slug))
 
 interface PageMetaFile {
   site: SiteInfo
@@ -66,9 +76,18 @@ function seoPages(): Plugin {
         const path = `/og/${kind}/${slug}.jpg`
         return existsSync(resolve(root, `public${path}`)) ? path : undefined
       }
+      // Start the route bundle while the browser is parsing the initial HTML.
+      const assets = readdirSync(join(distDir,'assets'))
+      const routes: Record<string,string> = {'/home':'Home','/events':'Events','/fighters':'Fighters'}
       const write = (lang: UiLang, path: string, html: string) => {
         const file = join(distDir, langPath(lang, path), 'index.html')
         mkdirSync(dirname(file), { recursive: true })
+        const chunk = path.startsWith('/athlete/') ? 'AthleteDossier' : path.startsWith('/fight/') ? 'FightPage'
+          : path.startsWith('/events/') ? 'EventPage' : routes[path]
+        const js = chunk && assets.find(name=>name.startsWith(chunk+'-') && name.endsWith('.js'))
+        if (js && !html.includes('href="/assets/'+js+'"')) {
+          html = html.replace('</head>', '<link rel="modulepreload" crossorigin href="/assets/'+js+'" />\n  </head>')
+        }
         writeFileSync(file, html)
       }
 
@@ -115,12 +134,23 @@ function seoPages(): Plugin {
         // Home > Fighters > athlete, and Home > Events > fight, for the breadcrumb of each page.
         const athleteTrail: Trail = { site: data.site.name, list: table('/fighters').title, listPath: '/fighters' }
         const fightTrail: Trail = { site: data.site.name, list: table('/events').title, listPath: '/events' }
+        const historyHeading = L(lang,'Confrontos anteriores','Past matchups','Confrontations précédentes','Enfrentamientos anteriores')
+        for (const path of historyPaths) {
+          const pair = series[path]
+          const image = imageFor('events',pair.meetings[0].slug) ?? imageFor('athletes',athleteSlug(pair.a))
+          write(lang,path,routeHtml(template,data.site,path,seriesText(lang,pair),bodyHtml(seriesBody(lang,pair),nav),{lang,siteDescription,image}))
+        }
         for (const athlete of seo.athletes) {
           const path = `/athlete/${athlete.slug}`
           const image = imageFor('athletes', athlete.slug)
           const text = athleteText(lang, athlete)
+          const profile = athleteBody(lang, athlete, seo.fights, details[athlete.slug], athleteSlugs)
+          const related = historyPaths.filter(p=>[series[p].a,series[p].b].includes(athlete.name))
+          if (related.length) profile.sections?.push({heading:historyHeading,links:related.map(p=>({
+            label:seriesText(lang,series[p]).title,href:langPath(lang,p)
+          }))})
           const jsonLd = athleteJsonLd(data.site.url, lang, athlete, text, athleteTrail)
-          write(lang, path, routeHtml(template, data.site, path, text, bodyHtml(athleteBody(lang, athlete, seo.fights, details[athlete.slug], athleteSlugs), nav), { lang, siteDescription, image, jsonLd }))
+          write(lang, path, routeHtml(template, data.site, path, text, bodyHtml(profile, nav), { lang, siteDescription, image, jsonLd }))
         }
         for (const fight of seo.fights) {
           const path = `/fight/${fight.slug}`
@@ -148,7 +178,7 @@ function seoPages(): Plugin {
       if (!notFound.includes('noindex') || notFound.includes('<div id="root"></div>')) throw new Error('seo: could not write 404.html')
       writeFileSync(join(distDir, '404.html'), notFound)
 
-      const sitemapPaths =['/', ...classes.map(divisionPath), ...paths.filter((path) => path !== '/my-card' && path !== '/bout'), ...seo.athletes.map((athlete) => `/athlete/${athlete.slug}`), ...seo.fights.map((fight) => `/fight/${fight.slug}`), ...events.map((event) => eventPath(event.slug))]
+      const sitemapPaths =['/', ...classes.map(divisionPath), ...paths.filter((path) => path !== '/my-card' && path !== '/bout'), ...seo.athletes.map((athlete) => `/athlete/${athlete.slug}`), ...seo.fights.map((fight) => `/fight/${fight.slug}`), ...historyPaths, ...events.map((event) => eventPath(event.slug))]
       writeFileSync(join(distDir, 'sitemap.xml'), sitemapXml(data.site.url, sitemapPaths, UI_LANGS))
     },
   }
@@ -158,6 +188,8 @@ function seoPages(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), seoPages()],
   define: {
+    __SHARE_FILES__: JSON.stringify(Object.keys(JSON.parse(readFileSync(resolve('public/og/manifest.json'), 'utf8')))),
+    __UFC_SERIES__: JSON.stringify(series),
     __PORTRAIT_FILES__: JSON.stringify(Object.fromEntries(
       (JSON.parse(readFileSync(resolve('src/seo/athletes.json'),'utf8')) as SeoData).athletes
         .filter(a=>a.photo && a.photo!==a.slug+'.webp').map(a=>[a.slug,a.photo])
