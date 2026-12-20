@@ -26,6 +26,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+from scripts.generate_brand_assets import raster
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "frontend" / "src" / "seo" / "athletes.json"
@@ -40,12 +41,12 @@ DISPLAY_FONT = FONTS / "BigShouldersDisplay[wght].ttf"
 TEXT_FONT = FONTS / "HankenGrotesk[wght].ttf"
 
 # Bump when the drawing changes, so every card is drawn again.
-DESIGN_VERSION = "3"
+DESIGN_VERSION = "4"
 
 W, H = 1200, 630
 M = 64  # outer margin
 # The site's tokens (frontend/src/index.css, light theme).
-MAT, PANEL, INK, MUTED, RULE, TRACK = (227, 230, 233), (244, 245, 246), (16, 21, 29), (74, 84, 99), (195, 201, 208), (210, 215, 221)
+MAT, PANEL, INK, MUTED, RULE, TRACK = (244, 243, 239), (255, 255, 255), (25, 25, 24), (83, 82, 77), (208, 207, 201), (223, 222, 218)
 RED, BLUE, GOLD_FILL = (214, 47, 47), (43, 89, 217), (242, 194, 48)
 CAP = 0.9  # the site never shows a probability past 90% as an exact number (see probability.ts)
 
@@ -74,17 +75,14 @@ def background() -> Image.Image:
     return img
 
 
-def mark(d: ImageDraw.ImageDraw, x: float, y: float, size: float) -> None:
-    """The V of BrandMark.tsx (32x32 viewBox), top-left at (x, y)."""
-    k = size / 32
-    d.polygon([(x + px * k, y + py * k) for px, py in [(2, 3), (10, 3), (18, 29), (13, 29)]], fill=RED)
-    d.polygon([(x + px * k, y + py * k) for px, py in [(30, 3), (22, 3), (14, 29), (19, 29)]], fill=BLUE)
+@lru_cache(maxsize=2)
+def signature(width: int) -> Image.Image:
+    return raster(width, accent="#c52b1d")
 
 
 def brand(img: Image.Image, x: int = M, y: int = 40) -> None:
-    d = ImageDraw.Draw(img)
-    mark(d, x, y, 44)
-    d.text((x + 52, y + 22), "Vektor MMA", font=display(40), fill=INK, anchor="lm")
+    word = signature(300)
+    img.paste(word, (x, y), word)
 
 
 def fit(value: str, max_width: int, make, start: int, minimum: int) -> ImageFont.FreeTypeFont:
@@ -247,11 +245,8 @@ def draw_fight(f: dict) -> Image.Image:
 
 def draw_event(event: dict) -> Image.Image:
     img = background()
-    with Image.open(EVENT_MARK) as mark_image:
-        icon = mark_image.convert("RGBA").resize((44, 44), Image.Resampling.LANCZOS)
-    img.paste(icon, (M, 40), icon)
+    brand(img)
     d = ImageDraw.Draw(img)
-    d.text((M + 56, 62), "Vektor MMA", font=display(40), fill=INK, anchor="lm")
     width = W - 2 * M
     if event["date"]:
         day = date.fromisoformat(event["date"]).strftime("%d %b %Y").lstrip("0")
@@ -275,15 +270,9 @@ def draw_site_card() -> Image.Image:
     """The card of every page without one of its own: the mark, the name and what the site does."""
     img = background()
     d = ImageDraw.Draw(img)
-    mark(d, M - 8, 150, 240)
-    x = M + 260
-    d.text((x, 168), "Vektor MMA", font=display(150), fill=INK, anchor="lt")
-    d.text((x, 350), "MMA stats, rankings and results,", font=text(36, 500), fill=INK, anchor="ls")
-    d.text((x, 396), "with the model’s estimated win chance", font=text(36, 500), fill=INK, anchor="ls")
-    d.text((x, 442), "for every fight.", font=text(36, 500), fill=INK, anchor="ls")
-    # The two corner colours side by side at the foot of the card.
-    d.rectangle([0, H - 24, W // 2 - 2, H], fill=RED)
-    d.rectangle([W // 2 + 2, H - 24, W, H], fill=BLUE)
+    word = signature(960)
+    img.paste(word, (120, 208), word)
+    d.text((600, 400), "ESTATÍSTICAS     /     RANKINGS     /     RESULTADOS", font=text(28, 800), fill=INK, anchor="mm")
     return img
 
 

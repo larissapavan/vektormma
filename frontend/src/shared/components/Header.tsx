@@ -161,10 +161,7 @@ export function Header() {
             aria-label={L(lang, 'Vektor MMA • Início', 'Vektor MMA home', 'Vektor MMA • Accueil', 'Vektor MMA • Inicio')}
             className="flex min-h-11 shrink-0 items-center gap-2 sm:gap-2.5"
           >
-            <BrandMark className="h-6 w-6 sm:h-[30px] sm:w-[30px]" />
-            <span className={`whitespace-nowrap font-display text-[22px] leading-none text-[var(--ink)] sm:text-[28px] ${bare ? (eventShortcut ? 'max-[359px]:hidden' : '') : 'max-[479px]:hidden'}`}>
-              <span className="font-black">Vektor</span> <span className="font-medium">MMA</span>
-            </span>
+            <BrandMark compact={!bare} />
           </Link>
 
           {bare ? (

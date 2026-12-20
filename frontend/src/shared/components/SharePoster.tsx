@@ -33,7 +33,7 @@ async function draw(a: Profile, b: Profile, p: number, size: number, lang: strin
   const [left, right, mark] = await Promise.all([
     image(photo(a.name)),
     image(photo(b.name)),
-    image('/favicon.svg'),
+    image('/vektor-dark.svg'),
     document.fonts.load('900 80px "Big Shoulders Display"'),
     document.fonts.load('700 28px "Hanken Grotesk"'),
   ])
@@ -41,7 +41,7 @@ async function draw(a: Profile, b: Profile, p: number, size: number, lang: strin
   const top = size === 0 ? 230 : 0
   const height = h - top * 2
   const y = (ratio: number) => top + height * ratio
-  c.fillStyle = '#0c1016'
+  c.fillStyle = '#191918'
   c.fillRect(0, 0, w, h)
   function text(content: string, x: number, at: number, px: number, color = '#fff', max = w * 0.43, body = false) {
     c.font = body
@@ -55,7 +55,7 @@ async function draw(a: Profile, b: Profile, p: number, size: number, lang: strin
   ;[a, b].forEach((f, i) => {
     const x = w * (i ? 0.75 : 0.25)
     const g = c.createLinearGradient(0, y(0.1), 0, y(0.54))
-    g.addColorStop(0, '#0c1016')
+    g.addColorStop(0, '#191918')
     g.addColorStop(1, i ? '#1c417f' : '#792935')
     c.fillStyle = g
     c.fillRect((i * w) / 2, y(0.1), w / 2, height * 0.44)
@@ -87,9 +87,9 @@ async function draw(a: Profile, b: Profile, p: number, size: number, lang: strin
     text(record, x, y(0.844), 36, '#edf2fa', w * 0.29, true)
     text(f.reach_cm ? Math.round(f.reach_cm) + ' cm' : '—', x, y(0.907), 33, '#edf2fa', w * 0.29, true)
   })
-  if (mark) c.drawImage(mark, 48, y(0.024), 60, 60)
-  text('VEKTOR MMA', w / 2, y(0.078), 54)
-  text('VS', w / 2, y(0.4), 64, '#efc960')
+  if (mark) c.drawImage(mark, w / 2 - 184, y(0.054) - 22, 368, 44)
+  else text('VEKTOR MMA', w / 2, y(0.078), 54)
+  text('VS', w / 2, y(0.4), 64, '#ff7664')
   text(L(lang, 'PREVISÃO', 'FORECAST', 'PRONOSTIC', 'PRONÓSTICO'), w / 2, y(0.7), 24, '#bfcadb', w * 0.2, true)
   c.fillStyle = '#477cf0'
   c.fillRect(w * 0.06, y(0.76), w * 0.88, 9)

@@ -33,9 +33,8 @@ export function SiteFooter({ dataDate, className = '' }: { dataDate?: string | n
     <footer className={`site-footer border-t-2 border-[var(--ink)] py-3 ${className}`}>
       <div className="grid grid-cols-[1fr_auto] items-center gap-y-2 xl:grid-cols-[auto_1fr_auto] xl:gap-x-6">
         <Link to="/" className="inline-flex min-h-11 w-fit items-center gap-1.5 font-display text-xl sm:text-2xl">
-          <BrandMark className="size-6" />
-          <span><span className="font-black">Vektor</span> <span className="font-medium">MMA</span></span>
-        </Link>
+          <BrandMark />
+          </Link>
         <div className="col-span-2 row-start-2 grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-x-4 sm:flex sm:flex-wrap sm:gap-x-6 xl:col-span-1 xl:row-start-1 xl:col-start-2 xl:justify-center">
           {groups.map(({ label, links }) => (
             <nav key={label} aria-label={label}>

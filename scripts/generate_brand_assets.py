@@ -1,60 +1,97 @@
-"""Render the Vektor MMA mark (a V in the two corner colours) to frontend/public/favicon.png, favicon.ico and docs/brand.
-
-Geometry mirrors frontend/src/shared/components/BrandMark.tsx and public/favicon.svg (32x32 viewBox). Needs Pillow only.
-Usage: python scripts/generate_brand_assets.py
-"""
-
-from __future__ import annotations
+"""Generate the custom Vektor lettering and app assets from shared vector outlines."""
 
 from pathlib import Path
-
 from PIL import Image, ImageDraw
 
 PUBLIC = Path(__file__).resolve().parents[1] / "frontend" / "public"
-RED, BLUE, MAT = "#D62F2F", "#2B59D9", "#E3E6E9"
-SS = 8  # supersampling factor
-
-# 32x32 viewBox, mirrored in frontend/src/shared/components/BrandMark.tsx: the two strokes of a V.
-STROKE_RED = [(2, 3), (10, 3), (18, 29), (13, 29)]
-STROKE_BLUE = [(30, 3), (22, 3), (14, 29), (19, 29)]
-
-
-def draw_mark(size: int, tile: bool = False) -> Image.Image:
-    """The V alone, or on a light mat square with slightly rounded corners (tile) so it reads on any tab colour."""
-    big = size * SS
-    k = big / 32
-    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    # On a tile the V shrinks a little so it keeps a margin inside the square.
-    scale = 1 - 3 / 16 if tile else 1.0
-
-    def poly(points, fill):
-        d.polygon([((x - 16) * scale * k + big / 2, (y - 16) * scale * k + big / 2) for x, y in points], fill=fill)
-
-    if tile:
-        d.rounded_rectangle([0, 0, big - 1, big - 1], radius=round(4 * k), fill=MAT)
-    poly(STROKE_RED, RED)
-    poly(STROKE_BLUE, BLUE)
-    return img.resize((size, size), Image.LANCZOS)
+INK, PAPER, SIGNAL = "#191918", "#faf9f6", "#ec392b"
+# A 40-unit cap height. The terminal of the V repeats the cut of the K.
+V = "0,0 14,0 22,26 32,0 46,0 28,40 15,40"
+SLASH = "18,0 28,0 22,16"
+LETTERS = [
+    (0, V),
+    (47, "0,0 34,0 34,10 13,10 13,15 31,15 31,24 13,24 13,30 34,30 34,40 0,40"),
+    (85, "0,0 13,0 13,15 26,0 42,0 24,19 40,40 24,40 13,24 13,40 0,40"),
+    (127, "0,0 39,0 39,11 26,11 26,40 13,40 13,11 0,11"),
+    (168, "8,0 34,0 42,8 42,32 34,40 8,40 0,32 0,8"),
+    (214, "0,0 33,0 40,7 40,21 33,27 42,40 27,40 19,28 13,28 13,40 0,40"),
+]
+COUNTERS = [
+    (168, "15,10 27,10 29,12 29,28 27,30 15,30 13,28 13,12"),
+    (214, "13,10 25,10 27,12 27,16 25,18 13,18"),
+]
+M = "0,40 0,17 7,17 13,28 19,17 26,17 26,40 19,40 19,29 14,38 12,38 7,29 7,40"
+TAG = [(266, M), (295, M), (323, "0,40 9,17 18,17 27,40 19,40 18,36 9,36 8,40")]
+HOLE = (323, "11,31 13.5,24 16,31")
 
 
-def make_cover(width: int = 1200, height: int = 627) -> Image.Image:
-    """LinkedIn project cover (1200x627): the V alone, centred on the mat colour."""
-    img = Image.new("RGB", (width, height), MAT)
-    size = 440
-    mark = draw_mark(size)
-    img.paste(mark, (round((width - size) / 2), round((height - size) / 2)), mark)
-    return img
+def points(offset, outline):
+    for pair in outline.split():
+        x, y = map(float, pair.split(","))
+        yield (offset + x + (40 - y) * 0.14, y + 1)
 
 
-def main() -> None:
-    draw_mark(128, tile=True).save(PUBLIC / "favicon.png")
-    draw_mark(64, tile=True).save(PUBLIC / "favicon.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64)])
-    # og-image.jpg is the Vektor MMA share card, designed by hand: this script does not touch it.
-    brand_dir = PUBLIC.parents[1] / "docs" / "brand"
-    brand_dir.mkdir(parents=True, exist_ok=True)
-    make_cover().save(brand_dir / "linkedin-cover.png")
-    print("wrote favicon.png (128x128), favicon.ico and docs/brand/linkedin-cover.png (1200x627)")
+def groups(short):
+    return (
+        ([LETTERS[0]], [], [(0, SLASH)], [])
+        if short
+        else (LETTERS, COUNTERS, TAG + [(0, SLASH)], [HOLE])
+    )
+
+
+def vector(short, ink, accent):
+    width = 52 if short else 352
+    body = ""
+    a, b, c, d = groups(short)
+    for paths, color in [(a + b, ink), (c + d, accent)]:
+        data = "".join(
+            "M" + " ".join(f"{x:g},{y:g}" for x, y in points(*p)) + "Z" for p in paths
+        )
+        body += f'<path fill="{color}" fill-rule="evenodd" d="{data}"/>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 42">{body}</svg>\n'
+
+
+def raster(width, short=False, ink=INK, accent=SIGNAL):
+    scale = width / (52 if short else 352)
+    h = round(scale * 42)
+    image = Image.new("RGBA", (width * 4, h * 4))
+    draw = ImageDraw.Draw(image)
+    for paths, color in zip(
+        groups(short), [ink, (0, 0, 0, 0), accent, (0, 0, 0, 0)], strict=True
+    ):
+        for path in paths:
+            draw.polygon(
+                [(x * scale * 4, y * scale * 4) for x, y in points(*path)], fill=color
+            )
+    return image.resize((width, h), Image.Resampling.LANCZOS)
+
+
+def draw_mark(size, tile=False):
+    icon = Image.new("RGBA", (size, size), INK if tile else (0, 0, 0, 0))
+    mark = raster(round(size * 0.81), True, PAPER, "#ff4939")
+    icon.alpha_composite(mark, ((size - mark.width) // 2, (size - mark.height) // 2))
+    return icon
+
+
+def main():
+    for mode, ink, accent in [("light", INK, "#c52b1d"), ("dark", PAPER, "#ff5949")]:
+        (PUBLIC / f"vektor-{mode}.svg").write_text(vector(False, ink, accent))
+        (PUBLIC / f"monogram-{mode}.svg").write_text(vector(True, ink, accent))
+        raster(512, True, ink, accent).save(PUBLIC / f"vektor-symbol-{mode}.png")
+    badge = vector(True, PAPER, "#ff4939").replace(
+        'viewBox="0 0 52 42">',
+        f'viewBox="-5 -10 62 62"><rect x="-5" y="-10" width="62" height="62" rx="10" fill="{INK}"/>',
+    )
+    (PUBLIC / "favicon.svg").write_text(badge)
+    for name, size in [("favicon", 192), ("apple-touch-icon", 180), ("app-icon", 512)]:
+        draw_mark(size, True).convert("RGB").save(PUBLIC / f"{name}.png")
+    draw_mark(64, True).save(
+        PUBLIC / "favicon.ico", sizes=[(i, i) for i in (16, 24, 32, 48, 64)]
+    )
+    cover = Image.new("RGB", (1200, 627), INK)
+    word = raster(884, ink=PAPER, accent="#ff5949")
+    cover.paste(word, (158, 261), word)
+    cover.save(PUBLIC.parents[1] / "docs/brand/linkedin-cover.png")
 
 
 if __name__ == "__main__":

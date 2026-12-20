@@ -13,7 +13,7 @@ export function OrganizationsSection() {
   const lang = i18n.language
   return (
     <section id="organizations-grid" className="scroll-mt-24 border-t border-[var(--rule)] pt-4 sm:pt-5" aria-labelledby="organizations-title">
-      <h2 id="organizations-title" className="flex items-center gap-3 font-display text-2xl font-bold leading-tight before:h-6 before:w-1 before:bg-[var(--gold-fill)]">
+      <h2 id="organizations-title" className="flex items-center gap-3 font-display text-2xl font-bold leading-tight before:h-6 before:w-1 before:bg-[var(--brand-action)]">
         {L(lang, 'Organizações', 'Organizations', 'Organisations', 'Organizaciones')}
       </h2>
       <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
