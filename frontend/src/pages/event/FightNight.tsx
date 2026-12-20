@@ -1,3 +1,5 @@
+import { ShareSheet } from '../../shared/components/ShareSheet'
+import { Countdown } from '../../shared/components/Personal'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { L } from '../../i18n/lang'
@@ -34,7 +36,44 @@ export function FightNight({ event, checked }: { event: EventPage; checked: Date
       </summary>
       {open && (
         <div className="space-y-3 pt-3">
+          {event.starts_at && event.status === 'upcoming' && <Countdown start={event.starts_at} />}
+          <ShareSheet
+            label={L(l,'Exportar card','Export fight card','Exporter la carte','Exportar cartelera')}
+            title={event.name}
+            lines={fights.map(
+              (f) => f.fighter_1 + ' × ' + f.fighter_2 + (!hidden && f.winner ? ' · ' + f.winner : ''),
+            )}
+          />
+          {!hidden && event.picks_resolved > 0 && (
+            <ShareSheet
+              label={L(l,'Exportar desempenho das previsões','Export prediction results','Exporter les résultats des pronostics','Exportar resultados de pronósticos')}
+              title={event.name + ' · ' + event.picks_correct + '/' + event.picks_resolved}
+              lines={fights.flatMap((f) =>
+                f.pick && f.pick.correct !== null
+                  ? [
+                      (f.pick.correct ? '✓' : '×') +
+                        ' ' +
+                        f.pick.predicted_winner +
+                        ' · ' +
+                        Math.round(100 * f.pick.confidence) +
+                        '%',
+                    ]
+                  : [],
+              )}
+            />
+          )}
           <div className="arena-tools">
+            {event.status !== 'past' && event.org_id === 'ufc' && (
+              <a target="_blank" rel="noopener noreferrer" href={event.broadcast_br || "https://www.ufc.com.br/events"}>
+                {!event.broadcast_br ? L(l, 'Consultar transmissão · UFC Brasil', 'Check coverage · UFC Brazil', 'Diffusion · UFC Brésil', 'Consultar transmisión · UFC Brasil') : L(
+                  l,
+                  'Onde assistir no Brasil · UFC',
+                  'Watch in Brazil · UFC',
+                  'Diffusion au Brésil · UFC',
+                  'Ver en Brasil · UFC',
+                )}
+              </a>
+            )}
             <button aria-pressed={hidden} onClick={() => setHideSpoilers(!hidden)}>
               {L(l, 'Sem spoilers', 'Hide spoilers', 'Sans résultats', 'Sin spoilers')}
             </button>

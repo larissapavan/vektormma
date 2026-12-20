@@ -1154,3 +1154,21 @@ main .ghost-action {font-weight:650}
 .division-report button span:first-child { text-align: left; overflow-wrap: anywhere; }
 .division-report button:is(:hover,[aria-pressed=true]) { background: var(--panel-hover); }
 .division-report button[aria-pressed=true] { box-shadow: inset 3px 0 var(--brand-action); }
+
+.analysis-desk, .vektor-export { margin-block: 1rem; min-width: 0; }
+.analysis-desk summary, .vektor-export summary { cursor:pointer; font-weight:700; padding-block:.8rem; }
+.analysis-desk p { color:var(--muted); max-width:76ch; line-height:1.55; margin-block:1rem; }
+.analysis-desk select, .vektor-export select { max-width:100%; padding:.65rem; min-height:44px; }
+.vektor-export { border-block:1px solid var(--rule); font-size:.9375rem; }
+.vektor-export[open] { padding-bottom:.75rem; }
+.vektor-export button, .analysis-desk button { min-height:44px; min-width:44px; }
+.insight-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+ gap:.375rem 1rem; padding:.75rem 0; border-top:1px solid var(--rule);
+ font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.insight-row small { display:block; color:var(--muted); font-size:.875rem; }
+.insight-row strong { font-size:1.5rem; letter-spacing:-.04em; }
+@media (prefers-reduced-motion:no-preference) {
+ .analysis-desk[open] > :not(summary), .vektor-export[open] > :not(summary) { animation:vektor-reveal .16s ease-out; }
+ @keyframes vektor-reveal { from { opacity:.4; transform:translateY(3px); } }
+}
+.insight-row.simulation-row { display:grid; grid-template-columns:minmax(0,1fr) auto; }

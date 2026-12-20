@@ -1,5 +1,5 @@
-// Only the offline template and icon are stored. Never serve cached results or account data.
-const version = 'vektor-offline-3'
+// Only the public schedule, offline template and icon are stored.
+const version = 'vektor-offline-4'
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(['/offline.html', '/favicon.svg'])))
 })
@@ -23,6 +23,14 @@ async function offline(url) {
     html = html.replace('pt-BR',lang).replace('Sem conexão',title)
       .replace('Verifique sua internet e tente novamente.', message).replace('Tentar novamente',action)
   }
+  const snapshot = await (await caches.open(version)).match('/offline-agenda.json')
+  if (snapshot) {
+    const {at, events} = await snapshot.json()
+    const label = ({en:'Saved schedule · may change',fr:'Calendrier enregistré · sous réserve',es:'Agenda guardada · sujeta a cambios'})[lang] || 'Agenda salva · sujeita a alterações'
+    const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+    const list = events.map(x=>'<p>'+escape(x)+'</p>').join('')
+    html = html.replace('</main>', () => '<section><h2>'+label+'</h2><small>'+at+'</small>'+list+'</section></main>')
+  }
   return new Response(html, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
 }
 self.addEventListener('fetch', event => {
@@ -41,4 +49,26 @@ self.addEventListener('notificationclick', event => {
   if (typeof path === 'string' && /^\/(?:en\/|fr\/|es\/)?mma$/.test(path)) {
     event.waitUntil(self.clients.openWindow(path))
   }
+})
+
+
+async function refreshAgenda() {
+  const cache = await caches.open(version)
+  const prior = await cache.match('/offline-agenda.json')
+  if(prior && Date.now() - Date.parse((await prior.json()).at) < 3600000) return
+  const response = await fetch('/mma-updates.json', { credentials:'omit', cache:'no-cache' })
+  if(!response.ok) return
+  const {cards} = await response.json()
+  const at = new Date().toISOString()
+  const events = [...new Set(Object.entries(cards).flatMap(([id,row])=>{
+    const day=id.split('|')[1]
+    return day >= at.slice(0,10) && row.event ? [day+' · '+row.event] : []
+  }))].sort().slice(0,10)
+  await cache.put('/offline-agenda.json', new Response(JSON.stringify({at,events})))
+}
+self.addEventListener('periodicsync',event=>{
+  if(event.tag==='vektor-agenda') event.waitUntil(refreshAgenda())
+})
+self.addEventListener('message',event=>{
+  if(event.data==='refresh-agenda') event.waitUntil(refreshAgenda().catch(()=>{}))
 })

@@ -175,6 +175,26 @@ m.generate(date.today().isoformat(),m.ROOT/"frontend/public")
         return json.loads((base / "mma-review.json").read_text())
 
 
+@app.get("/operations")
+def operations():
+    """Read-only production checks. Never forward editor credentials."""
+    from scripts.check_site import fetch
+
+    summary = {}
+    for route, fields in (
+        ("health", ("status", "model_loaded", "fighters_loaded", "fights_tracked")),
+        ("monitor", ("requests", "server_errors", "client_errors", "p95_ms")),
+        ("data-info", ("last_updated",)),
+    ):
+        status, body = fetch("https://www.vektormma.com/api/" + route, attempts=1)
+        try:
+            values = json.loads(body) if status == 200 else {}
+        except ValueError:
+            values = {}
+        summary[route] = {k: values.get(k) for k in fields} if isinstance(values, dict) else {}
+    return summary
+
+
 if __name__ == "__main__":
     import uvicorn
 
