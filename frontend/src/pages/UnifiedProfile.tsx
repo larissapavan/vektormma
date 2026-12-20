@@ -1,3 +1,5 @@
+import series from '../seo/seriesIndex'
+import { fightPath } from '../seo/athletes'
 import {RatingLine,RoundBreakdown} from './AnalysisPanels'
 import {Scouting} from "../shared/components/Scouting"
 import { useVisit } from '../shared/components/Personal'
@@ -7,7 +9,7 @@ import { loadCareer, Compare, Timeline, Achievements, Measurements } from './Car
 import { EditorialFighterDossier } from '../shared/components/editorial/EditorialFighterDossier'
 import { useFormats } from '../shared/data/measurements'
 import { useEffect, useState } from 'react'
-import { Navigate, useLocation, useSearchParams, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { L } from '../i18n/lang'
 import { Follow } from '../shared/components/Watch'
@@ -354,11 +356,17 @@ function Career({ person }: { person: Person }) {
           {tab === 4 ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {rivalries(filtered).map(([n, bouts]) => {
+                const path = [fightPath(name, n), fightPath(n, name)].find(key => series[key])
                 return (
                   <details key={n} className={card}>
                     <summary className="cursor-pointer font-semibold">
                       {n} · {formatFighterRecord(summary(bouts), l)}
                     </summary>
+                    {path && person.names.ufc && (
+                      <Link className="underline" to={path}>
+                        {L(l, 'Histórico no UFC', 'UFC fight history', 'Historique UFC', 'Historial en UFC')}
+                      </Link>
+                    )}
                     <ul>
                       {bouts.map((f, i) => (
                         <OrgFightLine key={i} fight={f} knownOpponent={false} onSelect={() => {}} />

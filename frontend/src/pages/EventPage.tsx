@@ -8,7 +8,7 @@ import { L, localeTag } from '../i18n/lang'
 import { CorrectionLink, SourceLink } from '../shared/components/DataLinks'
 import { CardSchedule, EventTimeZoneSelect, cardStatusLabel, fullCardLabel, officialResultsLabel } from '../shared/components/EventCardInfo'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
-import { eventPreview, headliner, isDecision, isKnockout, isSubmission } from '../shared/data/eventText'
+import { cardAnalysis, eventPreview, headliner, isDecision, isKnockout, isSubmission } from '../shared/data/eventText'
 import { translateHometown } from '../shared/data/fightLabels'
 import { mmaPath } from '../shared/data/mmaReturn'
 import { formatProbability } from '../shared/data/probability'
@@ -54,6 +54,8 @@ export function EventPage() {
     title: fight.title_fight,
     pick: fight.pick ? { winner: fight.pick.predicted_winner, probability: fight.pick.confidence } : null,
   }))
+  const analysis = announced ? cardAnalysis(lang, cardFights, 'upcoming')
+    : past && !hideSpoilers ? cardAnalysis(lang, cardFights, 'past') : null
   const summary = announced ? eventPreview(lang, event.name, cardFights) : []
   const pending = event.fights.filter((fight) => fight.outcome === 'pending')
   const mainEvent = announced ? headliner(event.name, cardFights, true)?.fight : undefined
@@ -114,6 +116,12 @@ export function EventPage() {
           </div>
         </details>
       </header>
+      {analysis && (
+        <section className="mb-6 border-l-2 border-current pl-4">
+          <h2 className="font-bold">{analysis.heading}</h2>
+          <p className="max-w-prose text-[var(--muted)]">{analysis.paragraphs[0]}</p>
+        </section>
+      )}
       <FightNight checked={refreshedAt} event={event}/>
 
       {!past ? (

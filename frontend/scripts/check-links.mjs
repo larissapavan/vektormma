@@ -21,6 +21,11 @@ for (const link of pages) {
   if (new Set(alternates.map((m) => m[1])).size !== 5) bad.add('Languages: ' + link)
   for (const [, , href] of alternates) if (!pages.has(href)) bad.add('Alternate: ' + href)
   const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+  if (html.match(/property="og:locale:alternate"/g)?.length !== 3) bad.add('Locales: ' + link)
+  if (!html.includes('name="twitter:image" content="' + image + '"')) bad.add('Twitter image: ' + link)
+  for (const key of ['og:image:alt', 'twitter:image:alt']) {
+    if (html.split('"' + key + '" content="').length !== 2) bad.add(key + ' ' + link)
+  }
   if (!image || (image.startsWith(origin + '/') && !existsSync(root + new URL(image).pathname)))
     bad.add('Image: ' + link)
 }

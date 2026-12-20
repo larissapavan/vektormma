@@ -68,7 +68,7 @@ describe('the text of the athlete and fight pages', () => {
     expect(athleteText('en-US', athlete).description).toMatch(/15-5-0 record, UFC Featherweight/)
     expect(athleteText('fr-FR', athlete).description).toMatch(/palmarès 15-5-0, Poids plume de l’UFC/)
     expect(athleteText('es-419', athlete).description).toMatch(/récord 15-5-0, Peso Pluma de la UFC/)
-    expect(athleteText('en-US', athlete).title).toBe('Aaron Pico')
+    expect(athleteText('en-US', athlete).title).toBe('Aaron Pico – UFC record and stats')
   })
 
   it('names the place on the card, the event, the day and the model pick of a fight', () => {

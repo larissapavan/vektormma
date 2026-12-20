@@ -2,7 +2,10 @@ import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import { L } from '../i18n/lang'
+import series from '../seo/seriesIndex'
+import { seriesBody } from '../seo/rivalries'
+import { useSpoilers } from '../shared/hooks/useSpoilers'
+import { L, splitLangPath, uiLang } from '../i18n/lang'
 import { athleteSlug, fightPath, splitFightSlug } from '../seo/athletes'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { PageHeader } from '../shared/components/ui/PageHeader'
@@ -22,7 +25,31 @@ export function FightPage() {
   const [params] = useSearchParams()
   const eventSlug = params.get('event')
   if (eventSlug) return <RecordedFight pair={pair} eventSlug={eventSlug} />
-  return <FightSimulation pair={pair} />
+  return <>{pair && <History pair={pair} />}<FightSimulation pair={pair} /></>
+}
+
+function History({ pair }: { pair: string }) {
+  const { i18n } = useTranslation()
+  const hidden = useSpoilers()
+  const parts = splitFightSlug(pair)
+  const matches = series['/fight/' + pair] ?? (parts && series['/fight/' + parts[1] + '-vs-' + parts[0]])
+  if (!matches) return null
+  const story = seriesBody(uiLang(i18n.language), matches)
+  return (
+    <section className="mx-auto mb-8 max-w-6xl border-b border-[var(--rule)] py-6">
+      <h2 className="text-2xl font-bold">{story.title}</h2>
+      {story.sections.slice(hidden ? 1 : 0).map(section => (
+        <div key={section.heading} className="mt-4">
+          <h3 className="font-bold">{section.heading}</h3>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {section.links.map(link => (
+              <li key={link.href}><Link className="underline underline-offset-4" to={splitLangPath(link.href).path}>{link.label}</Link></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  )
 }
 
 function FightSimulation({ pair }: { pair?: string }) {
