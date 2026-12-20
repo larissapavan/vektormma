@@ -449,7 +449,7 @@ test.describe('responsive shortcut layout', () => {
       await page.goto('/')
       const links = page.locator('.home-tools a')
       await expect(links).toHaveCount(6)
-      await page.evaluate(() => document.fonts.ready.then(() => true))
+      await page.evaluate('document.fonts.ready.then(() => true)')
       const boxes = await links.evaluateAll(nodes => nodes.map(n => {
         const r = n.getBoundingClientRect()
         return { x: Math.round(r.x), right: r.right, height: r.height, clipped: n.scrollWidth > n.clientWidth + 1 }
