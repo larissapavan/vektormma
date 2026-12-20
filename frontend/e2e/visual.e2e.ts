@@ -14,9 +14,16 @@ for (const width of [360, 1366]) {
       const shortcuts = page.locator('.home-tools')
       await expect(shortcuts).toBeVisible()
       await page.evaluate('document.fonts.ready.then(() => true)')
+      if (width === 360) {
+        await expect(shortcuts.locator('a')).toContainText([
+          'Fight Night', 'Schedule', 'Results', 'Rankings', 'Explore', 'By country',
+        ])
+      }
       await expect(shortcuts).toHaveScreenshot('shortcuts-' + scheme + '-' + width + '.png', {
         animations: 'disabled',
-        maxDiffPixelRatio: 0.012,
+        // Local Chromium and CI headless shell render the six mobile labels
+        // differently (up to 639 pixels on a 328 × 136 image).
+        ...(width === 360 ? { maxDiffPixels: 650 } : { maxDiffPixelRatio: 0.012 }),
         threshold: 0.25,
       })
     })
