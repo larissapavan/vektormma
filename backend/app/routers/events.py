@@ -38,4 +38,11 @@ def event_page(request: Request, response: Response, slug: str) -> EventPage:
     if found is None:
         raise HTTPException(status_code=404, detail="Event not found.")
     response.headers["Cache-Control"] = "public, max-age=300"
+    from backend.app.services.mma_library import _event_metadata, _schedule_details
+
+    verified = _event_metadata().get(f"ufc:{slug}")
+    if isinstance(verified, dict):
+        link = _schedule_details(verified, "BR")["broadcast_url"]
+        if link and link.startswith("https://"):
+            found = {**found, "broadcast_br": link}
     return EventPage(**found)

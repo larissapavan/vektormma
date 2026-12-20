@@ -876,6 +876,7 @@ export interface EventLink {
 
 /** One UFC event on its own page: the card, official results and the model's saved picks. */
 export interface EventPage {
+  broadcast_br?: string | null
   slug: string
   org_id: string
   org_name: string

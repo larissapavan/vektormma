@@ -70,6 +70,7 @@ class EventLink(BaseModel):
 class EventPage(BaseModel):
     """One UFC event on its own page: the card, official results and the model's saved picks."""
 
+    broadcast_br: str | None = None
     slug: str
     org_id: str
     org_name: str

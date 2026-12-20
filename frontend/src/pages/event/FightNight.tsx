@@ -63,9 +63,9 @@ export function FightNight({ event, checked }: { event: EventPage; checked: Date
             />
           )}
           <div className="arena-tools">
-            {/UFC/i.test(event.name) && (
-              <a target="_blank" rel="noopener noreferrer" href="https://www.ufc.com.br/events">
-                {L(
+            {event.status !== 'past' && event.org_id === 'ufc' && (
+              <a target="_blank" rel="noopener noreferrer" href={event.broadcast_br || "https://www.ufc.com.br/events"}>
+                {!event.broadcast_br ? L(l, 'Consultar transmissão · UFC Brasil', 'Check coverage · UFC Brazil', 'Diffusion · UFC Brésil', 'Consultar transmisión · UFC Brasil') : L(
                   l,
                   'Onde assistir no Brasil · UFC',
                   'Watch in Brazil · UFC',

@@ -175,16 +175,6 @@ m.generate(date.today().isoformat(),m.ROOT/"frontend/public")
         return json.loads((base / "mma-review.json").read_text())
 
 
-if __name__ == "__main__":
-    import uvicorn
-
-    if len(os.environ.get("VEKTOR_DESK_KEY", "")) < 32:
-        raise SystemExit(
-            "Defina VEKTOR_DESK_KEY com pelo menos 32 caracteres aleatórios."
-        )
-    uvicorn.run(app, host="127.0.0.1", port=8787, access_log=False)
-
-
 @app.get("/operations")
 def operations():
     """Read-only production checks. Never forward editor credentials."""
@@ -203,3 +193,13 @@ def operations():
             values = {}
         summary[route] = {k: values.get(k) for k in fields} if isinstance(values, dict) else {}
     return summary
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    if len(os.environ.get("VEKTOR_DESK_KEY", "")) < 32:
+        raise SystemExit(
+            "Defina VEKTOR_DESK_KEY com pelo menos 32 caracteres aleatórios."
+        )
+    uvicorn.run(app, host="127.0.0.1", port=8787, access_log=False)
