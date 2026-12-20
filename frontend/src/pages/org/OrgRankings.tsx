@@ -1,3 +1,4 @@
+import {useDivisionSwipe} from '../../shared/hooks/useDivisionSwipe'
 import { DivisionPulse } from '../DivisionPulse'
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Crown, Sparkles, Trophy } from 'lucide-react'
@@ -31,10 +32,11 @@ export function OrgRankings() {
   const activeDivision = divisions.find((category) => category.category === selectedDivision) ?? divisions[0] ?? null
   const [selectedP4p, setSelectedP4p] = useState<string | null>(null)
   const activeP4p = p4p.find(item => item.category === selectedP4p) ?? p4p[0] ?? null
+  const swipe=useDivisionSwipe(tab==='division'?divisions:p4p, (tab==='division'?activeDivision:activeP4p)?.category, (tab==='division'?setSelectedDivision:setSelectedP4p))
   const active = tab === 'division' ? activeDivision : activeP4p
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div {...swipe} className="space-y-5 sm:space-y-6">
       <PageHeader
           title={L(i18n.language, 'Rankings por categoria e peso por peso', 'Divisional & pound-for-pound rankings', 'Classements par catégorie et livre pour livre', 'Ranking por división y libra por libra')}
           description={org.id === 'one' ? L(

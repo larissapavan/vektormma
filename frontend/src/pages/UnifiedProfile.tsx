@@ -1,3 +1,4 @@
+import {RatingLine,RoundBreakdown} from './AnalysisPanels'
 import {Scouting} from "../shared/components/Scouting"
 import { useVisit } from '../shared/components/Personal'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
@@ -89,7 +90,7 @@ function Career({ person }: { person: Person }) {
   const showLastFight = same || recordSource?.source === 'editorial'
   const promos = [...new Set(rows.map((r) => r.promotion))]
   const filtered = rows.filter((f) => !filter || f.promotion === filter)
-  const visible = tab === 3 ? filtered.filter((f) => f.title_fight) : tab === 0 ? filtered.slice(0, 5) : filtered
+  const visible = tab === 3 ? filtered.filter((f) => f.title_fight) : tab === 0 ? filtered.filter(f=>!f.discipline||f.discipline.toUpperCase()==='MMA').slice(0, 5) : filtered
   const tabs = [
     L(l, 'Visão geral', 'Overview', 'Aperçu', 'Resumen'),
     L(l, 'Carreira', 'Career', 'Carrière', 'Carrera'),
@@ -182,6 +183,7 @@ function Career({ person }: { person: Person }) {
             ))}
           </details>
         )}
+        {!hidden && recordSource && <small className="edition-source">{recordSource.source==='editorial'?'Vektor MMA':ORGS[recordSource.source].shortName} · {recordSource.checked} · {documented.total}/{recordSource.total} {L(l,'lutas documentadas','documented bouts','combats documentés','peleas documentadas')}</small>}
       </header>
       {!data ? (
         <LoadingSkeleton />
@@ -205,7 +207,7 @@ function Career({ person }: { person: Person }) {
               <Measurements person={person} />
               {visible.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span>{L(l, 'Mais recentes', 'Latest bouts', 'Derniers combats', 'Últimos combates')}</span>
+                  <strong>Vektor Form</strong><span>{L(l, 'Mais recentes', 'Latest bouts', 'Derniers combats', 'Últimos combates')}</span>
                   {visible.map((f, i) => {
                     const draw = /draw/i.test(f.outcome || f.method || '')
                     const code =
@@ -292,6 +294,8 @@ function Career({ person }: { person: Person }) {
               </select>
             )}
           </div>
+          {tab===0 && person.names.ufc && !filter && <RatingLine name={person.names.ufc}/>}
+          {tab===2 && <RoundBreakdown rows={filtered}/>}
           {tab === 2 && <Scouting name={name} rows={filtered}/>}
           {tab === 1 && <Timeline rows={filtered} />}
           {tab === 3 && <Achievements person={person} rows={filtered} filter={filter} />}

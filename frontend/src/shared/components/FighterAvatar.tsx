@@ -40,7 +40,7 @@ export function FighterAvatar({ name, imageUrl, className = 'h-14 w-14', priorit
           src={imageUrl ?? undefined}
           alt={name}
           loading={priority?'eager':'lazy'}
-          fetchPriority={priority?'high':'low'}
+          fetchPriority={priority?'high':'auto'}
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedUrl(imageUrl)}

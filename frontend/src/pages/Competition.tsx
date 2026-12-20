@@ -6,7 +6,7 @@ import { apiBaseURL } from '../shared/services/apiBase'
 import type { GymDetail } from '../shared/types/api'
 import { ORGS, type OrgId } from '../shared/data/orgs'
 
-function useStats<T>(path: string) {
+export function useStats<T>(path: string) {
   const [value, set] = useState<{ path: string; data: T | null }>()
   useEffect(() => {
     const c = new AbortController()

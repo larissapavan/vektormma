@@ -1,3 +1,5 @@
+import { ArrowUpRight } from 'lucide-react'
+import {NewsDesk,ScheduleRail} from './Edition'
 import {homeSettings} from '../shared/components/Preferences'
 import {useSpoilers} from '../shared/hooks/useSpoilers'
 import {Spotlight} from './landing/Spotlight'
@@ -27,13 +29,15 @@ export function Landing() {
     <div className="mx-auto w-full max-w-[1376px] px-4 sm:px-6 lg:px-12">
       <div className="flex flex-col gap-4 pt-3 sm:gap-5 sm:pt-5">
         <LandingHero nationality={lastNationality} resultsLoading={loading} results={results} today={today} />
-        {/* Keep the quiz buttons stationary when the schedule arrives. */}
-        {!off.includes('quiz') && !hidden && <DailyQuiz />}
+        <ScheduleRail/>
+        {!off.includes('news') && !hidden && <NewsDesk results={results}/>}
+
         {!off.includes('week') && !hidden && <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />}
         {!off.includes('spot') && !hidden && <Spotlight today={today} code={lastNationality}/>}
         {!off.includes('news') && <FavoriteNews results={data?.events ?? null} today={today} />}
-        <nav className="desk-nav"><Link to="/live">{L(language,"Central de resultados","Results desk","Résultats en direct","Central de resultados")} ↗</Link><Link to="/calendar">{L(language,"Calendário mensal","Monthly calendar","Calendrier mensuel","Calendario mensual")}</Link></nav>
+        <nav className="desk-nav"><Link to="/live">{L(language,"Central de resultados","Results desk","Résultats en direct","Central de resultados")} <ArrowUpRight size={15} className="inline" aria-hidden="true" /></Link><Link to="/calendar">{L(language,"Calendário mensal","Monthly calendar","Calendrier mensuel","Calendario mensual")}</Link></nav>
         <OrganizationsSection />
+        {!off.includes('quiz') && !hidden && <DailyQuiz />}
       </div>
     </div>
   )

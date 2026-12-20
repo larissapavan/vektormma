@@ -399,11 +399,11 @@ function Atlas({ data, lang, t }: { data: Data; lang: string; t: Tr }) {
   )
 }
 
-function Records({ data, t, lang, market }: { data: Data; t: Tr; lang: string; market: boolean }) {
+function Records({ data, t, lang, market,upsets }: { data: Data; t: Tr; lang: string; market: boolean;upsets:boolean }) {
   const [org, choose] = useState('ufc'),
     [division, filter] = useState(''),
     [year, period] = useState(''),
-    [kind, mode] = useState('streak')
+    [kind, mode] = useState(upsets?'upset':'streak')
   const fights = useData<Bout[]>('?org=' + org)
   const bets = data.results.filter((r) => r.market)
   const all = t('Todos', 'All', 'Tous', 'Todos')
@@ -455,7 +455,7 @@ function Records({ data, t, lang, market }: { data: Data; t: Tr; lang: string; m
   return (
     <>
       <div className="vx-controls">
-        {!market && (
+        {!market && !upsets && (
           <Filter
             title={t('Recorde', 'Record', 'Record', 'Récord')}
             value={kind}
@@ -607,9 +607,10 @@ export default function Explore() {
   const data = useData<Data>('')
   const menus: Record<string, string> = {
     rating: 'Vektor Rating',
-    talent: t('Talentos', 'Prospects', 'Espoirs', 'Talentos'),
+    talent: 'Vektor Momentum',
     map: t('Mapa mundial', 'World map', 'Carte mondiale', 'Mapa mundial'),
-    records: t('Recordes', 'Records', 'Records', 'Récords'),
+    records: 'Vektor Records',
+    upsets:'Vektor Upsets',
     market: t('Modelo × mercado', 'Model × market', 'Modèle × marché', 'Modelo × mercado'),
   }
   const tab = Object.hasOwn(menus, params.get('tab') || '') ? params.get('tab')! : 'rating'
@@ -634,8 +635,8 @@ export default function Explore() {
         </p>
       ) : tab === 'map' ? (
         <Atlas {...{ lang, t, data }} />
-      ) : tab === 'market' || tab === 'records' ? (
-        <Records key={tab} {...{ lang, t, data }} market={tab === 'market'} />
+      ) : tab === 'market' || tab === 'records'||tab==='upsets' ? (
+        <Records key={tab} {...{ lang, t, data }} market={tab === 'market'} upsets={tab==='upsets'} />
       ) : (
         <Board key={tab} {...{ lang, t, data }} talent={tab === 'talent'} />
       )}

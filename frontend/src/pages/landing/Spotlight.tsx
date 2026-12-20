@@ -49,7 +49,7 @@ export function Spotlight({ code, today }: { code: string; today: string }) {
         </strong>
       </Link>
       <Link to="/explore?tab=talent">
-        <small>{L(l, 'Em ascensão', 'Rising', 'En progression', 'En ascenso')}</small>
+        <small>Vektor Momentum · UFC</small>
         <strong>
           {rise ? rise.name + ' · +' + rise.gain : L(l, 'Talentos', 'Prospects', 'Espoirs', 'Talentos')}
         </strong>

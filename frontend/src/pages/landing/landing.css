@@ -111,3 +111,12 @@
  .fight-poster h2{font-size:clamp(1.9rem,8vw,2.45rem);margin:12px 0}
  .fight-poster-single{min-height:280px}
 }
+.on-deck{display:block;padding:12px 16px;color:white;font-weight:700;background:#292927;font-size:.9rem}
+.on-deck:hover{text-decoration:underline}
+.match-stage {min-width:0}
+.poster-fighters a{overflow:hidden}
+.poster-fighters .landing-fight-portrait{background:transparent;border:0}
+.poster-fighters img {filter:saturate(.72) contrast(1.06);object-fit:contain;object-position:center bottom}
+.home-tools{border:0;border-block:1px solid var(--rule);border-radius:0}
+.home-tools a{background:var(--mat)}
+@media(min-width:1280px){.fight-poster{grid-template-columns:1fr 1fr}.fight-poster-single{grid-template-columns:1fr}}

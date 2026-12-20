@@ -242,6 +242,13 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
       {showResult ? (
         <div ref={resultRef} tabIndex={-1} className="scroll-mt-4 space-y-3 outline-none">
           <Scorecard prediction={prediction} evaluation={modelInfo?.recent_evaluation ?? null} fighterA={fighterA} fighterB={fighterB} scheduled={scheduled} />
+          {prediction && <details className="source-note">
+            <summary>{L(i18n.language,'Como interpretar a previsão','How to read the prediction','Comprendre le pronostic','Cómo interpretar el pronóstico')}</summary>
+            <p>{L(i18n.language,'A porcentagem estima a chance de vitória com base nas lutas documentadas. Pouco histórico e mudanças de categoria limitam a comparação.','The percentage estimates win probability using recorded fights. Short histories and division changes limit comparisons.','Le pourcentage estime la probabilité de victoire. Un historique court et les changements de catégorie limitent la comparaison.','El porcentaje estima la probabilidad de victoria. Un historial breve y los cambios de categoría limitan la comparación.')}</p>
+            {modelInfo?.recent_evaluation&&<p>{modelInfo.model_name} · {modelInfo.recent_evaluation.start} – {modelInfo.recent_evaluation.end} · {modelInfo.recent_evaluation.fights} {L(i18n.language,'lutas avaliadas','fights evaluated','combats évalués','peleas evaluadas')}</p>}
+            <Link to="/model">{L(i18n.language,'Metodologia','Methodology','Méthodologie','Metodología')} ↗</Link>{' · '}
+            <Link to="/track-record">{L(i18n.language,'Previsões verificadas','Verified picks','Pronostics vérifiés','Pronósticos verificados')} ↗</Link>
+          </details>}
           {prediction && <MatchPlan lang={i18n.language} pick={prediction}/>}
           {prediction && <SharePoster a={prediction.fighter_a_profile} b={prediction.fighter_b_profile} p={prediction.fighter_a_probability}/>}
           {prediction ? (
