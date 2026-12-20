@@ -44,3 +44,12 @@ def test_verified_profiles_keep_old_urls_and_distinguish_namesakes():
     assert not any(
         slug in profiles for row in profiles.values() for slug in row.get("redirects", {})
     )
+
+
+def test_one_spelling_variants_preserve_history_and_original_urls():
+    profiles = json.loads(OUT.read_text())
+    athlete = profiles["kirill-grishenko-one"]
+    assert ["one", "Kiril Grishenko"] in athlete["aliases"]
+    assert "kiril-grishenko-one" in athlete["redirects"]
+    assert "kiril-grishenko-one" not in profiles
+    assert "li-gao-yang-one" in profiles and "liu-mengyang-one" in profiles

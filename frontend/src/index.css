@@ -1176,7 +1176,7 @@ main .ghost-action {font-weight:650}
 .career-phase summary { cursor: pointer; padding-block: .75rem; }
 .career-phase[open] summary { border-left: 3px solid var(--brand-action); padding-left: .75rem; }
 #model-lab .insight-row small { line-height: 1.65; }
-#model-lab .insight-row > span:last-child { text-align: end; margin-left: auto; }
+#model-lab .insight-row > span:last-child { width: min(100%, 12rem); text-align: end; margin-left: auto; }
 @media (min-width: 1600px) {
   .analysis-desk, .career-phase { max-width: 76rem; margin-inline: auto; }
 }

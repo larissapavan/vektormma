@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from scripts.check_site import DEFAULT_BASE, fetch
-from scripts.mma_updates import RAW, SOURCES, check_bookings, day, rows
+from scripts.mma_updates import RAW, REVISED_BOOKINGS, SOURCES, check_bookings, day, rows
 
 
 def check_delays(
@@ -17,6 +17,7 @@ def check_delays(
 ) -> list[str]:
     today = today or date.today()
     bookings = json.loads((raw / "mma_checks.json").read_text(encoding="utf-8"))["expected"]
+    bookings = {REVISED_BOOKINGS.get(key, key): label for key, label in bookings.items()}
     cancelled = {
         ("ufc", day(fight["event_date"]), *sorted((fight["fighter_1"], fight["fighter_2"])))
         for fight in rows(raw / "cancelled_fights.csv")

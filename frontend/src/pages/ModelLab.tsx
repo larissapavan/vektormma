@@ -58,6 +58,14 @@ export function ModelLab() {
           </option>
         ))}
       </select>
+      <p className="text-sm">
+        {t(
+          'As barras mostram a porcentagem de vencedores previstos corretamente. A fração conta os erros entre os palpites com probabilidade de pelo menos 75%.',
+          'Bars show how often the predicted winner won. The fraction counts misses among predictions with at least 75% probability.',
+          'Les barres indiquent le taux de bons pronostics. La fraction compte les erreurs parmi les pronostics avec au moins 75 % de probabilité.',
+          'Las barras muestran el porcentaje de ganadores acertados. La fracción cuenta los errores entre pronósticos con al menos un 75 % de probabilidad.',
+        )}
+      </p>
       {Object.entries(row.models)
         .sort((a, b) => a[1].log_loss - b[1].log_loss)
         .map(([name, r]) => (
@@ -69,7 +77,10 @@ export function ModelLab() {
               </small>
             </span>
             <span>
-              {(r.accuracy * 100).toFixed(1)}%
+              {r.accuracy.toLocaleString(l, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+              <span className="my-1 block h-1.5 w-full bg-[var(--rule)]" aria-hidden="true">
+                <span className="block h-full bg-[var(--ink)]" style={{ width: `${r.accuracy * 100}%` }} />
+              </span>
               <small>
                 {t('Erros', 'Misses', 'Erreurs', 'Errores')} ≥75% · {r.misses}/{r.confident}
               </small>
