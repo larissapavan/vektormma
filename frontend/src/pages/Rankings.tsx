@@ -1,3 +1,4 @@
+import {useDivisionSwipe} from '../shared/hooks/useDivisionSwipe'
 import {ArrowUpRight} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useMemo, useState } from 'react'
@@ -76,13 +77,14 @@ export function Rankings({category:routeDivision}:{category?:string}={}) {
   const selectedP4p = searchParams.get('p4p') ?? readRankingSelection('p4p')
   const activeP4p = p4pCategories.find((category) => category.category === selectedP4p) ?? p4pCategories[0] ?? null
 
+  const swipe=useDivisionSwipe(tab==='division'?divisions:p4pCategories, (tab==='division'?activeDivision:activeP4p)?.category, category=>selectCategory(tab,category))
   const activeCategory = tab === 'division' ? activeDivision : activeP4p
   const shareParams = new URLSearchParams()
   if (tab === 'p4p') shareParams.set('view', 'p4p')
   if (activeCategory) shareParams.set(tab, activeCategory.category)
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div {...swipe} className="space-y-5 sm:space-y-6">
       <PageHeader title={routeDivision && tab==='division'? divisionText(i18n.language,routeDivision).title:t('rankings.title')} description={t('rankings.description')}>
         <div className="flex flex-wrap items-center gap-2">
           <div className="chip-scroll inline-flex max-w-full overflow-x-auto rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">

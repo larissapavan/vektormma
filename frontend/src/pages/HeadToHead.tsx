@@ -1,3 +1,4 @@
+import {Matchup} from './AnalysisPanels'
 import {CareerPair} from './Competition'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -173,6 +174,7 @@ export function HeadToHead() {
         </div>
       </div>
 
+      {canCompare && <Matchup fighters={fighters} a={fighterAName} b={fighterBName}/>}
       {fighterAName && fighterBName && <CareerPair key={fighterAName+'|'+fighterBName} a={fighterAName} b={fighterBName}/>}
       {viewMode === 'editorial' ? (
         <EditorialHeadToHeadSimulator
