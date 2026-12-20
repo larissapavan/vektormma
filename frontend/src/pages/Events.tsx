@@ -488,14 +488,10 @@ function EventCard({
         ) : (
           <span className="lineup-date">{formatEventDate(day, lang)}</span>
         )}
-        <span className="lineup-title">
-          {title.length > 0 && (
-            <small>
-              {series}
-              <span className="sr-only">: </span>
-            </small>
-          )}
-          <strong>{title.length ? title.join(': ') : event.name}</strong>
+        <span className="sr-only">{event.name}</span>
+        <span className="lineup-title" aria-hidden="true">
+          {title.length > 0 && <small>{series}</small>}
+          <strong>{title.length ? title.join(": ") : event.name}</strong>
         </span>
         <span className="lineup-info">
           {upcoming && (
