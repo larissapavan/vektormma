@@ -42,7 +42,7 @@ describe('PageMeta', () => {
     expect(canonical()).toBe('https://www.vektormma.com/en/predictor')
     expect(meta('meta[property="og:url"]')).toBe('https://www.vektormma.com/en/predictor')
     expect(meta('meta[name="twitter:url"]')).toBe('https://www.vektormma.com/en/predictor')
-    expect(meta('meta[property="og:image"]')).toBe('https://www.vektormma.com/og-image.jpg?v=6')
+    expect(meta('meta[property="og:image"]')).toBe('https://www.vektormma.com/og-image.jpg?v=8')
     expect(meta('meta[property="og:title"]')).toBe('Predict a fight · Vektor MMA')
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull()
   })

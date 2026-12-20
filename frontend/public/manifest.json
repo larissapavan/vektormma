@@ -4,16 +4,16 @@
   "description": "Agenda, resultados, rankings e perfis de atletas de MMA.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#111720",
-  "theme_color": "#0c1016",
+  "background_color": "#141413",
+  "theme_color": "#141413",
   "icons": [
     {
-      "src": "/favicon.png?v=7",
+      "src": "/favicon.png?v=8",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/app-icon.png?v=7",
+      "src": "/app-icon.png?v=8",
       "sizes": "512x512",
       "type": "image/png"
     }

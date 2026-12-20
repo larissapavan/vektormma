@@ -11,7 +11,13 @@ from src.ufc_predictor.event_time import venue_time_zone
 def test_public_agenda_and_search(client):
     upcoming = client.get("/mma/agenda?limit=3").json()
     assert upcoming["total"] >= len(upcoming["events"])
-    assert all(event["upcoming"] and event["path"].startswith("/") for event in upcoming["events"])
+    for event in upcoming["events"]:
+        assert event["upcoming"]
+        # The first three change at midnight. This guest event has no internal MMA card.
+        if event["id"] == "mvp-paul-vs-doumbe-2026":
+            assert event["path"] == event["source_url"] == library._MVP_DUBAI_SOURCE
+        else:
+            assert event["path"].startswith("/") and not event["path"].startswith("//")
     archive = client.get("/mma/agenda?upcoming=false&country=BR&org=ufc&limit=5").json()
     assert archive["events"]
     assert all(event["country"] == "BR" and not event["upcoming"] for event in archive["events"])

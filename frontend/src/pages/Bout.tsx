@@ -28,18 +28,21 @@ function Share({ lines, l }: { lines: string[]; l: string }) {
       canvas.width = 1080
       canvas.height = 1080
       const c = canvas.getContext('2d')!
-      c.fillStyle = '#101720'
+      c.fillStyle = '#191918'
       c.fillRect(0, 0, 1080, 1080)
-      c.fillStyle = '#e4b965'
+      c.fillStyle = '#ff7664'
       c.fillRect(68, 76, 8, 52)
       c.font = 'bold 42px sans-serif'
-      c.fillText('VEKTOR   /   MMA', 105, 118)
+      const signature = new Image()
+      signature.src = '/vektor-dark.svg'
+      await signature.decode()
+      c.drawImage(signature, 105, 77, 356, 43)
       lines.forEach((line, i) => {
         c.font = i === 1 || i === 3 ? 'bold 76px sans-serif' : '36px sans-serif'
-        c.fillStyle = i === 1 || i === 3 ? '#ffffff' : '#c5ced8'
+        c.fillStyle = i === 1 || i === 3 ? '#ffffff' : '#dad9d4'
         c.fillText(line, 68, [230, 380, 451, 641, 712, 850][i], 940)
       })
-      c.fillStyle = '#e4b965'
+      c.fillStyle = '#ff7664'
       c.fillRect(68, 926, 944, 2)
       c.fillText('vektormma.com', 68, 1000)
       const blob = await new Promise<Blob>((ok, fail) => canvas.toBlob((x) => (x ? ok(x) : fail())))

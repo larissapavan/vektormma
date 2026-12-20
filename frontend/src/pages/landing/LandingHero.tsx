@@ -13,7 +13,7 @@ declare const __PORTRAIT_FILES__: Record<string,string>
 import { useUpcomingPicks } from '../../shared/hooks/useUpcomingPicks'
 import { formatProbabilityPair } from '../../shared/data/probability'
 import './landing.css'
-import { agendaShortcutPath } from '../../shared/data/agenda'
+import { agendaNationalityId, agendaShortcutPath } from '../../shared/data/agenda'
 import { DIRECTORY_HASH } from '../../shared/data/orgs'
 import { featuredCardFight } from '../../shared/data/cardSegments'
 import { useUpcomingEvents } from '../../shared/hooks/useUpcomingEvents'
@@ -26,7 +26,7 @@ function portrait(name: string) {
   return '/fighter-photos/' + (photo || slug + '.webp')
 }
 
-export function LandingHero({ results, today, resultsLoading }: { resultsLoading?: boolean; results: ResultEvent[]; today: string }) {
+export function LandingHero({ results, today, resultsLoading, nationality }: { nationality?:string|null; resultsLoading?: boolean; results: ResultEvent[]; today: string }) {
   const { i18n: { language: lang } } = useTranslation()
   const { nextEvent, loading } = useUpcomingEvents()
   const featured = featuredResult(results, today, nextEvent)
@@ -127,6 +127,11 @@ export function LandingHero({ results, today, resultsLoading }: { resultsLoading
         <Link to="/results">{L(lang,'Resultados','Results','Résultats','Resultados')} <ArrowUpRight /></Link>
         <Link to="/rankings">{L(lang,'Rankings','Rankings','Classements','Clasificaciones')} <ArrowUpRight /></Link>
         <Link to={{ hash: DIRECTORY_HASH }}><span className="max-sm:sr-only">{L(lang,'Explorar organizações','Explore organizations','Explorer les organisations','Explorar organizaciones')}</span><span aria-hidden="true" className="sm:hidden">{L(lang,'Explorar','Explore','Explorer','Explorar')}</span> <ArrowUpRight /></Link>
+        <Link to={{ pathname: '/mma', search: nationality ? `?nationality=${nationality}` : '', hash: `#${agendaNationalityId}` }}>
+          <span className="max-sm:sr-only">{L(lang, 'Agenda por nacionalidade', 'Schedule by nationality', 'Calendrier par nationalité', 'Calendario por nacionalidad')}</span>
+          <span className="sm:hidden" aria-hidden="true">{L(lang, 'Por país', 'By country', 'Par pays', 'Por país')}</span>
+          <ArrowUpRight />
+        </Link>
       </nav>
     </>
   )

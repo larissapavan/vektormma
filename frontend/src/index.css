@@ -67,7 +67,7 @@
   --color-accent-green: var(--accent-green);
   --color-accent-gold: var(--accent-gold);
 
-  --font-display: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
+  --font-display: 'Hanken Grotesk', system-ui, sans-serif;
   --font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-sans);
 
@@ -103,37 +103,36 @@
 
 /* ==========================================================================
    DESIGN TOKENS
-   Red and blue mean the red corner and the blue corner of a fight, and nothing else (plus the logo). A generic
-   accent, a link, "live" or an error is ink, with an icon or a dot.
+   Vermilion denotes navigation and actions. Fight comparisons retain the red and blue corners.
    ========================================================================== */
 
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --brand-action: #244d83;
+  --brand-action: #bb281d;
   --brand-on-action: #ffffff;
-  --brand-wash: #e6edf7;
+  --brand-wash: #fbe9e5;
 
-  --mat: #f2f4f7;        /* page background */
+  --mat: #f5f4f1;        /* page background */
   --panel: #ffffff;      /* panels and fields */
-  --ink: #162030;        /* text and the primary button */
+  --ink: #191918;        /* text and the primary button */
   --on-ink: #ffffff;     /* text on ink */
-  --muted: #4d5b6d;
-  --rule: #cbd3df;       /* thin lines */
-  --track: #e0e6ef;      /* the empty part of a bar */
+  --muted: #575650;
+  --rule: #d5d4cf;       /* thin lines */
+  --track: #e6e5e1;      /* the empty part of a bar */
   --red: #d62f2f;        /* red corner: white on it is 4.9:1 */
   --red-deep: #b01f25;
   --blue: #2b59d9;       /* blue corner: white on it is 5.9:1 */
   --blue-deep: #1f46b5;
   --red-text: var(--red-deep);
   --blue-text: var(--blue-deep);
-  --focus: #2b59d9;
-  --radius: 5px;
+  --focus: #bb281d;
+  --radius: 4px;
 
   --field: #ffffff;
-  --panel-hover: #edf1f7;
-  --panel-active: #e0e6ef;
-  --border-mid: #8090a5;
+  --panel-hover: #eeede9;
+  --panel-active: #e6e5e1;
+  --border-mid: #81817b;
   --modal-backdrop: rgba(16, 21, 29, 0.55);
   --positive: #1b6b3a;
   --error: #a64b00;
@@ -143,30 +142,30 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --brand-action: #b6d3ff;
-  --brand-on-action: #162030;
-  --brand-wash: #243449;
+  --brand-action: #ff7967;
+  --brand-on-action: #191918;
+  --brand-wash: #452521;
 
-  --mat: #0c1016;        /* the ink becomes the page */
-  --panel: #151b24;
+  --mat: #141413;        /* the ink becomes the page */
+  --panel: #1e1e1d;
   --ink: #ffffff;
-  --on-ink: #162030;
-  --muted: #aebaca;      /* 8.6:1 on the page, 7.5:1 on a panel */
-  --rule: #303946;
-  --track: #28313d;
+  --on-ink: #191918;
+  --muted: #bcbcb6;      /* 8.6:1 on the page, 7.5:1 on a panel */
+  --rule: #3b3b38;
+  --track: #31312f;
   --red: #d62f2f;        /* the corners keep their colours; white on them reads the same */
   --red-deep: #b01f25;
   --blue: #2b59d9;
   --blue-deep: #1f46b5;
   --red-text: #ff8f8a;
   --blue-text: #9db8ff;
-  --focus: #9db8ff;
-  --radius: 5px;
+  --focus: #ff7967;
+  --radius: 4px;
 
-  --field: #10161e;
-  --panel-hover: #202936;
-  --panel-active: #27384e;
-  --border-mid: #6e8098;
+  --field: #191918;
+  --panel-hover: #292927;
+  --panel-active: #393633;
+  --border-mid: #85847f;
   --modal-backdrop: rgba(0, 0, 0, 0.72);
   --positive: #6fd39a;
   --error: #f08a3c;      /* 7.3:1 on the dark page */
@@ -221,7 +220,7 @@
   --text-main: var(--text-primary);
   --avatar-bg: var(--track);
   --tape: var(--gold-fill);
-  --on-tape: #162030;
+  --on-tape: #191918;
 }
 
 html {
@@ -296,7 +295,7 @@ h3 {
 .section-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 2.25rem;
+  font-size: 1.85rem;
   line-height: 1.05;
   letter-spacing: 0;
   text-wrap: balance;
@@ -754,9 +753,9 @@ select.soft-input option {
   border-bottom: 1px solid var(--rule);
 }
 .brand-page-header h1 {
-  font-size: clamp(2.4rem, 4vw, 4rem);
+  font-size: clamp(2rem, 3.7vw, 3.7rem);
   font-weight: 850;
-  text-transform: uppercase;
+  text-transform: none;
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
@@ -794,7 +793,7 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
   border-top: 3px solid;
   border-image: linear-gradient(90deg,var(--red) 49.8%,transparent 49.8% 50.2%,var(--blue) 50.2%) 1 0 0;
 }
-.ufc-duel, .league-duel { background: #10151e; color: white; }
+.ufc-duel, .league-duel { background: #191918; color: white; }
 .ufc-duel > div, .league-duel > *, .poster-fighters > a {
   background: radial-gradient(ellipse at 50% 100%, #913441 0%, transparent 80%);
 }
@@ -864,7 +863,7 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
   line-height: 1.02;
 }
 .portrait-plate {
-  background: url('/vektor-arena.svg') center / cover no-repeat, #141f30;
+  background: url('/vektor-arena.svg') center / cover no-repeat, #242423;
   border-bottom: 3px solid var(--brand-action);
 }
 .athlete-lead #fighter-records dd {
@@ -876,7 +875,7 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
 .athlete-lead summary { padding-block:12px; }
 .broadcast-corner {
   border-top:4px solid var(--side);
-  background: linear-gradient(var(--direction),color-mix(in srgb,var(--side) 36%,#10151e),#10151e 86%);
+  background: linear-gradient(var(--direction),color-mix(in srgb,var(--side) 36%,#191918),#191918 86%);
 }
 .corner-a { --direction: 115deg; --side:var(--red); }
 .corner-b { --direction: 245deg; --side:var(--blue); }
@@ -920,7 +919,7 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
   text-transform:uppercase;
 }
 .profile-banner .profile-photo {
-  background:#142133 url('/vektor-arena.svg') center / contain no-repeat;
+  background:#242423 url('/vektor-arena.svg') center / contain no-repeat;
   border:0;
   border-radius:2px;
 }
@@ -951,16 +950,16 @@ main [role=tab][aria-selected=true] { box-shadow: inset 0 -3px currentColor; }
 .arena-tools :is(a,button):hover { background:var(--panel-hover); }
 .arena-tools button[aria-pressed=true] { color:var(--on-ink); background:var(--ink); }
 .arena-tools button:disabled { opacity:.6; }
-.night-score { display:grid; grid-template-columns:auto 1fr; background:#101926 url('/vektor-arena.svg') left -52px center / 220px no-repeat; color:white; padding:18px; gap:24px; align-items:center; }
+.night-score { display:grid; grid-template-columns:auto 1fr; background:#191918 url('/vektor-arena.svg') left -52px center / 220px no-repeat; color:white; padding:18px; gap:24px; align-items:center; }
 .night-score b { display:block; font:850 3rem/1.1 var(--font-display); }
-.night-score span,.night-score small { color:#efc960; font-size:.82rem; font-weight:700; }
+.night-score span,.night-score small { color:#ff7967; font-size:.82rem; font-weight:700; }
 .night-score p+p { margin-top:8px; }
 .night-score strong,.night-row strong,.night-row small { display:block; }
 .night-row small { color:var(--muted); font-size:.85rem; }
 .night-row { display:grid; grid-template-columns:2fr 1fr 1fr; padding-block:14px; gap:10px; border-top:1px solid var(--rule); }
 .night-row >:only-child { grid-column:1/-1; }
 .night-row strong { font-size:1.1rem; }
-.upset { margin-left:6px; padding:2px 7px; color:#10151e; background:var(--gold-fill); }
+.upset { margin-left:6px; padding:2px 7px; color:#191918; background:var(--gold-fill); }
 .radar { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(0,1.45fr); gap:20px; margin:20px auto; max-width:900px; }
 .radar svg { width:100%; max-width:320px; margin:auto; }
 .radar figcaption { font-size:.92rem; }
@@ -1050,3 +1049,39 @@ main :is(button,a,summary):focus-visible{outline:2px solid var(--gold);outline-o
  main :is(a,button){transition:background-color .14s,color .14s,border-color .14s}
  @keyframes desk-open{from{opacity:.6;transform:translateY(3px)}}
 }
+
+/* Vektor masthead. Keep the vector at a fixed aspect ratio as menus change. */
+.signature {
+  display:block;
+  width:clamp(136px, 31vw, 204px);
+  aspect-ratio:352/42;
+  background:url('/vektor-light.svg') left center/contain no-repeat;
+}
+[data-theme=dark] .signature { background-image:url('/vektor-dark.svg') }
+.site-footer .signature {width:148px}
+@media (max-width: 599px) {
+  .signature-compact {width:36px;aspect-ratio:52/42;background-image:url('/monogram-light.svg')}
+  [data-theme=dark] .signature-compact {background-image:url('/monogram-dark.svg')}
+}
+@media(min-width:600px) and (max-width:1249px) {
+  .signature-compact {width:154px}
+}
+.dashboard-shell > .sticky:has(.masthead) {background:var(--panel)}
+.masthead nav {letter-spacing:-.015em}
+.masthead > div > div:first-child {column-gap:clamp(12px,2.25vw,36px)}
+main :is(h1,h2,h3,.section-title,.font-display) {letter-spacing:-.036em;overflow-wrap:break-word}
+main .brand-page-header h1 {letter-spacing:-.048em}
+main .brand-page-header {border-bottom:2px solid var(--ink)}
+main .brand-page-header h1::before {
+  content:"";display:block;width:36px;height:5px;background:var(--brand-action);margin:0 0 12px 1px;transform:skewX(-22deg)
+}
+main .section-title {font-size:clamp(1.42rem,2.5vw,2rem);line-height:1.1}
+main thead th {font-size:.76rem;letter-spacing:.045em;text-transform:uppercase}
+main tbody td {font-variant-numeric:tabular-nums}
+main .type-num {letter-spacing:-.045em}
+main .primary-action {border-radius:4px;font-weight:750}
+main .ghost-action {font-weight:650}
+#organizations-grid ul {gap:0;border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+#organizations-grid li a {border-width:0 1px 1px 0;border-radius:0;font-weight:750}
+#organizations-grid li a:hover {background:var(--brand-wash);color:var(--brand-action)}
+#organizations-grid li a span[aria-hidden] {height:12px;width:4px;border-radius:0;transform:skewX(-15deg)}

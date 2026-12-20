@@ -1,5 +1,5 @@
 // Only the offline template and icon are stored. Never serve cached results or account data.
-const version = 'vektor-offline-2'
+const version = 'vektor-offline-3'
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(['/offline.html', '/favicon.svg'])))
 })
