@@ -71,3 +71,15 @@ def test_interim_is_not_a_duplicate():
         == []
     )
     assert inspect_table("one", entries, {}, "2026-01-02")[0][1] == "source"
+
+
+def test_operations_is_private_and_restricts_response(monkeypatch):
+    client = TestClient(private_desk.app)
+    monkeypatch.setenv("VEKTOR_DESK_KEY", "x" * 40)
+    assert client.get("/operations").status_code == 401
+    monkeypatch.setattr("scripts.check_site.fetch", lambda url, attempts: (200, '{"status":"ok","other":42}'))
+    client.auth = ("editor", "x" * 40)
+    response = client.get("/operations")
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["health"]["status"] == "ok"
+    assert "other" not in response.text

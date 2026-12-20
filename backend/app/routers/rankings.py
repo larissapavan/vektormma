@@ -102,3 +102,13 @@ def bout_book(
         raise HTTPException(404, "Unknown bout")
     response.headers["Cache-Control"] = "public, max-age=300"
     return result
+
+
+@router.get("/intelligence")
+@limiter.limit("20/minute")
+def intelligence_report(request: Request, response: Response):
+    from datetime import date
+    from scripts.competition import intelligence
+
+    response.headers["Cache-Control"] = "public, max-age=1800"
+    return intelligence(date.today().isoformat())

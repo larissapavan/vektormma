@@ -66,3 +66,17 @@ createRoot(document.getElementById('root')!).render(
     {import.meta.env.PROD ? <Analytics beforeSend={(event) => ({ ...event, url: event.url.split(/[?#]/, 1)[0] })} /> : null}
   </StrictMode>,
 )
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.ready.then(async registration => {
+    const refresh = () => registration.active?.postMessage('refresh-agenda')
+    refresh()
+    window.addEventListener('online', refresh)
+    const sync = (registration as ServiceWorkerRegistration & {
+      periodicSync?: { register(tag: string, options: { minInterval: number }): Promise<void> }
+    }).periodicSync
+    if (sync && window.matchMedia('(display-mode: standalone)').matches) {
+      await sync.register('vektor-agenda', { minInterval: 86400000 })
+    }
+  }).catch(() => { /* Periodic sync is optional. */ })
+}

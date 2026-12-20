@@ -1,3 +1,4 @@
+import { Peak } from './Peak'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { L } from '../i18n/lang'
@@ -42,75 +43,83 @@ export function CareerPair({ a, b }: { a: string; b: string }) {
     max = Math.max(...sets.flat().map((r) => r.score)) + 5
   const record = (xs: Point[]) => (xs.length ? xs.filter((r) => r.win).length + ' / ' + xs.length : '—')
   return (
-    <details className="ops">
-      <summary>
-        {L(
-          l,
-          'Comparar carreiras no UFC',
-          'Compare UFC careers',
-          'Comparer les carrières UFC',
-          'Comparar carreras en UFC',
-        )}
-      </summary>
-      <select
-        aria-label={L(l, 'Fase', 'Stage', 'Étape', 'Etapa')}
-        value={age}
-        onChange={(e) => choose(e.target.value)}
-      >
-        <option value="">
+    <>
+      <Peak names={[a, b]} rows={rows} />
+      <details className="ops">
+        <summary>
           {L(
             l,
-            'Primeiras lutas decididas',
-            'First decided fights',
-            'Premiers combats décisifs',
-            'Primeras peleas decididas',
-          )}{' '}
-          · {common}
-        </option>
-        {ages.map((n) => (
-          <option key={n} value={n}>
-            {L(l, 'Até os', 'Through age', 'Jusqu’à', 'Hasta los')} {n}
+            'Comparar carreiras no UFC',
+            'Compare UFC careers',
+            'Comparer les carrières UFC',
+            'Comparar carreras en UFC',
+          )}
+        </summary>
+        <select
+          aria-label={L(l, 'Fase', 'Stage', 'Étape', 'Etapa')}
+          value={age}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">
+            {L(
+              l,
+              'Primeiras lutas decididas',
+              'First decided fights',
+              'Premiers combats décisifs',
+              'Primeras peleas decididas',
+            )}{' '}
+            · {common}
           </option>
-        ))}
-      </select>
-      <div className="grid grid-cols-2 gap-4">
-        {sets.map((xs, i) => (
-          <div key={i}>
-            <h3>{i ? b : a}</h3>
-            <strong>Vektor · {xs.at(-1)?.score ?? '—'}</strong>
-            <svg viewBox="0 0 240 80" aria-hidden="true">
-              <polyline
-                stroke={i ? '#458be1' : '#ec533e'}
-                strokeWidth="3"
-                fill="none"
-                points={xs
-                  .map((x, j) => [
-                    4 + (232 * j) / Math.max(1, xs.length - 1),
-                    76 - (72 * (x.score - min)) / (max - min),
-                  ])
-                  .join(' ')}
-              />
-            </svg>
-            {L(l, 'Vitórias', 'Wins', 'Victoires', 'Victorias')} · {record(xs)}
-            <br />
-            {L(l, 'Pelo título', 'Title fights', 'Pour le titre', 'Por el título')} ·{' '}
-            {record(xs.filter((x) => x.title))}
-            <br />
-            {L(l, 'Contra ranqueados', 'Against ranked fighters', 'Contre classés', 'Contra clasificados')} ·{' '}
-            {record(xs.filter((x) => x.rank !== null))}
-          </div>
-        ))}
-      </div>
-      <small>
-        {L(
-          l,
-          'Vitórias / lutas decididas. Ranking observado nos 30 dias anteriores. Traço indica ausência de amostra.',
-          'Wins / decided bouts. Rankings observed in the prior 30 days. A dash means no sample.',
-          'Victoires / combats décisifs. Classement observé dans les 30 jours précédents. Tiret si données absentes.',
-          'Victorias / peleas decididas. Ranking observado en los 30 días anteriores. Guion si faltan datos.',
-        )}
-      </small>
-    </details>
+          {ages.map((n) => (
+            <option key={n} value={n}>
+              {L(l, 'Até os', 'Through age', 'Jusqu’à', 'Hasta los')} {n}
+            </option>
+          ))}
+        </select>
+        <div className="grid grid-cols-2 gap-4">
+          {sets.map((xs, i) => (
+            <div key={i}>
+              <h3>{i ? b : a}</h3>
+              <strong>Vektor · {xs.at(-1)?.score ?? '—'}</strong>
+              <svg viewBox="0 0 240 80" aria-hidden="true">
+                <polyline
+                  stroke={i ? '#458be1' : '#ec533e'}
+                  strokeWidth="3"
+                  fill="none"
+                  points={xs
+                    .map((x, j) => [
+                      4 + (232 * j) / Math.max(1, xs.length - 1),
+                      76 - (72 * (x.score - min)) / (max - min),
+                    ])
+                    .join(' ')}
+                />
+              </svg>
+              {L(l, 'Vitórias', 'Wins', 'Victoires', 'Victorias')} · {record(xs)}
+              <br />
+              {L(l, 'Pelo título', 'Title fights', 'Pour le titre', 'Por el título')} ·{' '}
+              {record(xs.filter((x) => x.title))}
+              <br />
+              {L(
+                l,
+                'Contra ranqueados',
+                'Against ranked fighters',
+                'Contre classés',
+                'Contra clasificados',
+              )} · {record(xs.filter((x) => x.rank !== null))}
+            </div>
+          ))}
+        </div>
+        <small>
+          {L(
+            l,
+            'Vitórias / lutas decididas. Ranking observado nos 30 dias anteriores. Traço indica ausência de amostra.',
+            'Wins / decided bouts. Rankings observed in the prior 30 days. A dash means no sample.',
+            'Victoires / combats décisifs. Classement observé dans les 30 jours précédents. Tiret si données absentes.',
+            'Victorias / peleas decididas. Ranking observado en los 30 días anteriores. Guion si faltan datos.',
+          )}
+        </small>
+      </details>
+    </>
   )
 }
 

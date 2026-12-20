@@ -1,3 +1,4 @@
+import {ShareSheet} from '../shared/components/ShareSheet'
 import {useDivisionSwipe} from '../shared/hooks/useDivisionSwipe'
 import {ArrowUpRight} from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -105,6 +106,7 @@ export function Rankings({category:routeDivision}:{category?:string}={}) {
           ) : null}
         </div>
       </PageHeader>
+      {!loading && activeCategory && <ShareSheet title={'UFC · '+getDivisionName(activeCategory.category,i18n.language)} lines={activeCategory.entries.map(e=>(e.rank || 'C')+'   '+e.fighter)}/>}
       <Link className="ghost-action inline-flex min-h-11 items-center px-4" to="/explore?tab=rating">{L(i18n.language,'Vektor Rating','Vektor Rating','Vektor Rating','Vektor Rating')} <ArrowUpRight className="inline size-4" aria-hidden="true"/></Link>
 
       {checked ? (

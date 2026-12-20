@@ -1,3 +1,4 @@
+import {Insights} from './Insights'
 import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -627,6 +628,7 @@ export default function Explore() {
           </Link>
         ))}
       </nav>
+      <Insights />
       {data === undefined ? (
         <p>…</p>
       ) : data === null ? (

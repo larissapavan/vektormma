@@ -7,7 +7,8 @@ input,select,button{display:block;width:100%;border:1px solid #485362;border-rad
 button{cursor:pointer;font-weight:bold;margin-top:12px}button:disabled{opacity:.6}button.primary{background:#e5bc77;color:#101720}
 pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}details{margin-top:16px}summary{cursor:pointer;padding:8px 0}
 </style><header>VEKTOR MMA　/　REDAÇÃO</header>
-<h1>Correções</h1><p id="mode"></p><form id="desk">
+<h1>Operação editorial</h1>
+<details><summary>Produção · API e modelo</summary><button id="probe">Consultar agora</button><div role="status" id="telemetry"></div></details><h2>Correções</h2><p id="mode"></p><form id="desk">
 <label>Operação<select name="action"><option value="cancelar">Cancelar luta</option><option value="adicionar">Adicionar luta</option><option value="resultado">Resultado</option><option value="cartel">Cartel</option><option value="foto">Foto</option><option value="nome">Nome alternativo</option><option value="ranking">Posição</option><option value="campeao">Campeão</option><option value="desfazer">Desfazer edição</option></select></label>
 <label>Organização<select name="org"></select></label>
 <label>Evento ou divisão<input name="event"></label><label>Data do evento<input name="day" type="date"></label>
@@ -28,6 +29,18 @@ async function call(path,body){
  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(body)}:{})
  if(!r.ok)throw Error((await r.json()).detail||'Falha na operação')
  return r.json()
+}
+el('probe').onclick=async()=>{
+ const node=el('telemetry')
+ el('probe').disabled=true
+ node.textContent='Consultando…'
+ try{
+ const data=await call('/operations')
+ node.textContent=''
+ for(const [label,value] of [['API',data.health.status],['Modelo',data.health.model_loaded==null?null:data.health.model_loaded?'Carregado':'Indisponível'],['Atletas',data.health.fighters_loaded],['Lutas',data.health.fights_tracked],['Atualização',data['data-info'].last_updated],['Requisições',data.monitor.requests],['Latência p95 (ms)',data.monitor.p95_ms],['Erros da API',data.monitor.server_errors],['Erros no navegador',data.monitor.client_errors]]){
+ const p=document.createElement('p');p.textContent=label+' · '+(value??'Sem leitura');node.append(p)
+ }
+ }catch{node.textContent='Consulta indisponível.'}finally{el('probe').disabled=false}
 }
 async function refresh(){const x=await call('/history');el('mode').textContent='Modo de edição · '+x.mode;el('entries').textContent=JSON.stringify(x.entries,null,2)}
 refresh()
