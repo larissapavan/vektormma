@@ -1,3 +1,4 @@
+import {L} from '../i18n/lang'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -17,6 +18,8 @@ export function About() {
         <h1 id="about-title" className="text-3xl font-bold md:text-4xl">{t('about.title')}</h1>
         <p className="mt-2 text-[var(--muted)]">{t('about.description')}</p>
         <Link className={linkClass} to="/mma">{t('nav.mmaHub')}</Link>
+        <p>{L(lang,'O Vektor MMA é um projeto independente de Larissa Pavan. A plataforma combina históricos de lutas, estatísticas e modelos preditivos. Os testes retrospectivos e os resultados das previsões registradas são apresentados separadamente.','Vektor MMA is an independent project by Larissa Pavan. It combines fight histories, statistics and predictive models. Backtests and recorded predictions are reported separately.','Vektor MMA est un projet indépendant de Larissa Pavan. Il associe historiques, statistiques et modèles prédictifs. Les tests rétrospectifs sont séparés des pronostics enregistrés.','Vektor MMA es un proyecto independiente de Larissa Pavan. Combina historiales, estadísticas y modelos predictivos. Los análisis retrospectivos se separan de los pronósticos registrados.')}</p>
+        <Link to="/changelog" className={linkClass}>{L(lang,'Novidades','What’s new','Nouveautés','Novedades')} →</Link>
       </header>
 
       <section className={sectionClass} aria-labelledby="about-access">

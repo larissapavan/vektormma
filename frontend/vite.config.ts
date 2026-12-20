@@ -167,7 +167,7 @@ export default defineConfig({
     __BUILD_ID__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8) ?? String(Date.now())),
   },
   server: {
-    host: true,
+    host: '127.0.0.1',
   },
   test: {
     environment: 'jsdom',

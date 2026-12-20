@@ -88,7 +88,7 @@ export function DivisionPulse({
       </div>
       <details className="ops">
         <summary>
-          {L(lang, 'Ranking por data', 'Ranking by date', 'Classement par date', 'Clasificación por fecha')}
+          Vektor Replay · {L(lang, 'Ranking por data', 'Ranking by date', 'Classement par date', 'Clasificación por fecha')}
         </summary>
         <select
           aria-label={L(lang, 'Data', 'Date', 'Date', 'Fecha')}

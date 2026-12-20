@@ -197,7 +197,7 @@ def clean(value: str | None) -> str:
 
 # A few pages carry the search-result title in og:title ("Ali Taleb PFL Fighter: Records, Stats & Career Highlights | PFL"):
 # the name is what comes before "PFL Fighter".
-PAGE_TITLE_TAIL = re.compile(r"\s+PFL Fighter\b.*$", re.IGNORECASE)
+PAGE_TITLE_TAIL = re.compile(r"\s+(?:PFL Fighter\b|Fighter Bio\s+[-–—]\s+PFL\b).*$", re.IGNORECASE)
 
 
 def clean_fighter_name(text: str | None) -> str:

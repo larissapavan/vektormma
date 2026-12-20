@@ -4,7 +4,7 @@ import { L } from '../i18n/lang'
 import type { FighterProfile } from '../shared/types/api'
 import type { Bout } from '../shared/data/unified'
 import { Radar } from '../shared/components/Scouting'
-import { stylePools, styleOf, STYLE_METRICS } from '../shared/data/style'
+import { stylePools, styleOf, styleNotes, STYLE_METRICS } from '../shared/data/style'
 import { useStats } from './Competition'
 function useLabels() {
   const {
@@ -138,6 +138,7 @@ export function RoundBreakdown({ rows }: { rows: Bout[] }) {
 
 export function Matchup({ fighters, a, b }: { fighters: FighterProfile[]; a: string; b: string }) {
   const { t } = useLabels()
+  const {i18n} = useTranslation()
   const left = fighters.find((f) => f.name === a),
     right = fighters.find((f) => f.name === b)
   if (!left || !right || a === b) return null
@@ -153,6 +154,7 @@ export function Matchup({ fighters, a, b }: { fighters: FighterProfile[]; a: str
       </summary>
       <b style={{ color: 'var(--red-text)' }}>{a}</b> / <b style={{ color: 'var(--blue-text)' }}>{b}</b>
       <Radar a={x} b={y} />
+      {styleNotes(left,right,pools,i18n.language).map(note=><p className="mt-3 max-w-prose" key={note}>{note}</p>)}
       <small>
         {t(
           'Percentis de carreira em relação aos ativos de cada divisão.',

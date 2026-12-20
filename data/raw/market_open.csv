@@ -87,3 +87,6 @@ fight_key,a,b,price_a,price_b,url
 2026-12-12|chris gutierrez|cody haddon,Chris Gutierrez,Cody Haddon,3.85,1.27,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401937588/odds
 2026-12-12|chris ewert|damian pinas,Damian Pinas,Chris Ewert,1.12,6.5,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401938150/odds
 2026-12-12|john yannis|malcolm wellmaker,Malcolm Wellmaker,John Yannis,1.57,2.45,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401938970/odds
+2026-10-24|merab dvalishvili|petr yan,Petr Yan,Merab Dvalishvili,1.55,2.5,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061267/competitions/401911633/odds
+2026-11-21|alessandro costa|amir albazi,Amir Albazi,Alessandro Costa,2.3,1.64,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061665/competitions/401927856/odds
+2026-12-12|jared gordon|king green,King Green,Jared Gordon,1.37,3.15,https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401938585/odds

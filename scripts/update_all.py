@@ -318,6 +318,9 @@ def main(argv: list[str] | None = None) -> int:
         results["SEO pages data"] = run_step("SEO pages data (athletes and fights)", build_seo_athletes.main)
         results["OG images"] = run_step("OG images (athletes and fights)", build_og_images.main)
         results["Upcoming picks"] = run_step("Upcoming picks (for the API's first request)", build_upcoming_picks.main)
+        from scripts.card_profiles import refresh as refresh_card_profiles
+
+        results["Card profiles"] = run_step("Card profiles", refresh_card_profiles)
         results["Validate"] = run_step("Validate refreshed data", require_valid)
 
     print("\n=== Summary ===")
