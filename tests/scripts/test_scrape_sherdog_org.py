@@ -675,3 +675,22 @@ def test_a_pair_judged_to_be_two_people_keeps_the_bout_recognised_but_is_never_w
     [added] = [r for r in combined if r["event_slug"] == "ksw-sherdog-661"]
     assert added["fighter_1"] == "Kendrik Williams"  # not renamed
     assert {"Kendrick Williams", "Kendrik Williams"} <= {p["name"] for p in people}  # two profiles, the review lists them
+
+
+def test_reused_identifier_isolates_only_the_conflicting_card(tmp_path, monkeypatch, capsys):
+    from scripts.scrape_espn import save_csv
+
+    monkeypatch.setattr(sd, "RAW_DATA_DIR", tmp_path)
+    folder = tmp_path / "jungle-fight"
+    folder.mkdir()
+    old = sd.parse_event(page(row(1, ANA, BIA), day="2024-01-01"), "https://www.sherdog.com/events/Jungle-Fight-1-A-1", JUNGLE)
+    fights = sd.fight_rows([old], JUNGLE)
+    save_csv(folder / "fights.csv", FIGHT_FIELDS, fights)
+    save_csv(folder / "fighters.csv", FIGHTER_FIELDS, sd.fighter_rows([old], fights, TODAY))
+    recent = sd.parse_event(page(row(1, CAL, DAN), day="2026-10-24"), "https://www.sherdog.com/events/Jungle-Fight-2-B-2", JUNGLE)
+    changed = sd.parse_event(page(row(1, ANA, DAN), day="2024-01-01"), old["url"], JUNGLE)
+    assert sd.collect_supplement(JUNGLE, [changed, recent], dry_run=False, incremental=True) == 0
+    assert "::warning::" in capsys.readouterr().out
+    rows = read(folder / "fights.csv")
+    assert len(rows) == 2
+    assert rows[1]["fighter_2"] == fights[0]["fighter_2"]

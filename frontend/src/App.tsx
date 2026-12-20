@@ -1,3 +1,4 @@
+import {Changelog} from './pages/Changelog'
 import {classes,divisionPath} from './seo/division'
 import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
@@ -111,6 +112,7 @@ function App() {
               <Route path="/champions" element={<Champions />} />
               <Route path="/record-book" element={<RecordBook />} />
               <Route element={<TabbedLayout label="About this project" tabs={aboutTabs} />}>
+                <Route path="/changelog" element={<Changelog />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/data" element={<DataIntelligence />} />
                 <Route path="/model" element={<Model />} />

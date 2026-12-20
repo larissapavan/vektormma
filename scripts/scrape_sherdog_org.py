@@ -64,7 +64,7 @@ if __package__ in (None, ""):
 from scripts.scrape_espn import ascii_name, load_csv, map_weight_class, name_key, save_csv
 from scripts.scrape_oktagon import Fetcher
 from scripts.scrape_pfl import FIGHT_FIELDS, FIGHTER_FIELDS, RANKING_FIELDS, normalize_method
-from scripts.published_bouts import has_result, missing_results, preserve_results
+from scripts.published_bouts import ReusedBoutId, has_result, missing_results, preserve_results
 from src.ufc_predictor.config import RAW_DATA_DIR
 
 BASE_URL = "https://www.sherdog.com"
@@ -652,7 +652,19 @@ def collect_supplement(org: SherdogOrg, events: list[dict], *, dry_run: bool, in
         return 1
     _, fights = load_csv(folder / "fights.csv")
     _, fighters = load_csv(folder / "fighters.csv")
-    combined, people, report = supplement(org, events, fights, fighters, date.today(), incremental=incremental)
+    while True:
+        try:
+            combined, people, report = supplement(org, events, fights, fighters, date.today(), incremental=incremental)
+            break
+        except ReusedBoutId as conflict:
+            page = conflict.url.partition("#")[0]
+            remaining = [event for event in events if event["url"] != page]
+            if not incremental or len(remaining) == len(events):
+                raise
+            print(f"::warning::{org.id}: {conflict}; retained the published card for review")
+            if not remaining:
+                return 1
+            events = remaining
     added = report["events"]
     if not added:
         if incremental:

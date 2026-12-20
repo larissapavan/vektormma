@@ -1,0 +1,112 @@
+[
+  {
+    "start": "2023-07-22",
+    "end": "2025-04-12",
+    "n": 881,
+    "features": [
+      "age_diff",
+      "sig_absorbed_per_min_diff",
+      "elo_diff",
+      "td_per_15_diff",
+      "reach_diff"
+    ],
+    "models": {
+      "HistGradientBoosting": {
+        "accuracy": 0.60386,
+        "roc_auc": 0.64547,
+        "log_loss": 0.65853,
+        "brier": 0.23338,
+        "ece": 0.01472,
+        "confident": 49.0,
+        "misses": 7.0
+      },
+      "XGBoost": {
+        "accuracy": 0.62089,
+        "roc_auc": 0.65841,
+        "log_loss": 0.65082,
+        "brier": 0.22999,
+        "ece": 0.03303,
+        "confident": 59.0,
+        "misses": 10.0
+      },
+      "LightGBM": {
+        "accuracy": 0.62429,
+        "roc_auc": 0.65206,
+        "log_loss": 0.65313,
+        "brier": 0.23114,
+        "ece": 0.03821,
+        "confident": 61.0,
+        "misses": 11.0
+      },
+      "CatBoost": {
+        "accuracy": 0.62656,
+        "roc_auc": 0.65598,
+        "log_loss": 0.65338,
+        "brier": 0.23091,
+        "ece": 0.0383,
+        "confident": 50.0,
+        "misses": 11.0
+      }
+    },
+    "method": {
+      "n": 878,
+      "loss": 0.98822,
+      "prior": 1.01191
+    }
+  },
+  {
+    "start": "2025-04-26",
+    "end": "2026-12-12",
+    "n": 890,
+    "features": [
+      "age_diff",
+      "elo_diff",
+      "sig_absorbed_per_min_diff",
+      "sig_per_min_diff",
+      "ufc_fights_diff"
+    ],
+    "models": {
+      "HistGradientBoosting": {
+        "accuracy": 0.63933,
+        "roc_auc": 0.6849,
+        "log_loss": 0.64042,
+        "brier": 0.22455,
+        "ece": 0.03624,
+        "confident": 79.0,
+        "misses": 15.0
+      },
+      "XGBoost": {
+        "accuracy": 0.64045,
+        "roc_auc": 0.68587,
+        "log_loss": 0.64098,
+        "brier": 0.22468,
+        "ece": 0.03525,
+        "confident": 82.0,
+        "misses": 17.0
+      },
+      "LightGBM": {
+        "accuracy": 0.6382,
+        "roc_auc": 0.68371,
+        "log_loss": 0.64184,
+        "brier": 0.22515,
+        "ece": 0.04103,
+        "confident": 73.0,
+        "misses": 16.0
+      },
+      "CatBoost": {
+        "accuracy": 0.63708,
+        "roc_auc": 0.69042,
+        "log_loss": 0.63782,
+        "brier": 0.22332,
+        "ece": 0.02764,
+        "confident": 64.0,
+        "misses": 14.0
+      }
+    },
+    "method": {
+      "n": 889,
+      "loss": 1.01888,
+      "prior": 1.03548
+    }
+  }
+]

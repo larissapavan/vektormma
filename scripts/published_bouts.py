@@ -58,6 +58,12 @@ def missing_results(previous: list[dict], current: list[dict]) -> list[dict]:
     return [old for old, index in _matches(previous, [row for row in current if has_result(row)]) if index is None]
 
 
+class ReusedBoutId(ValueError):
+    def __init__(self, url: str):
+        self.url = url
+        super().__init__(f"{url}: the source reused the identifier of a completed bout for different fighters")
+
+
 def preserve_results(previous: list[dict], fresh: list[dict]) -> list[dict]:
     """Keep published results omitted or reset to pending, with fresh rows taking precedence otherwise."""
     combined = list(fresh)
@@ -66,7 +72,7 @@ def preserve_results(previous: list[dict], fresh: list[dict]) -> list[dict]:
         if index is None:
             url = old.get("fight_url")
             if url and url in urls:
-                raise ValueError(f"{url}: the source reused the identifier of a completed bout for different fighters")
+                raise ReusedBoutId(url)
             combined.append(old)
             if url:
                 urls.add(url)

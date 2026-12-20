@@ -36,7 +36,7 @@ function useOpponents(fighterName: string): Opponent[] {
 
 export function HeadToHead() {
   const { t, i18n } = useTranslation()
-  const { fighters } = useFighters()
+  const { fighters, loading: loadingFighters } = useFighters()
   const [searchParams, setSearchParams] = useSearchParams()
   const presetA = searchParams.get('a') || searchParams.get('fighter_a') || ''
   const presetB = searchParams.get('b') || searchParams.get('fighter_b') || ''
@@ -174,7 +174,9 @@ export function HeadToHead() {
         </div>
       </div>
 
-      {canCompare && <Matchup fighters={fighters} a={fighterAName} b={fighterBName}/>}
+      {canCompare && (loadingFighters
+        ? <div aria-hidden="true" className="h-[73px] border-y border-[var(--rule)]" />
+        : <Matchup fighters={fighters} a={fighterAName} b={fighterBName} />)}
       {fighterAName && fighterBName && <CareerPair key={fighterAName+'|'+fighterBName} a={fighterAName} b={fighterBName}/>}
       {viewMode === 'editorial' ? (
         <EditorialHeadToHeadSimulator

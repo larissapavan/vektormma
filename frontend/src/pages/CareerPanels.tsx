@@ -254,20 +254,27 @@ export function Timeline({ rows }: { rows: Bout[] }) {
   const {
     i18n: { language: l },
   } = useTranslation()
-  const phases: { org: string; division: string; first: string; last: string }[] = []
+  const phases: { org: string; division: string; first: string; last: string; bouts:Bout[] }[] = []
   for (const f of [...rows].reverse()) {
     const division = getDivisionName(f.weight_class, l)
+    if(!f.date) continue
     const prev = phases.at(-1)
     if (prev && prev.org === f.promotion && (!division || !prev.division || prev.division === division)) {
-      prev.last = f.date!
+      prev.bouts.push(f)
+      prev.last = f.date
       prev.division ||= division
-    } else phases.push({ org: f.promotion, division, first: f.date!, last: f.date! })
+    } else phases.push({ org: f.promotion, division, first: f.date, last: f.date, bouts:[f] })
   }
   return (
     <ol className="border-l-2 border-[var(--rule)] pl-3">
       {phases.map((phase, i) => (
         <li key={i} className="py-2">
-          <b>{phase.org}</b> {phase.division}
+          <details className="career-phase">
+          <summary><b>{phase.org}</b> {phase.division} · {phase.bouts.length}</summary>
+          {phase.bouts.map((f,j)=><div key={j} className="insight-row">
+          <span><b>{f.opponent}</b>{f.title_fight?' · '+L(l,'Disputa de título','Title fight','Combat pour le titre','Pelea titular'):''}<small>{formatDate(f.date!,true,l)} · {f.event_name}</small></span>
+          <span>{f.result==='win'?L(l,'Vitória','Win','Victoire','Victoria'):f.result==='loss'?L(l,'Derrota','Loss','Défaite','Derrota'):'—'} {f.method}</span></div>)}
+          </details>
           <p className="text-sm text-[var(--muted)]">
             {formatDate(phase.first, true, l)}
             {phase.last !== phase.first ? ' – ' + formatDate(phase.last, true, l) : ''}

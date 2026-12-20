@@ -31,6 +31,8 @@ export function CareerPair({ a, b }: { a: string; b: string }) {
   } = useTranslation()
   const rows = useStats<Point[][]>('/career-comparison?' + new URLSearchParams({ a, b }))
   const [age, choose] = useState('')
+  // Keep space for the two collapsed panels while the comparison loads.
+  if (rows === undefined) return <div aria-hidden="true" className="h-[165px] border-y border-[var(--rule)]" />
   if (!rows?.[0]?.length || !rows[1]?.length) return null
   const common = Math.min(10, rows[0].length, rows[1].length)
   const ages = Array.from(new Set(rows[0].map((r) => r.age))).filter(

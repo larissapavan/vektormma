@@ -426,7 +426,15 @@ function Records({ data, t, lang, market,upsets }: { data: Data; t: Tr; lang: st
   const items: [string, string | number, string][] = []
   const streak = new Map<string, number>(),
     best = new Map<string, number>()
-  if (title) {
+  if(kind==='scouting'){
+    const form = new Map<string,{wins:number,day:string}>()
+    for(const [day,c,w,l] of fights||[]){
+      if(!match(day,c))continue
+      form.set(l,{wins:0,day})
+      form.set(w,{wins:(form.get(w)?.wins??0)+1,day})
+    }
+    for(const [name,record] of form) if(record.wins>=2)items.push([name,record.wins,record.day])
+  } else if (title) {
     for (const [n, , , age, d, c] of data.champions)
       if (age && match(d, c)) items.push([n, age, d + ' · ' + getDivisionName(c, lang)])
   } else if (kind === 'upset') {
@@ -440,7 +448,9 @@ function Records({ data, t, lang, market,upsets }: { data: Data; t: Tr; lang: st
   } else
     for (const [d, c, w, l, m, seconds] of fights || []) {
       if (!match(d, c)) continue
-      if (kind === 'streak') {
+      if(kind==='wins'||kind==='finishes'){
+        if(kind==='wins'||/^(KO|TKO|SUB)/i.test(m))best.set(w,(best.get(w)||0)+1)
+      } else if (kind === 'streak') {
         streak.set(l, 0)
         const value = (streak.get(w) || 0) + 1
         streak.set(w, value)
@@ -455,6 +465,7 @@ function Records({ data, t, lang, market,upsets }: { data: Data; t: Tr; lang: st
   items.sort((a, b) => (Number(a[1]) - Number(b[1])) * (asc ? 1 : -1))
   return (
     <>
+      {kind==='scouting'&&<p>{t('Duas ou mais vitórias seguidas até a última luta decidida no filtro. A data indica a última vitória.','Two or more straight wins through the last decided bout in the filter. Date of last win shown.','Deux victoires consécutives ou plus à la fin de la sélection. Date de la dernière victoire.','Dos o más victorias seguidas hasta la última pelea decidida del filtro. Fecha de la última victoria.')}</p>}
       <div className="vx-controls">
         {!market && !upsets && (
           <Filter
@@ -463,14 +474,17 @@ function Records({ data, t, lang, market,upsets }: { data: Data; t: Tr; lang: st
             set={(v) => {
               mode(v)
               clear()
-              choose('ufc')
+              if(['young','old','upset'].includes(v))choose('ufc')
             }}
             options={[
               [
                 'streak',
                 t('Vitórias consecutivas', 'Win streaks', 'Victoires consécutives', 'Victorias consecutivas'),
               ],
+              ['scouting', 'Vektor Scouting'],
               ['KO', 'KO / TKO · s'],
+              ['wins', t('Mais vitórias','Most wins','Plus de victoires','Más victorias')],
+              ['finishes', t('Mais vitórias por KO ou finalização','Most finishes','Plus de finitions','Más victorias por KO o sumisión')],
               ['SUB', 'SUB · s'],
               ['pairs', t('Rivalidades', 'Rivalries', 'Rivalités', 'Rivalidades')],
               [

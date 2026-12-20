@@ -16,7 +16,12 @@ for (const width of [360, 1366]) {
       await page.evaluate('document.fonts.ready.then(() => true)')
       if (width === 360) {
         await expect(shortcuts.locator('a')).toContainText([
-          'Fight Night', 'Schedule', 'Results', 'Rankings', 'Explore', 'By country',
+          'Fight Night',
+          'Schedule',
+          'Results',
+          'Rankings',
+          'Explore',
+          'By country',
         ])
       }
       await expect(shortcuts).toHaveScreenshot('shortcuts-' + scheme + '-' + width + '.png', {
@@ -28,4 +33,39 @@ for (const width of [360, 1366]) {
       })
     })
   }
+}
+
+for (const [route, width] of [
+  ['rankings', 768],
+  ['explore', 1920],
+  ['track-record', 390],
+  ['events', 1440],
+  ['predictor', 820],
+  ['changelog', 360],
+  ['fighters', 1280],
+  ['head-to-head', 1024],
+] as const) {
+  test('navigation and page bounds on ' + route, async ({ page }) => {
+    await page.setViewportSize({ width, height: 920 })
+    await page.addInitScript(() => localStorage.setItem('ufc-predictor:theme-v2', 'light'))
+    await page.route(/googlesyndication|doubleclick|adtrafficquality|googleads/, (r) => r.abort())
+    await page.goto('/en/' + route)
+    const header = page.locator('header.masthead')
+    await expect(header).toBeVisible()
+    await page.evaluate('document.fonts.ready.then(() => true)')
+    await expect(header).toHaveScreenshot(route + '-header.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.022,
+      threshold: 0.25,
+    })
+    expect(await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')).toBe(true)
+    if (route === 'changelog') {
+      await expect(page.locator('article section')).toHaveCount(4)
+      await page
+        .getByRole('link', { name: /Model Lab/ })
+        .first()
+        .click()
+      await expect(page).toHaveURL(/track-record/)
+    }
+  })
 }

@@ -1,3 +1,4 @@
+import {ModelLab} from './ModelLab'
 import {Insights} from './Insights'
 import {ArrowUpRight} from 'lucide-react'
 import {ForecastHistory} from "./ForecastHistory"
@@ -114,6 +115,7 @@ export function TrackRecord() {
 
           <ForecastHistory />
           <Insights model />
+          <ModelLab/>
           {data.resolved === 0 ? <WaitingCard data={data} /> : null}
 
           <DetailSection title={L(i18n.language, 'Calibração e métricas do modelo', 'Calibration and model metrics', 'Calibration et mesures du modèle', 'Calibración y métricas del modelo')}>
