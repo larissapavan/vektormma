@@ -47,7 +47,7 @@ export function FighterAvatar({ name, imageUrl, className = 'h-14 w-14', priorit
           className="absolute inset-0 h-full w-full object-cover object-[50%_12%]"
         />
       ) : (
-        <span className="type-display grid size-full place-items-center bg-[#292927] text-sm font-bold tracking-wider text-white" aria-hidden="true">
+        <span className="font-display grid size-full place-items-center bg-[#292927] text-sm font-bold tracking-wider text-white" aria-hidden="true">
           {initials}
         </span>
       )}
