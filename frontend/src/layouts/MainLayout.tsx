@@ -134,7 +134,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
         ) : null}
         <main
           id="main-content"
-          style={liveContent ? { minHeight: 'calc(100svh - 3.5rem)' } : undefined}
+          style={!landing ? { minHeight: 'calc(100svh - 3.5rem)' } : undefined}
           className={
             landing
               ? 'flex-1 flex flex-col w-full max-w-full my-0'
