@@ -1,0 +1,31 @@
+// Check the actual published artifacts, including alternates that would silently fall back to the SPA.
+import { readFileSync, existsSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+
+const root = resolve('dist')
+const origin = 'https://www.vektormma.com'
+const links = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+const pages = new Set(links)
+const bad = new Set()
+if (!pages.size || pages.size !== links.length) throw Error('Empty sitemap or duplicate pages')
+for (const link of pages) {
+  const url = new URL(link)
+  const file = resolve(root, '.' + decodeURIComponent(url.pathname), 'index.html')
+  if (url.origin !== origin || !file.startsWith(root + sep) || !existsSync(file)) {
+    bad.add('Missing page: ' + link)
+    continue
+  }
+  const html = readFileSync(file, 'utf8')
+  if (!html.includes('rel="canonical" href="' + link + '"')) bad.add('Canonical: ' + link)
+  const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
+  if (new Set(alternates.map((m) => m[1])).size !== 5) bad.add('Languages: ' + link)
+  for (const [, , href] of alternates) if (!pages.has(href)) bad.add('Alternate: ' + href)
+  const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+  if (!image || (image.startsWith(origin + '/') && !existsSync(root + new URL(image).pathname)))
+    bad.add('Image: ' + link)
+}
+console.log(pages.size, 'pages checked,', bad.size, 'issues')
+if (bad.size) {
+  console.error([...bad].slice(0, 10))
+  process.exitCode = 1
+}

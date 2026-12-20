@@ -8,7 +8,7 @@ import type { EventPage } from '../../shared/types/api'
 import { useUpcomingPicks } from '../../shared/hooks/useUpcomingPicks'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { calendarLink } from '../../shared/data/reminder'
+import { calendarLink, googleCalendarLink } from '../../shared/data/reminder'
 import { DivisionMark } from '../../shared/components/DivisionMark'
 
 export function FightNight({ event, checked }: { event: EventPage; checked: Date | null }) {
@@ -39,18 +39,40 @@ export function FightNight({ event, checked }: { event: EventPage; checked: Date
               {L(l, 'Sem spoilers', 'Hide spoilers', 'Sans résultats', 'Sin spoilers')}
             </button>
             {event.starts_at && start > (checked?.getTime() ?? 0) && event.status === 'upcoming' && (
-              <a download="vektor.ics" href={calendarLink(event.slug, event.name, event.starts_at)}>
-                {L(
-                  l,
-                  'Lembrete · 30 min antes',
-                  'Reminder · 30 min before',
-                  'Rappel · 30 min avant',
-                  'Aviso · 30 min antes',
-                )}
-              </a>
+              <>
+                <a download="vektor.ics" href={calendarLink(event.slug, event.name, event.starts_at)}>
+                  {L(
+                    l,
+                    'Lembrete · 30 min antes',
+                    'Reminder · 30 min before',
+                    'Rappel · 30 min avant',
+                    'Aviso · 30 min antes',
+                  )}
+                </a>
+                <a
+                  href={googleCalendarLink(event.slug, event.name, event.starts_at)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {L(
+                    l,
+                    'Google Agenda · 1 h',
+                    'Google Calendar · 1 h',
+                    'Google Agenda · 1 h',
+                    'Google Calendar · 1 h',
+                  )}
+                </a>
+              </>
             )}
             <Link to="/rankings">
-              {L(l, 'Rankings por categoria', 'Division rankings', 'Classements par catégorie', 'Rankings por categoría')} ↗
+              {L(
+                l,
+                'Rankings por categoria',
+                'Division rankings',
+                'Classements par catégorie',
+                'Rankings por categoría',
+              )}{' '}
+              ↗
             </Link>
           </div>
           {!hidden && (

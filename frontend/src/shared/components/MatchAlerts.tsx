@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Bell } from 'lucide-react'
 import { L, langPath, uiLang } from '../../i18n/lang'
-import { unread, useWatch, type Entry } from '../data/watch'
+import { watchedChanges, unread, useWatch, type Entry } from '../data/watch'
 import { useSpoilers } from '../hooks/useSpoilers'
 
 const key = 'vektor:alerts:v1'
@@ -93,13 +93,7 @@ function Poll({ lang }: { lang: string }) {
       const items = unread([...data.feed, ...(data.changes ?? [])], data.seen, JSON.parse(saved), since).filter(
         (e) => !hidden || e[2] !== 'ranking',
       )
-      const follows = JSON.parse(saved)
-      const updates = (data.timeline || []).filter(
-        ([at, org, , , kind, pair]) =>
-          at > since &&
-          ['weight', 'time', 'segment', 'order'].includes(kind) &&
-          [org, ...pair.split(' × ').map((n) => org + '|' + n)].some((id) => follows[id] && at > follows[id]),
-      )
+      const updates = watchedChanges(data.timeline ?? [], JSON.parse(saved), since)
       const count = items.length + updates.length
       const registration = await navigator.serviceWorker.getRegistration()
       if (!registration || !live || since !== read() || !count) return

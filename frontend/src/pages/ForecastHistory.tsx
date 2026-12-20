@@ -23,6 +23,13 @@ export function ForecastHistory() {
     }
   }
   const divisions = [...new Set(rows?.map((r) => r.division || '—'))].sort()
+  const summary = divisions
+    .map((key) => {
+      const group = rows?.filter((r) => (r.division || '—') === key) ?? []
+      const hits = group.filter((r) => r.correct).length
+      return { key, hits, total: group.length, rate: Math.round((100 * hits) / group.length) }
+    })
+    .sort((a, b) => b.total - a.total)
   const list = rows?.filter((r) => !division || (r.division || '—') === division) ?? []
   const filtered = list.filter((r) => !misses || !r.correct)
   const months = [...new Set(list.map((r) => r.event_date.slice(0, 7)))]
@@ -50,6 +57,45 @@ export function ForecastHistory() {
       )}
       {rows && (
         <div className="space-y-3">
+          {summary.length > 0 && (
+            <details className="division-report">
+              <summary>
+                {L(
+                  l,
+                  'Comparar acertos por categoria',
+                  'Compare accuracy by division',
+                  'Comparer la précision par catégorie',
+                  'Comparar aciertos por categoría',
+                )}
+              </summary>
+              <p>
+                {L(
+                  l,
+                  'Histórico completo. Poucas lutas tornam a taxa menos estável.',
+                  'Full archive. Small samples make rates less stable.',
+                  'Historique complet. Les petits échantillons donnent des taux moins stables.',
+                  'Historial completo. Las muestras pequeñas dan tasas menos estables.',
+                )}
+              </p>
+              {summary.map(({ key, hits, total, rate }) => (
+                <button
+                  type="button"
+                  key={key}
+                  aria-pressed={division === key}
+                  onClick={() => {
+                    filter(division === key ? '' : key)
+                    more(20)
+                  }}
+                >
+                  <span>{key === '—' ? key : getDivisionName(key, l)}</span>
+                  <span>
+                    {hits}/{total}
+                  </span>
+                  <strong>{rate}%</strong>
+                </button>
+              ))}
+            </details>
+          )}
           <select
             aria-label={L(l, 'Categoria', 'Division', 'Catégorie', 'División')}
             className="soft-input w-full p-3"

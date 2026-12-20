@@ -102,3 +102,12 @@ export function unread(
     return added > readAt && [org, ...names.map((n) => org + '|' + n)].some((id) => saved[id] && added > saved[id])
   })
 }
+
+export function watchedChanges(timeline: string[][], saved: Record<string,string>, since: string) {
+  return timeline.filter(([at,org,,,kind,pair,prior]) => {
+    if (at <= since || !['weight','time','segment','order','replacement'].includes(kind)) return false
+    const names = pair.split(' × ')
+    if (kind === 'replacement' && prior) names.push(...prior.split(' × '))
+    return [org,...names.map((n)=>org+'|'+n)].some((id)=>saved[id] && at>saved[id])
+  })
+}

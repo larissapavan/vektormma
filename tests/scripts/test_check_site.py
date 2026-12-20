@@ -119,3 +119,13 @@ def test_github_annotation_includes_the_failed_check(monkeypatch, capsys):
     monkeypatch.setattr("scripts.check_site.check_site", lambda _base: ["The result data was last refreshed 4 days ago."])
     assert main([]) == 1
     assert "::error::PROBLEM: The result data was last refreshed 4 days ago." in capsys.readouterr().out
+
+
+def test_sustained_latency_but_not_a_cold_start():
+    def probe(requests, slow):
+        summary = json.dumps({"requests": requests, "slow_requests": slow, "p95_ms": 3500})
+        return check_site("https://www.vektormma.com", TODAY, answers({"/api/monitor": (200, summary)}))
+
+    assert not probe(5, 1)
+    assert not probe(100, 9)
+    assert "3500 ms" in probe(100, 10)[0]

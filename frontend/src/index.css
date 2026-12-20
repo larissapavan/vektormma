@@ -1131,3 +1131,26 @@ main .ghost-action {font-weight:650}
 .source-note summary{cursor:pointer;min-height:44px;padding:.65rem 0;font-weight:650}
 .source-note a{text-decoration:underline;text-underline-offset:3px}
 .source-note p{padding-block:.4rem}
+
+.division-report {
+  border-block: 1px solid var(--rule);
+  padding-block: .5rem;
+  font-variant-numeric: tabular-nums;
+}
+.division-report summary { cursor: pointer; padding-block: .75rem; font-weight: 700; }
+.division-report p { color: var(--muted); margin-bottom: .75rem; font-size: .9375rem; }
+.division-report button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 4ch;
+  align-items: center;
+  min-height: 44px;
+  gap: .875rem;
+  text-align: right;
+  border-top: 1px solid var(--rule);
+  padding: .5rem;
+  cursor: pointer;
+}
+.division-report button span:first-child { text-align: left; overflow-wrap: anywhere; }
+.division-report button:is(:hover,[aria-pressed=true]) { background: var(--panel-hover); }
+.division-report button[aria-pressed=true] { box-shadow: inset 3px 0 var(--brand-action); }

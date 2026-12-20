@@ -38,6 +38,7 @@ export function FighterAvatar({ name, imageUrl, className = 'h-14 w-14', priorit
       {showImage ? (
         <img
           src={imageUrl ?? undefined}
+          width={96} height={96}
           alt={name}
           loading={priority?'eager':'lazy'}
           fetchPriority={priority?'high':'auto'}

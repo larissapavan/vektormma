@@ -23,3 +23,16 @@ export function calendarLink(slug: string, title: string, start: string, now = n
   ]
   return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'))
 }
+
+/** Reserve the first hour as a reminder, not a prediction of the card's duration. */
+export function googleCalendarLink(slug: string, title: string, start: string) {
+  const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
+  const from = Date.parse(start)
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: stamp(from) + '/' + stamp(from + 3600000),
+    details: 'https://www.vektormma.com/events/' + encodeURIComponent(slug),
+  })
+  return 'https://calendar.google.com/calendar/render?' + params
+}

@@ -6,6 +6,7 @@ from datetime import date
 def compare(previous, current, cancelled, now):
     timeline = []
     gaps = []
+    departures = []
 
     def record(key, kind, row, detail):
         org, day, a, b = key.split("|")
@@ -14,10 +15,13 @@ def compare(previous, current, cancelled, now):
         )
 
     for key, row in previous.items():
-        if key in current or key in cancelled:
+        if key in current:
             continue
         org, day, a, b = key.split("|")
         if day < now[:10]:
+            continue
+        departures.append(key)
+        if key in cancelled:
             continue
         gaps.append(key)
         record(key, "removed", row, "")
@@ -31,10 +35,10 @@ def compare(previous, current, cancelled, now):
             org, day, a, b = key.split("|")
             replaced = [
                 k.split("|")[2:]
-                for k in gaps
+                for k in departures
                 if k.startswith(org + "|" + day + "|")
                 and previous[k]["event"] == row["event"]
-                and {a, b}.intersection(k.split("|")[2:])
+                and ({a, b}.intersection(k.split("|")[2:]) - {"TBD", "TBA", ""})
             ]
             if len(replaced) == 1:
                 record(key, "replacement", row, " × ".join(replaced[0]))
