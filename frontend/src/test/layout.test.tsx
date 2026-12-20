@@ -79,6 +79,7 @@ describe('searching fighters by name', () => {
 
   it('finds a nickname, ignores accents and case, and returns nothing for an empty box', () => {
     expect(searchFighters(people, 'bones').map((f) => f.name)).toEqual(['Jon Jones'])
+    expect(searchFighters(people, 'Jon Jnoes').map(f => f.name)).toEqual(['Jon Jones'])
     expect(searchFighters(people, 'BLACHOWICZ').map((f) => f.name)).toEqual(['Błachowicz Jan'])
     expect(searchFighters(people, '   ')).toEqual([])
   })

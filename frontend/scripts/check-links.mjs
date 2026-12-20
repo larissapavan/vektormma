@@ -34,3 +34,19 @@ if (bad.size) {
   console.error([...bad].slice(0, 10))
   process.exitCode = 1
 }
+
+// Compressed first-request assets (scripts, styles and preloads). Excludes on-demand data.
+const { gzipSync } = await import('node:zlib')
+const sizes = new Map()
+for (const route of ['', 'home', 'head-to-head', 'track-record', 'events', 'fighters']) {
+  const html = readFileSync(resolve(root, route, 'index.html'), 'utf8')
+  const assets = new Set([...html.matchAll(/(?:href|src)="(\/assets\/[^"]+\.(?:js|css))"/g)].map(m => m[1]))
+  if (!assets.size) throw Error('No entry assets for /' + route)
+  let bytes = 0
+  for (const path of assets) {
+    if (!sizes.has(path)) sizes.set(path, gzipSync(readFileSync(root + path)).length)
+    bytes += sizes.get(path)
+  }
+  console.log('/' + route, bytes, 'bytes gzip')
+  if (bytes > 280 * 1024) throw Error('Initial asset budget exceeded on /' + route)
+}

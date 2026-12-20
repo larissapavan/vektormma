@@ -1,3 +1,4 @@
+import { nearWord } from './searchHistory'
 import { normalizeFighterName } from '../hooks/useFighterImages'
 import type { FighterProfile } from '../types/api'
 
@@ -23,6 +24,8 @@ export function searchFighters<T extends SearchableFighter>(fighters: T[], text:
     else if (name.includes(term)) rank = 2
     else if (nickname.includes(term)) rank = 3
     else if(nickname && term.split(' ').every(t=>(name+' '+nickname).includes(t)))rank=4
+    else if (term.length >= 4 && term.length <= 60 && term.split(' ').every(t =>
+      (name + ' ' + nickname).split(' ').some(word => word === t || nearWord(t, word)))) rank = 5
     if (rank >= 0) scored.push({ fighter, rank })
   }
   return scored

@@ -93,7 +93,9 @@ jobs:
           fi
 
       - name: Validate refreshed data
-        run: python -m scripts.validate_data
+        run: |
+          python -m scripts.validate_data
+          python -m scripts.performance_index
       - name: Refresh the unified fighter directory
         id: profiles
         # The previous directory stays in place if a proposed identity link is ambiguous.
@@ -133,7 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add data/raw frontend/public/profiles.json frontend/public/mma-updates.json frontend/public/fighter-photos frontend/public/og frontend/src/seo/athletes.json frontend/src/seo/athleteDetails.json frontend/src/seo/pages.json frontend/src/seo/events.json frontend/src/seo/eventDetails.json frontend/src/seo/recentResults.json frontend/src/seo/dailyQuiz.json
+          git add data/raw frontend/public/performance-index.json frontend/public/performance-audit.json frontend/public/profiles.json frontend/public/mma-updates.json frontend/public/fighter-photos frontend/public/og frontend/src/seo/athletes.json frontend/src/seo/athleteDetails.json frontend/src/seo/pages.json frontend/src/seo/events.json frontend/src/seo/eventDetails.json frontend/src/seo/recentResults.json frontend/src/seo/dailyQuiz.json
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

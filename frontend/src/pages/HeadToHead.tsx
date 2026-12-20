@@ -1,3 +1,4 @@
+import { Performance } from './Performance'
 import {Matchup} from './AnalysisPanels'
 import {CareerPair} from './Competition'
 import { Fragment, useEffect, useMemo, useState } from 'react'
@@ -174,6 +175,7 @@ export function HeadToHead() {
         </div>
       </div>
 
+      <Performance initial={[fighterAName || "", fighterBName || ""].filter(Boolean)}/>
       {canCompare && (loadingFighters
         ? <div aria-hidden="true" className="h-[73px] border-y border-[var(--rule)]" />
         : <Matchup fighters={fighters} a={fighterAName} b={fighterBName} />)}

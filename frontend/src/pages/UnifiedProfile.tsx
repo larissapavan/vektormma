@@ -1,3 +1,4 @@
+import { Performance } from './Performance'
 import series from '../seo/seriesIndex'
 import { fightPath } from '../seo/athletes'
 import {RatingLine,RoundBreakdown} from './AnalysisPanels'
@@ -298,6 +299,7 @@ function Career({ person }: { person: Person }) {
           </div>
           {tab===0 && person.names.ufc && !filter && <RatingLine name={person.names.ufc}/>}
           {tab===2 && <RoundBreakdown rows={filtered}/>}
+          {person.names.ufc && (tab === 2 || tab === 5 || tab === 6) && <Performance initial={[name]}/>}
           {tab === 2 && <Scouting name={name} rows={filtered}/>}
           {tab === 1 && <Timeline rows={filtered} />}
           {tab === 3 && <Achievements person={person} rows={filtered} filter={filter} />}
