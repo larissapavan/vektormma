@@ -11977,6 +11977,11 @@
     "country": "Brazil",
     "countryCode": "br",
     "photo": "vicente-luque.webp"
+   },
+   "pick": {
+    "winner": "Michal Oleksiejczuk",
+    "probability": 0.6336,
+    "winnerIsA": true
    }
   },
   {
