@@ -53,3 +53,19 @@ def test_one_spelling_variants_preserve_history_and_original_urls():
     assert "kiril-grishenko-one" in athlete["redirects"]
     assert "kiril-grishenko-one" not in profiles
     assert "li-gao-yang-one" in profiles and "liu-mengyang-one" in profiles
+
+
+def test_one_record_needs_an_unambiguous_mma_history():
+    from scripts.universal_profiles import one_mma_names
+
+    assert one_mma_names([
+        {"fighter_1": "A", "fighter_2": "B", "discipline": "MMA"},
+        {"fighter_1": "C", "fighter_2": "B", "discipline": "Muay Thai"},
+        {"fighter_1": "C", "fighter_2": "D", "discipline": ""},
+    ]) == {"A"}
+
+
+def test_one_verified_name_changes_keep_old_links():
+    profiles = json.loads(OUT.read_text())
+    assert "natalie-hills-one" in profiles["natalie-gonzalez-hills-one"]["redirects"]
+    assert "liu-mengyang-one" in profiles and "li-gao-yang-one" in profiles
