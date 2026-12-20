@@ -2,11 +2,14 @@ import { CardSchedule, EventTimeZoneSelect } from '../shared/components/EventCar
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarClock, CalendarDays, ChevronDown, Hash, MapPin, Search, Swords } from 'lucide-react'
+import { ArrowRight, CalendarClock, Clock3, ChevronDown, Hash, MapPin, Search, Swords } from 'lucide-react'
 
 import { L, localeTag } from '../i18n/lang'
 import { cardSegmentLabel, featuredCardFight, fightsInDisplayOrder, groupByCardSegment, mainEventLabel } from '../shared/data/cardSegments'
-import { eventPreview } from '../shared/data/eventText'
+import { formatProbability } from '../shared/data/probability'
+import { useFormats } from '../shared/data/measurements'
+import { scheduleDay, scheduleTimeZone } from '../shared/data/eventTime'
+import './lineup.css'
 import { translateHometown } from '../shared/data/fightLabels'
 import { formatMethod as formatMethodLabel } from '../shared/data/orgFormat'
 import { FighterProfileModal } from '../shared/components/FighterProfileModal'
@@ -438,100 +441,154 @@ function EventCard({
   partial?: boolean
 }) {
   const { t, i18n } = useTranslation()
-  // The first bout listed is the main event (a filtered card may not list it, so it is not named then).
-  const mainEvent = partial ? null : (event.fights[0] ?? null)
-  // A short written read of the card: only for one that has not happened yet, and only once its fights are listed.
+  const lang = i18n.language
+  const { current } = useFormats()
   const upcoming = !partial && event.fights.length > 0 && event.fights.every((fight) => !fight.winner)
-  const preview = upcoming
-    ? eventPreview(
-        i18n.language,
-        event.name,
-        event.fights.map((fight) => {
-          const pick = pickFor?.(event.name, fight.fighter_1, fight.fighter_2)
-          return {
-            a: fight.fighter_1,
-            b: fight.fighter_2,
-            weightClass: fight.weight_class,
-            title: fight.title_fight,
-            pick: pick ? { winner: pick.predicted_winner, probability: pick.probability } : null,
-          }
-        }),
-      )
-    : []
-
+  const day = scheduleDay(
+    event.date,
+    upcoming ? event.starts_at : null,
+    scheduleTimeZone(current.eventTimeZone, event.venue_time_zone),
+  )
+  const date = day ? new Date(day + 'T12:00:00') : null
+  const [series, ...title] = event.name.split(': ')
   const names = (fight: FightResult) => ({ a: fight.fighter_1, b: fight.fighter_2 })
   const featured = isOpen ? featuredCardFight(event.name, event.fights, names, Boolean(pickFor) && !partial) : undefined
   const ordered = isOpen
     ? fightsInDisplayOrder(event.name, event.fights, names, Boolean(pickFor)).filter((fight) => fight !== featured)
     : event.fights
 
+  const picks =
+    isOpen && upcoming && pickFor
+      ? event.fights.flatMap((fight) => {
+          const pick = pickFor(event.name, fight.fighter_1, fight.fighter_2)
+          return pick ? [{ fight, pick }] : []
+        })
+      : []
+  const main = picks.find((item) => item.fight === featured)
+  const ranked = [...picks].sort((a, b) => b.pick.probability - a.pick.probability)
+  const highlights = [
+    { label: mainEventLabel(lang), item: main },
+    {
+      label: L(lang, 'Maior favoritismo', 'Strongest favorite', 'Favori le plus net', 'Mayor favoritismo'),
+      item: ranked[0] !== main ? ranked[0] : undefined,
+    },
+    {
+      label: L(lang, 'Mais equilibrada', 'Closest matchup', 'Combat le plus serré', 'Más pareja'),
+      item: ranked.length > 1 && ranked.at(-1) !== main ? ranked.at(-1) : undefined,
+    },
+  ]
   return (
-    <li className="border-b border-[var(--rule)]">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="row-link flex w-full cursor-pointer flex-wrap items-center gap-x-8 gap-y-2 px-3 py-5 text-left hover:bg-[var(--panel)]"
-        aria-expanded={isOpen}
-      >
-        <h3 className="min-w-0 flex-[1.4_1_320px] font-display text-[30px] font-black leading-none sm:text-[40px]">{event.name}</h3>
-        <div className="contents">
-          <div className="flex flex-[1_1_240px] flex-wrap gap-x-4 gap-y-1 text-base text-[var(--muted)]">
-            <span className="inline-flex items-center gap-1">
-              <CalendarDays className="h-3.5 w-3.5" />
-              {upcoming ? <CardSchedule date={event.date} startsAt={event.starts_at} venueZone={event.venue_time_zone} lang={i18n.language} showTime />
-                : formatEventDate(event.date, i18n.language)}
+    <li className="lineup">
+      <button type="button" onClick={onToggle} className="lineup-toggle" aria-expanded={isOpen}>
+        {date && Number.isFinite(date.getTime()) ? (
+          <time className="lineup-date" dateTime={day ?? undefined} aria-label={formatEventDate(day, lang)}>
+            <b>{String(date.getDate()).padStart(2, '0')}</b>
+            {date.toLocaleDateString(localeTag(lang), { month: 'short' }).replace('.', '')} {date.getFullYear()}
+          </time>
+        ) : (
+          <span className="lineup-date">{formatEventDate(day, lang)}</span>
+        )}
+        <span className="lineup-title">
+          {title.length > 0 && (
+            <small>
+              {series}
+              <span className="sr-only">: </span>
+            </small>
+          )}
+          <strong>{title.length ? title.join(': ') : event.name}</strong>
+        </span>
+        <span className="lineup-info">
+          {upcoming && (
+            <span>
+              <Clock3 aria-hidden="true" />
+              <CardSchedule
+                date={event.date}
+                startsAt={event.starts_at}
+                venueZone={event.venue_time_zone}
+                lang={lang}
+                showTime
+                showDate={false}
+              />
             </span>
-            <span className="inline-flex items-center gap-1">
-              <Swords className="h-3.5 w-3.5" />
-              {event.fight_count === 1 ? L(i18n.language, '1 luta', '1 fight', '1 combat', '1 pelea') : `${event.fight_count} ${t('events.fights')}`}
+          )}
+          <span>
+            <Swords aria-hidden="true" />
+            {event.fight_count === 1
+              ? L(lang, '1 luta', '1 fight', '1 combat', '1 pelea')
+              : event.fight_count + ' ' + t('events.fights')}
+          </span>
+          {event.location && (
+            <span className="lineup-place">
+              <MapPin aria-hidden="true" />
+              {translateHometown(event.location, lang)}
             </span>
-            {mainEvent ? (
-              <span className="basis-full text-[var(--ink)]">
-                <span className="text-[var(--muted)]">{L(i18n.language, 'Luta principal: ', 'Main event: ', 'Combat principal : ', 'Pelea estelar: ')}</span>
-                <span className="font-semibold">{mainEvent.fighter_1} vs {mainEvent.fighter_2}</span>
-              </span>
-            ) : null}
-          </div>
-        </div>
-        <ChevronDown className={`h-7 w-7 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          )}
+        </span>
+        <ChevronDown className="lineup-arrow" aria-hidden="true" />
       </button>
-
       {isOpen ? (
-        <div className="px-3 pb-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            {event.location ? (
-              <p className="flex items-center gap-1.5 text-base text-[var(--muted)]">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                {translateHometown(event.location, i18n.language)}
-              </p>
-            ) : <span />}
-
-            <div className="flex flex-wrap gap-2">
-              {event.slug ? (
-                <Link to={`/events/${event.slug}`} className="ghost-action inline-flex items-center gap-2 px-4">
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  {L(i18n.language, 'Página do evento', 'Event page', 'Page de l’événement', 'Página del evento')}
-                </Link>
-              ) : null}
-            </div>
+        <div className="lineup-body">
+          <div className="lineup-tools">
+            <h3>
+              {picks.length
+                ? L(lang, 'Previsões do modelo', 'Model predictions', 'Pronostics du modèle', 'Pronósticos del modelo')
+                : L(lang, 'Lutas', 'Fights', 'Combats', 'Peleas')}
+            </h3>
+            {event.slug && (
+              <Link to={'/events/' + event.slug}>
+                {L(lang, 'Página do evento', 'Event page', 'Page de l’événement', 'Página del evento')}{' '}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            )}
           </div>
-
-          {preview.length ? <p className="mb-4 max-w-[70ch] text-base leading-7">{preview.join(' ')}</p> : null}
+          {picks.length > 0 && (
+            <ul className="lineup-picks">
+              {highlights.map(({ label, item }) => {
+                if (!item) return null
+                const { fight, pick } = item
+                const opponent = pick.predicted_winner === fight.fighter_1 ? fight.fighter_2 : fight.fighter_1
+                return (
+                  <li key={label}>
+                    <small>{label}</small>
+                    <strong>{pick.predicted_winner}</strong>
+                    <b>{formatProbability(pick.probability)}</b>
+                    <span>vs. {opponent}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
 
           {event.fights.length ? (
             <div className="grid gap-6">
               {featured ? (
                 <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3">
                   <h4 className="mb-2 text-lg font-bold">{mainEventLabel(i18n.language)}</h4>
-                  <FightRow eventName={event.name} fight={featured} pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)} />
+                  <FightRow
+                    eventName={event.name}
+                    fight={featured}
+                    pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)}
+                  />
                 </section>
               ) : null}
               {(groupByCardSegment(ordered) ?? [{ segment: undefined, fights: ordered }]).map((group) => (
-                <section key={group.segment ?? 'all'} aria-label={group.segment !== undefined ? cardSegmentLabel(group.segment, i18n.language) : undefined}>
-                  {group.segment !== undefined ? <h4 className="mb-2 font-display text-xl font-extrabold">{cardSegmentLabel(group.segment, i18n.language)}</h4> : null}
+                <section
+                  key={group.segment ?? 'all'}
+                  aria-label={group.segment !== undefined ? cardSegmentLabel(group.segment, i18n.language) : undefined}
+                >
+                  {group.segment !== undefined ? (
+                    <h4 className="mb-2 font-display text-xl font-extrabold">
+                      {cardSegmentLabel(group.segment, i18n.language)}
+                    </h4>
+                  ) : null}
                   <div className="grid gap-3">
                     {group.fights.map((fight, index) => (
-                      <FightRow key={fight.fight_url ?? `${fight.fighter_1}-${fight.fighter_2}-${index}`} eventName={event.name} fight={fight} pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)} />
+                      <FightRow
+                        key={fight.fight_url ?? `${fight.fighter_1}-${fight.fighter_2}-${index}`}
+                        eventName={event.name}
+                        fight={fight}
+                        pick={pickFor?.(event.name, fight.fighter_1, fight.fighter_2)}
+                      />
                     ))}
                   </div>
                 </section>
@@ -550,14 +607,29 @@ function FightRow({ eventName, fight, pick }: { eventName: string; fight: FightR
   const { i18n } = useTranslation()
   const openProfile = useContext(OpenProfileContext)
   const details = [
-    [formatMethod(fight, i18n.language), fight.round ? `R${fight.round}` : null, fight.time, fight.num_rounds ? `${fight.num_rounds} rounds` : null]
+    [
+      formatMethod(fight, i18n.language),
+      fight.round ? `R${fight.round}` : null,
+      fight.time,
+      fight.num_rounds ? `${fight.num_rounds} rounds` : null,
+    ]
       .filter(Boolean)
       .join(' · '),
-    fight.referee ? L(i18n.language, `Árbitro: ${fight.referee}`, `Referee: ${fight.referee}`, `Arbitre : ${fight.referee}`, `Árbitro: ${fight.referee}`) : null,
+    fight.referee
+      ? L(
+          i18n.language,
+          `Árbitro: ${fight.referee}`,
+          `Referee: ${fight.referee}`,
+          `Arbitre : ${fight.referee}`,
+          `Árbitro: ${fight.referee}`,
+        )
+      : null,
     fight.result?.startsWith('Decision') && fight.result_details ? `${fight.result} · ${fight.result_details}` : null,
   ].filter((line): line is string => Boolean(line))
 
-  return <FightMatchupCard fight={fight} pick={pick} eventName={eventName} onOpenFighter={openProfile} details={details} />
+  return (
+    <FightMatchupCard fight={fight} pick={pick} eventName={eventName} onOpenFighter={openProfile} details={details} />
+  )
 }
 
 function formatEventDate(date: string | null, lang: string = 'en-US'): string {
