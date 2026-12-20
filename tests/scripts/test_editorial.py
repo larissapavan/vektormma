@@ -65,3 +65,12 @@ def test_swap_and_undo_rank(tmp_path, monkeypatch):
     assert [r["rank"] for r in editorial.load(f)] == ["2", "1"]
     editorial.edit(dict(org="ufc", action="desfazer", athlete="2"), "writer", "3")
     assert f.read_bytes() == before
+
+
+def test_confirmed_cancellation_can_also_have_a_replacement():
+    row = {"event": "Card", "source": "UFC"}
+    old = {"ufc|2030-01-01|A|B": row}
+    new = {"ufc|2030-01-01|A|C": row}
+    events, gaps = compare(old, new, set(old), "2029-12-01")
+    assert not gaps
+    assert [entry[4:7] for entry in events] == [["replacement", "A × C", "A × B"]]

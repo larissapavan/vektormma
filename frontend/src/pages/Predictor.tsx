@@ -579,6 +579,11 @@ function Scorecard({
             <ProbabilityBand nameA={prediction.fighter_a_profile.name} nameB={prediction.fighter_b_profile.name} probabilityA={prediction.fighter_a_probability} />
             {/edge in this matchup/.test(prediction.message) ? null : <p className="text-[15px] leading-6 text-[var(--muted)]">{localizePredictionMessage(prediction.message, prediction.predicted_winner, i18n.language)}</p>}
             <MatchupSummary prediction={prediction} evaluation={evaluation} />
+            {prediction.data_confidence?.level === 'solid' && (
+              <p className="border-l-4 border-[var(--brand-action)] pl-3 text-sm font-semibold">
+                {L(i18n.language,'Cobertura de dados sólida. A probabilidade é uma estimativa.','Solid data coverage. The probability is an estimate.','Données solides. La probabilité reste une estimation.','Cobertura de datos sólida. La probabilidad es una estimación.')}
+              </p>
+            )}
             <DataConfidenceNote confidence={prediction.data_confidence} />
           </>
         ) : (
@@ -604,6 +609,14 @@ function Drivers({ factors, names }: { factors: MainFactor[]; names: { a: string
       </div>
 
       <div className="driver-list space-y-3 p-4 sm:p-5">
+        <details className="border-b border-[var(--rule)] pb-2 text-sm">
+          <summary className="cursor-pointer py-2 font-bold">{L(i18n.language, 'Como ler o SHAP', 'How to read SHAP', 'Comprendre SHAP', 'Cómo leer SHAP')}</summary>
+          {L(i18n.language,
+            'O SHAP mostra como cada dado mudou a previsão em relação à média do modelo. Uma barra duas vezes maior indica o dobro do impacto no cálculo, sem dobrar a chance de vitória.',
+            'SHAP shows how each input shifted the prediction from the model average. A bar twice as long means twice the impact on the model score, not twice the chance of winning.',
+            'SHAP montre comment chaque donnée écarte la prédiction de la moyenne du modèle. Une barre deux fois plus longue indique un effet double sur le score, sans doubler les chances de victoire.',
+            'SHAP muestra cómo cada dato aleja la predicción del promedio del modelo. Una barra el doble de larga indica el doble de impacto en el cálculo, sin duplicar la probabilidad de ganar.')}
+        </details>
         <p className="text-sm text-[var(--muted)]">{L(i18n.language,
           'A barra mais longa indica o fator de maior peso. As outras mostram o peso relativo a ele. A cor indica o canto favorecido.',
           'The longest bar marks the strongest factor. Other bars show relative weight. Color identifies the favored corner.',

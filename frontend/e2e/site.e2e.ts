@@ -427,6 +427,8 @@ test.describe('accessibility (axe, WCAG 2.0 A and AA)', () => {
   for (const [name, path] of [
     ['the Portuguese home page', '/'],
     ['the English home page', '/en'],
+    ['the French home page', '/fr'],
+    ['the Spanish home page', '/es'],
   ] as const) {
     test(name, async ({ page }) => {
       await blockAds(page)
@@ -435,6 +437,30 @@ test.describe('accessibility (axe, WCAG 2.0 A and AA)', () => {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
       const serious = violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
       expect(serious.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(' | ')}`)).toEqual([])
+    })
+  }
+})
+
+test.describe('responsive shortcut layout', () => {
+  for (const [width, columns] of [[360, 2], [1366, 3]]) {
+    test('keeps the six shortcuts readable at ' + width, async ({ page }) => {
+      await blockAds(page)
+      await page.setViewportSize({ width, height: 850 })
+      await page.goto('/')
+      const links = page.locator('.home-tools a')
+      await expect(links).toHaveCount(6)
+      await page.evaluate('document.fonts.ready.then(() => true)')
+      const boxes = await links.evaluateAll(nodes => nodes.map(n => {
+        const r = n.getBoundingClientRect()
+        return { x: Math.round(r.x), right: r.right, height: r.height, clipped: n.scrollWidth > n.clientWidth + 1 }
+      }))
+      expect(new Set(boxes.map(b => b.x)).size).toBe(columns)
+      for (const box of boxes) {
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.right).toBeLessThanOrEqual(width)
+        expect(box.height).toBeGreaterThanOrEqual(44)
+        expect(box.clipped).toBe(false)
+      }
     })
   }
 })

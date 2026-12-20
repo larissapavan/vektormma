@@ -130,6 +130,10 @@ def check_site(base: str = DEFAULT_BASE, today: date | None = None, get=None) ->
     if failed >= MIN_SERVER_ERRORS and failed > total * MAX_SERVER_ERROR_SHARE:
         worst = max(seen.get("routes") or [{}], key=lambda row: row.get("server_errors", 0)).get("route", "unknown")
         problems.append(f"{failed} of {total} API requests failed since {seen.get('since')} (most on {worst}). See the API host's log: 'request failed'.")
+    # Avoid paging on a single cold start or a nearly idle deployment.
+    slow = seen.get("slow_requests") or 0
+    if total >= 100 and slow >= total * 0.1:
+        problems.append(f"{slow} of {total} API requests took at least 3 seconds (p95: {seen.get('p95_ms')} ms).")
     broken = seen.get("client_errors") or 0
     if broken >= MAX_CLIENT_ERRORS:
         problems.append(
