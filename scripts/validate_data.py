@@ -243,11 +243,17 @@ def fight_stats_problems() -> list[str]:
     if not rows:
         return []
     known = {row["fight_url"] for row in read_dicts(RAW_DIR / "event_cards.csv")}
+    sources: dict[str, str] = {}
+    conflicts: set[str] = set()
     sides: dict[str, list[str]] = {}
     for row in rows:
+        source = row.get("espn_competition_id")
+        if source and sources.setdefault(source, row["fight_url"]) != row["fight_url"]:
+            conflicts.add(source)
         sides.setdefault(row["fight_url"], []).append(name_key(row["fighter"]))
     problems = [f"fight_stats.csv: {url} has {len(who)} rows, not one per fighter" for url, who in sides.items() if len(who) != 2 or who[0] == who[1]]
     problems += [f"fight_stats.csv: {url} is not a fight in event_cards.csv" for url in sides if known and url not in known]
+    problems += [f"fight_stats.csv: ESPN competition {key} assigned to multiple fights" for key in sorted(conflicts)]
     contradictory = 0
     for row in rows:
         try:
