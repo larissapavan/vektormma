@@ -83,10 +83,9 @@ export function installErrorReporting(target: Window = window) {
     if (event.error) reportError('error', event.error)
   })
   target.addEventListener('unhandledrejection', (event) => {
-    reportError('promise', event.reason)
-  })
-  // Vite says so before React sees the failure; reloading here keeps the visitor from seeing an error page at all.
-  target.addEventListener('vite:preloadError', (event) => {
-    if (reloadOnce()) event.preventDefault()
+    // React handles lazy imports in ErrorBoundary. Cancelling vite:preloadError
+    // would resolve the import to undefined before React can recover.
+    if (isChunkError(event.reason) && reloadOnce()) return
+    reportError(isChunkError(event.reason) ? 'chunk' : 'promise', event.reason)
   })
 }

@@ -71,11 +71,23 @@ def confirmed_published_merge(prior, members, ids, catalog, pages):
     return ids.get(ufc)
 
 
+def one_mma_names(bouts):
+    """Only use ONE career totals for athletes with exclusively documented MMA bouts."""
+    disciplines = defaultdict(set)
+    for bout in bouts:
+        for side in ("fighter_1", "fighter_2"):
+            disciplines[bout[side]].add((bout.get("discipline") or "").strip().upper())
+    return {name for name, sports in disciplines.items() if sports == {"MMA"}}
+
+
 def generate():
     with (RAW / "roster_watch.csv").open() as f:
         dates = {r["name"]: r["dob"] for r in csv.DictReader(f)}
     records = {}
+    with (RAW / "one/fights.csv").open(encoding="utf-8-sig") as stream:
+        one_mma = one_mma_names(csv.DictReader(stream))
     for source in (
+        "one",
         "pfl",
         "bellator",
         "lfa",
@@ -92,7 +104,8 @@ def generate():
         with path.open(encoding="utf-8-sig") as f:
             for row in csv.DictReader(f):
                 if (
-                    row.get("career_record")
+                    (source != "one" or (row["name"] in one_mma and row.get("checked") and row.get("draws", "").isdigit()))
+                    and row.get("career_record")
                     and row.get("wins", "").isdigit()
                     and row.get("losses", "").isdigit()
                 ):

@@ -43,6 +43,10 @@
     "target": "kirill-grishenko-one",
     "url": "https://www.onefc.com/athletes/kirill-grishenko/"
   },
+  "luo-zhuo-jiang-cuo-one": {
+    "target": "luo-zhou-jiang-cuo-one",
+    "url": "https://www.onefc.com/athletes/luo-zhoujiangcuo/"
+  },
   "marcus-buchecha-one": {
     "target": "marcus-buchecha",
     "url": "https://www.onefc.com/athletes/marcus-almeida/"
@@ -51,9 +55,21 @@
     "target": "michal-pasternak-one",
     "url": "https://www.onefc.com/athletes/michal-pasternak/"
   },
+  "muangthai-pk-saenchaimuaythaigym-one": {
+    "target": "muangthai-pk-saenchai-one",
+    "url": "https://www.onefc.com/athletes/muangthai-p-k-saenchaimuaythaigym/"
+  },
   "nat-wondergirl-jaroonsak-one": {
     "target": "nat-jaroonsak-one",
     "url": "https://www.onefc.com/athletes/nat-jaroonsak/"
+  },
+  "natalie-hills-one": {
+    "target": "natalie-gonzalez-hills-one",
+    "url": "https://www.onefc.com/athletes/natalie-gonzales-hills/"
+  },
+  "padejsuk-nflooksuan-one": {
+    "target": "padejsuk-looksuan-one",
+    "url": "https://www.onefc.com/athletes/padejsuk-looksuan/"
   },
   "parnpet-sorjorlekmuangnon-one-one": {
     "target": "parnpet-sorjorlekmuangnon-one",
@@ -70,5 +86,13 @@
   "samang-dun-one": {
     "target": "sam-ang-dun-one",
     "url": "https://www.onefc.com/athletes/samang-dun/"
+  },
+  "samingdam-nflooksuan-one": {
+    "target": "samingdam-looksuan-one",
+    "url": "https://www.onefc.com/athletes/samingdam-looksuan/"
+  },
+  "sulaiman-nflooksuan-one": {
+    "target": "sulaiman-looksuan-one",
+    "url": "https://www.onefc.com/athletes/sulaiman-looksuan/"
   }
 }

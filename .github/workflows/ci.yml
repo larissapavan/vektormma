@@ -75,10 +75,13 @@ jobs:
         run: npm run build
 
       - name: Install the browser for the end-to-end tests
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       - name: End-to-end tests (built site, language prefixes, crawler HTML, accessibility)
         run: npm run test:e2e
+
+      - name: Mobile touch navigation in Chromium and WebKit
+        run: npm run test:e2e -- --config playwright.mobile.ts
 
       - name: Keep the report when an end-to-end test fails
         if: failure()
