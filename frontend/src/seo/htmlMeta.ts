@@ -118,7 +118,7 @@ export function routeHtml(template: string, site: SiteInfo, path: string, meta: 
   if (body !== undefined) html = setBody(html, body)
   const title = escapeHtml(meta ? (options?.rawTitle ? meta.title : pageTitle(site.name, meta.title)) : site.name)
   const alt = [`<meta property="og:image:alt" content="${title}" />`, `<meta name="twitter:image:alt" content="${title}" />`]
-  html = html.replace('</head>', () => alt.join('\n  ') + '\n  </head>')
+  if (html.includes('property="og:image"')) html = html.replace('</head>', () => alt.join('\n  ') + '\n  </head>')
   if (meta) {
     const description = escapeHtml(meta.description)
     html = setTitle(html, title)
