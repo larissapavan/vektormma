@@ -9,7 +9,7 @@ import { ORGS, orgPath } from '../data/orgs'
 import { rememberQuery } from '../data/searchHistory'
 import { findPerson, searchPeople, useDirectory } from '../data/unified'
 import { normalizeFighterName } from '../hooks/useFighterImages'
-import { searchMmaLibrary } from '../services/api'
+import { getGyms, searchMmaLibrary } from '../services/api'
 import type { MmaLibraryItem } from '../types/api'
 
 export function HeaderSearch() {
@@ -74,6 +74,8 @@ export function HeaderSearch() {
     }
   }, [open])
 
+  const [gyms,saveGyms]=useState<Awaited<ReturnType<typeof getGyms>>>()
+  useEffect(()=>{if(open && searchable && !gyms)void getGyms().then(data=>saveGyms(Array.isArray(data)?data.filter(g=>typeof g?.name==='string'&&typeof g.slug==='string'):[])).catch(()=>saveGyms([]))},[open,searchable,gyms])
   const term = normalizeFighterName(query)
   const organizations = searchable && term ? Object.values(ORGS).filter((org) =>
     [org.name, org.shortName, org.id].some((name) => normalizeFighterName(name).includes(term)),
@@ -97,7 +99,8 @@ export function HeaderSearch() {
       detail: Object.keys(person.names).map((org) => ORGS[org as keyof typeof ORGS]?.shortName ?? org).join(' · '),
       type: L(language, 'Lutador', 'Fighter', 'Combattant', 'Peleador') }
   }) : []
-  const results = [...organizations, ...fromApi, ...localFighters]
+  const teams=term&&searchable?(gyms||[]).filter(g=>normalizeFighterName(g.name).includes(term)).slice(0,3).map(g=>({path:'/gyms/'+g.slug,name:g.name,detail:String(g.fighters_count),type:L(language,'Academia','Gym','Salle','Gimnasio')})):[]
+  const results = [...organizations,...teams.filter(g=>normalizeFighterName(g.name)===term), ...fromApi.slice(0,4),...teams, ...localFighters,...fromApi.slice(4)]
   const visible = [...new Map(results.map((result) => [result.path, result])).values()].slice(0, 9)
   const searchPath = '/mma?' + new URLSearchParams({ view: 'search', q: query })
 
@@ -151,7 +154,7 @@ export function HeaderSearch() {
             <Search className="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
             <input
               ref={input} type="search" value={text} maxLength={100} onChange={(event) => setText(event.target.value)}
-              placeholder={L(language, 'Lutador, card ou organização', 'Fighter, event or organization', 'Combattant, carte ou organisation', 'Peleador, cartelera u organización')}
+              placeholder={L(language, 'Atleta, card, academia ou organização', 'Fighter, event, gym or promotion', 'Athlète, carte, salle ou organisation', 'Atleta, cartelera, gimnasio u organización')}
               aria-label={L(language, 'Buscar lutador, card ou organização', 'Find a fighter, event or organization', 'Chercher un combattant, une carte ou une organisation', 'Buscar peleador, cartelera u organización')}
               autoComplete="off" enterKeyHint="search"
               className="h-11 min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none"

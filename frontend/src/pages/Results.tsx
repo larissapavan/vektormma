@@ -60,6 +60,7 @@ export function Results() {
   return (
     <div className="space-y-6">
       <EventsTabs upcomingTo="/events" resultsTo="/results" />
+      <Link className="underline" to="/live">{L(lang,'Acompanhar todas as organizações','Follow all promotions','Suivre toutes les organisations','Seguir todas las organizaciones')} ↗</Link>
       <PageHeader
         title={L(lang, 'Resultados recentes', 'Recent results', 'Résultats récents', 'Resultados recientes')}
         description={L(

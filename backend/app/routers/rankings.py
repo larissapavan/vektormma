@@ -20,9 +20,15 @@ def rankings(request: Request, response: Response) -> list[RankingCategory]:
 def elo_rankings(
     request: Request,
     response: Response,
-    division: str | None = Query(default=None, description="Filter by weight class or division."),
-    active_only: bool = Query(default=True, description="Filter for active fighters only."),
-    limit: int = Query(default=50, ge=1, le=200, description="Max number of ranked fighters."),
+    division: str | None = Query(
+        default=None, description="Filter by weight class or division."
+    ),
+    active_only: bool = Query(
+        default=True, description="Filter for active fighters only."
+    ),
+    limit: int = Query(
+        default=50, ge=1, le=200, description="Max number of ranked fighters."
+    ),
 ) -> list[dict]:
     response.headers["Cache-Control"] = "public, max-age=600"
     return get_elo_leaderboard(division=division, active_only=active_only, limit=limit)
@@ -54,11 +60,17 @@ def explorer(request: Request, response: Response, org: str = ""):
 
 @router.get("/career-comparison")
 @limiter.limit("30/minute")
-def compare_careers(request: Request, response: Response, a: str = Query(max_length=120), b: str = Query(max_length=120)):
+def compare_careers(
+    request: Request,
+    response: Response,
+    a: str = Query(max_length=120),
+    b: str = Query(max_length=120),
+):
     from datetime import date
     from scripts.competition import compare
-    response.headers["Cache-Control"]="public, max-age=1800"
-    return compare(a,b,date.today().isoformat())
+
+    response.headers["Cache-Control"] = "public, max-age=1800"
+    return compare(a, b, date.today().isoformat())
 
 
 @router.get("/team-form/{slug}")
@@ -66,5 +78,27 @@ def compare_careers(request: Request, response: Response, a: str = Query(max_len
 def team_form(request: Request, response: Response, slug: str):
     from datetime import date
     from scripts.competition import gym_form
-    response.headers["Cache-Control"]="public, max-age=1800"
-    return gym_form(slug,date.today().isoformat())
+
+    response.headers["Cache-Control"] = "public, max-age=1800"
+    return gym_form(slug, date.today().isoformat())
+
+
+@router.get("/bout-book")
+@limiter.limit("45/minute")
+def bout_book(
+    request: Request,
+    response: Response,
+    org: str = Query(max_length=24),
+    event: str = Query(max_length=400),
+    day: str = Query(max_length=10),
+    a: str = Query(max_length=140),
+    b: str = Query(max_length=140),
+):
+    from fastapi import HTTPException
+    from scripts.bout_book import lookup
+
+    result = lookup(org, event, day, a, b)
+    if not result:
+        raise HTTPException(404, "Unknown bout")
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return result

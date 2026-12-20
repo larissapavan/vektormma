@@ -1,3 +1,4 @@
+import {Install} from './Install'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -89,6 +90,7 @@ export function Preferences() {
           </button>
         ))}
       </div>
+      <Install l={l}/>
       <Link to="/mma?view=favorites">
         {L(
           l,

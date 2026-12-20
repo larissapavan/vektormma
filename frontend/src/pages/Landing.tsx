@@ -41,7 +41,7 @@ export function Landing() {
         {!off.includes('week') && !hidden && <WeekendSummary nationality={lastNationality} results={data?.events ?? null} />}
         {!off.includes('spot') && !hidden && <Spotlight today={today} code={lastNationality}/>}
         {!off.includes('news') && <FavoriteNews results={data?.events ?? null} today={today} />}
-        <Link className="underline underline-offset-4" to="/calendar">{L(language,"Calendário mensal","Monthly calendar","Calendrier mensuel","Calendario mensual")}</Link>
+        <nav className="desk-nav"><Link to="/live">{L(language,"Central de resultados","Results desk","Résultats en direct","Central de resultados")} ↗</Link><Link to="/calendar">{L(language,"Calendário mensal","Monthly calendar","Calendrier mensuel","Calendario mensual")}</Link></nav>
         <OrganizationsSection />
       </div>
     </div>

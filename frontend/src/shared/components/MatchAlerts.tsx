@@ -84,13 +84,26 @@ function Poll({ lang }: { lang: string }) {
       if (!since || Notification.permission !== 'granted') return
       const r = await fetch('/mma-updates.json', { cache: 'no-cache' })
       if (!r.ok) return
-      const data = (await r.json()) as { feed: Entry[]; changes?: Entry[]; seen: Record<string, string> }
+      const data = (await r.json()) as {
+        feed: Entry[]
+        timeline?: string[][]
+        changes?: Entry[]
+        seen: Record<string, string>
+      }
       const items = unread([...data.feed, ...(data.changes ?? [])], data.seen, JSON.parse(saved), since).filter(
         (e) => !hidden || e[2] !== 'ranking',
       )
+      const follows = JSON.parse(saved)
+      const updates = (data.timeline || []).filter(
+        ([at, org, , , kind, pair]) =>
+          at > since &&
+          ['weight', 'time', 'segment', 'order'].includes(kind) &&
+          [org, ...pair.split(' × ').map((n) => org + '|' + n)].some((id) => follows[id] && at > follows[id]),
+      )
+      const count = items.length + updates.length
       const registration = await navigator.serviceWorker.getRegistration()
-      if (!registration || !live || since !== read() || !items.length) return
-      await registration.showNotification('Vektor MMA · ' + items.length, {
+      if (!registration || !live || since !== read() || !count) return
+      await registration.showNotification('Vektor MMA · ' + count, {
         body: L(
           lang,
           'Novidades dos seus favoritos',
@@ -107,8 +120,10 @@ function Poll({ lang }: { lang: string }) {
     const poll = () => void check().catch(() => {})
     poll()
     const timer = setInterval(poll, 300000)
+    window.addEventListener('online', poll)
     return () => {
       live = false
+      window.removeEventListener('online', poll)
       clearInterval(timer)
     }
   }, [lang, saved, hidden])

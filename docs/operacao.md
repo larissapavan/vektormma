@@ -20,3 +20,13 @@ Selecione a operação e a organização. Copie a grafia exata da base, inclusiv
 Confira o resultado em Actions e revise as diferenças no pull request de dados antes de incorporar. Aguarde a publicação antes de executar outra correção relacionada. Uma falha de validação exige revisão dos campos e da fonte.
 
 Consulte o arquivo mma-review.json no artefato mma-review da execução em Actions para investigar divergências. Uma ausência na coleta pode ser temporária. O histórico usa a data de observação e só detecta diferenças entre coletas.
+
+## Painel privado da redação
+
+O painel é um serviço separado da API pública. Em uma cópia atualizada do projeto, com as dependências Python instaladas, defina a variável de ambiente VEKTOR_DESK_KEY com uma chave aleatória de pelo menos 32 caracteres ASCII fornecida pelo gerenciador de senhas. Não salve a chave no repositório.
+
+Execute `python -m scripts.private_desk`. Acesse `http://127.0.0.1:8787` com usuário `editor` e a chave como senha. No celular, use um túnel privado com HTTPS ou encaminhamento SSH da porta 8787. Mantenha o servidor restrito ao endereço local. A autenticação do navegador dura até o encerramento da sessão.
+
+- Em modo local, revise a prévia e confirme para editar a cópia de trabalho. Execute `python -m scripts.validate_data` após a edição. O site público permanece intacto.
+- Para publicação, inicie o serviço em uma cópia limpa e atualizada da main com GitHub CLI autenticado e VEKTOR_DESK_PUBLISH=1. A confirmação envia os campos públicos ao fluxo protegido de atualização, que refaz a validação. Confira a execução antes de repetir ou desfazer. Atualize a cópia após a publicação para obter o histórico novo.
+- A auditoria trabalha em uma cópia temporária. Uma posição repetida pode representar empate. Os casos de nomes semelhantes, cartel abaixo das vitórias ou derrotas documentadas e retrato ausente precisam de conferência individual. Datas de coleta indicam a última verificação da fonte.

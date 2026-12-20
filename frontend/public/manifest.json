@@ -25,7 +25,7 @@
     "sports"
   ],
   "shortcuts": [
-    {"name": "Fight Night", "url": "/events"},
+    {"name": "Central de resultados", "url": "/live"},
     {"name": "Rankings por categoria", "url": "/rankings"},
     {
       "name": "Agenda",

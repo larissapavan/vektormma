@@ -115,7 +115,7 @@ function setCanonical(href: string | null) {
 
 /** Keeps the tab title, the description and the share tags in step with the page being viewed (the app is a single page). */
 export function PageMeta() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { i18n } = useTranslation()
   const lang = uiLang(i18n.language)
   const [seo, setSeo] = useState<SeoData | null>(null)
@@ -189,7 +189,9 @@ export function PageMeta() {
     const description = page?.description ?? DEFAULT_DESCRIPTIONS[lang]
     // The address without a query string or a trailing slash: ?a=X&b=Y on /head-to-head is the same page for a search engine.
     // An athlete has one address, the slug: /athlete/Jon%20Jones and /athlete/jon-jones are the same page.
-    const canonicalPath = athlete ? `/athlete/${athleteSlug(athlete)}` : path
+    const fields=new URLSearchParams(search)
+    const query=path==='/bout' ? new URLSearchParams(['org','event','day','a','b'].map(k=>[k,fields.get(k)||''])) : null
+    const canonicalPath = query ? path+'?'+query : athlete ? `/athlete/${athleteSlug(athlete)}` : path
     const url = absoluteUrl(SITE_URL, langPath(lang, canonicalPath))
     const shareImage = image ? absoluteUrl(SITE_URL, image) : SITE_IMAGE
 
@@ -219,7 +221,7 @@ export function PageMeta() {
       setCanonical(null)
       setAlternates(null)
     }
-  }, [pathname, i18n.language, lang, seo, events, profile, profileId])
+  }, [pathname, search, i18n.language, lang, seo, events, profile, profileId])
 
   return null
 }

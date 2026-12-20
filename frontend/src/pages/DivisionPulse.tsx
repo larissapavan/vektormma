@@ -47,6 +47,7 @@ export function DivisionPulse({
   org?: string
 }) {
   const data = useUpdates()
+  const [asOf, selectDate] = useState('')
   const [selected, set] = useState('')
   const [now] = useState(() => Date.now())
   const fmt = (d: string) => new Date(d + 'T12:00Z').toLocaleDateString(localeTag(lang), { timeZone: 'UTC' })
@@ -85,6 +86,56 @@ export function DivisionPulse({
           </Link>
         )}
       </div>
+      <details className="ops">
+        <summary>
+          {L(lang, 'Ranking por data', 'Ranking by date', 'Classement par date', 'Clasificación por fecha')}
+        </summary>
+        <select
+          aria-label={L(lang, 'Data', 'Date', 'Date', 'Fecha')}
+          value={asOf}
+          onChange={(e) => selectDate(e.target.value)}
+        >
+          <option value="">—</option>
+          {[
+            ...new Set(
+              Object.entries(data?.history || {})
+                .filter(([k]) => k.startsWith(org + '|') && k.endsWith('|' + active.category))
+                .flatMap(([, p]) => p.map((x) => x[0])),
+            ),
+          ]
+            .sort()
+            .reverse()
+            .map((d) => (
+              <option key={d} value={d}>
+                {fmt(d)}
+              </option>
+            ))}
+        </select>
+        {asOf && (
+          <>
+            <small>
+              {L(
+                lang,
+                'Somente posições registradas nesta data',
+                'Only positions recorded on this date',
+                'Positions enregistrées ce jour uniquement',
+                'Solo puestos registrados ese día',
+              )}
+            </small>
+            {Object.entries(data?.history || {})
+              .filter(([k]) => k.startsWith(org + '|') && k.endsWith('|' + active.category))
+              .flatMap(([k, p]) =>
+                p.filter((x) => x[0] === asOf).map((x) => ({ name: k.split('|')[1], rank: Number(x[1]) })),
+              )
+              .sort((a, b) => a.rank - b.rank)
+              .map((r) => (
+                <p key={r.name}>
+                  {label(r.rank)} · {r.name}
+                </p>
+              ))}
+          </>
+        )}
+      </details>
       {athletes.some((x) => x.delta !== 0) && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {L(lang, 'Últimos 7 dias', 'Last 7 days', '7 derniers jours', 'Últimos 7 días')}
