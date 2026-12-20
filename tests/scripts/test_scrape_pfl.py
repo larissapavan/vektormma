@@ -553,3 +553,10 @@ def test_a_profile_page_whose_title_is_the_search_result_title_still_gives_the_p
     )
     parsed = pfl.parse_fighter_page(html, "https://pflmma.com/mena-fighter/ali-taleb")
     assert parsed["profile"]["name"] == "Ali Taleb"
+
+
+def test_verified_artur_alias_matches_the_pfl_card_and_winner():
+    assert pfl.clean_fighter_name("Makkasharip Zaynukov") == "Artur Zaynukov"
+    assert pfl.clean_fighter_name("Magomed Zaynukov") == "Magomed Zaynukov"
+    result = pfl.parse_fight_description("Winner: Makkasharip Zaynukov by Decision", "Artur Zaynukov", "Amin Ayoub")
+    assert result["winner"] == "Artur Zaynukov"

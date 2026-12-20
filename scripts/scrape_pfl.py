@@ -200,8 +200,14 @@ def clean(value: str | None) -> str:
 PAGE_TITLE_TAIL = re.compile(r"\s+(?:PFL Fighter\b|Fighter Bio\s+[-–—]\s+PFL\b).*$", re.IGNORECASE)
 
 
+# Tapology 147237 lists Makkasharip as "Artur", the name on his five PFL cards.
+# https://www.tapology.com/fightcenter/fighters/147237-artur-zanyukov
+PFL_CARD_NAMES = {"Makkasharip Zaynukov": "Artur Zaynukov"}
+
+
 def clean_fighter_name(text: str | None) -> str:
-    return PAGE_TITLE_TAIL.sub("", clean(text)).strip()
+    name = PAGE_TITLE_TAIL.sub("", clean(text)).strip()
+    return PFL_CARD_NAMES.get(name, name)
 
 
 def clean_nickname(text: str | None) -> str:
@@ -370,7 +376,7 @@ def parse_fight_description(description: str, fighter_1: str, fighter_2: str) ->
     won = re.match(r"Winner:\s*(.+?)(?:\s+by\s+(.*))?$", text, re.IGNORECASE)
     if won:
         names = {name_key(fighter_1): fighter_1, name_key(fighter_2): fighter_2}
-        result["winner"] = names.get(name_key(won.group(1)), "")
+        result["winner"] = names.get(name_key(clean_fighter_name(won.group(1))), "")
         result["outcome"] = "win" if result["winner"] else ""
         code, detail, round_number, time_text = normalize_method(won.group(2) or "")
         result.update(method=code, method_detail=detail, round=round_number, time=time_text)
@@ -406,7 +412,7 @@ def parse_event_page(html: str, url: str) -> dict | None:
         competitors = sub.get("competitor", [])
         if len(competitors) != 2:
             continue
-        fighter_1, fighter_2 = clean(competitors[0]["name"]), clean(competitors[1]["name"])
+        fighter_1, fighter_2 = clean_fighter_name(competitors[0]["name"]), clean_fighter_name(competitors[1]["name"])
         fight = {
             "fighter_1": fighter_1,
             "fighter_2": fighter_2,

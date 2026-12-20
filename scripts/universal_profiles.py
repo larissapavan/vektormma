@@ -5,6 +5,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from scripts.scrape_pfl import PFL_CARD_NAMES
 from backend.app.services import crossorg_service as cross
 from backend.app.services import org_service as orgs
 from backend.app.services import career_fights_service as careers
@@ -190,6 +191,9 @@ def generate():
         for slug, row in old.items()
         for org, name in [*row["names"].items(), *row.get("aliases", [])]
     }
+    for original, card_name in PFL_CARD_NAMES.items():
+        if ("pfl", original) in ids:
+            ids.setdefault(("pfl", card_name), ids["pfl", original])
     for profile in old.values():
         for slug, members in profile.get("redirects", {}).items():
             for member in members:
@@ -286,6 +290,9 @@ def generate():
         ufc = profile["names"].get("ufc")
         if ufc in spellings:
             profile["spellings"] = spellings[ufc]
+        for original, card_name in PFL_CARD_NAMES.items():
+            if profile["names"].get("pfl") == card_name:
+                profile.setdefault("spellings", []).append(original)
         if ufc in hall:
             profile["hof"] = True
         if ufc in leaders:
