@@ -34,7 +34,6 @@ import { getFighterPerformance } from '../shared/services/api'
 import type { DataConfidence, EventSummary, FighterPerformance, FightResult, MainFactor, UpcomingPick } from '../shared/types/api'
 import { HeroFactors } from './home/HeroFactors'
 import { DetailSection } from '../shared/components/ui/DetailSection'
-import { HomeChampions } from './home/HomeChampions'
 import { ModelHighlights } from './home/ModelHighlights'
 
 type Trend = { streak: number; finishRate: number | null }
@@ -121,7 +120,6 @@ export function Home() {
       </div>
 
       <LatestCard/>
-      <HomeChampions onOpenProfile={setProfileName} />
 
       <LatestNewsCard quiet />
 
