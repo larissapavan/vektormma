@@ -502,26 +502,26 @@ function MmaBrowse() {
             const profile=directory[id]
             return <li key={id}><Link onClick={()=>rememberQuery(text)} className="flex min-h-11 flex-wrap items-center gap-2 text-sm" to={'/fighters/'+id}><b>{profile.names.ufc??Object.values(profile.names)[0]}</b>{Object.keys(profile.names).map(orgName).join(' · ')}</Link></li>
           })}</ul>}
-          <div className="flex flex-wrap gap-2">
-            <select value={org} onChange={(event) => change({ org: event.target.value })} className={input}
-              aria-label={L(lang, 'Organização', 'Organization', 'Organisation', 'Organización')}>
+          <div className="library-fields">
+            <label>{L(lang, 'Organização', 'Organization', 'Organisation', 'Organización')}
+              <select value={org} onChange={(event) => change({ org: event.target.value })} className={input}>
               <option value="">{L(lang, 'Todas as organizações', 'All organizations', 'Toutes les organisations', 'Todas las organizaciones')}</option>
               {Object.values(ORGS).map((organization) => <option key={organization.id} value={organization.id}>{organization.shortName}</option>)}
-            </select>
+            </select></label>
             {view === 'search' ? (
-              <select value={kind} onChange={(event) => change({ kind: event.target.value })} className={input}
-                aria-label={L(lang, 'Tipo de resultado', 'Result type', 'Type de résultat', 'Tipo de resultado')}>
+              <label>{L(lang, 'Tipo de resultado', 'Result type', 'Type de résultat', 'Tipo de resultado')}
+              <select value={kind} onChange={(event) => change({ kind: event.target.value })} className={input}>
                 <option value="">{L(lang, 'Lutadores e eventos', 'Fighters and events', 'Combattants et événements', 'Peleadores y eventos')}</option>
                 <option value="fighter">{L(lang, 'Lutadores', 'Fighters', 'Combattants', 'Peleadores')}</option>
                 <option value="event">{L(lang, 'Eventos', 'Events', 'Événements', 'Eventos')}</option>
-              </select>
+              </select></label>
             ) : (
               <>
-                <select value={upcoming ? 'upcoming' : 'past'} onChange={(event) => change({ period: event.target.value })} className={input}
-                  aria-label={L(lang, 'Período', 'Period', 'Période', 'Período')}>
+                <label>{L(lang, 'Período', 'Period', 'Période', 'Período')}
+              <select value={upcoming ? 'upcoming' : 'past'} onChange={(event) => change({ period: event.target.value })} className={input}>
                   <option value="upcoming">{L(lang, 'Próximos eventos', 'Upcoming events', 'Prochains événements', 'Próximos eventos')}</option>
                   <option value="past">{L(lang, 'Resultados', 'Results', 'Résultats', 'Resultados')}</option>
-                </select>
+                </select></label>
                 <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {L(lang, 'Nacionalidade do atleta', 'Athlete nationality', 'Nationalité de l’athlète', 'Nacionalidad del atleta')}
                   <select
@@ -537,11 +537,11 @@ function MmaBrowse() {
                 </label>
               </>
             )}
-          </div>
-          {view === 'agenda' && upcoming ? <div className="flex flex-wrap items-end gap-3">
+          {view === 'agenda' && upcoming ? <>
             {viewingCountry}
             <EventTimeZoneSelect lang={lang} onChange={() => setPage(0)} />
-          </div> : null}
+          </> : null}
+          </div>
           {view === 'agenda' ? (
             <details className="border-t border-[var(--rule)] pt-1" open={filtersOpen} onToggle={(event) => {
               const open = event.currentTarget.open

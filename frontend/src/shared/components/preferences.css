@@ -1,0 +1,160 @@
+.preferences {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding-inline: clamp(12px, 2vw, 22px);
+  font-size: 0.9rem;
+}
+.preferences > summary,
+.preferences footer,
+.preferences label,
+.preferences button,
+.pref-orgs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.preferences summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.preferences > summary {
+  min-height: 54px;
+  list-style: none;
+  font-size: 1rem;
+}
+.preferences > summary::-webkit-details-marker {
+  display: none;
+}
+.preferences > summary svg:last-child {
+  margin-left: auto;
+}
+.preferences[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.preferences > section,
+.pref-grid,
+.preferences footer {
+  border-top: 1px solid var(--rule);
+  padding-block: 16px;
+}
+.pref-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.preferences h3 {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.pref-theme {
+  display: flex;
+  padding: 3px;
+  background: var(--mat);
+  border-radius: 7px;
+  max-width: 26rem;
+}
+.preferences button {
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.pref-theme button {
+  flex: 1 1 auto;
+  color: var(--muted);
+  padding-inline: 4px;
+}
+.pref-theme button[aria-pressed='true'] {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow:
+    0 1px 4px #0002,
+    inset 0 0 0 1px var(--rule);
+}
+.preferences label {
+  cursor: pointer;
+}
+.preferences input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ink);
+  flex: none;
+}
+.pref-home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.pref-home label,
+.pref-orgs button {
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 4px 10px;
+}
+.pref-home label:has(:checked) {
+  background: var(--mat);
+}
+.pref-orgs,
+.preferences footer {
+  flex-wrap: wrap;
+}
+.pref-orgs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+  border-color: var(--ink);
+}
+.preferences button:hover,
+.pref-home label:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.preferences footer {
+  justify-content: space-between;
+  padding-block: 8px;
+}
+.preferences footer a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.library-fields {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.library-fields > label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.library-fields select {
+  width: 100%;
+  max-width: none;
+  color: var(--ink);
+  background-color: var(--mat);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  .pref-theme svg {
+    display: none;
+  }
+  .library-fields select {
+    font-size: 1rem;
+  }
+  .pref-home label {
+    padding-inline: 6px;
+    overflow-wrap: anywhere;
+  }
+}
+.pref-orgs button[aria-pressed='false'] svg {
+  visibility: hidden;
+}
