@@ -14745,6 +14745,7 @@
 "shi-ming":{"names":{"ufc":"Shi Ming"},"photo":"/fighter-photos/shi-ming.webp","records":[{"wins":17,"losses":6,"draws":0,"nc":0,"source":"ufc","checked":""}],"height_cm":157.48,"weight_lbs":115.0,"reach_cm":152.4},
 "shido-boris-esperanca-pfl":{"names":{"pfl":"Shido Boris Esperança"},"photo":"/fighter-photos/pfl/shido-boris-esperana.webp","records":[{"wins":13,"losses":3,"draws":0,"nc":0,"checked":"2026-12-21","source":"pfl"}],"nick":["Machine"],"height_cm":170.2,"weight_lbs":170.0,"reach_cm":179.1},
 "shiga-masahiro-one":{"names":{"one":"Shiga Masahiro"},"photo":null},
+"shigeki-fujii-one":{"names":{"one":"Shigeki Fujii"},"photo":null},
 "shimon-smotritsky-bellator":{"names":{"bellator":"Shimon Smotritsky"},"photo":"/fighter-photos/bellator/shimon-smotritsky.webp","records":[{"wins":11,"losses":2,"draws":0,"nc":0,"checked":"2026-10-21","source":"bellator"}],"nick":["Assassin"],"height_cm":188.0,"weight_lbs":170.0,"reach_cm":188.0},
 "shimon-yoshinari-one":{"names":{"one":"Shimon Yoshinari"},"photo":"/fighter-photos/one/shimon-yoshinari.webp"},
 "shin-dong-hyun-one":{"names":{"one":"Shin Dong-hyun"},"photo":null},
