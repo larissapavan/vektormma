@@ -51,6 +51,14 @@ export default function UnifiedProfile() {
   return <Career key={slug} person={directory[slug]} />
 }
 
+function RecordSource({source, url}: {source: OrgId | 'sherdog' | 'editorial'; url?: string}) {
+  if (source === 'editorial') return <>Vektor MMA</>
+  if (source !== 'sherdog') return <>{ORGS[source].shortName}</>
+  return url?.startsWith('https://www.sherdog.com/fighter/')
+    ? <a href={url} className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">Sherdog ↗</a>
+    : <>Sherdog</>
+}
+
 function Career({ person }: { person: Person }) {
   const {
     i18n: { language: l },
@@ -129,7 +137,7 @@ function Career({ person }: { person: Person }) {
             {person.nick?.[0] && <span className="text-sm italic text-[var(--muted)]">“{person.nick[0]}”</span>}
           </div>
         </div>
-        {!hidden && rows.length > 0 && (
+        {!hidden && data && (rows.length > 0 || recordSource) && (
           <div className="profile-stats grid min-w-0 flex-[1_1_27rem] grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3 [overflow-wrap:anywhere]">
             {recordSource && (
               <div>
@@ -148,7 +156,7 @@ function Career({ person }: { person: Person }) {
                 </small>}
               </div>
             )}
-            <div>
+            {rows.length > 0 && <div>
               <span className="text-sm text-[var(--muted)]">
                 {showLastFight
                   ? L(l, 'Última luta', 'Last fight', 'Dernier combat', 'Última pelea')
@@ -166,7 +174,7 @@ function Career({ person }: { person: Person }) {
               <small>
                 {formatDate(rows[0].date, true, l)} · {showLastFight ? rows[0].promotion : rows[0].opponent}
               </small>
-            </div>
+            </div>}
           </div>
         )}
         {!hidden && disputed(person, rows) && (
@@ -182,14 +190,17 @@ function Career({ person }: { person: Person }) {
             </summary>
             {person.records?.map((r) => (
               <p key={r.source}>
-                {ORGS[r.source].shortName} ·{' '}
+                <RecordSource {...r} /> ·{' '}
                 {formatFighterRecord({ ...r, total: r.wins + r.losses + r.draws + r.nc }, l)}{' '}
                 {r.checked && ' · ' + formatDate(r.checked, true, l)}
               </p>
             ))}
           </details>
         )}
-        {!hidden && recordSource && <small className="edition-source">{recordSource.source==='editorial'?'Vektor MMA':ORGS[recordSource.source].shortName} · {recordSource.checked} · {documented.total}/{recordSource.total} {L(l,'lutas documentadas','documented bouts','combats documentés','peleas documentadas')}</small>}
+        {!hidden && recordSource && data && <small className="edition-source">
+          <RecordSource {...recordSource} />
+          {' · '}{documented.total}/{recordSource.total} {L(l,'lutas documentadas','documented bouts','combats documentés','peleas documentadas')}
+        </small>}
       </header>
       {!data ? (
         <LoadingSkeleton />
@@ -332,7 +343,7 @@ function Career({ person }: { person: Person }) {
                         {[...new Set([fights.at(-1)?.date?.slice(0, 4), fights[0].date?.slice(0, 4)])].join(' – ')}
                       </span>
                       {record.total > 0 && (
-                        <p className="text-lg font-bold">{formatFighterRecord(record, l)} · MMA</p>
+                        <p className="text-lg font-bold">{formatFighterRecord(record, l)} · {L(l,'MMA nesta organização','MMA in this promotion','MMA dans cette organisation','MMA en esta organización')}</p>
                       )}
                       {record.total !== fights.length && (
                         <p>{[...new Set(fights.map((f) => f.discipline).filter(Boolean))].join(' · ')}</p>

@@ -166,3 +166,12 @@ it('reconciles alternate spellings only for the reviewed bout and promotion', ()
   expect(mergeBouts([['bellator', [a]], ['pfl', [b]]])).toHaveLength(2)
   expect(mergeBouts([['bellator', [{ ...a, date: fight.date }, { ...b, date: fight.date }]]])).toHaveLength(2)
 })
+
+it('does not mix Sherdog totals with promotion stats or display stale records', () => {
+  const rows = mergeBouts([['pfl', [fight]]])
+  const record = { source: 'sherdog' as const, wins: 8, losses: 1, draws: 1, nc: 1, checked: '2026-01-01' }
+  const person = { names: { pfl: 'A' }, photo: null, records: [record] }
+  expect(professional(person, rows)?.total).toBe(11)
+  expect(summary(rows).total).toBe(1)
+  expect(professional(person, [{ ...rows[0], date: '2026-03-01' }])).toBeUndefined()
+})
