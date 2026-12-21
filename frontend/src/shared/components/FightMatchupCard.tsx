@@ -74,12 +74,12 @@ export function FightMatchupCard({
 
       {weightClassDisplay || titleFightInfo.title_fight || titleFightInfo.bmf_title ? (
         <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--muted)]">
-          <span>{weightClassDisplay}</span>
+          {!titleFightInfo.title_fight && !titleFightInfo.bmf_title && <span>{weightClassDisplay}</span>}
           <TitleFightBadge fight={titleFightInfo} />
         </div>
       ) : null}
 
-      <div className="pointer-events-none relative z-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-3">
+      <div className="bout-pair pointer-events-none relative z-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-3">
         <Corner name={fight.fighter_1} side="red" won={fighter1Won} onOpenFighter={onOpenFighter} />
         <span className="self-center pt-2 font-display text-lg font-black text-[var(--muted)]">vs</span>
         <Corner name={fight.fighter_2} side="blue" won={fighter2Won} onOpenFighter={onOpenFighter} />
@@ -88,7 +88,7 @@ export function FightMatchupCard({
       {probabilityA != null && pick ? (
         <div
           role="img"
-          className="pointer-events-none relative z-10"
+          className="bout-chances pointer-events-none relative z-10"
           aria-label={
             isEvenProbability(pick.probability)
               ? noFavoriteText(lang)
@@ -151,7 +151,7 @@ function Corner({
 
   if (isTbdName(name)) {
     return (
-      <div className={`flex min-w-0 flex-col gap-2 ${align}`}>
+      <div className={`bout-side flex min-w-0 flex-col gap-2 ${align}`}>
         <span className={`grid h-16 w-14 select-none place-items-center border-[1.5px] border-dashed border-[var(--muted)] font-display text-xl font-bold text-[var(--muted)] sm:h-20 sm:w-16`}>
           ?
         </span>
@@ -166,13 +166,14 @@ function Corner({
       {!right && trophy}
       <span className={`min-w-0 break-words font-display text-lg leading-[1.05] text-[var(--ink)] [hyphens:auto] sm:text-xl ${won ? 'font-black' : 'font-extrabold'}`}>
         {name}
+        {profile?.country_code?.toUpperCase()==='BR' && <span className="ml-1 text-xs" aria-label={L(lang,'Brasil','Brazil','Brésil','Brasil')}>🇧🇷</span>}
       </span>
       {right && trophy}
     </span>
   )
 
   return (
-    <div className={`flex min-w-0 flex-col gap-2 ${align}`}>
+    <div className={`bout-side flex min-w-0 flex-col gap-2 ${align}`}>
       <FighterAvatar
         name={name}
         imageUrl={getFighterImageUrl(name, imageByName, profile?.image_url)}
