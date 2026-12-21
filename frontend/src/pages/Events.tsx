@@ -459,6 +459,7 @@ function EventCard({
 }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
+  const [detailed, setDetailed] = useState(false)
   const [full,setFull] = useState(false)
   const { current } = useFormats()
   const upcoming = !partial && event.fights.length > 0 && event.fights.every((fight) => !fight.winner)
@@ -581,10 +582,24 @@ function EventCard({
 
           {event.fights.length ? (
             <div className="grid gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] pb-2">
+                <span className="text-sm font-semibold text-[var(--muted)]">
+                  {L(lang,'Visualização','View','Affichage','Vista')}
+                </span>
+                <div className="flex rounded-md bg-[var(--mat)] p-1">
+                  {[L(lang,'Compacta','Compact','Compacte','Compacta'), L(lang,'Detalhada','Detailed','Détaillée','Detallada')].map((label,index) => (
+                    <button type="button" key={label} aria-pressed={detailed === Boolean(index)}
+                      onClick={() => setDetailed(Boolean(index))}
+                      className="min-h-11 rounded px-3 text-sm font-semibold aria-pressed:bg-[var(--ink)] aria-pressed:text-[var(--on-ink)]">
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               {featured ? (
                 <section className="lineup-featured">
                   <h4 className="mb-2 text-lg font-bold">{mainEventLabel(i18n.language)}</h4>
-                  <FightRow eventSlug={event.slug ?? undefined}
+                  <FightRow detailed={detailed} eventSlug={event.slug ?? undefined}
                     eventName={event.name}
                     fight={featured}
                     pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)}
@@ -603,7 +618,7 @@ function EventCard({
                   ) : null}
                   <div className="grid gap-3">
                     {group.fights.map((fight, index) => (
-                      <FightRow eventSlug={event.slug ?? undefined}
+                      <FightRow detailed={detailed} eventSlug={event.slug ?? undefined}
                         key={fight.fight_url ?? `${fight.fighter_1}-${fight.fighter_2}-${index}`}
                         eventName={event.name}
                         fight={fight}
@@ -625,7 +640,7 @@ function EventCard({
   )
 }
 
-function FightRow({ eventSlug, eventName, fight, pick }: { eventSlug?:string; eventName: string; fight: FightResult; pick?: UpcomingPick }) {
+function FightRow({ detailed, eventSlug, eventName, fight, pick }: { detailed: boolean; eventSlug?:string; eventName: string; fight: FightResult; pick?: UpcomingPick }) {
   const { i18n } = useTranslation()
   const openProfile = useContext(OpenProfileContext)
   const details = [
@@ -650,7 +665,7 @@ function FightRow({ eventSlug, eventName, fight, pick }: { eventSlug?:string; ev
   ].filter((line): line is string => Boolean(line))
 
   return (
-    <div className="compact-bout">
+    <div className={detailed ? "border border-[var(--rule)] bg-[var(--panel)]" : "compact-bout"}>
       <FightMatchupCard fight={fight} pick={pick} eventName={eventName} onOpenFighter={openProfile} details={details} />
       {eventSlug && ![fight.fighter_1,fight.fighter_2].some(n=>/^TB[DA]$/i.test(n)) && <Link className="report-link" to={fightPath(fight.fighter_1,fight.fighter_2,eventSlug)}>Vektor Fight Report <ArrowRight size={14} aria-hidden="true"/></Link>}
     </div>

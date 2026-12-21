@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { L } from '../i18n/lang'
+import { L, localeTag } from '../i18n/lang'
 import { forecastArchive } from '../shared/services/api'
 import { getDivisionName } from '../shared/data/divisions'
 import { formatProbability } from '../shared/data/probability'
@@ -49,7 +49,7 @@ export function ForecastHistory() {
           'Historial por mes y división',
         )}
       </summary>
-      {status === 'loading' && <p role="status">…</p>}
+      {status === 'loading' && <p role="status">{L(l,'Carregando histórico…','Loading history…','Chargement…','Cargando historial…')}</p>}
       {status === 'error' && (
         <button className="ghost-action px-4" onClick={load}>
           {L(l, 'Tentar novamente', 'Retry', 'Réessayer', 'Reintentar')}
@@ -57,6 +57,7 @@ export function ForecastHistory() {
       )}
       {rows && (
         <div className="space-y-3">
+          {!rows.length && <p>{L(l,'Nenhuma previsão apurada.','No settled predictions.','Aucun pronostic évalué.','Sin predicciones evaluadas.')}</p>}
           {summary.length > 0 && (
             <details className="division-report">
               <summary>
@@ -114,13 +115,14 @@ export function ForecastHistory() {
               </option>
             ))}
           </select>
+          {months.length > 0 && <h3 className="font-bold">{L(l,'Acertos por mês','Monthly accuracy','Précision mensuelle','Aciertos por mes')}</h3>}
           {months.map((m) => {
             const fights = list.filter((r) => r.event_date.startsWith(m))
             const n = fights.filter((f) => f.correct).length
             const pct = Math.round((100 * n) / fights.length)
             return (
               <div className="flex items-center gap-3 tabular-nums" key={m}>
-                <span>{m}</span>
+                <time className="w-24 text-sm" dateTime={m}>{new Date(m+'-01T00:00:00').toLocaleDateString(localeTag(l),{ month:'short', year:'numeric' })}</time>
                 <div className="h-2 flex-1 bg-[var(--track)]">
                   <div className="h-full bg-[var(--brand-action)]" style={{ width: pct + '%' }} />
                 </div>

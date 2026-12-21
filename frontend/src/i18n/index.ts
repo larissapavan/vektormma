@@ -42,9 +42,10 @@ function preferredLanguage() {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)
     if (saved && Object.hasOwn(resources,saved)) return saved
-  } catch { /* Browser preferences remain available without storage. */ }
-  const supported = (navigator.languages ?? [navigator.language]).find(tag=>/^(pt|en|es|fr)(-|$)/i.test(tag))
-  return localeTag(supported?.toLowerCase() ?? 'en')
+  } catch { /* Use the language of the URL when storage is unavailable. */ }
+  // An unprefixed URL is the Portuguese canonical, even on a first visit
+  // from an English browser. Explicit language choices still take priority.
+  return 'pt-BR'
 }
 
 const addressLanguage = languageOfAddress()

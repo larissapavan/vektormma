@@ -1,4 +1,9 @@
 {
+  "roman-puga": {
+    "target": "roman-puga-ufc",
+    "url": "https://www.espn.com/mma/fighter/_/id/5116187",
+    "ufc_url": "https://www.espn.com.br/mma/fighter/_/id/5116187/roman-puga"
+  },
   "alber-da-silva-one": {
     "target": "alber-correia-da-silva-one",
     "url": "https://www.onefc.com/athletes/alber-correia-da-silva/"

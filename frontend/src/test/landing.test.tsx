@@ -36,6 +36,12 @@ describe('headToHeadPath', () => {
 })
 
 describe('Landing', () => {
+  it('does not promote a placeholder event while results are loading', () => {
+    render(<MemoryRouter><LandingHero today="2026-12-20" results={[]} resultsLoading /></MemoryRouter>)
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.queryByText('Next UFC card')).toBeNull()
+  })
+
   it('keeps upcoming UFC fighters out of a Jungle Fight results poster', async () => {
     const result = { org_id: 'jungle-fight', org_name: 'Jungle Fight', name: 'Jungle Fight 159',
       date: '2026-12-19', location: null, fights: [], decided: 16, total: 16 }

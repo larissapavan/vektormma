@@ -69,3 +69,27 @@ for (const [route, width] of [
     }
   })
 }
+
+for (const scheme of ['dark', 'light'] as const) {
+  test('preferences and filters stay aligned in ' + scheme, async ({ page }) => {
+    await page.addInitScript(theme => localStorage.setItem('ufc-predictor:theme-v2', theme), scheme)
+    await page.route(/googlesyndication|doubleclick|adtrafficquality|googleads/, r => r.abort())
+    await page.goto('/en/mma')
+    await page.locator('.preferences > summary').click()
+    const fields = page.locator('.library-fields select')
+    await expect(fields).toHaveCount(5)
+    for (const width of [360, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.evaluate('document.fonts.ready.then(() => true)')
+      const tops = await fields.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)))
+      expect(new Set(tops).size).toEqual(width === 360 ? 5 : 1)
+      expect(await page.evaluate('document.documentElement.scrollWidth <= innerWidth')).toBe(true)
+    }
+  })
+}
+
+test('first visit keeps Portuguese canonical without a saved locale', async ({ page }) => {
+  await page.goto('/athlete/alex-pereira')
+  await expect(page.locator('header.masthead')).toBeVisible()
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://www.vektormma.com/athlete/alex-pereira')
+})
