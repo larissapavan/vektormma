@@ -1,3 +1,8 @@
+import { fightPath } from '../seo/athletes'
+import { Changes, Countdown } from '../shared/components/Personal'
+import { FighterAvatar } from '../shared/components/FighterAvatar'
+import { useFighterLookup } from '../shared/hooks/useFighterLookup'
+import { getFighterImageUrl, useFighterImages } from '../shared/hooks/useFighterImages'
 import { CardSchedule, EventTimeZoneSelect } from '../shared/components/EventCardInfo'
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -302,6 +307,8 @@ function UpcomingEventsSection({
       })
       .filter((event) => event.fights.length > 0)
   }, [events, filtering, chance, weightClass, kind, pickFor])
+  const expanded = shown.every(isEventOpen)
+  const [folded,setFolded]=useState<Set<string>>(new Set())
   const fightCount = shown.reduce((sum, event) => sum + event.fights.length, 0)
 
   if (loading) {
@@ -349,6 +356,11 @@ function UpcomingEventsSection({
           </button>
         </div>
       ) : null}
+      {shown.length>1 && !filtering && <div className="flex justify-end">
+        <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={()=>{
+          for (const event of shown) if(isEventOpen(event)===expanded) onToggle(event.event_url ?? event.name)
+        }}>{expanded ? L(lang,'Recolher eventos','Collapse events','Réduire les événements','Contraer eventos') : L(lang,'Expandir eventos','Expand events','Développer les événements','Expandir eventos')}</button>
+      </div>}
       <ul>
         {shown.map((event) => {
           const key = event.event_url ?? event.name
@@ -356,8 +368,13 @@ function UpcomingEventsSection({
             <EventCard
               key={key}
               event={event}
-              isOpen={filtering || isEventOpen(event)}
-              onToggle={() => onToggle(key)}
+              isOpen={filtering ? !folded.has(key) : isEventOpen(event)}
+              onToggle={() => filtering ? setFolded(previous=>{
+                const next=new Set(previous)
+                if(next.has(key)) next.delete(key)
+                else next.add(key)
+                return next
+              }) : onToggle(key)}
               pickFor={pickFor}
               partial={filtering}
             />
@@ -442,6 +459,7 @@ function EventCard({
 }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
+  const [full,setFull] = useState(false)
   const { current } = useFormats()
   const upcoming = !partial && event.fights.length > 0 && event.fights.every((fight) => !fight.winner)
   const day = scheduleDay(
@@ -457,6 +475,10 @@ function EventCard({
     ? fightsInDisplayOrder(event.name, event.fights, names, Boolean(pickFor)).filter((fight) => fight !== featured)
     : event.fights
 
+  const limit = featured ? 2 : 3
+  const truncated = !partial && ordered.length > limit
+  const displayed = truncated && !full ? ordered.slice(0,limit) : ordered
+  const mainBout = pickFor && !partial ? featuredCardFight(event.name,event.fights,names,true) : undefined
   const picks =
     isOpen && upcoming && pickFor
       ? event.fights.flatMap((fight) => {
@@ -491,7 +513,8 @@ function EventCard({
         <span className="sr-only">{event.name}</span>
         <span className="lineup-title" aria-hidden="true">
           {title.length > 0 && <small>{series}</small>}
-          <strong>{title.length ? title.join(": ") : event.name}</strong>
+          <strong>{title.length ? title.join(': ') : event.name}</strong>
+          {mainBout && <Headliners fight={mainBout}/>}
         </span>
         <span className="lineup-info">
           {upcoming && (
@@ -537,6 +560,7 @@ function EventCard({
               </Link>
             )}
           </div>
+          {upcoming && <div className="card-notes">{event.starts_at && <Countdown start={event.starts_at}/>}<Changes org="ufc" date={event.date} name={event.name}/></div>}
           {picks.length > 0 && (
             <ul className="lineup-picks">
               {highlights.map(({ label, item }) => {
@@ -556,18 +580,18 @@ function EventCard({
           )}
 
           {event.fights.length ? (
-            <div className="grid gap-6">
+            <div className="grid gap-3">
               {featured ? (
-                <section className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-3">
+                <section className="lineup-featured">
                   <h4 className="mb-2 text-lg font-bold">{mainEventLabel(i18n.language)}</h4>
-                  <FightRow
+                  <FightRow eventSlug={event.slug ?? undefined}
                     eventName={event.name}
                     fight={featured}
                     pick={pickFor?.(event.name, featured.fighter_1, featured.fighter_2)}
                   />
                 </section>
               ) : null}
-              {(groupByCardSegment(ordered) ?? [{ segment: undefined, fights: ordered }]).map((group) => (
+              {(groupByCardSegment(displayed) ?? [{ segment: undefined, fights: displayed }]).map((group) => (
                 <section
                   key={group.segment ?? 'all'}
                   aria-label={group.segment !== undefined ? cardSegmentLabel(group.segment, i18n.language) : undefined}
@@ -579,7 +603,7 @@ function EventCard({
                   ) : null}
                   <div className="grid gap-3">
                     {group.fights.map((fight, index) => (
-                      <FightRow
+                      <FightRow eventSlug={event.slug ?? undefined}
                         key={fight.fight_url ?? `${fight.fighter_1}-${fight.fighter_2}-${index}`}
                         eventName={event.name}
                         fight={fight}
@@ -589,6 +613,8 @@ function EventCard({
                   </div>
                 </section>
               ))}
+              {truncated && <button className="ghost-action min-h-11 justify-center" type="button" aria-expanded={full} onClick={()=>setFull(!full)}>
+              {full ? L(lang,'Mostrar só 3 lutas','Show only 3 fights','Afficher 3 combats','Mostrar solo 3 peleas') : L(lang,'Ver card completo','See full card','Voir la carte complète','Ver cartelera completa')+' ('+event.fights.length+')'}</button>}
             </div>
           ) : (
             <p className="text-sm text-[var(--text-muted)]">{t('common.noResults')}</p>
@@ -599,15 +625,15 @@ function EventCard({
   )
 }
 
-function FightRow({ eventName, fight, pick }: { eventName: string; fight: FightResult; pick?: UpcomingPick }) {
+function FightRow({ eventSlug, eventName, fight, pick }: { eventSlug?:string; eventName: string; fight: FightResult; pick?: UpcomingPick }) {
   const { i18n } = useTranslation()
   const openProfile = useContext(OpenProfileContext)
   const details = [
     [
-      formatMethod(fight, i18n.language),
+      fight.method || fight.winner ? formatMethod(fight, i18n.language) : null,
       fight.round ? `R${fight.round}` : null,
       fight.time,
-      fight.num_rounds ? `${fight.num_rounds} rounds` : null,
+      fight.method && fight.num_rounds ? `${fight.num_rounds} rounds` : null,
     ]
       .filter(Boolean)
       .join(' · '),
@@ -624,7 +650,10 @@ function FightRow({ eventName, fight, pick }: { eventName: string; fight: FightR
   ].filter((line): line is string => Boolean(line))
 
   return (
-    <FightMatchupCard fight={fight} pick={pick} eventName={eventName} onOpenFighter={openProfile} details={details} />
+    <div className="compact-bout">
+      <FightMatchupCard fight={fight} pick={pick} eventName={eventName} onOpenFighter={openProfile} details={details} />
+      {eventSlug && ![fight.fighter_1,fight.fighter_2].some(n=>/^TB[DA]$/i.test(n)) && <Link className="report-link" to={fightPath(fight.fighter_1,fight.fighter_2,eventSlug)}>Vektor Fight Report <ArrowRight size={14} aria-hidden="true"/></Link>}
+    </div>
   )
 }
 
@@ -637,4 +666,11 @@ function formatEventDate(date: string | null, lang: string = 'en-US'): string {
 
 function formatMethod(fight: FightResult, language: string | boolean = false): string {
   return formatMethodLabel(fight.method, fight.method_detail, language) ?? L(language, 'Resultado a definir', 'Result pending', 'Résultat en attente', 'Resultado pendiente')
+}
+
+function Headliners({fight}:{fight:FightResult}) {
+  const lookup=useFighterLookup()
+  const {imageByName}=useFighterImages()
+  return <span className="lineup-faces">{[fight.fighter_1,fight.fighter_2].map(name=>
+    <FighterAvatar key={name} name={name} imageUrl={getFighterImageUrl(name,imageByName,lookup(name)?.image_url)} className="h-11 w-10"/>)}</span>
 }

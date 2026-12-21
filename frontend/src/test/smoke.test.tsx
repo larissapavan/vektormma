@@ -533,3 +533,24 @@ describe('the pages that depend on the API', () => {
     expect(await screen.findByRole('heading', { name: /page not found/i })).toBeInTheDocument()
   })
 })
+
+it('limits UFC cards to three fights and keeps the full card and reports reachable', async () => {
+  await i18n.changeLanguage('en-US')
+  const original = routes['/events/upcoming'] as import('../shared/types/api').EventSummary[]
+  const card = original[0]
+  const fights = [...card.fights, ...card.fights.map((f,i)=>({...f,fighter_1:'Test '+i,fighter_2:'Other '+i}))]
+  routes['/events/upcoming'] = [{...card, fights, fight_count: fights.length}]
+  try {
+    renderAt('/events')
+    const toggle = await screen.findByRole('button',{name:/UFC 900: Alpha vs. Beta/},{timeout:10000})
+    await userEvent.click(toggle)
+    const panel=within(toggle.closest('li')!)
+    expect(panel.getAllByRole('link',{name:'Vektor Fight Report'})).toHaveLength(3)
+    await userEvent.click(panel.getByRole('button',{name:/See full card/}))
+    expect(panel.getAllByRole('link',{name:'Vektor Fight Report'})).toHaveLength(4)
+    await userEvent.click(panel.getByRole('button',{name:/Show only 3 fights/}))
+    expect(panel.getAllByRole('link',{name:'Vektor Fight Report'})).toHaveLength(3)
+  } finally {
+    routes['/events/upcoming']=original
+  }
+})

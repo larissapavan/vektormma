@@ -1,0 +1,156 @@
+.fight-report {
+  font-variant-numeric: tabular-nums;
+}
+.report-actions,
+.report-corners,
+.report-corners > div {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.report-actions h2 {
+  margin-right: auto;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.report-actions button {
+  border: 1px solid var(--rule);
+  padding: 0.5rem 0.85rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.report-actions button:hover {
+  background: var(--panel);
+}
+.report-corners {
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+.report-corners > div {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.12rem;
+  overflow-wrap: anywhere;
+}
+.report-corners > div + div {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.report-corners b {
+  font-size: 1.55rem;
+}
+.report-split {
+  background: var(--blue);
+  margin: 0.75rem 0;
+}
+.report-split i,
+.report-metric i {
+  display: block;
+  height: 5px;
+  background: var(--red);
+}
+.report-metric {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem 0.65rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.report-metric b:first-child {
+  text-align: left;
+}
+.report-metric b:nth-child(3) {
+  text-align: right;
+}
+.report-metric i {
+  grid-row: 2;
+  grid-column: 1;
+}
+.report-metric i:last-child {
+  grid-column: 3;
+  justify-self: end;
+  background: var(--blue);
+}
+.fight-report h3 {
+  margin-top: 1.25rem;
+  font-weight: bold;
+}
+.fight-report > p {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.fight-report > section {
+  margin-top: 1.5rem;
+}
+@media (max-width: 620px) {
+  .report-corners > div,
+  .report-corners > div + div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+  .report-corners > div + div {
+    align-items: flex-end;
+  }
+  .report-metric {
+    font-size: 0.86rem;
+  }
+}
+@media print {
+  body:has(.fight-report) :is(header.masthead, nav, footer, .report-actions button, .primary-action, aside) {
+    display: none !important;
+  }
+  body:has(.fight-report) :is(.report-metric, li, dl, .report-corners) {
+    break-inside: avoid;
+  }
+  body:has(.fight-report) * {
+    print-color-adjust: exact;
+  }
+}
+@media print {
+  html:has(.fight-report),
+  body:has(.fight-report),
+  body:has(.fight-report) :is(#root, .dashboard-shell, main, main > *, main article) {
+    overflow: visible !important;
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+  }
+  body:has(.fight-report) :is(.report-corners, .report-metric, li, dl) {
+    break-inside: avoid;
+  }
+  body:has(.fight-report) :is(.fight-report, main) {
+    background: white;
+    color: #111;
+    --muted: #454545;
+    --ink: #111;
+    --panel: white;
+    --rule: #aaa;
+  }
+}
+@media print {
+  .current-model button {
+    display: none !important;
+  }
+}
+@media print {
+  body:has(.fight-report) .fight-report {
+    font-size: 10pt;
+  }
+  body:has(.fight-report) .report-metric {
+    padding: 0.35rem 0;
+  }
+  body:has(.fight-report) .fight-report h3 {
+    margin-top: 0.65rem;
+  }
+  body:has(.fight-report) :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+  body:has(.fight-report) .fight-report section > div {
+    break-inside: avoid;
+  }
+}

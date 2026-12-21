@@ -1,3 +1,4 @@
+import {Report} from './event/Report'
 import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -88,6 +89,7 @@ function FightRecord({ event, fight, lang }: { event: EventPage; fight: ResultFi
       <PageHeader title={`${fight.fighter_1} vs. ${fight.fighter_2}`} />
       {event.date&&<Link className="underline" to={'/bout?'+new URLSearchParams({org:'ufc',event:event.name,day:event.date,a:fight.fighter_1,b:fight.fighter_2})}>{L(lang,'Histórico pré-luta','Pre-fight history','Historique avant le combat','Historial previo')} ↗</Link>}
       <RecordedFightSummary fight={fight} lang={lang} />
+      <Report key={event.slug+fight.fighter_1+fight.fighter_2} fight={fight} lang={lang} event={event.name}/>
       {pick ? <SavedPredictionFactors snapshot={pick.snapshot} lang={lang} /> : null}
       <Link to={`/predictor?${simulation}`} className="primary-action inline-flex min-h-11 items-center px-4">
         {L(lang, 'Simular hoje', 'Simulate today', 'Simuler aujourd’hui', 'Simular hoy')}

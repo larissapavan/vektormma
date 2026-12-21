@@ -1,4 +1,6 @@
-import { LatestCard } from '../shared/components/Watch'
+import { useSpoilers } from '../shared/hooks/useSpoilers'
+import { Weekly } from './home/Weekly'
+import { Countdown } from '../shared/components/Personal'
 import { ArrowRight, ListOrdered, ShieldAlert, TrendingUp, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { track } from '@vercel/analytics'
@@ -34,7 +36,6 @@ import { getFighterPerformance } from '../shared/services/api'
 import type { DataConfidence, EventSummary, FighterPerformance, FightResult, MainFactor, UpcomingPick } from '../shared/types/api'
 import { HeroFactors } from './home/HeroFactors'
 import { DetailSection } from '../shared/components/ui/DetailSection'
-import { ModelHighlights } from './home/ModelHighlights'
 
 type Trend = { streak: number; finishRate: number | null }
 
@@ -43,7 +44,7 @@ export function Home() {
   const { health, modelInfo, error: modelError } = useModelInfo()
   const { data: trackRecord } = useTrackRecord()
   const { dataInfo } = useDataInfo()
-  const { nextEvent, loading: eventsLoading, error: eventsError } = useUpcomingEvents()
+  const { events, nextEvent, loading: eventsLoading, error: eventsError } = useUpcomingEvents()
   const { rankings, loading: rankingsLoading, error: rankingsError } = useRankings()
   const { prediction, loading: predicting, runPrediction } = usePrediction()
   const pickFor = useUpcomingPicks()
@@ -73,6 +74,7 @@ export function Home() {
   }, [fighterA, fighterB, runPrediction])
 
   const p4pRankings = rankings.find((category) => category.is_p4p) ?? null
+  const hidden=useSpoilers()
   const systemError = modelError ?? eventsError
 
   const metrics = shownMetrics(modelInfo, i18n.language)
@@ -99,9 +101,8 @@ export function Home() {
         predicting={predicting}
       />
 
-      <FullCardSection nextEvent={nextEvent} pickFor={pickFor} />
-
-      <ModelHighlights event={nextEvent} pickFor={pickFor} />
+      {nextEvent?.starts_at && <Countdown start={nextEvent.starts_at}/>}
+      <Weekly events={events} next={nextEvent} lang={i18n.language} pickFor={pickFor}/>
 
       <StatsStrip
         fightsAnalyzed={health?.fights_tracked ?? null}
@@ -115,11 +116,11 @@ export function Home() {
       />
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-        <TrendingCard mainEvent={mainEvent} trends={trends} onOpenProfile={setProfileName} />
+        {!hidden && <TrendingCard mainEvent={mainEvent} trends={trends} onOpenProfile={setProfileName} />}
         <RankingsCard category={p4pRankings} loading={rankingsLoading} error={rankingsError} onOpenProfile={setProfileName} />
       </div>
 
-      <LatestCard/>
+      <FullCardSection nextEvent={nextEvent} pickFor={pickFor} />
 
       <LatestNewsCard quiet />
 
