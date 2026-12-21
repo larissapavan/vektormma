@@ -16,7 +16,7 @@ export type Person = {
   leaders?: [string, string, string][]
   hof?: boolean
   photo: string | null
-  records?: { wins: number; losses: number; draws: number; nc: number; source: OrgId; checked: string }[]
+  records?: { wins: number; losses: number; draws: number; nc: number; source: OrgId | 'sherdog'; url?: string; checked: string }[]
   aliases?: [OrgId, string][]
   reigns?: [string, string, number, string][]
 }
@@ -199,7 +199,8 @@ export function professional(person: Person, bouts: Bout[]) {
   if (disputed(person, bouts)) return undefined
   const tracked = summary(bouts)
   const sources = person.records?.filter(
-    (r) => r.wins >= tracked.wins && r.losses >= tracked.losses && r.draws >= tracked.draws && r.nc >= tracked.nc,
+    (r) => !(r.source === 'sherdog' && bouts.some(b => b.date && b.date > r.checked && (!b.discipline || b.discipline.toUpperCase() === 'MMA'))) &&
+      r.wins >= tracked.wins && r.losses >= tracked.losses && r.draws >= tracked.draws && r.nc >= tracked.nc,
   )
   const r = sources?.sort((a, b) => b.checked.localeCompare(a.checked))[0]
   if (r) return { ...r, total: r.wins + r.losses + r.draws + r.nc }

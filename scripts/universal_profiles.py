@@ -5,6 +5,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from scripts import directory_records
 from scripts.scrape_pfl import PFL_CARD_NAMES
 from backend.app.services import crossorg_service as cross
 from backend.app.services import org_service as orgs
@@ -350,6 +351,7 @@ def generate():
                 target[field] = sorted(set(target.get(field, []) + source[field]))
         target["photo"] = target["photo"] or source["photo"]
         del result[slug]
+    directory_records.attach(result, RAW)
     pending = OUT.with_suffix(".json.tmp")
     pending.write_text(
         "{\n"

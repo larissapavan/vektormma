@@ -96,6 +96,12 @@ jobs:
         run: |
           python -m scripts.validate_data
           python -m scripts.performance_index
+      - name: Update professional MMA totals from Sherdog
+        if: github.event.schedule == '0 7 * * *' || (github.event_name == 'workflow_dispatch' && inputs.action == 'atualizar' && !inputs.results_only)
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python -m scripts.directory_records
+
       - name: Refresh the unified fighter directory
         id: profiles
         # The previous directory stays in place if a proposed identity link is ambiguous.
