@@ -143,6 +143,9 @@ function Career({ person }: { person: Person }) {
                   )}
                 </span>
                 <p className="font-display text-3xl">{formatFighterRecord(recordSource, l)}</p>
+                {recordSource.checked && <small className="text-[var(--muted)]">
+                  {L(l,'Verificado em','Checked on','Vérifié le','Verificado el')} {formatDate(recordSource.checked, true, l)}
+                </small>}
               </div>
             )}
             <div>

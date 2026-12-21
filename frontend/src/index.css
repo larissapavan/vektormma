@@ -150,7 +150,7 @@
   --panel: #1e1e1d;
   --ink: #ffffff;
   --on-ink: #191918;
-  --muted: #bcbcb6;      /* 8.6:1 on the page, 7.5:1 on a panel */
+  --muted: #c8c8c2;
   --rule: #3b3b38;
   --track: #31312f;
   --red: #d62f2f;        /* the corners keep their colours; white on them reads the same */

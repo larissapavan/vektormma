@@ -26,6 +26,7 @@ export function ScheduleRail() {
   const updates = useUpdates()
   const [events, set] = useState<MmaAgendaEvent[]>([])
   const [org, choose] = useState('')
+  const [showAll, expand] = useState(false)
   useEffect(() => {
     const c = new AbortController()
     getMmaAgenda({ upcoming: true, limit: 40 }, c.signal)
@@ -37,6 +38,7 @@ export function ScheduleRail() {
   }, [])
   if (!events.length) return null
   const labels = [...new Set(events.map((e) => e.org))]
+  const selected = events.filter(e => !org || e.org === org)
   const title = t('Próximos eventos', 'Upcoming events', 'Prochains événements', 'Próximos eventos')
   return (
     <section className="dispatch" aria-label={title}>
@@ -45,7 +47,7 @@ export function ScheduleRail() {
         <select
           aria-label={t('Filtrar eventos', 'Filter events', 'Filtrer les événements', 'Filtrar eventos')}
           value={org}
-          onChange={(e) => choose(e.target.value)}
+          onChange={(e) => { choose(e.target.value); expand(false) }}
         >
           <option value="">{t('Todas', 'All', 'Toutes', 'Todas')}</option>
           {labels.map((o) => (
@@ -56,8 +58,7 @@ export function ScheduleRail() {
         </select>
       </div>
       <div className="schedule-rail" key={org}>
-        {events
-          .filter((e) => !org || e.org === org)
+        {(showAll ? selected : selected.slice(0, 6))
           .map((e) => {
             const info = (
               <>
@@ -78,6 +79,9 @@ export function ScheduleRail() {
             )
           })}
       </div>
+      {selected.length > 6 && <button type="button" className="min-h-11 text-sm font-semibold underline underline-offset-4" aria-expanded={showAll} onClick={() => expand(!showAll)}>
+        {showAll ? t('Mostrar menos','Show less','Voir moins','Ver menos') : t('Mostrar todos','Show all','Tout afficher','Mostrar todos') + ' (' + selected.length + ')'}
+      </button>}
       <details className="source-note">
         <summary>
           {t('Fontes e datas de coleta', 'Sources and checks', 'Sources et vérifications', 'Fuentes y fechas')}

@@ -69,3 +69,12 @@ def test_one_verified_name_changes_keep_old_links():
     profiles = json.loads(OUT.read_text())
     assert "natalie-hills-one" in profiles["natalie-gonzalez-hills-one"]["redirects"]
     assert "liu-mengyang-one" in profiles and "li-gao-yang-one" in profiles
+
+
+def test_roman_puga_shared_espn_identity_preserves_old_link_and_photo():
+    profiles = json.loads(OUT.read_text())
+    person = profiles["roman-puga-ufc"]
+    assert "roman-puga" in person["redirects"]
+    assert "roman-puga" not in profiles
+    assert {"ufc", "bellator", "lfa"} <= set(person["names"])
+    assert person["photo"]

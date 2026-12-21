@@ -83,6 +83,7 @@ def one_mma_names(bouts):
 def generate():
     with (RAW / "roster_watch.csv").open() as f:
         dates = {r["name"]: r["dob"] for r in csv.DictReader(f)}
+    ufc_sources = defaultdict(set)
     records = {}
     with (RAW / "one/fights.csv").open(encoding="utf-8-sig") as stream:
         one_mma = one_mma_names(csv.DictReader(stream))
@@ -120,6 +121,7 @@ def generate():
     with (RAW / "fighters.csv").open() as f:
         for row in csv.DictReader(f):
             name = (row["first_name"] + " " + row["last_name"]).strip()
+            ufc_sources[name].add(row["fighter_url"])
             if row["wins"].isdigit() and row["losses"].isdigit():
                 records[("ufc", name)] = {
                     "wins": int(row["wins"]),
@@ -327,7 +329,12 @@ def generate():
                 for pair in entries(profile)
             )
 
-        if not matches(source) or not matches(target):
+        # Some UFC entries use the Brazilian ESPN URL. Require both exact
+        # provider URLs on reviewed links, including the numeric athlete ID.
+        target_matches = matches(target)
+        if "ufc_url" in link:
+            target_matches = ufc_sources.get(target["names"].get("ufc")) == {link["ufc_url"]}
+        if not matches(source) or not target_matches:
             raise ValueError(f"Check changed source ID for {slug}")
         target.setdefault("redirects", {})[slug] = entries(source)
         for org, name in entries(source):

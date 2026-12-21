@@ -28,7 +28,7 @@ function portrait(name: string) {
 
 export function LandingHero({ results, today, resultsLoading, nationality }: { nationality?:string|null; resultsLoading?: boolean; results: ResultEvent[]; today: string }) {
   const { i18n: { language: lang } } = useTranslation()
-  const { nextEvent, loading } = useUpcomingEvents()
+  const { nextEvent, loading, error } = useUpcomingEvents()
   const featured = featuredResult(results, today, nextEvent)
   const slug = nextEvent?.slug
   const mainEvent = !featured && !resultsLoading && slug && nextEvent
@@ -38,16 +38,22 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
   const pick = mainEvent && nextEvent ? pickFor(nextEvent.name, mainEvent.fighter_1, mainEvent.fighter_2) : undefined
   const labels = pick && formatProbabilityPair(pick.fighter_1_probability, 1 - pick.fighter_1_probability)
 
+  const waiting = resultsLoading || (loading && !featured)
   return (
     <>
       <h1 className="sr-only">{L(lang, 'MMA em um só lugar', 'MMA in one place', 'Le MMA au même endroit', 'El MMA en un solo lugar')}</h1>
       <section aria-labelledby="next-ufc-card" id="predictions" className={mainEvent ? 'fight-poster' : 'fight-poster fight-poster-single'}>
         <div className="poster-copy">
+          {waiting ? (
+            <h2 id="next-ufc-card" className="motion-safe:animate-pulse"><span role="status" aria-busy="true">
+              {L(lang,'Carregando eventos…','Loading events…','Chargement des événements…','Cargando eventos…')}
+            </span></h2>
+          ) : <>
           <p className="poster-label">{featured
             ? featured.decided < featured.total
               ? L(lang, 'Resultados parciais', 'Partial results', 'Résultats partiels', 'Resultados parciales')
               : L(lang, 'Últimos resultados', 'Latest results', 'Derniers résultats', 'Últimos resultados')
-            : L(lang, 'Próximo card do UFC', 'Next UFC card', 'Prochaine carte de l’UFC', 'Próxima cartelera de la UFC')}</p>
+            : !nextEvent || !slug ? 'UFC' : L(lang, 'Próximo card do UFC', 'Next UFC card', 'Prochaine carte de l’UFC', 'Próxima cartelera de la UFC')}</p>
           {featured ? (
             <>
               <h2 id="next-ufc-card" className="font-display">{featured.name}</h2>
@@ -91,14 +97,16 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
               <h2 id="next-ufc-card" className="mt-2 text-left text-2xl font-bold" aria-busy={loading || resultsLoading}>
                 {L(lang, 'Agenda do UFC', 'UFC schedule', 'Calendrier de l’UFC', 'Calendario de UFC')}
               </h2>
+              {error && <p role="status">{error}</p>}
               <Link to="/events" className="poster-primary mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
                 {L(lang, 'Consultar eventos', 'Browse events', 'Voir les événements', 'Consultar eventos')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </>
           )}
+          </>}
         </div>
-        {featured && (
+        {featured && !waiting && (
           <div className="result-mark" aria-hidden="true">
             <strong>{featured.decided}<span>/{featured.total}</span></strong>
             <span>{L(lang, 'Lutas com resultado', 'Fights decided', 'Combats terminés', 'Peleas resueltas')}</span>

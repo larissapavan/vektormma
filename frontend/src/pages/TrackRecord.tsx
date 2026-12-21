@@ -1,3 +1,4 @@
+import { useDataInfo } from '../shared/hooks/useDataInfo'
 import { Validation } from './Performance'
 import {ModelLab} from './ModelLab'
 import {Insights} from './Insights'
@@ -40,12 +41,17 @@ export function TrackRecord() {
   const { t, i18n } = useTranslation()
   const { data, loading, error } = useTrackRecord()
   const { modelInfo } = useModelInfo()
+  const { dataInfo } = useDataInfo()
   const shown = shownMetrics(modelInfo, i18n.language)
   const latestRecorded = data?.models?.at(-1)
 
   return (
     <div className="space-y-12">
       <PageHeader title={t('trackRecord.title')} description={t('trackRecord.description')} />
+      {dataInfo?.last_updated && <Link to="/data" className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--muted)] underline underline-offset-4">
+        {L(i18n.language,'Dados atualizados em','Data updated on','Données mises à jour le','Datos actualizados el')} {formatDate(dataInfo.last_updated, i18n.language)}
+        <ArrowUpRight size={15} aria-hidden="true" />
+      </Link>}
       <Validation/>
 
       <Link className="ghost-action inline-flex min-h-11 items-center px-4" to="/explore?tab=market">{L(i18n.language,'Comparar com o mercado','Compare with market','Comparer au marché','Comparar con el mercado')} <ArrowUpRight className="inline size-4" aria-hidden="true"/></Link>
