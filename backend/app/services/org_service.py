@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from src.ufc_predictor.event_time import venue_time_zone
+from src.ufc_predictor.bout_rules import bout_discipline
 from src.ufc_predictor.config import RAW_DATA_DIR
 
 
@@ -233,7 +234,7 @@ def _format_fight(row: dict) -> dict:
         "fight_url": _text(row.get("fight_url")),
         "title_fight": True if str(row.get("title_fight", "")).lower() == "true" else None,
         # The sport of the bout, when the source says it (the ONE file does): "MMA", "Muay Thai", "Kickboxing"...
-        "discipline": _text(row.get("discipline")),
+        "discipline": _text(bout_discipline(row)),
     }
 
 
@@ -348,6 +349,7 @@ def _build_fighters(
     upcoming: dict[str, dict],
     today: str,
     season_stats: dict[str, list[dict]] | None = None,
+    *, org_id: str | None = None,
 ) -> list[dict]:
     """One entry per person: when a person has two profile pages, the one with the latest fight wins."""
     chosen: dict[str, dict] = {}
@@ -379,13 +381,16 @@ def _build_fighters(
         wins, losses, draws = _integer(row.get("wins")), _integer(row.get("losses")), _integer(row.get("draws"))
         no_contests = _integer(row.get("no_contests"))
         fights = history.get(key, [])
+        # Mixed OKTAGON cards include exhibitions and other rulesets.
+        # Keep them on the timeline, outside pro MMA statistics.
+        statistical_fights = [f for f in fights if not f.get("discipline") or is_mma(f.get("discipline"))] if org_id == "oktagon" else fights
         decided = (wins or 0) + (losses or 0) + (draws or 0)
         # Without a record of its own in the CSV, the organization's record is counted from the bouts we have.
-        org_record = _text(row.get("org_record")) or _record_from_fights(fights, today)
+        org_record = _text(row.get("org_record")) or _record_from_fights(statistical_fights, today)
         division = _text(row.get("weight_class")) or next((fight["weight_class"] for fight in fights if fight["weight_class"]), None)
 
         # Performance & combat stats from fight history
-        completed_bouts = [f for f in fights if f["date"] and f["date"] <= today and (f["winner"] or f["outcome"])]
+        completed_bouts = [f for f in statistical_fights if f["date"] and f["date"] <= today and (f["winner"] or f["outcome"])]
         completed_wins = [f for f in completed_bouts if f["winner"] == row["name"] or f["outcome"] == "win"]
         ko_wins = sum(1 for f in completed_wins if (f.get("method") or "").upper() in ("KO/TKO", "KO", "TKO"))
         sub_wins = sum(1 for f in completed_wins if (f.get("method") or "").upper() in ("SUB", "SUBMISSION"))
@@ -582,10 +587,10 @@ def _build(org: Org) -> dict:
 
     # Rankings need the win rates, the fighters need the titles: build the fighters twice, the first time without titles.
     season_stats = _season_stats(org)
-    provisional = _build_fighters(fighter_rows, history, [], next_fight, today, season_stats)
+    provisional = _build_fighters(fighter_rows, history, [], next_fight, today, season_stats, org_id=org.id)
     provisional_by_key = {_name_key(fighter["name"]): fighter for fighter in provisional}
     rankings = _build_rankings(ranking_rows, provisional_by_key, last_fight)
-    fighters = _build_fighters(fighter_rows, history, rankings, next_fight, today, season_stats)
+    fighters = _build_fighters(fighter_rows, history, rankings, next_fight, today, season_stats, org_id=org.id)
 
     checked = sorted(row.get("checked") or "" for row in fighter_rows)
     return {

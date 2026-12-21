@@ -17,12 +17,70 @@ import requests
 from bs4 import BeautifulSoup
 
 from scripts import scrape_sherdog_careers as sd
+from src.ufc_predictor.bout_rules import bout_discipline
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw"
 CACHE = RAW / "directory_records.json"
 LINK = re.compile(r"https://www\.sherdog\.com/fighter/[A-Za-z0-9_-]+-(\d+)")
 FIELDS = ("wins", "losses", "draws", "nc")
+
+
+# Corrections are scoped to the provider ID and the specific bout. Never
+# infer a global alias or relax the date window for unrelated opponents.
+BOUT_NAMES = {
+    ("25761", "2016-06-17", "thiago goncalves"): "thiago jambo goncalves",
+    ("25761", "2020-09-11", "cristhian torres"): "cristian torres",
+    ("221417", "2022-02-26", "rongzhu"): "zhu rong",
+    ("33508", "2023-07-29", "abou tounkara"): "aboubakar tounkara",
+    ("212289", "2024-03-16", "ovince saint preux"): "ovince st preux",
+    ("212289", "2025-12-13", "marcus buchecha"): "marcus almeida",
+    ("109565", "2019-07-27", "wendell marques"): "wendell de oliveira marques",
+    ("109565", "2019-06-08", "alberto pereira"): "alberto emiliano pereira",
+    ("180781", "2026-10-03", "khaos williams"): "kalinn williams",
+    ("68057", "2024-10-05", "ovince saint preux"): "ovince st preux",
+    ("68057", "2019-05-11", "rogerio nogueira"): "antonio rogerio nogueira",
+    ("68057", "2026-04-25", "marcus buchecha"): "marcus almeida",
+    ("129433", "2026-09-05", "fabio henrique"): "fabio henrique dourado",
+    ("371652", "2021-12-30", "jhonathan azevedo"): "jhonathan souza",
+    ("199349", "2023-07-15", "xie wei"): "wei xie",
+    ("199349", "2021-12-03", "hu yong"): "yong hu",
+    ("199349", "2020-11-06", "kim kyu sung"): "kyu sung kim",
+}
+# Air date vs. taping date, ONE on TNT 3 and Inside the Matrix 2.
+TAPED = {
+    ("199349", "2021-04-22", "reece mclaren"): "2021-04-07",
+    ("199349", "2020-11-06", "kim kyu sung"): "2020-10-30",
+}
+# A current division may differ from the division at the verified event.
+# Keys are the Sherdog IDs linked by the card, not athlete names.
+EVENT_WEIGHTS = {
+    "299965": ("2026-09-25", "milan ulman", "welterweight"),  # RFA 33 / 113474
+    "494938": ("2026-11-07", "jan svagerko", "welterweight"),  # OKTAGON 97 / 113641
+    "453421": ("2026-09-26", "oskar staszczak", "welterweight"),  # OKTAGON 94 / 110589
+    "42574": (
+        "2026-07-18",
+        "ibragim chuzhigaev",
+        "lightheavyweight",
+    ),  # KSW 120 / 112615
+    "133593": ("2026-10-31", "rene runge", "catchweight"),  # OKTAGON 96 / 114020
+    "199349": (
+        "2026-09-12",
+        "willie van rooyen",
+        "flyweight",
+    ),  # ONE Samurai 3 / 113346, 135 lb
+}
+EVENT_LINKS = {
+    (
+        "oktagon",
+        "Robin Chaloupka",
+    ): "Robin-Chaloupka-299965",  # Cage Game 2 / 115319, exhibition
+    (
+        "rizin",
+        "Razhabali Shaydullaev",
+    ): "Rajabali-Shaidullaev-365469",  # Super Rizin 5 / 112576
+    ("oktagon", "Jan Holzer"): "Jan-Holzer-494938",  # OKTAGON 97 / 113641
+}
 
 
 def rows(path):
@@ -89,6 +147,9 @@ def index_cards(directory, today):
     fights = defaultdict(dict)
     upcoming = {}
     links = defaultdict(set)
+    for member, path in EVENT_LINKS.items():
+        if member in index:
+            links[index[member]].add(f"{sd.BASE_URL}/fighter/{path}")
     ambiguous = set()
     files = [
         RAW / "event_cards.csv",
@@ -125,10 +186,7 @@ def index_cards(directory, today):
                 if n > 1 and (org, name) in index
             )
         for row in rows(path):
-            if (
-                row.get("discipline", "").upper() not in ("", "MMA")
-                or not row["event_date"]
-            ):
+            if bout_discipline(row).upper() not in ("", "MMA") or not row["event_date"]:
                 continue
             day = row["event_date"]
             if org == "ufc" and "," in day:
@@ -157,6 +215,15 @@ def index_cards(directory, today):
                         division(row["weight_class"]),
                         result,
                     )
+    # Cage Game 2 links the OKTAGON athlete to Sherdog but is an
+    # exhibition. Validate the pro record against RFA 33 instead, without
+    # inserting that external win into the promotion's own history.
+    robin = index.get(("oktagon", "Robin Chaloupka"))
+    if (
+        robin
+        and "https://www.sherdog.com/fighter/Robin-Chaloupka-299965" in links[robin]
+    ):
+        fights[robin]["2026-09-25", "milan ulman"] = ("welterweight", "win")
     return fights, upcoming, links, ambiguous
 
 
@@ -178,7 +245,13 @@ def verified(html, url, names, history, direct, prior, today):
         or any(not b["date"] or b["date"] > today for b in bouts)
     ):
         return None
-    if division(weight.get_text(strip=True)) not in {v[0] for v in history.values()}:
+    evidence = EVENT_WEIGHTS.get(match[1])
+    checked_class = (
+        evidence and history.get(evidence[:2], (None, None))[0] == evidence[2]
+    )
+    if not checked_class and division(weight.get_text(strip=True)) not in {
+        v[0] for v in history.values()
+    }:
         return None
     # A malformed draw or NC must not silently disappear from the totals.
     pro_rows = sum(
@@ -204,12 +277,16 @@ def verified(html, url, names, history, direct, prior, today):
         return None
     used = set()
     for (day, opponent), (_, result) in history.items():
+        key = (match[1], day, opponent)
         found = [
             i
             for i, b in enumerate(bouts)
             if i not in used
-            and sd.fold(b["opponent"]) == opponent
-            and sd._within_a_day(day, b["date"])
+            and sd.fold(b["opponent"]) in (opponent, BOUT_NAMES.get(key))
+            and (
+                sd._within_a_day(day, b["date"])
+                or (key in TAPED and sd._within_a_day(TAPED[key], b["date"]))
+            )
             and (not result or result == b["result"])
         ]
         if len(found) != 1:

@@ -123,6 +123,15 @@ export function promotion(org: string, f: FightRecord) {
 // These spellings describe the same bout only on the listed cards.
 // Never use them to merge athletes in the directory.
 const boutAliases = new Map([
+  ['2016-06-17:thiago jambo goncalves', 'thiago goncalves'],
+  ['2020-09-11:cristian torres', 'cristhian torres'],
+  ['2022-02-26:zhu rong', 'rongzhu'],
+  ['2024-03-16:ovince st preux', 'ovince saint preux'],
+  ['2024-10-05:ovince st preux', 'ovince saint preux'],
+  ['2025-12-13:marcus almeida', 'marcus buchecha'],
+  ['2026-04-25:marcus almeida', 'marcus buchecha'],
+  ['2019-05-11:antonio rogerio nogueira', 'rogerio nogueira'],
+  ['2026-10-03:kalinn williams', 'khaos williams'],
   ['2020-07-24:solo hatley jr', 'chris hatley jr'],
   ['2021-06-11:matthew skibicki', 'matt skibicki'],
   ['2019-06-08:wilian lima', 'willian lima'],
