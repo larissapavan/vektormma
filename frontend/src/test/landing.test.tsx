@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
+import { LandingHero } from '../pages/landing/LandingHero'
 import App from '../App'
 import i18n from '../i18n'
 import { headToHeadPath } from '../shared/components/FeaturedMatchup'
@@ -35,6 +36,17 @@ describe('headToHeadPath', () => {
 })
 
 describe('Landing', () => {
+  it('keeps upcoming UFC fighters out of a Jungle Fight results poster', async () => {
+    const result = { org_id: 'jungle-fight', org_name: 'Jungle Fight', name: 'Jungle Fight 159',
+      date: '2026-12-19', location: null, fights: [], decided: 16, total: 16 }
+    render(<MemoryRouter><LandingHero today="2026-12-20" results={[result]} /></MemoryRouter>)
+    const next = await screen.findByRole('link', { name: /UFC 900/ })
+    const poster = screen.getByRole('region', { name: result.name })
+    expect(poster).not.toContainElement(next)
+    expect(poster).not.toHaveTextContent(/Alpha One|Beta Two/)
+    expect(within(poster).getByRole('link', { name: /See results/i })).toBeInTheDocument()
+  })
+
   it('shows complementary probabilities in corner order for the featured bout only', async () => {
     const previous = routes['/predict/upcoming']
     routes['/predict/upcoming'] = [

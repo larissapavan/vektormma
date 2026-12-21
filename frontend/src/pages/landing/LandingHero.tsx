@@ -30,13 +30,13 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
   const { i18n: { language: lang } } = useTranslation()
   const { nextEvent, loading } = useUpcomingEvents()
   const featured = featuredResult(results, today, nextEvent)
-  const mainEvent = !resultsLoading && nextEvent
+  const slug = nextEvent?.slug
+  const mainEvent = !featured && !resultsLoading && slug && nextEvent
     ? featuredCardFight(nextEvent.name, nextEvent.fights, (fight) => ({ a: fight.fighter_1, b: fight.fighter_2 }), true)
     : undefined
-  const pickFor = useUpcomingPicks('ufc', Boolean(mainEvent && !featured))
-  const pick = !featured && mainEvent && nextEvent ? pickFor(nextEvent.name, mainEvent.fighter_1, mainEvent.fighter_2) : undefined
+  const pickFor = useUpcomingPicks('ufc', Boolean(mainEvent))
+  const pick = mainEvent && nextEvent ? pickFor(nextEvent.name, mainEvent.fighter_1, mainEvent.fighter_2) : undefined
   const labels = pick && formatProbabilityPair(pick.fighter_1_probability, 1 - pick.fighter_1_probability)
-  const slug = nextEvent?.slug
 
   return (
     <>
@@ -52,7 +52,7 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
             <>
               <h2 id="next-ufc-card" className="font-display">{featured.name}</h2>
               <p><CardSchedule date={featured.date} startsAt={featured.starts_at} venueZone={featured.venue_time_zone} lang={lang} /> · {featured.org_name}</p>
-              <p className="mt-2 text-sm text-slate-300">
+              <p className="result-count mt-2 text-sm text-slate-300">
                 {L(lang, `${featured.decided} de ${featured.total} lutas com resultado`, `${featured.decided} of ${featured.total} fights have results`, `${featured.decided} combats sur ${featured.total} avec résultat`, `${featured.decided} de ${featured.total} peleas con resultado`)}
               </p>
               <div className="poster-actions">
@@ -98,14 +98,13 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
             </>
           )}
         </div>
-        {featured && !mainEvent && (
+        {featured && (
           <div className="result-mark" aria-hidden="true">
             <strong>{featured.decided}<span>/{featured.total}</span></strong>
             <span>{L(lang, 'Lutas com resultado', 'Fights decided', 'Combats terminés', 'Peleas resueltas')}</span>
           </div>
         )}
         {mainEvent && <div className="match-stage">
-          {featured && nextEvent && <Link className="on-deck" to={slug ? eventPath(slug) : "/events"}>{L(lang,'A seguir no UFC','Next in UFC','Prochain UFC','Próximo UFC')} · {nextEvent.name} <ArrowUpRight size={15} className="inline" aria-hidden="true" /></Link>}
           <div className="poster-fighters">
             {[mainEvent.fighter_1, mainEvent.fighter_2].map(name => (
               <Link key={name} to={athletePath(name)} aria-label={name}>
@@ -122,6 +121,13 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
           )}
         </div>}
       </section>
+      {featured && nextEvent && slug && nextEvent.date > today && (
+        <Link className="on-deck" to={eventPath(slug)}>
+          <span>{L(lang, 'Próximo evento', 'Next event', 'Prochain événement', 'Próximo evento')}</span>
+          <strong>{nextEvent.name}</strong>
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      )}
       <nav className="home-tools" aria-label={L(lang,'Atalhos','Shortcuts','Raccourcis','Accesos directos')}>
         <Link to={slug ? eventPath(slug) + "#fight-night" : "/events"}>Fight Night <ArrowUpRight /></Link>
         <Link to={agendaShortcutPath()}><span className="max-sm:sr-only">{L(lang,'Ver agenda de MMA','Open MMA schedule','Voir le calendrier MMA','Ver calendario de MMA')}</span><span aria-hidden="true" className="sm:hidden">{L(lang,'Agenda','Schedule','Agenda','Agenda')}</span> <ArrowUpRight /></Link>
