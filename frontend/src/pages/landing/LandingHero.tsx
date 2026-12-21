@@ -121,7 +121,7 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
           )}
         </div>}
       </section>
-      {featured && nextEvent && slug && nextEvent.date > today && (
+      {featured && nextEvent?.date && slug && nextEvent.date > today && (
         <Link className="on-deck" to={eventPath(slug)}>
           <span>{L(lang, 'Próximo evento', 'Next event', 'Prochain événement', 'Próximo evento')}</span>
           <strong>{nextEvent.name}</strong>
