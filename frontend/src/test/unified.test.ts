@@ -175,3 +175,13 @@ it('does not mix Sherdog totals with promotion stats or display stale records', 
   expect(summary(rows).total).toBe(1)
   expect(professional(person, [{ ...rows[0], date: '2026-03-01' }])).toBeUndefined()
 })
+
+it('merges the reviewed nickname only on the corresponding date', () => {
+  for (const date of ['2016-06-17', '2017-06-17']) {
+    const rows = mergeBouts([
+      ['ufc', [{ ...fight, date, opponent: 'Thiago Jambo Goncalves' }]],
+      ['pfl', [{ ...fight, date, opponent: 'Thiago Goncalves' }]],
+    ])
+    expect(rows).toHaveLength(date === '2016-06-17' ? 1 : 2)
+  }
+})

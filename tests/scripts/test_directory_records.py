@@ -80,3 +80,26 @@ def test_scheduled_first_and_cooldown():
         date.fromisoformat(TODAY),
     )
     assert result == ["next", "older"]
+
+
+def test_opponent_variant_requires_reviewed_fighter():
+    history = {("2016-06-17", "thiago goncalves"): ("flyweight", "win")}
+    html = (
+        page()
+        .replace("Jane Doe", "Thiago Jambo Goncalves")
+        .replace("Dec/19/2026", "Jun/17/2016")
+    )
+    url = URL.replace("321", "25761")
+    assert verified(
+        html.replace(URL, url), url, ["Ana Test"], history, True, None, TODAY
+    )
+    assert not verified(html, URL, ["Ana Test"], history, True, None, TODAY)
+
+
+def test_mixed_card_classification_is_per_bout():
+    from src.ufc_predictor.bout_rules import bout_discipline
+
+    url = "https://oktagonmma.com/en/events/tipsport-cage-game-2/#fight-1579"
+    assert bout_discipline({"fight_url": url}) == "Exhibition"
+    assert not bout_discipline({"fight_url": url + "0"})
+    assert bout_discipline({"fight_url": url, "discipline": "MMA"}) == "MMA"

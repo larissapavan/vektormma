@@ -1,4 +1,32 @@
 {
+  "adam-niedzwiedz-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Adam Niedzwiedz"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 1,
+      "losses": 4,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Adam-Niedzwiedz-159181",
+      "wins": 12
+    }
+  },
+  "adrian-lyons-lopez-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Adrian Lyons-Lopez"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "alan-adler-jungle-fight": {
     "attempt": "2026-12-21",
     "members": [
@@ -16,6 +44,16 @@
       "url": "https://www.sherdog.com/fighter/Alan-Adler-422022",
       "wins": 8
     }
+  },
+  "alberto-romo-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Alberto Romo"
+      ]
+    ],
+    "reason": "unverified"
   },
   "alden-coria": {
     "attempt": "2026-12-21",
@@ -39,6 +77,16 @@
       "wins": 13
     }
   },
+  "aleksander-winiarski-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Aleksander Winiarski"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "alexandre-passos-jungle-fight": {
     "attempt": "2026-12-21",
     "members": [
@@ -55,6 +103,24 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/Alexandre-Passos-448281",
       "wins": 3
+    }
+  },
+  "andi-vrtacic-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Andi Vrtacic"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 4,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Andi-Vrtacic-367021",
+      "wins": 10
     }
   },
   "arthur-ferreira-cunha-jungle-fight": {
@@ -74,6 +140,16 @@
       "url": "https://www.sherdog.com/fighter/Arthur-Ferreira-Cunha-511415",
       "wins": 1
     }
+  },
+  "artur-gadzhikhanov-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Artur Gadzhikhanov"
+      ]
+    ],
+    "reason": "unverified"
   },
   "artur-vinicius-jungle-fight": {
     "attempt": "2026-12-21",
@@ -111,6 +187,16 @@
       "wins": 33
     }
   },
+  "brahyam-zurcher-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Brahyam Zurcher"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "chidi-njokuani": {
     "attempt": "2026-12-21",
     "members": [
@@ -127,7 +213,33 @@
         "Chidi Njokuani"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 12,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Chidi-Njokuani-25761",
+      "wins": 26
+    }
+  },
+  "damion-nelson-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Damion Nelson"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 6,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Damion-Nelson-314275",
+      "wins": 11
+    }
   },
   "daniel-skvor-oktagon": {
     "attempt": "2026-12-21",
@@ -137,7 +249,51 @@
         "Daniel Skvor"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 5,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Daniel-Skvor-371652",
+      "wins": 11
+    }
+  },
+  "daniel-tarchila-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Daniel Tarchila"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 4,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Daniel-Tarchila-395687",
+      "wins": 9
+    }
+  },
+  "dawid-kuczmarski-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Dawid Kuczmarski"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Dawid-Kuczmarski-326783",
+      "wins": 9
+    }
   },
   "douglas-andrew": {
     "attempt": "2026-12-21",
@@ -159,6 +315,24 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/Douglas-Andrew-424897",
       "wins": 5
+    }
+  },
+  "dzhamal-mavliudov-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Dzhamal Mavliudov"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Dzhamal-Mavliudov-415035",
+      "wins": 7
     }
   },
   "emerson-augusto-jungle-fight": {
@@ -233,6 +407,16 @@
       "wins": 0
     }
   },
+  "gabriel-rickson-jungle-fight": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "jungle-fight",
+        "Gabriel Rickson"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "giovanna-sardinha-jungle-fight": {
     "attempt": "2026-12-21",
     "members": [
@@ -257,6 +441,24 @@
       [
         "oktagon",
         "Gokhan Aksu"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 1,
+      "losses": 7,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Gokhan-Aksu-133593",
+      "wins": 15
+    }
+  },
+  "grzegorz-kowalski-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Grzegorz Kowalski"
       ]
     ],
     "reason": "unverified"
@@ -309,7 +511,15 @@
         "Ignacio Bahamondes"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 7,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Ignacio-Bahamondes-221417",
+      "wins": 18
+    }
   },
   "isabela-felix-jungle-fight": {
     "attempt": "2026-12-21",
@@ -337,7 +547,15 @@
         "Ivan Buchinger"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 10,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Ivan-Buchinger-33508",
+      "wins": 46
+    }
   },
   "ivanildo-delfino-jungle-fight": {
     "attempt": "2026-12-21",
@@ -357,6 +575,34 @@
       "wins": 12
     }
   },
+  "jacob-wiggins-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Jacob Wiggins"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Jacob-Wiggins-280401",
+      "wins": 5
+    }
+  },
+  "jakub-cichowicz-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Jakub Cichowicz"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "jan-holzer-oktagon": {
     "attempt": "2026-12-21",
     "members": [
@@ -365,7 +611,33 @@
         "Jan Holzer"
       ]
     ],
-    "reason": "no candidate"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Jan-Holzer-494938",
+      "wins": 1
+    }
+  },
+  "joao-guilherme-jungle-fight": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "jungle-fight",
+        "Joao Guilherme"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Joao-Guilherme-429654",
+      "wins": 2
+    }
   },
   "joao-paulo-amancio-jungle-fight": {
     "attempt": "2026-12-21",
@@ -431,6 +703,52 @@
     ],
     "reason": "unverified"
   },
+  "josef-stummer-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Josef Stummer"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "justice-cochran-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Justice Cochran"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Justice-Cochran-422337",
+      "wins": 6
+    }
+  },
+  "kacper-sochacki-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Kacper Sochacki"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Kacper-Sochacki-336517",
+      "wins": 5
+    }
+  },
   "karlos-vemola-oktagon": {
     "attempt": "2026-12-21",
     "members": [
@@ -439,7 +757,33 @@
         "Karlos Vemola"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 9,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Karlos-Vemola-40238",
+      "wins": 39
+    }
+  },
+  "karol-durszlewicz-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Karol Durszlewicz"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Karol-Durszlewicz-312981",
+      "wins": 5
+    }
   },
   "kennedy-nzechukwu": {
     "attempt": "2026-12-21",
@@ -453,7 +797,15 @@
         "Kennedy Nzechukwu"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 1,
+      "losses": 7,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Kennedy-Nzechukwu-212289",
+      "wins": 14
+    }
   },
   "koyuru-tanoue-one": {
     "attempt": "2026-12-21",
@@ -563,6 +915,34 @@
       "wins": 5
     }
   },
+  "luther-egerson-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Luther Egerson"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "maciej-rozanski-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Maciej Rozanski"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 6,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Maciej-Rozanski-42574",
+      "wins": 16
+    }
+  },
   "makhmud-muradov-oktagon": {
     "attempt": "2026-12-21",
     "members": [
@@ -571,7 +951,15 @@
         "Makhmud Muradov"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 8,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Makhmud-Muradov-109565",
+      "wins": 30
+    }
   },
   "marc-doussis-oktagon": {
     "attempt": "2026-12-21",
@@ -599,6 +987,24 @@
         "Marco Novak"
       ]
     ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Marco-Novak-371553",
+      "wins": 8
+    }
+  },
+  "marcos-paulo-jungle-fight": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "jungle-fight",
+        "Marcos Paulo"
+      ]
+    ],
     "reason": "unverified"
   },
   "marquel-mederos": {
@@ -617,6 +1023,24 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/MarQuel-Mederos-302655",
       "wins": 12
+    }
+  },
+  "mason-carzino-hartshorn-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Mason Carzino-Hartshorn"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Mason-CarzinoHartshorn-418292",
+      "wins": 8
     }
   },
   "matheus-lima-jungle-fight": {
@@ -673,6 +1097,24 @@
       "wins": 13
     }
   },
+  "michael-jamiyandorj-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Michael Jamiyandorj"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Michael-Jamiyandorj-386501",
+      "wins": 4
+    }
+  },
   "michael-obodozie-oktagon": {
     "attempt": "2026-12-21",
     "members": [
@@ -681,7 +1123,33 @@
         "Michael Obodozie"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Michael-Obodozie-453421",
+      "wins": 2
+    }
+  },
+  "nazariy-yuriv-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Nazariy Yuriv"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Nazariy-Yuriv-469954",
+      "wins": 2
+    }
   },
   "pedro-henrique-beteto-jungle-fight": {
     "attempt": "2026-12-21",
@@ -709,7 +1177,33 @@
         "Razhabali Shaydullaev"
       ]
     ],
-    "reason": "no candidate"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Rajabali-Shaidullaev-365469",
+      "wins": 20
+    }
+  },
+  "roberto-hernandez-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Roberto Hernandez"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 4,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Roberto-Hernandez-144519",
+      "wins": 11
+    }
   },
   "roberto-soldic": {
     "attempt": "2026-12-21",
@@ -731,7 +1225,15 @@
         "Roberto Soldic"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 4,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Roberto-Soldic-180781",
+      "wins": 22
+    }
   },
   "robin-chaloupka-oktagon": {
     "attempt": "2026-12-21",
@@ -741,7 +1243,15 @@
         "Robin Chaloupka"
       ]
     ],
-    "reason": "no candidate"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Robin-Chaloupka-299965",
+      "wins": 1
+    }
   },
   "rodrigo-ramos-jungle-fight": {
     "attempt": "2026-12-21",
@@ -773,7 +1283,15 @@
         "Ryan Spann"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 12,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Ryan-Spann-68057",
+      "wins": 24
+    }
   },
   "ryohei-kurosawa-one": {
     "attempt": "2026-12-21",
@@ -781,6 +1299,54 @@
       [
         "one",
         "Ryohei Kurosawa"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 7,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Ryohei-Kurosawa-129433",
+      "wins": 20
+    }
+  },
+  "said-magomed-esembaev-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Said Magomed Esembaev"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "shealor-ladd-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Shealor Ladd"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "souheil-kaouchen-ksw": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "ksw",
+        "Souheil Kaouchen"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "themba-gorimbo-lfa": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "lfa",
+        "Themba Gorimbo"
       ]
     ],
     "reason": "unverified"
@@ -839,6 +1405,34 @@
       "wins": 2
     }
   },
+  "victor-carvalho-jungle-fight": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "jungle-fight",
+        "Victor Carvalho"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Victor-Carvalho-486649",
+      "wins": 0
+    }
+  },
+  "victoria-ramos-jungle-fight": {
+    "attempt": "2026-12-21",
+    "members": [
+      [
+        "jungle-fight",
+        "Victoria Ramos"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "vladimir-lengal-oktagon": {
     "attempt": "2026-12-21",
     "members": [
@@ -847,7 +1441,15 @@
         "Vladimir Lengal"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 6,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Vladimir-Lengal-363961",
+      "wins": 10
+    }
   },
   "will-fleury-oktagon": {
     "attempt": "2026-12-21",
@@ -875,6 +1477,14 @@
         "Yuya Wakamatsu"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 7,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Yuya-Wakamatsu-199349",
+      "wins": 21
+    }
   }
 }
