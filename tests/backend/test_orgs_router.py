@@ -342,3 +342,13 @@ def test_season_stats_come_with_the_fighter_newest_first_and_a_page_without_stat
 @pytest.mark.parametrize("org_id", ["pfl", "one"])
 def test_retired_org_predictions_return_not_found(client, org_id):
     assert client.get(f"/orgs/{org_id}/predict/upcoming").status_code == 404
+
+
+def test_portrait_requires_same_espn_id(monkeypatch):
+    source = "https://a.espncdn.com/i/headshots/mma/players/full/123.png"
+    monkeypatch.setattr(org_service, "_shared_portraits", lambda: {source: "/fighter-photos/a.webp"})
+    fighter = {"headshot_url": source, "profile_url": "https://www.espn.com/mma/fighter/_/id/123"}
+    assert org_service._portrait(fighter) == "/fighter-photos/a.webp"
+    assert org_service._portrait(dict(fighter, profile_url="")) is None
+    assert org_service._portrait(dict(fighter, image_url="/original.webp")) == "/original.webp"
+    assert org_service._portrait({}) is None

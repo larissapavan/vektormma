@@ -68,3 +68,27 @@ def test_access_follows_confirmed_identity_and_billing_status(client, monkeypatc
     subscription_status = "canceled"
     assert webhook("evt_canceled").status_code == 200
     assert not client.get("/membership/account", headers=headers).json()["premium"]
+
+
+def test_railway_requires_persistent_path(tmp_path, monkeypatch):
+    import pytest
+    from fastapi import HTTPException
+
+    volume = tmp_path / "data"
+    volume.mkdir()
+    monkeypatch.setenv("RAILWAY_ENVIRONMENT_ID", "production")
+    monkeypatch.setenv("SUPABASE_URL", "https://accounts.invalid")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "test-key")
+    monkeypatch.setenv("MEMBERSHIP_DB", str(volume / "members.db"))
+    monkeypatch.delenv("RAILWAY_VOLUME_MOUNT_PATH", raising=False)
+    assert not membership.auth_ready()
+    monkeypatch.setenv("RAILWAY_VOLUME_MOUNT_PATH", str(volume))
+    assert membership.auth_ready()
+    (volume / "link").symlink_to(tmp_path)
+    for path in (tmp_path / "data-copy.db", volume / "link" / "outside.db"):
+        monkeypatch.setenv("MEMBERSHIP_DB", str(path))
+        assert not membership.auth_ready()
+        with pytest.raises(HTTPException) as exc, membership.database():
+            pass
+        assert exc.value.status_code == 503
+        assert not path.exists()
