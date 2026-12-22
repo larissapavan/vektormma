@@ -25,7 +25,15 @@
         "Adrian Lyons-Lopez"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Adrian-LyonsLopez-418006",
+      "wins": 3
+    }
   },
   "alan-adler-jungle-fight": {
     "attempt": "2026-12-21",
@@ -53,7 +61,15 @@
         "Alberto Romo"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Alberto-Romo-235531",
+      "wins": 4
+    }
   },
   "alden-coria": {
     "attempt": "2026-12-21",
@@ -85,7 +101,15 @@
         "Aleksander Winiarski"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Aleksander-Winiarski-471603",
+      "wins": 5
+    }
   },
   "alexandre-passos-jungle-fight": {
     "attempt": "2026-12-21",
@@ -149,7 +173,15 @@
         "Artur Gadzhikhanov"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Artur-Gadzhikhanov-434750",
+      "wins": 7
+    }
   },
   "artur-vinicius-jungle-fight": {
     "attempt": "2026-12-21",
@@ -195,7 +227,15 @@
         "Brahyam Zurcher"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Brahyam-Zurcher-293547",
+      "wins": 11
+    }
   },
   "chidi-njokuani": {
     "attempt": "2026-12-21",
@@ -415,7 +455,15 @@
         "Gabriel Rickson"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Gabriel-Rickson-478558",
+      "wins": 3
+    }
   },
   "giovanna-sardinha-jungle-fight": {
     "attempt": "2026-12-21",
@@ -461,7 +509,15 @@
         "Grzegorz Kowalski"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Grzegorz-Kowalski-441475",
+      "wins": 2
+    }
   },
   "guilherme-evangelista-jungle-fight": {
     "attempt": "2026-12-21",
@@ -601,7 +657,15 @@
         "Jakub Cichowicz"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Jakub-Cichowicz-453045",
+      "wins": 0
+    }
   },
   "jan-holzer-oktagon": {
     "attempt": "2026-12-21",
@@ -711,7 +775,15 @@
         "Josef Stummer"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Josef-Stummer-375326",
+      "wins": 8
+    }
   },
   "justice-cochran-lfa": {
     "attempt": "2026-12-21",
@@ -923,7 +995,15 @@
         "Luther Egerson"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Luther-Egerson-435194",
+      "wins": 3
+    }
   },
   "maciej-rozanski-ksw": {
     "attempt": "2026-12-21",
@@ -1005,7 +1085,15 @@
         "Marcos Paulo"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 5,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Marcos-Paulo-312503",
+      "wins": 11
+    }
   },
   "marquel-mederos": {
     "attempt": "2026-12-21",
@@ -1319,7 +1407,15 @@
         "Said Magomed Esembaev"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Said-Magomed-Esembaev-444939",
+      "wins": 6
+    }
   },
   "shealor-ladd-lfa": {
     "attempt": "2026-12-21",
@@ -1329,7 +1425,15 @@
         "Shealor Ladd"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Shealor-Ladd-385313",
+      "wins": 6
+    }
   },
   "souheil-kaouchen-ksw": {
     "attempt": "2026-12-21",
@@ -1339,7 +1443,15 @@
         "Souheil Kaouchen"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Souheil-Kaouchen-442299",
+      "wins": 3
+    }
   },
   "themba-gorimbo-lfa": {
     "attempt": "2026-12-21",
@@ -1349,7 +1461,15 @@
         "Themba Gorimbo"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 8,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Themba-Gorimbo-117729",
+      "wins": 14
+    }
   },
   "thiago-carvalho-jungle-fight": {
     "attempt": "2026-12-21",
@@ -1431,7 +1551,15 @@
         "Victoria Ramos"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-21",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Victoria-Ramos-457062",
+      "wins": 3
+    }
   },
   "vladimir-lengal-oktagon": {
     "attempt": "2026-12-21",

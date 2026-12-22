@@ -185,3 +185,11 @@ it('merges the reviewed nickname only on the corresponding date', () => {
     expect(rows).toHaveLength(date === '2016-06-17' ? 1 : 2)
   }
 })
+
+it('labels exhibitions separately from professional results', async () => {
+  const { disciplineLabel, nonMmaHint } = await import('../shared/data/orgFormat')
+  expect(disciplineLabel('Exhibition', 'pt-BR')).toBe('Exibição')
+  expect(nonMmaHint('en', 'Exhibition')).toContain('Excluded')
+  expect(disciplineLabel('Amateur MMA', 'fr')).toBe('MMA amateur')
+  expect(disciplineLabel('Boxing', 'es')).toBe('Boxeo')
+})

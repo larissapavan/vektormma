@@ -387,7 +387,7 @@ function OrgOnlyFighterModal({
                         <p className="font-sans text-label text-[var(--muted)]">
                           {L(lang, `${orgWinRate}% de aproveitamento ${orgPt(org, 'em')}`, `${orgWinRate}% ${org.shortName} win rate`, `${orgWinRate} % de victoires chez ${org.shortName}`, `${orgWinRate} % de victorias en ${orgEs(org)}`)}
                         </p>
-                        {otherSports > 0 ? (
+                        {otherSports > 0 && org.id !== 'oktagon' ? (
                           <p className="font-sans text-label text-[var(--muted)]">
                             {L(
                               lang,

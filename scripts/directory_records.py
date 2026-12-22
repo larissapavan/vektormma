@@ -29,6 +29,8 @@ FIELDS = ("wins", "losses", "draws", "nc")
 # Corrections are scoped to the provider ID and the specific bout. Never
 # infer a global alias or relax the date window for unrelated opponents.
 BOUT_NAMES = {
+    ("385313", "2026-10-30", "matt adams"): "matthew adams",
+    ("442299", "2026-12-19", "oleksii polischuck"): "oleksii polishchuk",
     ("25761", "2016-06-17", "thiago goncalves"): "thiago jambo goncalves",
     ("25761", "2020-09-11", "cristhian torres"): "cristian torres",
     ("221417", "2022-02-26", "rongzhu"): "zhu rong",
@@ -55,6 +57,52 @@ TAPED = {
 # A current division may differ from the division at the verified event.
 # Keys are the Sherdog IDs linked by the card, not athlete names.
 EVENT_WEIGHTS = {
+    "418006": ("2026-12-18", "trever devestern", "lightweight"),  # Sherdog event 115354
+    "235531": (
+        "2026-12-18",
+        "michael jamiyandorj",
+        "bantamweight",
+    ),  # Sherdog event 115354
+    "471603": (
+        "2026-12-19",
+        "kacper sochacki",
+        "lightheavyweight",
+    ),  # Sherdog event 114438
+    "434750": ("2026-12-18", "jacob wiggins", "bantamweight"),  # Sherdog event 115354
+    "293547": ("2026-12-18", "damion nelson", "featherweight"),  # Sherdog event 115354
+    "478558": (
+        "2026-12-19",
+        "jorge akira yoshihara",
+        "flyweight",
+    ),  # Sherdog event 115574
+    "441475": (
+        "2026-12-19",
+        "jakub cichowicz",
+        "featherweight",
+    ),  # Sherdog event 114438
+    "453045": (
+        "2026-12-19",
+        "grzegorz kowalski",
+        "featherweight",
+    ),  # Sherdog event 114438
+    "375326": (
+        "2026-12-19",
+        "patryk kaczmarczyk",
+        "featherweight",
+    ),  # Sherdog event 114438
+    "435194": (
+        "2026-12-18",
+        "charlie cleveland",
+        "heavyweight",
+    ),  # Sherdog event 115354
+    "312503": ("2026-12-19", "ivanildo delfino", "flyweight"),  # Sherdog event 115574
+    "444939": ("2026-12-18", "themba gorimbo", "middleweight"),  # Sherdog event 115354
+    "117729": (
+        "2026-12-18",
+        "said magomed esembaev",
+        "middleweight",
+    ),  # Sherdog event 115354
+    "457062": ("2026-12-19", "lana karine", "flyweight"),  # Sherdog event 115574
     "299965": ("2026-09-25", "milan ulman", "welterweight"),  # RFA 33 / 113474
     "494938": ("2026-11-07", "jan svagerko", "welterweight"),  # OKTAGON 97 / 113641
     "453421": ("2026-09-26", "oskar staszczak", "welterweight"),  # OKTAGON 94 / 110589
