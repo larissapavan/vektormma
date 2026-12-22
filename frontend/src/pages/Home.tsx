@@ -191,9 +191,23 @@ function NextFightHero({
   const lookup = useFighterLookup()
   const { imageByName } = useFighterImages()
   const fight = !loading && !error && nextEvent ? mainEvent : null
+  // Reserve the matchup and analysis area before showing the weekly list.
+  // Avoid briefly offering the results link while the calendar is loading.
+  if (loading) {
+    return (
+      <section aria-busy="true" className="space-y-4">
+        <LoadingSkeleton className="h-32 sm:h-28" label={L(lang, 'Carregando evento', 'Loading event', 'Chargement du gala', 'Cargando evento')} />
+        <div aria-hidden="true" className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--panel)] p-4 sm:p-5">
+          <LoadingSkeleton className="mb-3 h-6 w-32" />
+          <LoadingSkeleton className="h-[clamp(170px,24vw,330px)]" />
+          <LoadingSkeleton className="mt-4 h-36" />
+        </div>
+      </section>
+    )
+  }
   const slug = nextEvent?.slug
   const photo = (name: string) => (
-    <FighterAvatar name={name} imageUrl={getFighterImageUrl(name, imageByName, lookup(name)?.image_url)} className="landing-fight-portrait h-24 w-full sm:h-32" />
+    <FighterAvatar priority name={name} imageUrl={getFighterImageUrl(name, imageByName, lookup(name)?.image_url)} className="landing-fight-portrait h-24 w-full sm:h-32" />
   )
 
   return (
@@ -238,9 +252,7 @@ function NextFightHero({
         </div>
       </div>
 
-      {loading ? (
-        <LoadingSkeleton className="mt-4 h-[240px]" />
-      ) : !fight ? (
+      {!fight ? (
         <p className="mt-8 bg-[var(--panel)] px-6 py-10 text-base text-[var(--muted)]">
           {error ?? L(lang, 'Nenhum evento do UFC marcado no momento. Veja os eventos anteriores em Eventos.', 'No UFC event is booked right now. Past cards are under Events.', 'Aucun événement UFC n’est programmé pour le moment. Les cartes passées sont dans Événements.', 'No hay eventos de la UFC programados por ahora. Las carteleras anteriores están en Eventos.')}
         </p>
@@ -261,7 +273,7 @@ function NextFightHero({
             ))}
           </div>
           {predicting ? (
-            <p className="flex min-h-12 items-center text-sm text-[var(--muted)]" role="status">
+            <p className="flex min-h-40 items-center text-sm text-[var(--muted)]" role="status">
               {L(lang, 'Calculando a chance de vitória…', 'Working out the win chance…', 'Calcul de la chance de victoire…', 'Calculando la probabilidad de victoria…')}
             </p>
           ) : probabilityA != null ? (

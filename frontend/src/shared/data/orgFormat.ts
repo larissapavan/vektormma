@@ -78,7 +78,20 @@ export function nonMmaDiscipline(discipline: string | null | undefined): string 
   return name && name.toUpperCase() !== 'MMA' ? name : null
 }
 
-export function nonMmaHint(language: string | boolean = false) {
+export function disciplineLabel(name: string, language: string | boolean) {
+  switch (name.trim()) {
+    case 'Amateur MMA': return L(language, 'MMA amador', 'Amateur MMA', 'MMA amateur', 'MMA amateur')
+    case 'Exhibition': return L(language, 'Exibição', 'Exhibition', 'Exhibition', 'Exhibición')
+    case 'Boxing': return L(language, 'Boxe', 'Boxing', 'Boxe', 'Boxeo')
+    case 'Unconfirmed': return L(language, 'Modalidade a confirmar', 'Discipline pending', 'Discipline à confirmer', 'Modalidad por confirmar')
+    default: return name
+  }
+}
+
+export function nonMmaHint(language: string | boolean = false, discipline?: string | null) {
+  if (['Amateur MMA', 'Exhibition', 'Unconfirmed', 'Underground', 'Boxing'].includes(discipline?.trim() ?? '')) {
+    return L(language, 'Fora do cartel de MMA profissional.', 'Excluded from the professional MMA record.', 'Hors bilan professionnel de MMA.', 'No cuenta en el récord de MMA profesional.')
+  }
   return L(language, 'Esta luta não é de MMA, mas conta no cartel.', 'Not an MMA bout, but it counts in the record.', "Ce combat n’est pas du MMA, mais il compte dans le palmarès.", 'Esta pelea no es de MMA, pero cuenta en el récord.')
 }
 

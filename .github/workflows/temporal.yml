@@ -42,3 +42,13 @@ jobs:
           name: temporal-review
           path: temporal.json
           retention-days: 60
+      - name: Review settled pre-event predictions by division and confidence
+        run: |
+          python -m scripts.prediction_review > settled.json
+          {
+            echo '## Settled picks (last four event dates versus earlier dates)'
+            echo 'Lower Brier scores are better. Small samples can be noisy.'
+            echo '~~~json'
+            cat settled.json
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

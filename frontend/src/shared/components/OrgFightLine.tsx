@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { L } from '../../i18n/lang'
 import { getDivisionName } from '../data/divisions'
-import { fightSummary, formatDate, nonMmaDiscipline, nonMmaHint } from '../data/orgFormat'
+import { disciplineLabel, fightSummary, formatDate, nonMmaDiscipline, nonMmaHint } from '../data/orgFormat'
 import type { FightRecord } from '../types/api'
 
 /** One bout of a fighter's history in an organization other than the UFC: result, opponent, event and how it ended. */
@@ -54,8 +54,8 @@ export function OrgFightLine({ fight, knownOpponent, onSelect }: { fight: FightR
             </span>
           ) : null}
           {nonMmaDiscipline(fight.discipline) ? (
-            <span title={nonMmaHint(i18n.language)} className="ml-1.5 border border-[var(--rule)] px-1 text-label font-bold text-[var(--text-red)]">
-              {nonMmaDiscipline(fight.discipline)}
+            <span title={nonMmaHint(i18n.language, fight.discipline)} className="ml-1.5 border border-[var(--rule)] px-1 text-label font-bold text-[var(--text-red)]">
+              {disciplineLabel(fight.discipline ?? '', i18n.language)}
             </span>
           ) : null}
         </p>

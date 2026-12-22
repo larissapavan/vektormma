@@ -444,6 +444,7 @@ function MmaBrowse() {
     ['q', q],
     ['favorites', onlyFavorites ? L(lang, 'Meus favoritos', 'My favorites', 'Mes favoris', 'Mis favoritos') : ''],
   ].filter(([, label]) => label)
+  const advancedCount = activeFilters.filter(([key]) => ['country', 'start', 'end', 'favorites'].includes(key)).length
   const viewingCountry = (
     <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
       <span>{L(lang, 'País da transmissão', 'Broadcast country', 'Pays de diffusion', 'País de emisión')}</span>
@@ -553,7 +554,7 @@ function MmaBrowse() {
               }
             }}>
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-                <span>{L(lang, 'Mais filtros', 'More filters', 'Plus de filtres', 'Más filtros')}</span> {activeFilters.length>0&&'('+activeFilters.length+')'}
+                <span>{L(lang, 'Mais filtros', 'More filters', 'Plus de filtres', 'Más filtros')}</span> {advancedCount > 0 && '(' + advancedCount + ')'}
               </summary>
               <div className="space-y-2 pb-2">
                 {searchForm}
@@ -586,7 +587,7 @@ function MmaBrowse() {
           {view === 'agenda' && activeFilters.length ? (
             <div className="flex flex-wrap items-center gap-2 border-t border-[var(--rule)] pt-2">
               {activeFilters.map(([key, label]) => (
-                <button type="button" key={key} className="min-h-10 rounded-md bg-[var(--panel-hover)] px-3 py-1 text-sm" onClick={()=>change({[key]:''})} aria-label={L(lang,'Remover','Remove','Retirer','Quitar')+' '+label}>{label} ×</button>
+                <button type="button" key={key} className="min-h-11 max-w-full break-all rounded-md bg-[var(--panel-hover)] px-3 py-1 text-sm" onClick={()=>change({[key]:''})} aria-label={L(lang,'Remover','Remove','Retirer','Quitar')+' '+label}>{label} ×</button>
               ))}
               <button type="button" className={action} onClick={() => change({ org: '', period: '', country: '', nationality: '', start: '', end: '', q: '', favorites: '' })}>
                 {L(lang, 'Limpar filtros', 'Clear filters', 'Effacer les filtres', 'Limpiar filtros')}

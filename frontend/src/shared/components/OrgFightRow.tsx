@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { L } from '../../i18n/lang'
 import { getDivisionName } from '../data/divisions'
-import { fightSummary, nonMmaDiscipline, nonMmaHint } from '../data/orgFormat'
+import { disciplineLabel, fightSummary, nonMmaDiscipline, nonMmaHint } from '../data/orgFormat'
 import { useOrgFighterLookup } from '../hooks/useOrgFighterLookup'
 import type { OrgFightResult, UpcomingPick } from '../types/api'
 import { FighterAvatar } from './FighterAvatar'
@@ -84,8 +84,8 @@ export function OrgSportTag({ discipline }: { discipline: string | null | undefi
   const sport = nonMmaDiscipline(discipline)
   if (!sport) return null
   return (
-    <span title={nonMmaHint(i18n.language)} className="selector-chip text-label font-bold text-[var(--text-red)]">
-      {sport}
+    <span title={nonMmaHint(i18n.language, discipline)} className="selector-chip text-label font-bold text-[var(--text-red)]">
+      {disciplineLabel(sport, i18n.language)}
     </span>
   )
 }

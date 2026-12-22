@@ -18,7 +18,7 @@ import { FighterAvatar } from '../shared/components/FighterAvatar'
 import { formatFighterRecord } from '../shared/components/FighterRecords'
 import { OrgFightLine } from '../shared/components/OrgFightLine'
 import { getDivisionName } from '../shared/data/divisions'
-import { formatDate } from '../shared/data/orgFormat'
+import { disciplineLabel, formatDate } from '../shared/data/orgFormat'
 import { ORGS, type OrgId } from '../shared/data/orgs'
 import { watchKeys, professional, findPerson, summary, useDirectory, type Person } from '../shared/data/unified'
 import { useSpoilers } from '../shared/hooks/useSpoilers'
@@ -346,7 +346,7 @@ function Career({ person }: { person: Person }) {
                         <p className="text-lg font-bold">{formatFighterRecord(record, l)} · {L(l,'MMA nesta organização','MMA in this promotion','MMA dans cette organisation','MMA en esta organización')}</p>
                       )}
                       {record.total !== fights.length && (
-                        <p>{[...new Set(fights.map((f) => f.discipline).filter(Boolean))].join(' · ')}</p>
+                        <p>{[...new Set(fights.map((f) => f.discipline && disciplineLabel(f.discipline, l)).filter(Boolean))].join(' · ')}</p>
                       )}
                       {tab === 2 && record.total > 0 && (
                         <p className="text-sm">
