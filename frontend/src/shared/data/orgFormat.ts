@@ -57,7 +57,15 @@ const METHOD_NAMES: Record<UiLang, Record<string, string>> = {
 export function formatMethod(method: string | null, detail?: string | null, language: string | boolean = false) {
   if (!method) return null
   const label = METHOD_NAMES[uiLang(language)][method] ?? method
-  return detail ? `${label} (${detail})` : label
+  if (!detail) return label
+  const strikes: Record<string, string> = {
+    Punches: L(language, 'socos', 'Punches', 'coups de poing', 'puñetazos'),
+    Punch: L(language, 'soco', 'Punch', 'coup de poing', 'puñetazo'),
+    Elbows: L(language, 'cotoveladas', 'Elbows', 'coups de coude', 'codazos'),
+    Elbow: L(language, 'cotovelada', 'Elbow', 'coup de coude', 'codazo'),
+  }
+  if (method === 'KO/TKO' && uiLang(language) === 'pt') return `KO/TKO · ${strikes[detail] ?? detail}`
+  return `${label} (${strikes[detail] ?? detail})`
 }
 
 /** Where a profile link goes, for its label: ESPN and Sherdog by name, any other site by its address ("onefc.com"). */

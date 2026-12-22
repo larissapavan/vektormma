@@ -176,6 +176,7 @@ describe('how an organization’s numbers are written', () => {
     expect(formatMethod('U-DEC')).toBe('Unanimous decision')
     expect(formatMethod('SUB', 'Armbar')).toBe('Submission (Armbar)')
     expect(formatMethod('DEC')).toBe('Decision')
+    expect(formatMethod('KO/TKO', 'Punches', 'pt-BR')).toBe('KO/TKO · socos')
     expect(formatMethod(null)).toBeNull()
     expect(fightSummary({ method: 'KO/TKO', method_detail: null, round: 1, time: '0:46' })).toBe('Knockout · R1 · 0:46')
     expect(fightSummary({ method: null, method_detail: null, round: null, time: null })).toBeNull()
