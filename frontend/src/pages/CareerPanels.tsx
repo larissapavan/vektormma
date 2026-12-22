@@ -279,7 +279,10 @@ export function Timeline({ rows, renderBout }: { rows: Bout[]; renderBout: (f: B
           <li key={phase.org + phase.first + i}>
             <details className="career-phase" open={i === 0}>
               <summary>
-                <span className="career-category"><strong>{phase.org}</strong>{phase.division}</span>
+                <span className="career-category">
+                  {phase.org && <strong>{phase.org}</strong>}
+                  {phase.division && <span>{phase.division}</span>}
+                </span>
                 <span className="career-period">
                   {formatDate(phase.first, true, l)}
                   {phase.last !== phase.first && ' – ' + formatDate(phase.last, true, l)}
