@@ -408,9 +408,9 @@ def _build_fighters(
         wins, losses, draws = _integer(row.get("wins")), _integer(row.get("losses")), _integer(row.get("draws"))
         no_contests = _integer(row.get("no_contests"))
         fights = history.get(key, [])
-        # Mixed OKTAGON cards include exhibitions and other rulesets.
+        # Mixed OKTAGON and LFA cards include exhibitions and other rulesets.
         # Keep them on the timeline, outside pro MMA statistics.
-        statistical_fights = [f for f in fights if not f.get("discipline") or is_mma(f.get("discipline"))] if org_id == "oktagon" else fights
+        statistical_fights = [f for f in fights if not f.get("discipline") or is_mma(f.get("discipline"))] if org_id in {"oktagon", "lfa"} else fights
         decided = (wins or 0) + (losses or 0) + (draws or 0)
         # Without a record of its own in the CSV, the organization's record is counted from the bouts we have.
         org_record = _text(row.get("org_record")) or _record_from_fights(statistical_fights, today)

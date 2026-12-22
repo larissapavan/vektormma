@@ -103,3 +103,11 @@ def test_mixed_card_classification_is_per_bout():
     assert bout_discipline({"fight_url": url}) == "Exhibition"
     assert not bout_discipline({"fight_url": url + "0"})
     assert bout_discipline({"fight_url": url, "discipline": "MMA"}) == "MMA"
+
+
+def test_asplund_amateur_result_stays_out_of_professional_history():
+    from src.ufc_predictor.bout_rules import bout_discipline
+
+    url = "https://www.sherdog.com/events/LFA-142-Amorim-vs-Nichols-94550#fight-12"
+    assert bout_discipline({"fight_url": url}) == "Amateur MMA"
+    assert not bout_discipline({"fight_url": url.replace("#fight-12", "#fight-11")})

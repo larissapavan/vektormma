@@ -309,3 +309,16 @@ def test_two_days_under_one_event_slug_are_flagged(tmp_path, monkeypatch):
 
 def test_no_organization_of_the_repository_has_two_days_under_one_slug():
     assert [problem for org in validate_data.ORG_DIRS for problem in validate_data.org_event_problems(org)] == []
+
+
+def test_reviewed_lfa_alias_requires_both_copies_and_same_result():
+    header = "event_name,event_slug,event_date,fighter_1,fighter_2,winner,method,round,time\n"
+    espn = "LFA 80,lfa-401188573,2020-01-17,Steve Garcia,Chepe Mariscal,Steve Garcia,KO/TKO,2,2:27\n"
+    other = espn.replace("Chepe", "Jose")
+    check = validate_data.published_results_problems
+    old = header + other + espn
+    assert not check("lfa/fights.csv", old, header + espn)
+    assert check("lfa/fights.csv", old, header)
+    assert check("lfa/fights.csv", header + other, header + espn)
+    assert check("lfa/fights.csv", old, header + espn.replace("2:27", "2:28"))
+    assert check("lfa/fights.csv", old, header + espn.replace("Steve Garcia,KO", "Chepe Mariscal,KO"))

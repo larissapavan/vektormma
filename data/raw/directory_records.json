@@ -7,7 +7,15 @@
         "Aaron Aby"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 1,
+      "losses": 11,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Aaron-Aby-84616",
+      "wins": 20
+    }
   },
   "adam-niedzwiedz-ksw": {
     "attempt": "2026-12-21",
@@ -165,7 +173,15 @@
         "Anderson Leal"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 6,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Anderson-Leal-435048",
+      "wins": 9
+    }
   },
   "andi-vrtacic-ksw": {
     "attempt": "2026-12-21",
@@ -389,7 +405,15 @@
         "Daniel Rodriguez"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 6,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Daniel-Rodriguez-145945",
+      "wins": 20
+    }
   },
   "daniel-schwindt-oktagon": {
     "attempt": "2026-12-22",
@@ -399,7 +423,15 @@
         "Daniel Schwindt"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 4,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Daniel-Schwindt-388474",
+      "wins": 8
+    }
   },
   "daniel-skvor-oktagon": {
     "attempt": "2026-12-21",
@@ -651,7 +683,15 @@
         "Geoff Neal"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 8,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Geoff-Neal-72107",
+      "wins": 16
+    }
   },
   "gilbert-urbina": {
     "attempt": "2026-12-22",
@@ -665,7 +705,15 @@
         "Gilbert Urbina"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 4,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Gilbert-Urbina-167419",
+      "wins": 8
+    }
   },
   "giovanna-sardinha-jungle-fight": {
     "attempt": "2026-12-21",
@@ -1115,7 +1163,15 @@
         "Karolina Kowalkiewicz"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 10,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Karolina-Kowalkiewicz-101401",
+      "wins": 16
+    }
   },
   "kennedy-nzechukwu": {
     "attempt": "2026-12-21",
@@ -1241,7 +1297,15 @@
         "Louie Sutherland"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 6,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Louie-Sutherland-357627",
+      "wins": 11
+    }
   },
   "lucas-dias-jungle-fight": {
     "attempt": "2026-12-21",
@@ -1395,7 +1459,15 @@
         "Marek Bartl"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 16,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Marek-Bartl-109553",
+      "wins": 18
+    }
   },
   "marquel-mederos": {
     "attempt": "2026-12-21",
@@ -1639,7 +1711,15 @@
         "Robert Valentin"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 6,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Robert-Valentin-241133",
+      "wins": 12
+    }
   },
   "roberto-hernandez-lfa": {
     "attempt": "2026-12-21",
@@ -1795,7 +1875,15 @@
         "Sam Hughes"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 7,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Sam-Hughes-231521",
+      "wins": 11
+    }
   },
   "shealor-ladd-lfa": {
     "attempt": "2026-12-21",
@@ -1849,7 +1937,15 @@
         "Steve Garcia"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 6,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Steve-Garcia-50916",
+      "wins": 19
+    }
   },
   "steven-asplund": {
     "attempt": "2026-12-22",
@@ -1863,7 +1959,15 @@
         "Steven Asplund"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Steven-Asplund-407940",
+      "wins": 8
+    }
   },
   "themba-gorimbo-lfa": {
     "attempt": "2026-12-21",
@@ -2075,7 +2179,15 @@
         "Yair Rodriguez"
       ]
     ],
-    "reason": "unverified"
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 5,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Yair-Rodriguez-106305",
+      "wins": 20
+    }
   },
   "yuya-wakamatsu-one": {
     "attempt": "2026-12-21",

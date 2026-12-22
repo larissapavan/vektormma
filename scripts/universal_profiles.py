@@ -17,6 +17,9 @@ OUT = ROOT / "frontend/public/profiles.json"
 
 # Explicit links across providers whose IDs cannot be compared.
 REVIEWED = {
+    # LFA 80 and 65 against Chepe Mariscal, listed as Jose on Sherdog.
+    "https://www.espn.com/mma/fighter/_/id/3023804": "Steve Garcia",
+    "https://www.espn.com/mma/fighter/_/id/4422355": "Joanderson Brito",
     "https://pflmma.com/superfights-fighter/francis-ngannou": "Francis Ngannou",
     "https://pflmma.com/regular-fighter/kayla-harrison": "Kayla Harrison",
     "https://www.onefc.com/athletes/demetrious-johnson/": "Demetrious Johnson",
