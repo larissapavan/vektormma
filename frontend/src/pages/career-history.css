@@ -21,8 +21,29 @@
 .career-phase summary:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 .career-phase[open] summary { box-shadow: inset 3px 0 var(--brand-action); background: var(--panel-hover); }
 .career-phase[open] summary svg { transform: rotate(180deg); }
-.career-category { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .8rem; font-weight: 600; overflow-wrap: anywhere; }
-.career-category strong { font-size: .85rem; letter-spacing: .04em; }
+.career-category {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.career-category strong {
+  min-width: 4.5rem;
+  max-width: 100%;
+  padding: .3rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--mat);
+  color: var(--ink);
+  text-align: center;
+  font-size: .78rem;
+  font-weight: 750;
+  letter-spacing: .035em;
+  line-height: 1.35;
+}
+.career-category > span { font-weight: 600; }
 .career-period, .career-count { font-size: .84rem; }
 .career-period { color: var(--muted); }
 .career-count { text-align: right; font-weight: 600; }
@@ -45,6 +66,8 @@
 .career-phase li button { text-align: left; text-decoration-thickness: 1px; text-decoration-color: var(--rule); }
 .career-phase li button:hover { text-decoration-color: currentColor; }
 @container (max-width: 46rem) {
+  .career-category { column-gap: .875rem; }
+  .career-category strong { min-width: min(3.6rem, 100%); padding-inline: .45rem; }
   .career-phase summary { grid-template-columns: minmax(0,1fr) auto 18px; padding: .85rem; column-gap: .6rem; }
   .career-period { grid-row: 2; grid-column: 1 / -1; font-size: .78rem; }
   .career-phase li.metric-tile { padding: .85rem; align-items: flex-start; }
