@@ -694,3 +694,13 @@ def test_reused_identifier_isolates_only_the_conflicting_card(tmp_path, monkeypa
     rows = read(folder / "fights.csv")
     assert len(rows) == 2
     assert rows[1]["fighter_2"] == fights[0]["fighter_2"]
+
+
+def test_lfa_mariscal_spelling_matches_existing_main_event():
+    from scripts.scrape_sherdog_org import SAME_PERSON, match_bouts, name_key
+
+    aliases = {name_key(k): name_key(v) for k, v in SAME_PERSON["lfa"].items()}
+    bouts = [{"fighter_1": {"name": "Steve Garcia"}, "fighter_2": {"name": "Jose Mariscal"}}]
+    rows = [{"fighter_1": "Chepe Mariscal", "fighter_2": "Steve Garcia"}]
+    matches, _ = match_bouts(bouts, rows, aliases)
+    assert matches == {0: 0}

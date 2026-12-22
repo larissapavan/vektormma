@@ -29,6 +29,24 @@ FIELDS = ("wins", "losses", "draws", "nc")
 # Corrections are scoped to the provider ID and the specific bout. Never
 # infer a global alias or relax the date window for unrelated opponents.
 BOUT_NAMES = {
+    ("84616", "2024-01-27", "christopher daniel"): "chris daniel",
+    ("145945", "2022-09-10", "li jingliang"): "jingliang li",
+    ("145945", "2020-05-30", "gabe green"): "gabriel green",
+    ("145945", "2023-05-13", "ian machado garry"): "ian garry",
+    ("388474", "2025-10-04", "vlasto cepo"): "vlastislav cepo",
+    ("72107", "2024-02-17", "ian machado garry"): "ian garry",
+    ("167419", "2026-08-01", "vlasto cepo"): "vlastislav cepo",
+    ("101401", "2020-02-22", "yan xiaonan"): "xiaonan yan",
+    ("357627", "2026-08-08", "jose montanha"): "jose luiz",
+    ("241133", "2025-07-19", "ateba gautier"): "ateba abega gautier",
+    ("231521", "2021-05-01", "loma lookboonmee"): "konklak suphisara",
+    ("231521", "2024-08-03", "viktoriia dudakova"): "victoria dudakova",
+    ("50916", "2022-06-11", "maheshate"): "maheshate hayisaer",
+    ("50916", "2024-07-20", "seungwoo choi"): "seung woo choi",
+    ("50916", "2023-04-08", "shayilan nuerdanbieke"): "nuerdanbieke shayilan",
+    ("50916", "2020-01-17", "chepe mariscal"): "jose mariscal",
+    ("106305", "2017-01-15", "bj penn"): "b j penn",
+    ("106305", "2025-04-12", "patricio pitbull"): "patricio freire",
     ("385313", "2026-10-30", "matt adams"): "matthew adams",
     ("442299", "2026-12-19", "oleksii polischuck"): "oleksii polishchuk",
     ("25761", "2016-06-17", "thiago goncalves"): "thiago jambo goncalves",
@@ -57,6 +75,7 @@ TAPED = {
 # A current division may differ from the division at the verified event.
 # Keys are the Sherdog IDs linked by the card, not athlete names.
 EVENT_WEIGHTS = {
+    "435048": ("2026-12-12", "matheus silva", "catchweight"),  # Jungle Fight 158 / 115573
     "418006": ("2026-12-18", "trever devestern", "lightweight"),  # Sherdog event 115354
     "235531": (
         "2026-12-18",

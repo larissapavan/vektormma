@@ -123,6 +123,23 @@ export function promotion(org: string, f: FightRecord) {
 // These spellings describe the same bout only on the listed cards.
 // Never use them to merge athletes in the directory.
 const boutAliases = new Map([
+  ['2024-01-27:chris daniel', 'christopher daniel'],
+  ['2022-09-10:jingliang li', 'li jingliang'],
+  ['2020-05-30:gabriel green', 'gabe green'],
+  ['2023-05-13:ian garry', 'ian machado garry'],
+  ['2025-10-04:vlastislav cepo', 'vlasto cepo'],
+  ['2024-02-17:ian garry', 'ian machado garry'],
+  ['2026-08-01:vlastislav cepo', 'vlasto cepo'],
+  ['2020-02-22:xiaonan yan', 'yan xiaonan'],
+  ['2026-08-08:jose luiz', 'jose montanha'],
+  ['2025-07-19:ateba abega gautier', 'ateba gautier'],
+  ['2021-05-01:konklak suphisara', 'loma lookboonmee'],
+  ['2024-08-03:victoria dudakova', 'viktoriia dudakova'],
+  ['2022-06-11:maheshate hayisaer', 'maheshate'],
+  ['2024-07-20:seung woo choi', 'seungwoo choi'],
+  ['2023-04-08:nuerdanbieke shayilan', 'shayilan nuerdanbieke'],
+  ['2020-01-17:jose mariscal', 'chepe mariscal'],
+  ['2025-04-12:patricio freire', 'patricio pitbull'],
   ['2016-06-17:thiago jambo goncalves', 'thiago goncalves'],
   ['2020-09-11:cristian torres', 'cristhian torres'],
   ['2022-02-26:zhu rong', 'rongzhu'],

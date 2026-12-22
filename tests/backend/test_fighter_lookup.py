@@ -112,7 +112,7 @@ def test_a_fighter_whose_ufc_history_the_model_replays_gets_the_ufc_profile(pref
         ("one", "Ham Seo-hee", "Seo Hee Ham"),
         ("ksw", "Phil de Fries", "Philip De Fries"),
         ("rizin", "Ulka Sasaki", "Yuta Sasaki"),
-        ("lfa", "Jose Mariscal", "Chepe Mariscal"),
+        ("lfa", "Lupita Godinez", "Loopy Godinez"),
         ("lfa", "Jose Henrique", "Jose Souza"),
         ("cage-warriors", "Mark O. Madsen", "Mark Madsen"),
         ("oktagon", "Isabella de Padua", "Isabela de Padua"),
@@ -216,3 +216,16 @@ def test_head_to_head_reads_the_same_fights_in_any_spelling(client):
     exact = client.get("/head-to-head", params={"fighter_a": "Alex Pereira", "fighter_b": "Jiri Prochazka"}).json()
     assert len(exact["meetings"]) >= 2
     assert client.get("/head-to-head", params={"fighter_a": "alex pereira", "fighter_b": "Jiří Procházka"}).json() == exact
+
+
+def test_mariscal_alias_resolves_without_a_second_lfa_profile(prefight):
+    names = [f["name"] for f in org_service.get_org_fighters("lfa")]
+    assert names.count("Chepe Mariscal") == 1
+    assert "Jose Mariscal" not in names
+    profile = get_fighter_profile("Jose Mariscal")
+    assert profile["name"] == "Chepe Mariscal"
+    assert profile.get("data_origin") is None
+    assert _ufc_fights(prefight, profile["name"]) > 0
+    fights = org_service.get_org_fighter_fights("lfa", "Chepe Mariscal")
+    for date in ("2019-01-18", "2019-05-03", "2020-01-17", "2023-02-17"):
+        assert sum(f["date"] == date for f in fights) == 1

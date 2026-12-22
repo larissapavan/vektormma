@@ -82,7 +82,32 @@ def committed_text(path: Path) -> str | None:
 
 
 def published_results_problems(label: str, previous: str, current: str) -> list[str]:
-    lost = missing_results(list(csv.DictReader(io.StringIO(previous))), list(csv.DictReader(io.StringIO(current))))
+    old = list(csv.DictReader(io.StringIO(previous)))
+    new = list(csv.DictReader(io.StringIO(current)))
+    lost = missing_results(old, new)
+    if lost and label == "lfa/fights.csv":
+        # LFA 57, 65, 80 and 153 had two sources for the same completed fight.
+        # Require both original spellings and a surviving matching result.
+        def signature(row):
+            def canonical(field):
+                name = row.get(field)
+                return "Chepe Mariscal" if name == "Jose Mariscal" else name
+
+            pair = frozenset((canonical("fighter_1"), canonical("fighter_2")))
+            return (pair, canonical("winner"), *(row.get(k) for k in (
+                "event_slug", "event_date", "outcome", "method", "round", "time", "discipline"
+            )))
+
+        def espn_results(rows):
+            return {signature(row) for row in rows if "Chepe Mariscal" in (row.get("fighter_1"), row.get("fighter_2"))
+                    and row.get("winner") and row.get("round") and row.get("time")}
+
+        retained = espn_results(old) & espn_results(new)
+        reviewed_cards = {"lfa-401106833", "lfa-401125360", "lfa-401188573", "lfa-600028733"}
+        lost = [row for row in lost if not (
+            row.get("event_slug") in reviewed_cards and "Jose Mariscal" in (row.get("fighter_1"), row.get("fighter_2"))
+            and signature(row) in retained
+        )]
     if not lost:
         return []
     cards = ", ".join(dict.fromkeys(row["event_name"] for row in lost[:5]))
