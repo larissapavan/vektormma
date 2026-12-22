@@ -5,7 +5,7 @@ import { disciplineLabel, fightSummary, formatDate, nonMmaDiscipline, nonMmaHint
 import type { FightRecord } from '../types/api'
 
 /** One bout of a fighter's history in an organization other than the UFC: result, opponent, event and how it ended. */
-export function OrgFightLine({ fight, knownOpponent, onSelect }: { fight: FightRecord; knownOpponent: boolean; onSelect: (name: string) => void }) {
+export function OrgFightLine({ fight, knownOpponent, onSelect, grouped = false }: { fight: FightRecord; grouped?: boolean; knownOpponent: boolean; onSelect: (name: string) => void }) {
   const { i18n } = useTranslation()
 
   const win = fight.result === 'win'
@@ -63,7 +63,7 @@ export function OrgFightLine({ fight, knownOpponent, onSelect }: { fight: FightR
           {[
             fight.event_name,
             formatDate(fight.date, true, i18n.language),
-            fight.weight_class ? getDivisionName(fight.weight_class, i18n.language) : null,
+            !grouped && fight.weight_class ? getDivisionName(fight.weight_class, i18n.language) : null,
           ].filter(Boolean).join(' · ')}
         </p>
         {summary ? <p className="truncate text-xs text-[var(--text-muted)]">{summary}</p> : null}

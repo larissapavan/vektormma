@@ -102,6 +102,19 @@ function Career({ person }: { person: Person }) {
   const promos = [...new Set(rows.map((r) => r.promotion))]
   const filtered = rows.filter((f) => !filter || f.promotion === filter)
   const visible = tab === 3 ? filtered.filter((f) => f.title_fight) : tab === 0 ? filtered.filter(f=>!f.discipline||f.discipline.toUpperCase()==='MMA').slice(0, 5) : filtered
+  const renderBout = (f: (typeof rows)[number], i: number) => {
+    const org = Object.values(ORGS).find((o) => o.shortName === f.promotion)
+    const target = org && findPerson(directory, org.id, f.opponent)
+    return (
+      <OrgFightLine
+        key={i}
+        fight={f}
+        knownOpponent={!!target}
+        grouped={tab === 1 || tab === 5}
+        onSelect={() => target && navigate('/fighters/' + target[0])}
+      />
+    )
+  }
   const tabs = [
     L(l, 'Visão geral', 'Overview', 'Aperçu', 'Resumen'),
     L(l, 'Carreira', 'Career', 'Carrière', 'Carrera'),
@@ -315,14 +328,14 @@ function Career({ person }: { person: Person }) {
           {tab===2 && <RoundBreakdown rows={filtered}/>}
           {person.names.ufc && (tab === 2 || tab === 5 || tab === 6) && <Performance initial={[name]}/>}
           {tab === 2 && <Scouting name={name} rows={filtered}/>}
-          {tab === 1 && <Timeline rows={filtered} />}
+          {tab === 1 && <Timeline key={filter} rows={filtered} renderBout={renderBout} />}
           {tab === 3 && <Achievements person={person} rows={filtered} filter={filter} />}
           {tab === 5 && person.names.ufc && <EditorialFighterDossier initialFighterName={name} embedded />}
           {tab === 5 && !person.names.ufc && (
             <>
               <Measurements person={person} />
               <Achievements person={person} rows={rows} filter="" />
-              <Timeline rows={rows} />
+              <Timeline rows={rows} renderBout={renderBout} />
             </>
           )}
           {tab === 6 && <Compare person={person} data={data} />}
@@ -394,20 +407,9 @@ function Career({ person }: { person: Person }) {
             </div>
           ) : (
             tab < 5 &&
-            tab !== 2 && (
+            tab !== 2 && tab !== 1 && (
               <ul className="divide-y divide-[var(--rule)]">
-                {visible.map((f, i) => {
-                  const org = Object.values(ORGS).find((o) => o.shortName === f.promotion)
-                  const target = org && findPerson(directory, org.id, f.opponent)
-                  return (
-                    <OrgFightLine
-                      key={i}
-                      fight={f}
-                      knownOpponent={!!target}
-                      onSelect={() => target && navigate('/fighters/' + target[0])}
-                    />
-                  )
-                })}
+                {visible.map(renderBout)}
               </ul>
             )
           )}

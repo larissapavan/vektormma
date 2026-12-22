@@ -1,3 +1,6 @@
+import { ChevronDown } from 'lucide-react'
+import type { ReactNode } from 'react'
+import './career-history.css'
 import { useSearchParams } from 'react-router-dom'
 import { formatFighterRecord } from '../shared/components/FighterRecords'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
@@ -250,7 +253,7 @@ export function Compare({ person, data }: { person: Person; data: Career }) {
   )
 }
 
-export function Timeline({ rows }: { rows: Bout[] }) {
+export function Timeline({ rows, renderBout }: { rows: Bout[]; renderBout: (f: Bout, i: number) => ReactNode }) {
   const {
     i18n: { language: l },
   } = useTranslation()
@@ -266,21 +269,29 @@ export function Timeline({ rows }: { rows: Bout[] }) {
     } else phases.push({ org: f.promotion, division, first: f.date, last: f.date, bouts:[f] })
   }
   return (
-    <ol className="border-l-2 border-[var(--rule)] pl-3">
-      {phases.map((phase, i) => (
-        <li key={i} className="py-2">
-          <details className="career-phase">
-          <summary><b>{phase.org}</b> {phase.division} · {phase.bouts.length}</summary>
-          {phase.bouts.map((f,j)=><div key={j} className="insight-row">
-          <span><b>{f.opponent}</b>{f.title_fight?' · '+L(l,'Disputa de título','Title fight','Combat pour le titre','Pelea titular'):''}<small>{formatDate(f.date!,true,l)} · {f.event_name}</small></span>
-          <span>{f.result==='win'?L(l,'Vitória','Win','Victoire','Victoria'):f.result==='loss'?L(l,'Derrota','Loss','Défaite','Derrota'):'—'} {f.method}</span></div>)}
-          </details>
-          <p className="text-sm text-[var(--muted)]">
-            {formatDate(phase.first, true, l)}
-            {phase.last !== phase.first ? ' – ' + formatDate(phase.last, true, l) : ''}
-          </p>
-        </li>
-      ))}
+    <ol className="career-history">
+      {phases.reverse().map((phase, i) => {
+        const count = phase.bouts.length
+        const unit = count === 1
+          ? L(l, 'luta', 'fight', 'combat', 'pelea')
+          : L(l, 'lutas', 'fights', 'combats', 'peleas')
+        return (
+          <li key={phase.org + phase.first + i}>
+            <details className="career-phase" open={i === 0}>
+              <summary>
+                <span className="career-category"><strong>{phase.org}</strong>{phase.division}</span>
+                <span className="career-period">
+                  {formatDate(phase.first, true, l)}
+                  {phase.last !== phase.first && ' – ' + formatDate(phase.last, true, l)}
+                </span>
+                <span className="career-count">{count} {unit}</span>
+                <ChevronDown size={18} aria-hidden />
+              </summary>
+              <ul>{[...phase.bouts].reverse().map(renderBout)}</ul>
+            </details>
+          </li>
+        )
+      })}
     </ol>
   )
 }

@@ -1173,12 +1173,10 @@ main .ghost-action {font-weight:650}
 }
 .insight-row.simulation-row { display:grid; grid-template-columns:minmax(0,1fr) auto; }
 
-.career-phase summary { cursor: pointer; padding-block: .75rem; }
-.career-phase[open] summary { border-left: 3px solid var(--brand-action); padding-left: .75rem; }
 #model-lab .insight-row small { line-height: 1.65; }
 #model-lab .insight-row > span:last-child { width: min(100%, 12rem); text-align: end; margin-left: auto; }
 @media (min-width: 1600px) {
-  .analysis-desk, .career-phase { max-width: 76rem; margin-inline: auto; }
+  .analysis-desk { max-width: 76rem; margin-inline: auto; }
 }
 .week-favorites{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;align-items:center;border-bottom:1px solid var(--rule);padding:.65rem 0}
 .week-favorites h2{font-size:.92rem;line-height:1.3;margin-right:auto}
