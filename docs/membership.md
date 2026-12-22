@@ -8,6 +8,7 @@ A API entrega a probabilidade e até três fatores no acesso grátis. Contas Pre
 - No Stripe, crie um preço recorrente mensal com o valor e a moeda escolhidos e habilite o portal do cliente. Configure na API `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` e `MEMBERSHIP_APP_URL` (URL pública do Vektor, sem caminho).
 - Aponte um webhook Stripe para `/membership/stripe-webhook` no domínio da API. Selecione `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` e `customer.subscription.deleted`. Defina `STRIPE_WEBHOOK_SECRET` com a chave de assinatura do endpoint.
 - Monte um volume persistente gravável no serviço da API e defina `MEMBERSHIP_DB` com um caminho dentro dele, por exemplo `/data/membership.sqlite3`. Use uma instância da API para este banco SQLite e inclua o volume no backup. O banco guarda vínculos e permissões, enquanto o Supabase Auth gerencia credenciais e o Stripe gerencia pagamentos.
+- Na Railway, a API confere se o caminho absoluto de `MEMBERSHIP_DB` está dentro de `RAILWAY_VOLUME_MOUNT_PATH` e se a pasta existe. Sem esse vínculo, o cadastro e a cobrança permanecem desativados. A checagem do caminho não cria backups.
 - Valide primeiro no modo de teste do Stripe. Cadastre uma conta, confirme o e-mail, abra o checkout, complete a assinatura de teste, atualize o status no simulador, compare os rounds e cancele pelo portal. Teste também a expiração e o acesso anônimo.
 
 ## Backup e restauração

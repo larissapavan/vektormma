@@ -299,7 +299,7 @@ def main():
             f["profile_url"] = match_url(f["name"], slug) or ""
 
     with FIGHTERS_PATH.open("w", encoding="utf-8", newline="") as h:
-        w = csv.DictWriter(h, fieldnames=list(fighters[0].keys()))
+        w = csv.DictWriter(h, fieldnames=list(fighters[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(fighters)
 

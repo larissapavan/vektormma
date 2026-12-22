@@ -7,6 +7,7 @@ import os
 import sqlite3
 import time
 from contextlib import contextmanager
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request as HTTPRequest
@@ -37,8 +38,27 @@ def external(url, headers, fields=None, *, form=False):
         raise HTTPException(502, "Membership provider unavailable") from exc
 
 
+def storage_path() -> str:
+    """On Railway, never initialize accounts on the disposable container disk."""
+    path = setting("MEMBERSHIP_DB")
+    if not path or not setting("RAILWAY_ENVIRONMENT_ID"):
+        return path
+    mount = Path(setting("RAILWAY_VOLUME_MOUNT_PATH"))
+    target = Path(path)
+    if not mount.is_absolute() or not target.is_absolute():
+        return ""
+    try:
+        root = mount.resolve(strict=True)
+        resolved = target.resolve()
+        if root == Path("/") or root not in resolved.parents or not resolved.parent.is_dir():
+            return ""
+        return str(resolved)
+    except (OSError, RuntimeError):
+        return ""
+
+
 def auth_ready():
-    return all(setting(key) for key in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "MEMBERSHIP_DB"))
+    return bool(storage_path() and setting("SUPABASE_URL") and setting("SUPABASE_ANON_KEY"))
 
 
 def billing_ready():
@@ -65,7 +85,7 @@ def stripe(path, fields=None, idempotency_key=None):
 
 @contextmanager
 def database():
-    path = setting("MEMBERSHIP_DB")
+    path = storage_path()
     if not path:
         raise HTTPException(503, "Membership storage unavailable")
     db = sqlite3.connect(path, timeout=20)

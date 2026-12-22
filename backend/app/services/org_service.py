@@ -18,6 +18,7 @@ import threading
 import unicodedata
 from dataclasses import dataclass
 from datetime import date
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -175,6 +176,32 @@ def _read_rows(path: Path) -> list[dict]:
         return []
     with path.open(encoding="utf-8-sig", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+@cache
+def _shared_portraits() -> dict[str, str]:
+    """Reuse bundled portraits only for the exact ESPN headshot URL."""
+    photos = {}
+    for org in ("bellator", "cage-warriors", "ksw", "lfa", "rizin", "pfl"):
+        for row in _read_rows(RAW_DATA_DIR / org / "fighters.csv"):
+            image = row.get("image_url") or ""
+            if image.startswith("/fighter-photos/") and row.get("headshot_url"):
+                photos[row["headshot_url"]] = image
+    for row in _read_rows(RAW_DATA_DIR / "fighter_photos.csv"):
+        if row.get("source_url") and (row.get("image_url") or "").startswith("/fighter-photos/"):
+            photos[row["source_url"]] = row["image_url"]
+    return photos
+
+
+def _portrait(row: dict) -> str | None:
+    local = _text(row.get("image_url"))
+    if local:
+        return local
+    source = row.get("headshot_url") or ""
+    match = re.fullmatch(r"https://a[.]espncdn[.]com/i/headshots/mma/players/full/([0-9]+)[.]png", source)
+    if match and row.get("profile_url") == f"https://www.espn.com/mma/fighter/_/id/{match[1]}":
+        return _shared_portraits().get(source)
+    return None
 
 
 def _text(value) -> str | None:
@@ -478,7 +505,7 @@ def _build_fighters(
                 "belt": titles.get(key) in ("champion", "interim"),
                 "title_status": titles.get(key),
                 "ranking": positions.get(key),
-                "image_url": _text(row.get("image_url")),
+                "image_url": _portrait(row),
                 "profile_url": _text(row.get("profile_url")),
                 "hometown": _text(row.get("hometown")),
                 "country": _text(row.get("country")),
