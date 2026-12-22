@@ -165,6 +165,24 @@
       "wins": 3
     }
   },
+  "alina-dalaslan-oktagon": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "oktagon",
+        "Alina Dalaslan"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Alina-Dalaslan-439168",
+      "wins": 6
+    }
+  },
   "anderson-leal-jungle-fight": {
     "attempt": "2026-12-22",
     "members": [
@@ -200,6 +218,30 @@
       "url": "https://www.sherdog.com/fighter/Andi-Vrtacic-367021",
       "wins": 10
     }
+  },
+  "anna-melisano": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "lfa",
+        "Anna Melisano"
+      ],
+      [
+        "ufc",
+        "Anna Melisano"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "arijan-topallaj-oktagon": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "oktagon",
+        "Arijan Topallaj"
+      ]
+    ],
+    "reason": "unverified"
   },
   "arthur-ferreira-cunha-jungle-fight": {
     "attempt": "2026-12-21",
@@ -272,6 +314,30 @@
       "url": "https://www.sherdog.com/fighter/Attila-Vegh-33506",
       "wins": 33
     }
+  },
+  "avazbek-kholmirzaev-one": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "one",
+        "Avazbek Kholmirzaev"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "azamat-bekoev": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "lfa",
+        "Azamat Bekoev"
+      ],
+      [
+        "ufc",
+        "Azamat Bekoev"
+      ]
+    ],
+    "reason": "unverified"
   },
   "brahyam-zurcher-lfa": {
     "attempt": "2026-12-21",
@@ -469,6 +535,28 @@
       "wins": 9
     }
   },
+  "daniil-donchenko": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "one",
+        "Daniel Donchenko"
+      ],
+      [
+        "ufc",
+        "Daniil Donchenko"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Daniil-Donchenko-357199",
+      "wins": 15
+    }
+  },
   "dawid-kuczmarski-ksw": {
     "attempt": "2026-12-21",
     "members": [
@@ -581,6 +669,24 @@
       "wins": 5
     }
   },
+  "elismar-lima-jungle-fight": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "jungle-fight",
+        "Elismar Lima"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 15,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Elismar-Lima-117683",
+      "wins": 36
+    }
+  },
   "emerson-augusto-jungle-fight": {
     "attempt": "2026-12-21",
     "members": [
@@ -598,6 +704,56 @@
       "url": "https://www.sherdog.com/fighter/Emerson-Augusto-208127",
       "wins": 6
     }
+  },
+  "emilio-quissua-oktagon": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "oktagon",
+        "Emilio Quissua"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Emilio-Quissua-250971",
+      "wins": 8
+    }
+  },
+  "eric-mcconico": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "lfa",
+        "Eric McConico"
+      ],
+      [
+        "ufc",
+        "Eric McConico"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 1,
+      "losses": 5,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Eric-McConico-206921",
+      "wins": 11
+    }
+  },
+  "ezra-elliott": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Ezra Elliott"
+      ]
+    ],
+    "reason": "unverified"
   },
   "felipe-contirro-jungle-fight": {
     "attempt": "2026-12-21",
@@ -617,6 +773,16 @@
       "wins": 1
     }
   },
+  "felipe-franco": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Felipe Franco"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "firas-daud-oktagon": {
     "attempt": "2026-12-21",
     "members": [
@@ -635,6 +801,20 @@
       "wins": 4
     }
   },
+  "gabriel-bonfim": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "lfa",
+        "Gabriel Bonfim"
+      ],
+      [
+        "ufc",
+        "Gabriel Bonfim"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "gabriel-costa-jungle-fight": {
     "attempt": "2026-12-21",
     "members": [
@@ -651,6 +831,42 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/Gabriel-Costa-513232",
       "wins": 0
+    }
+  },
+  "gabriel-marques-daniel-jungle-fight": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "jungle-fight",
+        "Gabriel Marques Daniel"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Gabriel-Marques-Daniel-415614",
+      "wins": 5
+    }
+  },
+  "gabriel-prado-jungle-fight": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "jungle-fight",
+        "Gabriel Prado"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Gabriel-Prado-496158",
+      "wins": 1
     }
   },
   "gabriel-rickson-jungle-fight": {
@@ -827,6 +1043,24 @@
       "wins": 0
     }
   },
+  "harife-oliveira-jungle-fight": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "jungle-fight",
+        "Harife Oliveira"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Harife-Oliveira-231945",
+      "wins": 3
+    }
+  },
   "ignacio-bahamondes": {
     "attempt": "2026-12-21",
     "members": [
@@ -847,6 +1081,42 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/Ignacio-Bahamondes-221417",
       "wins": 18
+    }
+  },
+  "igor-marinho-jungle-fight": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "jungle-fight",
+        "Igor Marinho"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Igor-Marinho-480464",
+      "wins": 2
+    }
+  },
+  "igor-zanuncio-jungle-fight": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "jungle-fight",
+        "Igor Zanuncio"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 4,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Igor-Zanuncio-475623",
+      "wins": 4
     }
   },
   "isabela-felix-jungle-fight": {
@@ -939,6 +1209,46 @@
       "wins": 0
     }
   },
+  "jakub-tichota-oktagon": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "oktagon",
+        "Jakub Tichota"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 5,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Jakub-Tichota-269233",
+      "wins": 6
+    }
+  },
+  "jamall-emmers": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "lfa",
+        "Jamall Emmers"
+      ],
+      [
+        "ufc",
+        "Jamall Emmers"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 8,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Jamall-Emmers-84139",
+      "wins": 23
+    }
+  },
   "jan-holzer-oktagon": {
     "attempt": "2026-12-21",
     "members": [
@@ -955,6 +1265,24 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/Jan-Holzer-494938",
       "wins": 1
+    }
+  },
+  "jhonatan-frazao-jungle-fight": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "jungle-fight",
+        "Jhonatan Frazao"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Jhonatan-Frazao-391634",
+      "wins": 7
     }
   },
   "joao-guilherme-jungle-fight": {
@@ -1469,6 +1797,34 @@
       "wins": 18
     }
   },
+  "marek-mazuch-oktagon": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "oktagon",
+        "Marek Mazuch"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "marina-spasic": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Marina Spasic"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Marina-Spasic-398528",
+      "wins": 7
+    }
+  },
   "marquel-mederos": {
     "attempt": "2026-12-21",
     "members": [
@@ -1558,6 +1914,16 @@
       "url": "https://www.sherdog.com/fighter/Mayck-Silva-491700",
       "wins": 2
     }
+  },
+  "melissa-mullins": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Melissa Mullins"
+      ]
+    ],
+    "reason": "unverified"
   },
   "michael-aljarouj": {
     "attempt": "2026-12-21",
@@ -1649,6 +2015,16 @@
       "wins": 2
     }
   },
+  "neil-magny": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Neil Magny"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "niamh-kinehan-oktagon": {
     "attempt": "2026-12-22",
     "members": [
@@ -1666,6 +2042,26 @@
       "url": "https://www.sherdog.com/fighter/Niamh-Kinehan-482618",
       "wins": 3
     }
+  },
+  "nick-klein": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Nick Klein"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "pat-sabatini": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Pat Sabatini"
+      ]
+    ],
+    "reason": "unverified"
   },
   "pedro-henrique-beteto-jungle-fight": {
     "attempt": "2026-12-21",
@@ -1885,6 +2281,28 @@
       "wins": 11
     }
   },
+  "sean-brady": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "lfa",
+        "Sean Brady"
+      ],
+      [
+        "ufc",
+        "Sean Brady"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Sean-Brady-126971",
+      "wins": 19
+    }
+  },
   "shealor-ladd-lfa": {
     "attempt": "2026-12-21",
     "members": [
@@ -2063,6 +2481,20 @@
       "wins": 4
     }
   },
+  "ty-miller": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "lfa",
+        "Ty Miller"
+      ],
+      [
+        "ufc",
+        "Ty Miller"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "ulisses-silva-jungle-fight": {
     "attempt": "2026-12-21",
     "members": [
@@ -2117,6 +2549,16 @@
       "wins": 3
     }
   },
+  "vinicius-oliveira": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Vinicius Oliveira"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "vladimir-lengal-oktagon": {
     "attempt": "2026-12-21",
     "members": [
@@ -2169,6 +2611,24 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/Will-Fleury-149881",
       "wins": 17
+    }
+  },
+  "yadier-del-valle": {
+    "attempt": "2026-12-22",
+    "members": [
+      [
+        "ufc",
+        "Yadier del Valle"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-22",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Yadier-Del-Valle-293141",
+      "wins": 11
     }
   },
   "yair-rodriguez": {
