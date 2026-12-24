@@ -44,7 +44,6 @@ team-nogueira,Team Nogueira,https://fighthub-app.com/en/gyms/team-nogueira/,6,20
 valle-flow-striking,Valle Flow Striking,https://fighthub-app.com/br/gyms/valle-flow-striking/,6,2026-10-26
 4oz-fight-club,4oz. Fight Club,https://fighthub-app.com/en/gyms/4oz-fight-club/,5,2026-10-26
 academy-mma,Academy MMA,https://fighthub-app.com/en/gyms/academy-mma/,5,2026-12-03
-american-top-team-zagreb,American Top Team Zagreb,https://fighthub-app.com/en/gyms/american-top-team-zagreb/,5,2026-12-23
 ankos-mma-poznan,Ankos MMA Poznań,https://fighthub-app.com/en/gyms/ankos-mma-poznan/,5,2026-11-24
 black-house,Black House,https://fighthub-app.com/br/gyms/black-house/,5,2026-10-21
 chute-boxe-joao-emilio,Chute Boxe João Emilio,https://fighthub-app.com/en/gyms/chute-boxe-joao-emilio/,5,2026-11-24
@@ -60,7 +59,7 @@ serra-longo-fight-team,Serra-Longo Fight Team,https://fighthub-app.com/en/gyms/s
 the-goat-shed-academy,The Goat Shed Academy,https://fighthub-app.com/en/gyms/the-goat-shed-academy/,5,2026-11-30
 w4r-training-center,W4R Training Center,https://fighthub-app.com/br/gyms/w4r-training-center/,5,2026-10-21
 abdulmanap-nurmagomedov-school,Abdulmanap Nurmagomedov School,https://fighthub-app.com/en/gyms/abdulmanap-nurmagomedov-school/,4,2026-10-21
-berkut-fc,Berkut FC,https://fighthub-app.com/en/gyms/berkut-fc/,4,2026-11-24
+american-top-team-zagreb,American Top Team Zagreb,https://fighthub-app.com/en/gyms/american-top-team-zagreb/,4,2026-12-24
 cm-system,CM System,https://fighthub-app.com/en/gyms/cm-system/,4,2026-10-21
 fight-move-academy,Fight Move Academy,https://fighthub-app.com/en/gyms/fight-move-academy/,4,2026-10-21
 fightschool-hannover,Fightschool Hannover,https://fighthub-app.com/en/gyms/fightschool-hannover/,4,2026-11-24
@@ -93,6 +92,7 @@ arizona-combat-sports,Arizona Combat Sports,https://fighthub-app.com/en/gyms/ari
 arte-suave-copenhagen,Arte Suave Copenhagen,https://fighthub-app.com/en/gyms/arte-suave-copenhagen/,3,2026-10-21
 aurora-mixed-martial-arts,Aurora Mixed Martial Arts,https://fighthub-app.com/en/gyms/aurora-mixed-martial-arts/,3,2026-11-24
 ba-army,BA Army,https://fighthub-app.com/en/gyms/ba-army/,3,2026-11-24
+berkut-fc,Berkut FC,https://fighthub-app.com/en/gyms/berkut-fc/,3,2026-12-24
 berserkers-team,Berserker's Team,https://fighthub-app.com/en/gyms/berserkers-team/,3,2026-12-23
 blood-sweat-and-tears,Blood Sweat and Tears,https://fighthub-app.com/en/gyms/blood-sweat-and-tears/,3,2026-11-24
 bonebreakers-mma,Bonebreakers MMA,https://fighthub-app.com/en/gyms/bonebreakers-mma/,3,2026-10-21
@@ -191,6 +191,7 @@ genesis-training-academy,Genesis Training Academy,https://fighthub-app.com/en/gy
 gimnasio-kiofu,Gimnasio Kiofu,https://fighthub-app.com/en/gyms/gimnasio-kiofu/,2,2026-10-21
 grappling-krakow,Grappling Kraków,https://fighthub-app.com/en/gyms/grappling-krakow/,2,2026-11-24
 grudge-training-center,Grudge Training Center,https://fighthub-app.com/en/gyms/grudge-training-center/,2,2026-10-21
+h2o-mma,H2O MMA,https://fighthub-app.com/en/gyms/h2o-mma/,2,2026-12-24
 hamma,HAMMA,https://fighthub-app.com/en/gyms/hamma/,2,2026-10-21
 hammers-team,Hammers Team,https://fighthub-app.com/en/gyms/hammers-team/,2,2026-10-21
 haute-tension,Haute Tension,https://fighthub-app.com/en/gyms/haute-tension/,2,2026-10-21
@@ -258,6 +259,7 @@ team-figueiredo,Team Figueiredo,https://fighthub-app.com/en/gyms/team-figueiredo
 team-lloyd-irvin,Team Lloyd Irvin,https://fighthub-app.com/en/gyms/team-lloyd-irvin/,2,2026-10-21
 team-nogueira-dubai,Team Nogueira Dubai,https://fighthub-app.com/en/gyms/team-nogueira-dubai/,2,2026-10-21
 team-renegade,Team Renegade,https://fighthub-app.com/en/gyms/team-renegade/,2,2026-11-24
+team-sayah,Team Sayah,https://fighthub-app.com/en/gyms/team-sayah/,2,2026-12-24
 team-shockwave,Team Shockwave,https://fighthub-app.com/en/gyms/team-shockwave/,2,2026-11-25
 tft-mma,TFT MMA,https://fighthub-app.com/en/gyms/tft-mma/,2,2026-11-24
 tft-mma-team-fish-tank,TFT MMA 'Team Fish Tank',https://fighthub-app.com/en/gyms/tft-mma-team-fish-tank/,2,2026-11-24
@@ -318,6 +320,7 @@ amazon-school,Amazon School,https://fighthub-app.com/en/gyms/amazon-school/,1,20
 ambush-muay-thai,Ambush Muay Thai,https://fighthub-app.com/en/gyms/ambush-muay-thai/,1,2026-10-21
 amc-pankration,AMC Pankration,https://fighthub-app.com/en/gyms/amc-pankration/,1,2026-11-24
 american-elite-mma,American Elite MMA,https://fighthub-app.com/en/gyms/american-elite-mma/,1,2026-10-21
+american-top-team-europe,American Top Team Europe,https://fighthub-app.com/en/gyms/american-top-team-europe/,1,2026-12-24
 american-top-team-happy-valley,American Top Team Happy Valley,https://fighthub-app.com/en/gyms/american-top-team-happy-valley/,1,2026-10-21
 american-top-team-okc,American Top Team OKC,https://fighthub-app.com/en/gyms/american-top-team-okc/,1,2026-10-21
 american-top-team-orlando,American Top Team Orlando,https://fighthub-app.com/en/gyms/american-top-team-orlando/,1,2026-10-21
@@ -416,6 +419,7 @@ capital-da-luta,Capital da Luta,https://fighthub-app.com/en/gyms/capital-da-luta
 cardio-flex-mma-gym,Cardio-Flex MMA Gym,https://fighthub-app.com/en/gyms/cardio-flex-mma-gym/,1,2026-10-21
 carioca-academy,Carioca Academy,https://fighthub-app.com/en/gyms/carioca-academy/,1,2026-10-21
 carlos-neto-bjj,Carlos Neto BJJ,https://fighthub-app.com/en/gyms/carlos-neto-bjj/,1,2026-10-21
+carlos-toyota-bjj,Carlos Toyota bjj,https://fighthub-app.com/en/gyms/carlos-toyota-bjj/,1,2026-12-24
 carlson-gracie-orange-county,Carlson Gracie Orange County,https://fighthub-app.com/en/gyms/carlson-gracie-orange-county/,1,2026-11-28
 carmen-casca-grossa-chute-boxe-home-fight,Carmen Casca Grossa / Chute Boxe / Home Fight,https://fighthub-app.com/en/gyms/carmen-casca-grossa-chute-boxe-home-fight/,1,2026-10-21
 carolina-combat-sports-and-fitness,Carolina Combat Sports and Fitness,https://fighthub-app.com/en/gyms/carolina-combat-sports-and-fitness/,1,2026-10-21
@@ -576,6 +580,7 @@ gen-sports-academy,Gen Sports Academy,https://fighthub-app.com/en/gyms/gen-sport
 genesis-mma,Genesis MMA,https://fighthub-app.com/en/gyms/genesis-mma/,1,2026-10-21
 genesis-training-center,Genesis Training Center,https://fighthub-app.com/en/gyms/genesis-training-center/,1,2026-10-21
 genesis-training-center-elevation,Genesis Training Center & Elevation,https://fighthub-app.com/en/gyms/genesis-training-center-elevation/,1,2026-10-21
+german-top-team-reutlingen,German Top Team Reutlingen,https://fighthub-app.com/en/gyms/german-top-team-reutlingen/,1,2026-12-24
 ghost-arena,Ghost Arena,https://fighthub-app.com/en/gyms/ghost-arena/,1,2026-10-21
 gibson-kickboxing-pankration,Gibson Kickboxing & Pankration,https://fighthub-app.com/en/gyms/gibson-kickboxing-pankration/,1,2026-11-24
 gintas-combat,Gintas Combat,https://fighthub-app.com/en/gyms/gintas-combat/,1,2026-10-21
@@ -608,8 +613,6 @@ gym-factory,Gym Factory,https://fighthub-app.com/en/gyms/gym-factory/,1,2026-10-
 gym-haarlem,Gym Haarlem,https://fighthub-app.com/en/gyms/gym-haarlem/,1,2026-10-21
 gym-o,Gym-O,https://fighthub-app.com/en/gyms/gym-o/,1,2026-10-21
 gym01,Gym01,https://fighthub-app.com/en/gyms/gym01/,1,2026-10-21
-h20-mma-tristar,H20 MMA & Tristar,https://fighthub-app.com/en/gyms/h20-mma-tristar/,1,2026-10-21
-h2o-mma,H2O MMA,https://fighthub-app.com/en/gyms/h2o-mma/,1,2026-10-21
 haka-sport-italy,Haka Sport Italy,https://fighthub-app.com/en/gyms/haka-sport-italy/,1,2026-10-21
 hanuman-gym-bratislava,Hanuman Gym Bratislava,https://fighthub-app.com/en/gyms/hanuman-gym-bratislava/,1,2026-12-23
 hanuman-gym-prague,Hanuman Gym Prague,https://fighthub-app.com/en/gyms/hanuman-gym-prague/,1,2026-10-26
@@ -662,6 +665,7 @@ kazula-fight-camp,Kazula Fight Camp,https://fighthub-app.com/en/gyms/kazula-figh
 keddles-gym,Keddles Gym,https://fighthub-app.com/en/gyms/keddles-gym/,1,2026-10-21
 kellys-mma,Kelly's MMA,https://fighthub-app.com/en/gyms/kellys-mma/,1,2026-10-21
 kemos-fight-factory,Kemo's Fight Factory,https://fighthub-app.com/en/gyms/kemos-fight-factory/,1,2026-10-21
+khamzaev-team,Khamzaev Team,https://fighthub-app.com/en/gyms/khamzaev-team/,1,2026-12-24
 khk-mma-team,KHK MMA Team,https://fighthub-app.com/en/gyms/khk-mma-team/,1,2026-10-21
 kickside-martial-arts,Kickside Martial Arts,https://fighthub-app.com/en/gyms/kickside-martial-arts/,1,2026-10-21
 killer-bees,Killer Bees,https://fighthub-app.com/en/gyms/killer-bees/,1,2026-10-21
@@ -769,7 +773,6 @@ nexus,Nexus,https://fighthub-app.com/en/gyms/nexus/,1,2026-10-26
 nick-catone-mma,Nick Catone MMA,https://fighthub-app.com/en/gyms/nick-catone-mma/,1,2026-10-21
 nksw-holy-team,NKSW Holy Team,https://fighthub-app.com/en/gyms/nksw-holy-team/,1,2026-10-21
 no-rules-team,No Rules Team,https://fighthub-app.com/en/gyms/no-rules-team/,1,2026-10-21
-nord-fighting-club,Nord Fighting Club,https://fighthub-app.com/en/gyms/nord-fighting-club/,1,2026-11-27
 nordeste-fight,Nordeste Fight,https://fighthub-app.com/en/gyms/nordeste-fight/,1,2026-10-21
 nostos-mma,Nostos MMA,https://fighthub-app.com/en/gyms/nostos-mma/,1,2026-10-21
 nottingham-mma,Nottingham MMA,https://fighthub-app.com/en/gyms/nottingham-mma/,1,2026-10-21
@@ -858,6 +861,7 @@ refit-pro-fighters,Refit Pro Fighters,https://fighthub-app.com/en/gyms/refit-pro
 regiment-training-center,Regiment Training Center,https://fighthub-app.com/en/gyms/regiment-training-center/,1,2026-10-21
 reno-academy-of-combat,Reno Academy of Combat,https://fighthub-app.com/en/gyms/reno-academy-of-combat/,1,2026-10-21
 renyi,Renyi,https://fighthub-app.com/en/gyms/renyi/,1,2026-10-21
+resurgo-mma,Resurgo MMA,https://fighthub-app.com/en/gyms/resurgo-mma/,1,2026-12-24
 revira-black-team,Revira Black Team,https://fighthub-app.com/en/gyms/revira-black-team/,1,2026-11-24
 revolution-dojo,Revolution Dojo,https://fighthub-app.com/en/gyms/revolution-dojo/,1,2026-10-21
 revolution-mixed-martial-arts,Revolution Mixed Martial Arts,https://fighthub-app.com/en/gyms/revolution-mixed-martial-arts/,1,2026-10-21
@@ -1008,7 +1012,6 @@ team-renegade-mma,Team Renegade MMA,https://fighthub-app.com/en/gyms/team-renega
 team-renzo-gracie,Team Renzo Gracie,https://fighthub-app.com/en/gyms/team-renzo-gracie/,1,2026-10-21
 team-rules,Team Rules,https://fighthub-app.com/en/gyms/team-rules/,1,2026-10-21
 team-ryano,Team Ryano,https://fighthub-app.com/en/gyms/team-ryano/,1,2026-10-21
-team-sayah,Team Sayah,https://fighthub-app.com/en/gyms/team-sayah/,1,2026-10-21
 team-schreiber,Team Schreiber,https://fighthub-app.com/en/gyms/team-schreiber/,1,2026-10-21
 team-shikhshabekov,Team Shikhshabekov,https://fighthub-app.com/en/gyms/team-shikhshabekov/,1,2026-10-21
 team-shogun,Team Shogun,https://fighthub-app.com/en/gyms/team-shogun/,1,2026-10-21

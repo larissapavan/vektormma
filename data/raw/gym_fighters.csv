@@ -1,5 +1,6 @@
 gym_slug,fighter,fighter_slug,nickname,division,country_code,record
-team-sayah,Anthony Salamone ✓,anthony-salamone,OURS BLANC,Light Heavyweight,fr,8-2-0
+team-sayah,Anthony Salamone,anthony-salamone,OURS BLANC,Light Heavyweight,fr,8-2-0
+team-sayah,Mohamed Sayah,mohamed-sayah,,Middleweight,,7-6-1
 american-top-team,Albert Tumenov,albert-tumenov,Einstein,Welterweight,ru,24-7-0
 american-top-team,Alexandre Pantoja,alexandre-pantoja,The Cannibal,Flyweight,br,30-7-0
 american-top-team,Antonio Carlos Jr.,antonio-carlos-jr,CARA DE SAPATO,Light Heavyweight,br,19-6-0
@@ -600,11 +601,6 @@ academy-mma,Mikhail Odintsov,mikhail-odintsov,,Lightweight,by,20-4-0
 academy-mma,Muslim Magomedov,muslim-magomedov,,Light Heavyweight,,17-0-0
 academy-mma,Viktor Makarenko,viktor-makarenko,,Lightweight,,12-2-0
 academy-mma,Vladislav Yankovskiy,vladislav-yankovskiy,,Middleweight,,11-5-0
-american-top-team-zagreb,Ivan Sičaja,ivan-sicaja,Tirke,Featherweight,hr,9-2-0
-american-top-team-zagreb,Ivan Erslan,ivan-erslan,,Light Heavyweight,hr,15-7-0
-american-top-team-zagreb,Mario Žgela,mario-zgela,,Light Heavyweight,hr,9-4-0
-american-top-team-zagreb,Tomislav Sičaja,tomislav-sicaja,Gegan,Welterweight,,8-1-0
-american-top-team-zagreb,Vlasto Cepo,vlasto-cepo,El Chapo,Middleweight,rs,14-4-0
 ankos-mma-poznan,Aleksander Winiarski,aleksander-winiarski,,Light Heavyweight,,4-1-0
 ankos-mma-poznan,Ion Surdu,ion-surdu,Dracula,Welterweight,md,17-8-0
 ankos-mma-poznan,Ivan Klevets,ivan-klevets,,Lightweight,,6-3-0
@@ -679,10 +675,10 @@ abdulmanap-nurmagomedov-school,Magomed Zaynukov,magomed-zaynukov,Wild Chanco,Lig
 abdulmanap-nurmagomedov-school,Muslim Salikhov,muslim-salikhov,King of Kung Fu,Welterweight,ru,22-7-0
 abdulmanap-nurmagomedov-school,Renat Khavalov,renat-khavalov,,Bantamweight,ru,12-0-0
 abdulmanap-nurmagomedov-school,Saygid Izagakhmaev,saygid-izagakhmaev,,Welterweight,ru,22-4-0
-berkut-fc,Alikhan Musaev,alikhan-musaev,Pan,Lightweight,,13-0-0
-berkut-fc,Daud Shaikhaev,daud-shaikhaev,,Lightweight,,18-5-1
-berkut-fc,Nashkho Galaev,nashkho-galaev,,Featherweight,,13-11-0
-berkut-fc,Zaira Dyshekova,zaira-dyshekova,Golden Girl,Bantamweight,ru,9-5-0
+american-top-team-zagreb,Ivan Erslan,ivan-erslan,,Light Heavyweight,hr,15-7-0
+american-top-team-zagreb,Mario Žgela,mario-zgela,,Light Heavyweight,hr,9-4-0
+american-top-team-zagreb,Tomislav Sičaja,tomislav-sicaja,Gegan,Welterweight,,8-1-0
+american-top-team-zagreb,Vlasto Cepo,vlasto-cepo,El Chapo,Middleweight,rs,14-4-0
 cm-system,Bethe Correia,bethe-correia,Pitbull,Women's Bantamweight,br,11-6-1
 cm-system,Gabriel Miranda,gabriel-miranda,Fly,Featherweight,br,17-9-0
 cm-system,Pedro Souza,pedro-souza,,Lightweight,br,18-8-0
@@ -804,6 +800,9 @@ aurora-mixed-martial-arts,Simone Patrizi,simone-patrizi,The White Shark,Lightwei
 ba-army,Chequina Noso Pedro,chequina-noso-pedro,,Welterweight,ao,10-5-0
 ba-army,Claudio Conti,claudio-conti,The Wolf,Light Heavyweight,it,8-6-2
 ba-army,Craig Rawlins,craig-rawlins,Concrete,Middleweight,,5-6-0
+berkut-fc,Daud Shaikhaev,daud-shaikhaev,,Lightweight,,19-5-1
+berkut-fc,Nashkho Galaev,nashkho-galaev,,Featherweight,,13-11-0
+berkut-fc,Zaira Dyshekova,zaira-dyshekova,Golden Girl,Bantamweight,ru,9-6-0
 berserkers-team,Maciej Różański,maciej-rozanski,Spartan,Light Heavyweight,,16-6-0
 berserkers-team,Oskar Szczepaniak,oskar-szczepaniak,,Welterweight,pl,8-3-0
 berserkers-team,Wojciech Kawa,wojciech-kawa,Coffee,Lightweight,pl,9-6-0
@@ -1051,6 +1050,8 @@ grappling-krakow,Kamil Szkaradek,kamil-szkaradek,,Bantamweight,,8-1-0
 grappling-krakow,Salim Touahri,salim-touahri,Grizzly,Heavyweight,pl,11-4-0
 grudge-training-center,Cody Donovan,cody-donovan,Donnybrook,Light Heavyweight,us,8-5-0
 grudge-training-center,Justin Salas,justin-salas,J-Bomb,Lightweight,us,12-7-0
+h2o-mma,Michael Dufort,michael-dufort,The Canadian Badass,Lightweight,ca,18-6-0
+h2o-mma,Fred Dupras,fred-dupras,,Featherweight,ca,10-2-0
 hamma,Ashley Reece,ashley-reece,The Beast,Welterweight,gb,10-3-0
 hamma,Bobby Pallett,bobby-pallett,The Body Snatcher,Welterweight,gb,7-3-0
 hammers-team,Jarjis Danho,jarjis-danho,Man Mountain,Heavyweight,sy,7-1-1
@@ -1260,6 +1261,7 @@ amazon-school,Matheus Mattos,matheus-mattos,ADAMAS,Bantamweight,br,14-4-1
 ambush-muay-thai,John Yannis,john-yannis,The Juice,Bantamweight,us,10-5-0
 amc-pankration,Demetrious Johnson,demetrious-johnson,Mighty Mouse,Bantamweight,us,27-3-1
 american-elite-mma,Sarah Alpar,sarah-alpar,Too Sweet,Women's Bantamweight,us,9-6-0
+american-top-team-europe,Ivan Sičaja,ivan-sicaja,Tirke,Featherweight,hr,9-2-0
 american-top-team-happy-valley,Bo Nickal,bo-nickal,,Middleweight,us,9-1-0
 american-top-team-okc,Emily Ducote,emily-ducote,Gordinha,Women's Flyweight,us,15-9-0
 american-top-team-orlando,Alex Nicholson,alex-nicholson,The Spartan,Heavyweight,us,16-11-0
@@ -1358,6 +1360,7 @@ capital-da-luta,Luana Carolina,luana-carolina,Dread,Women's Bantamweight,br,11-5
 cardio-flex-mma-gym,Shane Mitchell,shane-mitchell,AAA,Welterweight,au,13-6-0
 carioca-academy,Ketlen Souza,ketlen-souza,Esquentadinha,Women's Strawweight,br,17-7-0
 carlos-neto-bjj,Calvin Kattar,calvin-kattar,The Boston Finisher,Featherweight,us,23-10-0
+carlos-toyota-bjj,Christian Akira Matsuo,christian-akira-matsuo,,Flyweight,jp,
 carlson-gracie-orange-county,Bryce De Camargo,bryce-de-camargo,,Middleweight,,2-1-0
 carmen-casca-grossa-chute-boxe-home-fight,Romero Dos reis,romero-dos-reis,,Flyweight,br,23-10-0
 carolina-combat-sports-and-fitness,Jonathan Martin,jonathan-martin,The Phenom,Catchweight,us,9-3-0
@@ -1518,6 +1521,7 @@ gen-sports-academy,Erson Yamamoto,erson-yamamoto,Badman,Flyweight,,7-8-0
 genesis-mma,Ian Heinisch,ian-heinisch,The Hurricane,Middleweight,us,14-5-0
 genesis-training-center,Justin Gaethje,justin-gaethje,The Highlight,Lightweight,us,28-5-0
 genesis-training-center-elevation,Archie Colgan,archie-colgan,KING,Lightweight,us,13-1-0
+german-top-team-reutlingen,Kathrin Haberle,kathrin-haberle,,,de,2-0-0
 ghost-arena,Hugo Guillon,hugo-guillon,THE WHITE WALKER,Light Heavyweight,fr,6-1-0
 gibson-kickboxing-pankration,Lance Gibson Jr.,lance-gibson-jr,Fearless,Lightweight,ca,10-2-0
 gintas-combat,Modestas Bukauskas,modestas-bukauskas,The Baltic Gladiator,Light Heavyweight,lt,21-7-0
@@ -1550,8 +1554,6 @@ gym-factory,Abdoulaye Kane,abdoulaye-kane,,Heavyweight,sn,5-2-0
 gym-haarlem,Mohamed Amine,mohamed-amine,MOMINE,Light Heavyweight,nl,5-3-0
 gym-o,Bryan Barberena,bryan-barberena,Bam Bam,Middleweight,us,18-12-0
 gym01,Phil Harris,phil-harris,Billy,Flyweight,gb,22-12-0
-h20-mma-tristar,Michael Dufort,michael-dufort,THE CANADIAN BADASS,Lightweight,ca,13-6-0
-h2o-mma,Fred Dupras,fred-dupras,,Featherweight,ca,10-2-0
 haka-sport-italy,Tiziano Ferranti,tiziano-ferranti,The Golden Boy,Featherweight,it,10-2-0
 hanuman-gym-bratislava,Marco Novák,marco-novak,,Featherweight,,8-3-0
 hanuman-gym-prague,Lucia Szabova,lucia-szabova,Silent Killer,Women's Bantamweight,,12-0-0
@@ -1604,6 +1606,7 @@ kazula-fight-camp,Kazula Vargas,kazula-vargas,Kazula,Lightweight,mx,12-5-0
 keddles-gym,Jimi Manuwa,jimi-manuwa,Poster Boy,Light Heavyweight,ng,17-6-0
 kellys-mma,Lindsey Payne,lindsey-payne,BRINGER OF,Women's Strawweight,gb,2-3-0
 kemos-fight-factory,Jesse Strader,jesse-strader,Sui Generis,Featherweight,us,9-4-0
+khamzaev-team,Alikhan Musaev,alikhan-musaev,Pan,Lightweight,ru,12-0-0
 khk-mma-team,Rasul Magomedov,rasul-magomedov,,Light Heavyweight,bh,16-5-0
 kickside-martial-arts,Elise Reed,elise-reed,,Women's Strawweight,us,8-6-0
 killer-bees,Lerryan Douglas,lerryan-douglas,Gunslinger,Featherweight,br,14-6-0
@@ -1711,7 +1714,6 @@ nexus,Jake Matthews,jake-matthews,The Celtic Kid,Welterweight,au,23-8-0
 nick-catone-mma,Lance Palmer,lance-palmer,,Featherweight,us,23-8-0
 nksw-holy-team,Lukasz Brzeski,lukasz-brzeski,The Bull,Heavyweight,pl,9-7-1
 no-rules-team,Mario Pinto,mario-pinto,,Heavyweight,it,13-0-0
-nord-fighting-club,Mohamed Sayah,mohamed-sayah,,Lightweight,,7-6-1
 nordeste-fight,Felipe Silva,felipe-silva,Sorriso,Welterweight,br,9-5-0
 nostos-mma,Nathaniel Grimard,nathaniel-grimard,,Featherweight,us,8-7-0
 nottingham-mma,Carl Booth,carl-booth,The Bomber,Welterweight,gb,10-5-0
@@ -1801,6 +1803,7 @@ refit-pro-fighters,Gabriel Marques,gabriel-marques,Talentinho,Featherweight,,5-3
 regiment-training-center,Mitch Raposo,mitch-raposo,,Flyweight,us,11-3-0
 reno-academy-of-combat,Payton Talbott,payton-talbott,,Bantamweight,us,12-1-0
 renyi,Theodor Berggren,theodor-berggren,Simba,Welterweight,,8-4-0
+resurgo-mma,Kentaro Okumura,kentaro-okumura,,Bantamweight,jp,0-1-0
 revira-black-team,Modestino Rodrigues,modestino-rodrigues,The Slenderman,Middleweight,,8-1-0
 revolution-dojo,Domingo Pilarte,domingo-pilarte,Son Of Fire,Bantamweight,us,8-3-0
 revolution-mixed-martial-arts,Justin Scoggins,justin-scoggins,Tank,Bantamweight,us,16-7-0
