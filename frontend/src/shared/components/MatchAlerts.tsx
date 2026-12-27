@@ -111,13 +111,20 @@ function Poll({ lang }: { lang: string }) {
       })
       if (live && since === read()) localStorage.setItem(key, new Date().toISOString())
     }
-    const poll = () => void check().catch(() => {})
+    let requesting = false
+    const poll = () => {
+      if (document.visibilityState !== 'visible' || requesting) return
+      requesting = true
+      void check().catch(() => {}).finally(() => { requesting = false })
+    }
     poll()
     const timer = setInterval(poll, 300000)
     window.addEventListener('online', poll)
+    document.addEventListener('visibilitychange', poll)
     return () => {
       live = false
       window.removeEventListener('online', poll)
+      document.removeEventListener('visibilitychange', poll)
       clearInterval(timer)
     }
   }, [lang, saved, hidden])
