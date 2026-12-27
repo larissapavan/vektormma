@@ -1,0 +1,31 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://*.doubleclick.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.vercel-insights.com https://*.googlesyndication.com https://*.doubleclick.net; frame-src https://*.googlesyndication.com https://*.doubleclick.net; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+/fighters/*
+  Link: </profiles.json>; rel=preload; as=fetch; crossorigin=anonymous
+/explore
+  Link: </api/explorer>; rel=preload; as=fetch; crossorigin=anonymous
+/en/fighters/*
+  Link: </profiles.json>; rel=preload; as=fetch; crossorigin=anonymous
+/en/explore
+  Link: </api/explorer>; rel=preload; as=fetch; crossorigin=anonymous
+/fr/fighters/*
+  Link: </profiles.json>; rel=preload; as=fetch; crossorigin=anonymous
+/fr/explore
+  Link: </api/explorer>; rel=preload; as=fetch; crossorigin=anonymous
+/es/fighters/*
+  Link: </profiles.json>; rel=preload; as=fetch; crossorigin=anonymous
+/es/explore
+  Link: </api/explorer>; rel=preload; as=fetch; crossorigin=anonymous
+/profiles.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=600
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/fighter-photos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
