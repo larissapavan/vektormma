@@ -1,6 +1,5 @@
 import {MatchPlan} from "./MatchPlan"
 import {SharePoster} from "../shared/components/SharePoster"
-import { track } from '@vercel/analytics'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ArrowRight, LoaderCircle } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -79,20 +78,7 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
     const pair = [fighter_1, fighter_2].map(normalizeFighterName).sort()
     return pair[0] === names[0] && pair[1] === names[1]
   })
-  const entry = useRef(presetA && presetB && presetA !== presetB ? 'prefilled' : 'manual')
-  const visitStarted = useRef<number | null>(null)
-  const pairTracked = useRef(false)
-  const resultTracked = useRef(false)
-  const requestStarted = useRef<number | null>(null)
-
-  useEffect(() => {
-    if (!import.meta.env.PROD || visitStarted.current !== null) return
-    visitStarted.current = performance.now()
-    track('simulator_opened', { entry: entry.current })
-  }, [])
-
   const requestPrediction = (first: string, second: string) => {
-    requestStarted.current = performance.now()
     return runPrediction(first, second)
   }
 
@@ -141,24 +127,6 @@ function SingleMatchup({ preset }: { preset?: { a: string; b: string } }) {
   const fighterA = profileA ?? prediction?.fighter_a_profile ?? null
   const fighterB = profileB ?? prediction?.fighter_b_profile ?? null
   const canScore = Boolean(nameA && nameB && nameA !== nameB)
-
-  useEffect(() => {
-    if (!import.meta.env.PROD || !canScore || pairTracked.current || visitStarted.current === null) return
-    pairTracked.current = true
-    track('simulator_pair_ready', {
-      entry: entry.current,
-      duration_ms: Math.round(performance.now() - visitStarted.current),
-    })
-  }, [canScore])
-
-  useEffect(() => {
-    if (!import.meta.env.PROD || !prediction || predicting || resultTracked.current || requestStarted.current === null) return
-    resultTracked.current = true
-    track('simulator_result_viewed', {
-      entry: entry.current,
-      duration_ms: Math.round(performance.now() - requestStarted.current),
-    })
-  }, [prediction, predicting])
 
   const score = async () => {
     if (!canScore) return
