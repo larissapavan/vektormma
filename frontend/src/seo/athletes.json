@@ -2529,6 +2529,20 @@
    "photo": "dooho-choi.webp"
   },
   {
+   "name": "Douglas da Lapa",
+   "slug": "douglas-da-lapa",
+   "nickname": null,
+   "division": "Middleweight",
+   "wins": 7,
+   "losses": 0,
+   "draws": 0,
+   "belt": false,
+   "titles": [],
+   "country": null,
+   "countryCode": null,
+   "photo": null
+  },
+  {
    "name": "Drakkar Klose",
    "slug": "drakkar-klose",
    "nickname": null,
@@ -10220,6 +10234,42 @@
    }
   },
   {
+   "slug": "douglas-da-lapa-vs-jackson-mcvey",
+   "event": "UFC Fight Night: Rodriguez vs. Garcia",
+   "date": "2027-01-16",
+   "position": 14,
+   "titleFight": false,
+   "weightClass": "Middleweight",
+   "a": {
+    "name": "Douglas da Lapa",
+    "slug": "douglas-da-lapa",
+    "nickname": null,
+    "division": "Middleweight",
+    "wins": 7,
+    "losses": 0,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": null,
+    "countryCode": null,
+    "photo": null
+   },
+   "b": {
+    "name": "Jackson McVey",
+    "slug": "jackson-mcvey",
+    "nickname": "The Moose",
+    "division": "Middleweight",
+    "wins": 8,
+    "losses": 2,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "jackson-mcvey.webp"
+   }
+  },
+  {
    "slug": "gabriel-bonfim-vs-sean-brady",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
@@ -10343,10 +10393,46 @@
    }
   },
   {
-   "slug": "azamat-bekoev-vs-eric-mcconico",
+   "slug": "curtis-blaydes-vs-tyrell-fortune",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
    "position": 4,
+   "titleFight": false,
+   "weightClass": "Heavyweight",
+   "a": {
+    "name": "Curtis Blaydes",
+    "slug": "curtis-blaydes",
+    "nickname": "Razor",
+    "division": "Heavyweight",
+    "wins": 20,
+    "losses": 6,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "curtis-blaydes.webp"
+   },
+   "b": {
+    "name": "Tyrell Fortune",
+    "slug": "tyrell-fortune",
+    "nickname": null,
+    "division": "Heavyweight",
+    "wins": 18,
+    "losses": 4,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "tyrell-fortune.webp"
+   }
+  },
+  {
+   "slug": "azamat-bekoev-vs-eric-mcconico",
+   "event": "UFC Fight Night: Bonfim vs. Brady",
+   "date": "2027-01-23",
+   "position": 5,
    "titleFight": false,
    "weightClass": "Middleweight",
    "a": {
@@ -10387,7 +10473,7 @@
    "slug": "yadier-del-valle-vs-ezra-elliott",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
-   "position": 5,
+   "position": 6,
    "titleFight": false,
    "weightClass": "Featherweight",
    "a": {
@@ -10428,7 +10514,7 @@
    "slug": "trent-miller-vs-nick-klein",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
-   "position": 6,
+   "position": 7,
    "titleFight": false,
    "weightClass": "Middleweight",
    "a": {
@@ -10469,7 +10555,7 @@
    "slug": "ramon-taveras-vs-roman-puga",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
-   "position": 7,
+   "position": 8,
    "titleFight": false,
    "weightClass": "Featherweight",
    "a": {
@@ -10510,7 +10596,7 @@
    "slug": "jamall-emmers-vs-ramiro-jimenez",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
-   "position": 8,
+   "position": 9,
    "titleFight": false,
    "weightClass": "Featherweight",
    "a": {
@@ -10551,7 +10637,7 @@
    "slug": "anna-melisano-vs-marina-spasic",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
-   "position": 9,
+   "position": 10,
    "titleFight": false,
    "weightClass": "Women's Strawweight",
    "a": {
@@ -10592,7 +10678,7 @@
    "slug": "ty-miller-vs-christopher-alvidrez",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
-   "position": 10,
+   "position": 11,
    "titleFight": false,
    "weightClass": "Welterweight",
    "a": {
@@ -10633,7 +10719,7 @@
    "slug": "smilla-sundell-vs-melissa-mullins",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
-   "position": 11,
+   "position": 12,
    "titleFight": false,
    "weightClass": "Women's Bantamweight",
    "a": {
@@ -10674,7 +10760,7 @@
    "slug": "damian-piwowarczyk-vs-felipe-franco",
    "event": "UFC Fight Night: Bonfim vs. Brady",
    "date": "2027-01-23",
-   "position": 12,
+   "position": 13,
    "titleFight": false,
    "weightClass": "Light Heavyweight",
    "a": {
