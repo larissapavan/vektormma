@@ -3,7 +3,6 @@ import { setHideSpoilers, useSpoilers } from '../shared/hooks/useSpoilers'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowUpRight, Check, ChevronDown, Eye, EyeOff, X } from 'lucide-react'
-import { track } from '@vercel/analytics'
 
 import { L, localeTag } from '../i18n/lang'
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
@@ -320,7 +319,6 @@ function ResultAnalysisLink({ fight, eventSlug, featured = false }: { fight: Res
   return (
     <Link
       to={fightPath(fight.fighter_1, fight.fighter_2, eventSlug)}
-      onClick={() => { if (import.meta.env.PROD) track('UFC fight analysis opened', { event: eventSlug }) }}
       className={featured
         ? 'inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--rule)] bg-[var(--panel)] px-3 text-sm font-semibold hover:bg-[var(--brand-wash)]'
         : 'text-sm font-semibold underline decoration-[var(--rule)] underline-offset-4 hover:decoration-current'}
