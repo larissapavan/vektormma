@@ -1,4 +1,3 @@
-import { track } from '@vercel/analytics'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -44,18 +43,9 @@ export function OpponentComparison() {
   useEffect(() => {
     if (!canCompare) return
     let cancelled = false
-    const started = performance.now()
-    if (import.meta.env.PROD) track('opponent_comparison_started')
     Promise.allSettled([predictFight(a, b), predictFight(a, c)]).then((next) => {
       if (cancelled) return
       setResults(next)
-      const resultsAvailable = next.filter((result) => result.status === 'fulfilled').length
-      if (import.meta.env.PROD) {
-        track('opponent_comparison_finished', {
-          duration_ms: Math.round(performance.now() - started),
-          results_available: resultsAvailable,
-        })
-      }
     })
     return () => { cancelled = true }
   }, [a, b, c, canCompare, attempt])
@@ -179,8 +169,7 @@ function ComparisonCard({ fighter, opponent, result, lang }: { fighter: string; 
           <DataConfidenceNote confidence={answer.data_confidence} />
         </>
       ) : <p role="status" className="text-sm text-[var(--muted)]">{L(lang, 'Previsão indisponível para este confronto.', 'Prediction unavailable for this matchup.', 'Pronostic indisponible pour ce combat.', 'Predicción no disponible para este enfrentamiento.')}</p>}
-      <Link to={analysisPath} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-        onClick={() => { if (import.meta.env.PROD) track('opponent_comparison_analysis_opened') }}>
+      <Link to={analysisPath} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
         {L(lang, 'Abrir análise completa', 'Open full analysis', 'Ouvrir l’analyse complète', 'Abrir análisis completo')}
       </Link>
     </section>
