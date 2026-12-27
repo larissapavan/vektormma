@@ -3,7 +3,6 @@ import { Weekly } from './home/Weekly'
 import { Countdown } from '../shared/components/Personal'
 import { ArrowRight, ListOrdered, ShieldAlert, TrendingUp, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { track } from '@vercel/analytics'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -231,7 +230,6 @@ function NextFightHero({
             <>
               <Link
                 to={slug ? eventPath(slug) : `/events?q=${encodeURIComponent(nextEvent.name)}`}
-                onClick={() => { if (slug && import.meta.env.PROD) track('Next UFC card opened', { event: slug, source: 'ufc_home' }) }}
                 className="primary-action inline-flex items-center justify-center px-4"
               >
                 {L(lang, 'Ver análise do card', 'See card analysis', 'Voir l’analyse de la carte', 'Ver el análisis de la cartelera')}
