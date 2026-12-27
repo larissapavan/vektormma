@@ -2,7 +2,6 @@ import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
-import { track } from '@vercel/analytics'
 
 import { L } from '../../i18n/lang'
 import { fightPath } from '../../seo/athletes'
@@ -95,7 +94,7 @@ function UpcomingFight({ fight, eventSlug, featuredPhotos }: {
   ]
   const buttonLabel = L(lang, 'Por que essa previsão?', 'Why this prediction?', 'Pourquoi cette prédiction ?', '¿Por qué esta predicción?')
   const analysisLink = (
-    <Link to={fightPath(a, b, eventSlug)} onClick={() => { if (import.meta.env.PROD) track('UFC fight analysis opened', { event: eventSlug }) }}
+    <Link to={fightPath(a, b, eventSlug)}
       className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4">
       {L(lang, 'Ver a análise da luta', 'See the fight analysis', 'Voir l’analyse du combat', 'Ver el análisis de la pelea')}
       <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
@@ -104,8 +103,6 @@ function UpcomingFight({ fight, eventSlug, featuredPhotos }: {
 
   function toggleExplanation() {
     setExpanded(!expanded)
-    if (expanded) return
-    if (import.meta.env.PROD) track('UFC pick explanation opened', { event: eventSlug })
   }
 
   return (
