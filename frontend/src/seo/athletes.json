@@ -2538,9 +2538,9 @@
    "draws": 0,
    "belt": false,
    "titles": [],
-   "country": null,
-   "countryCode": null,
-   "photo": null
+   "country": "Brazil",
+   "countryCode": "br",
+   "photo": "douglas-da-lapa.webp"
   },
   {
    "name": "Drakkar Klose",
@@ -10250,9 +10250,9 @@
     "draws": 0,
     "belt": false,
     "titles": [],
-    "country": null,
-    "countryCode": null,
-    "photo": null
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "douglas-da-lapa.webp"
    },
    "b": {
     "name": "Jackson McVey",
@@ -10267,6 +10267,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "jackson-mcvey.webp"
+   },
+   "pick": {
+    "winner": "Jackson McVey",
+    "probability": 0.574,
+    "winnerIsA": false
    }
   },
   {
@@ -10426,6 +10431,11 @@
     "country": "United States",
     "countryCode": "us",
     "photo": "tyrell-fortune.webp"
+   },
+   "pick": {
+    "winner": "Curtis Blaydes",
+    "probability": 0.7813,
+    "winnerIsA": true
    }
   },
   {
