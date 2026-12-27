@@ -9,7 +9,6 @@ import { follows, useWatch } from '../shared/data/watch'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BarChart3, Bookmark, CalendarDays, Download, ExternalLink, MapPin, Search } from 'lucide-react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { track } from '@vercel/analytics'
 import { mmaAccountPath } from '../shared/data/mmaReturn'
 import { deviceFavorites, favoritesKey } from '../shared/data/mmaFavorites'
 import { useTranslation } from 'react-i18next'
@@ -161,7 +160,6 @@ function MmaBrowse() {
           const items = await searchMmaLibrary({ q, ...(org && { org }), ...(kind && { kind }) }, controller.signal)
           if (!controller.signal.aborted) {
             setLoaded({ filter, items, events: [], total: 0, error: false })
-            if (import.meta.env.PROD && !items.length) track('MMA search no results', { kind: kind || 'all', org: org || 'all' })
           }
         } else {
           const response = view === 'favorites' ? await getMmaAgenda({ upcoming: true, limit: size, time_zone: timeZone, ...(market && { market }) }, controller.signal)
@@ -242,7 +240,6 @@ function MmaBrowse() {
       if (account?.email) await saveMmaFavorite(saved ?? item, !saved)
       else localStorage.setItem(favoritesKey, JSON.stringify(next))
       setFavorites(next)
-      if (!saved && import.meta.env.PROD) track('MMA favorite saved', { kind: item.kind, org: item.org })
       if (onlyFavorites) setPage(0)
     } catch {
       setProblem(L(lang, 'Não foi possível atualizar o favorito.', 'Could not update the favorite.', 'Impossible de modifier le favori.', 'No se pudo actualizar el favorito.'))
@@ -256,7 +253,6 @@ function MmaBrowse() {
     setProblem('')
     try {
       await downloadMmaAgenda({ upcoming, time_zone: timeZone, ...(q && { q }), ...(org && { org }), ...(country && { country }), ...(nationality && { nationality }), ...(start && { start }), ...(end && { end }) })
-      if (import.meta.env.PROD) track('MMA agenda exported')
     } catch {
       setProblem(L(lang, 'Não foi possível exportar a agenda.', 'Could not export the schedule.', 'Impossible d’exporter le calendrier.', 'No se pudo exportar el calendario.'))
     } finally {
