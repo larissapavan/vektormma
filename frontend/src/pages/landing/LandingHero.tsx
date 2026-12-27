@@ -1,5 +1,4 @@
 import { Countdown } from '../../shared/components/Personal'
-import { track } from '@vercel/analytics'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -78,7 +77,6 @@ export function LandingHero({ results, today, resultsLoading, nationality }: { n
               <div className="poster-actions">
                 <Link
                   to={eventPath(slug)}
-                  onClick={() => { if (import.meta.env.PROD) track('Next UFC card opened', { event: slug, source: 'landing' }) }}
                   className="poster-primary inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
                 >
                   {L(lang, 'Ver card completo', 'See full card', 'Voir la carte complète', 'Ver cartelera completa')}
