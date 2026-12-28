@@ -1,6 +1,7 @@
 {
  "expected": {
   "ksw|2027-01-23|Bartosz Lesko|Maciej Rozanski": "KSW 125 - Lesko vs. Rozanski",
+  "lfa|2027-01-15|Blake Smith|Kegan Gennrich": "LFA 249 - Gennrich vs. Smith",
   "oktagon|2026-12-29|Attila Vegh|Luke Barnatt": "OKTAGON 100: JOTKO VS. MURADOV",
   "oktagon|2026-12-29|Daniel Skvor|Will Fleury": "OKTAGON 100: JOTKO VS. MURADOV",
   "oktagon|2026-12-29|Eva Erdelyiova|Jana Lamacova": "OKTAGON 100: JOTKO VS. MURADOV",
@@ -6697,6 +6698,7 @@
    "Blair Phillips": "active",
    "Blake Alvey": "inactive",
    "Blake Mitchell": "active",
+   "Blake Smith": "inactive",
    "Blake Troop": "inactive",
    "Blake Wells": "inactive",
    "Blayne Richards": "inactive",
