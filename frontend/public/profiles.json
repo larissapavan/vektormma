@@ -1925,6 +1925,7 @@
 "blake-mitchell-lfa":{"names":{"lfa":"Blake Mitchell"},"photo":null},
 "blake-perry":{"names":{"bellator":"Blake Perry","cage-warriors":"Blake Perry"},"photo":null,"records":[{"wins":2,"losses":1,"draws":0,"nc":0,"checked":"2026-10-21","source":"bellator"},{"wins":2,"losses":1,"draws":0,"nc":0,"checked":"2026-11-02","source":"cage-warriors"}],"nick":["Nature Boy"],"height_cm":190.5,"weight_lbs":170.0,"reach_cm":190.5},
 "blake-smith-bellator":{"names":{"bellator":"Blake Smith"},"photo":"/fighter-photos/bellator/blake-smith.webp","records":[{"wins":7,"losses":4,"draws":0,"nc":0,"checked":"2026-10-21","source":"bellator"}],"height_cm":175.3,"weight_lbs":145.0},
+"blake-smith-lfa":{"names":{"lfa":"Blake Smith"},"photo":null},
 "blake-troop-lfa":{"names":{"lfa":"Blake Troop"},"photo":null,"records":[{"wins":1,"losses":3,"draws":0,"nc":0,"checked":"2026-11-02","source":"lfa"}],"height_cm":193.0,"weight_lbs":205.0},
 "blake-watkins-bellator":{"names":{"bellator":"Blake Watkins"},"photo":null,"records":[{"wins":0,"losses":1,"draws":0,"nc":0,"checked":"2026-10-21","source":"bellator"}],"weight_lbs":185.0},
 "blake-wells-lfa":{"names":{"lfa":"Blake Wells"},"photo":null},
