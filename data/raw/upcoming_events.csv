@@ -1,13 +1,13 @@
 event_name,event_date,location,event_url,fight_url,fighter_1,fighter_2,winner,weight_class,method,method_detail,round,time,title_fight,interim_title,starts_at
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Julien Leblanc,Vlasto Cepo,,Middleweight,,,,,,,2027-01-31T00:00:00+00:00
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Tanner Boser,Jose Montanha,,Heavyweight,,,,,,,2027-01-31T00:00:00+00:00
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Cam Nelson,Sean Clancy Jr.,,Welterweight,,,,,,,2027-01-31T00:00:00+00:00
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Serhiy Sidey,Louis Lee Scott,,Bantamweight,,,,,,,2027-01-31T00:00:00+00:00
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Tresean Gore,Marc-Andre Barriault,,Middleweight,,,,,,,2027-01-31T00:00:00+00:00
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Lance Gibson Jr.,Michael Johnson,,Lightweight,,,,,,,2027-01-31T00:00:00+00:00
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Gable Steveson,Terrance Chatman,,Heavyweight,,,,,,,2027-01-31T00:00:00+00:00
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Carlos Prates,Michael Morales,,Welterweight,,,,,,,2027-01-31T00:00:00+00:00
-UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Joshua Van,Manel Kape,,Flyweight,,,,,True,,2027-01-31T00:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Tanner Boser,Jose Montanha,,Heavyweight,,,,,,,2027-01-30T21:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Julien Leblanc,Vlasto Cepo,,Middleweight,,,,,,,2027-01-30T21:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Cam Nelson,Sean Clancy Jr.,,Welterweight,,,,,,,2027-01-30T21:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Serhiy Sidey,Louis Lee Scott,,Bantamweight,,,,,,,2027-01-30T21:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Tresean Gore,Marc-Andre Barriault,,Middleweight,,,,,,,2027-01-30T21:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Lance Gibson Jr.,Michael Johnson,,Lightweight,,,,,,,2027-01-30T21:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Gable Steveson,Terrance Chatman,,Heavyweight,,,,,,,2027-01-30T21:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Carlos Prates,Michael Morales,,Welterweight,,,,,,,2027-01-30T21:00:00+00:00
+UFC 336: Van vs. Kape,"January 30, 2027","Toronto, Ontario, Canada",,,Joshua Van,Manel Kape,,Flyweight,,,,,True,,2027-01-30T21:00:00+00:00
 UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Cam Rowston,Ismail Naurdiev,,Middleweight,,,,,,,2027-02-06T19:00:00+00:00
 UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Ben Johnston,Preston LaGrange,,Middleweight,,,,,,,2027-02-06T19:00:00+00:00
 UFC Fight Night: Salkilld vs. Saint Denis,"February 06, 2027","Sydney, Australia",,,Modestas Bukauskas,Jimmy Crute,,Light Heavyweight,,,,,,,2027-02-06T19:00:00+00:00
@@ -57,14 +57,15 @@ UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,M
 UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Jovan Leka,Thomas Petersen,,Heavyweight,,,,,,,2027-02-13T22:00:00+00:00
 UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Cody Garbrandt,Carlos Vera,,Bantamweight,,,,,,,2027-02-13T22:00:00+00:00
 UFC Fight Night: Pyfer vs. Nickal,"February 13, 2027","Cleveland, Ohio, USA",,,Joe Pyfer,Bo Nickal,,Middleweight,,,,,,,2027-02-13T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Mike Davis,Richie Miranda,,Lightweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Luis Hernandez,Mickey Gall,,Middleweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Jessica Andrade,Tina Black,,Women's Strawweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Ryan Gandra,Brunno Ferreira,,Middleweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Billy Quarantillo,Adam Livingston,,Lightweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Anthony Wint,Allen Frye Jr.,,Heavyweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Maycee Barber,Carli Judice,,Women's Flyweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Caio Borralho,Gregory Rodrigues,,Middleweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Charles Jourdain,Rob Font,,Bantamweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Jorge Masvidal,Mike Perry,,Welterweight,,,,,,,2027-02-20T22:00:00+00:00
-UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Sean Strickland,Nassourdine Imavov,,Middleweight,,,,,,,2027-02-20T22:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Mike Davis,Richie Miranda,,Lightweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Billy Quarantillo,Adam Livingston,,Lightweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Luis Hernandez,Mickey Gall,,Middleweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Jessica Andrade,Tina Black,,Women's Strawweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Ryan Gandra,Brunno Ferreira,,Middleweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Maycee Barber,Carli Judice,,Women's Flyweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Anthony Wint,Allen Frye Jr.,,Heavyweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Caio Borralho,Gregory Rodrigues,,Middleweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Charles Jourdain,Rob Font,,Bantamweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Jorge Masvidal,Mike Perry,,Welterweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC 337: Strickland vs. Imavov 2,"February 20, 2027","Orlando, Florida, USA",,,Sean Strickland,Nassourdine Imavov,,Middleweight,,,,,,,2027-02-20T21:00:00+00:00
+UFC Fight Night: Fiziev vs. Ribovics,"February 27, 2027","Las Vegas, Nevada, USA",,,Rafael Fiziev,Esteban Ribovics,,Lightweight,,,,,,,

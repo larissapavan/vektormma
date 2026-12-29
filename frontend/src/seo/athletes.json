@@ -11097,51 +11097,10 @@
    }
   },
   {
-   "slug": "tanner-boser-vs-jose-montanha",
-   "event": "UFC 336: Van vs. Kape",
-   "date": "2027-01-30",
-   "position": 8,
-   "titleFight": false,
-   "weightClass": "Heavyweight",
-   "a": {
-    "name": "Tanner Boser",
-    "slug": "tanner-boser",
-    "nickname": "The Bulldozer",
-    "division": "Heavyweight",
-    "wins": 23,
-    "losses": 11,
-    "draws": 1,
-    "belt": false,
-    "titles": [],
-    "country": "Canada",
-    "countryCode": "ca",
-    "photo": "tanner-boser.webp"
-   },
-   "b": {
-    "name": "Jose Montanha",
-    "slug": "jose-montanha",
-    "nickname": "Montanha",
-    "division": "Heavyweight",
-    "wins": 7,
-    "losses": 1,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "Brazil",
-    "countryCode": "br",
-    "photo": "jose-montanha.webp"
-   },
-   "pick": {
-    "winner": "Jose Montanha",
-    "probability": 0.5778,
-    "winnerIsA": false
-   }
-  },
-  {
    "slug": "julien-leblanc-vs-vlasto-cepo",
    "event": "UFC 336: Van vs. Kape",
    "date": "2027-01-30",
-   "position": 9,
+   "position": 8,
    "titleFight": false,
    "weightClass": "Middleweight",
    "a": {
@@ -11176,6 +11135,47 @@
     "winner": "Julien Leblanc",
     "probability": 0.5149,
     "winnerIsA": true
+   }
+  },
+  {
+   "slug": "tanner-boser-vs-jose-montanha",
+   "event": "UFC 336: Van vs. Kape",
+   "date": "2027-01-30",
+   "position": 9,
+   "titleFight": false,
+   "weightClass": "Heavyweight",
+   "a": {
+    "name": "Tanner Boser",
+    "slug": "tanner-boser",
+    "nickname": "The Bulldozer",
+    "division": "Heavyweight",
+    "wins": 23,
+    "losses": 11,
+    "draws": 1,
+    "belt": false,
+    "titles": [],
+    "country": "Canada",
+    "countryCode": "ca",
+    "photo": "tanner-boser.webp"
+   },
+   "b": {
+    "name": "Jose Montanha",
+    "slug": "jose-montanha",
+    "nickname": "Montanha",
+    "division": "Heavyweight",
+    "wins": 7,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Brazil",
+    "countryCode": "br",
+    "photo": "jose-montanha.webp"
+   },
+   "pick": {
+    "winner": "Jose Montanha",
+    "probability": 0.5778,
+    "winnerIsA": false
    }
   },
   {
@@ -12247,51 +12247,10 @@
    }
   },
   {
-   "slug": "maycee-barber-vs-carli-judice",
-   "event": "UFC 337: Strickland vs. Imavov 2",
-   "date": "2027-02-20",
-   "position": 5,
-   "titleFight": false,
-   "weightClass": "Women's Flyweight",
-   "a": {
-    "name": "Maycee Barber",
-    "slug": "maycee-barber",
-    "nickname": "The Future",
-    "division": "Women's Flyweight",
-    "wins": 15,
-    "losses": 3,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "maycee-barber.webp"
-   },
-   "b": {
-    "name": "Carli Judice",
-    "slug": "carli-judice",
-    "nickname": "Crispy",
-    "division": "Women's Flyweight",
-    "wins": 7,
-    "losses": 2,
-    "draws": 0,
-    "belt": false,
-    "titles": [],
-    "country": "United States",
-    "countryCode": "us",
-    "photo": "carli-judice.webp"
-   },
-   "pick": {
-    "winner": "Maycee Barber",
-    "probability": 0.5423,
-    "winnerIsA": true
-   }
-  },
-  {
    "slug": "anthony-wint-vs-allen-frye-jr",
    "event": "UFC 337: Strickland vs. Imavov 2",
    "date": "2027-02-20",
-   "position": 6,
+   "position": 5,
    "titleFight": false,
    "weightClass": "Heavyweight",
    "a": {
@@ -12329,51 +12288,51 @@
    }
   },
   {
-   "slug": "billy-quarantillo-vs-adam-livingston",
+   "slug": "maycee-barber-vs-carli-judice",
    "event": "UFC 337: Strickland vs. Imavov 2",
    "date": "2027-02-20",
-   "position": 7,
+   "position": 6,
    "titleFight": false,
-   "weightClass": "Lightweight",
+   "weightClass": "Women's Flyweight",
    "a": {
-    "name": "Billy Quarantillo",
-    "slug": "billy-quarantillo",
-    "nickname": null,
-    "division": "Lightweight",
-    "wins": 18,
-    "losses": 8,
+    "name": "Maycee Barber",
+    "slug": "maycee-barber",
+    "nickname": "The Future",
+    "division": "Women's Flyweight",
+    "wins": 15,
+    "losses": 3,
     "draws": 0,
     "belt": false,
     "titles": [],
     "country": "United States",
     "countryCode": "us",
-    "photo": "billy-quarantillo.webp"
+    "photo": "maycee-barber.webp"
    },
    "b": {
-    "name": "Adam Livingston",
-    "slug": "adam-livingston",
-    "nickname": "Bomb",
-    "division": "Lightweight",
-    "wins": 8,
-    "losses": 1,
+    "name": "Carli Judice",
+    "slug": "carli-judice",
+    "nickname": "Crispy",
+    "division": "Women's Flyweight",
+    "wins": 7,
+    "losses": 2,
     "draws": 0,
     "belt": false,
     "titles": [],
     "country": "United States",
     "countryCode": "us",
-    "photo": "adam-livingston.webp?v=23e68c61"
+    "photo": "carli-judice.webp"
    },
    "pick": {
-    "winner": "Adam Livingston",
-    "probability": 0.6925,
-    "winnerIsA": false
+    "winner": "Maycee Barber",
+    "probability": 0.5423,
+    "winnerIsA": true
    }
   },
   {
    "slug": "ryan-gandra-vs-brunno-ferreira",
    "event": "UFC 337: Strickland vs. Imavov 2",
    "date": "2027-02-20",
-   "position": 8,
+   "position": 7,
    "titleFight": false,
    "weightClass": "Middleweight",
    "a": {
@@ -12414,7 +12373,7 @@
    "slug": "jessica-andrade-vs-valesca-machado",
    "event": "UFC 337: Strickland vs. Imavov 2",
    "date": "2027-02-20",
-   "position": 9,
+   "position": 8,
    "titleFight": false,
    "weightClass": "Women's Strawweight",
    "a": {
@@ -12455,7 +12414,7 @@
    "slug": "luis-hernandez-vs-mickey-gall",
    "event": "UFC 337: Strickland vs. Imavov 2",
    "date": "2027-02-20",
-   "position": 10,
+   "position": 9,
    "titleFight": false,
    "weightClass": "Middleweight",
    "a": {
@@ -12490,6 +12449,47 @@
     "winner": "Luis Hernandez",
     "probability": 0.7756,
     "winnerIsA": true
+   }
+  },
+  {
+   "slug": "billy-quarantillo-vs-adam-livingston",
+   "event": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "position": 10,
+   "titleFight": false,
+   "weightClass": "Lightweight",
+   "a": {
+    "name": "Billy Quarantillo",
+    "slug": "billy-quarantillo",
+    "nickname": null,
+    "division": "Lightweight",
+    "wins": 18,
+    "losses": 8,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "billy-quarantillo.webp"
+   },
+   "b": {
+    "name": "Adam Livingston",
+    "slug": "adam-livingston",
+    "nickname": "Bomb",
+    "division": "Lightweight",
+    "wins": 8,
+    "losses": 1,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "United States",
+    "countryCode": "us",
+    "photo": "adam-livingston.webp?v=23e68c61"
+   },
+   "pick": {
+    "winner": "Adam Livingston",
+    "probability": 0.6925,
+    "winnerIsA": false
    }
   },
   {
@@ -12531,6 +12531,42 @@
     "winner": "Mike Davis",
     "probability": 0.6214,
     "winnerIsA": true
+   }
+  },
+  {
+   "slug": "rafael-fiziev-vs-esteban-ribovics",
+   "event": "UFC Fight Night: Fiziev vs. Ribovics",
+   "date": "2027-02-27",
+   "position": 1,
+   "titleFight": false,
+   "weightClass": "Lightweight",
+   "a": {
+    "name": "Rafael Fiziev",
+    "slug": "rafael-fiziev",
+    "nickname": "Ataman",
+    "division": "Lightweight",
+    "wins": 14,
+    "losses": 5,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Azerbaijan",
+    "countryCode": "az",
+    "photo": "rafael-fiziev.webp"
+   },
+   "b": {
+    "name": "Esteban Ribovics",
+    "slug": "esteban-ribovics",
+    "nickname": "El Gringo",
+    "division": "Lightweight",
+    "wins": 17,
+    "losses": 3,
+    "draws": 0,
+    "belt": false,
+    "titles": [],
+    "country": "Argentina",
+    "countryCode": "ar",
+    "photo": "esteban-ribovics.webp"
    }
   }
  ]
