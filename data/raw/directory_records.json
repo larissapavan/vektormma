@@ -125,6 +125,24 @@
       "wins": 0
     }
   },
+  "alain-van-de-merckt-ksw": {
+    "attempt": "2026-12-29",
+    "members": [
+      [
+        "ksw",
+        "Alain Van De Merckt"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-29",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Alain-Van-De-Merckt-237561",
+      "wins": 11
+    }
+  },
   "alan-adler-jungle-fight": {
     "attempt": "2026-12-21",
     "members": [
@@ -162,7 +180,7 @@
     }
   },
   "alden-coria": {
-    "attempt": "2026-12-21",
+    "attempt": "2026-12-29",
     "members": [
       [
         "lfa",
@@ -174,7 +192,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 4,
       "nc": 1,
@@ -834,7 +852,7 @@
     "reason": "unverified"
   },
   "chidi-njokuani": {
-    "attempt": "2026-12-21",
+    "attempt": "2026-12-29",
     "members": [
       [
         "bellator",
@@ -850,7 +868,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 12,
       "nc": 1,
@@ -860,7 +878,7 @@
     }
   },
   "chris-curtis": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "pfl",
@@ -872,7 +890,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 13,
       "nc": 1,
@@ -948,7 +966,7 @@
     "reason": "unverified"
   },
   "daniel-rodriguez": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "bellator",
@@ -960,7 +978,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 6,
       "nc": 0,
@@ -1110,7 +1128,7 @@
     }
   },
   "diego-ferreira": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "ufc",
@@ -1118,7 +1136,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 7,
       "nc": 0,
@@ -1274,7 +1292,7 @@
     "reason": "unverified"
   },
   "elisha-ellison": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "ufc",
@@ -1282,7 +1300,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 3,
       "nc": 0,
@@ -1606,7 +1624,7 @@
     }
   },
   "geoff-neal": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "lfa",
@@ -1618,7 +1636,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 8,
       "nc": 0,
@@ -1656,7 +1674,7 @@
     "reason": "unverified"
   },
   "gilbert-urbina": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "lfa",
@@ -1668,7 +1686,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 4,
       "nc": 0,
@@ -1734,7 +1752,7 @@
     }
   },
   "gokhan-saricam": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "bellator",
@@ -1746,7 +1764,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 2,
       "nc": 0,
@@ -1892,7 +1910,7 @@
     "reason": "no candidate"
   },
   "ignacio-bahamondes": {
-    "attempt": "2026-12-21",
+    "attempt": "2026-12-29",
     "members": [
       [
         "lfa",
@@ -1904,7 +1922,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 7,
       "nc": 0,
@@ -2264,7 +2282,7 @@
     }
   },
   "john-garza": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "ufc",
@@ -2272,7 +2290,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 2,
       "nc": 0,
@@ -2582,7 +2600,7 @@
     }
   },
   "karolina-kowalkiewicz": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "invicta",
@@ -2598,7 +2616,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 10,
       "nc": 0,
@@ -2626,7 +2644,7 @@
     }
   },
   "kennedy-nzechukwu": {
-    "attempt": "2026-12-21",
+    "attempt": "2026-12-29",
     "members": [
       [
         "lfa",
@@ -2638,7 +2656,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-29",
       "draws": 1,
       "losses": 7,
       "nc": 0,
@@ -2806,7 +2824,7 @@
     }
   },
   "louie-sutherland": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "pfl",
@@ -2818,7 +2836,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 6,
       "nc": 0,
@@ -3038,7 +3056,7 @@
     "reason": "no candidate"
   },
   "magomed-zaynukov": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "ufc",
@@ -3046,7 +3064,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 0,
       "nc": 0,
@@ -3314,7 +3332,7 @@
     }
   },
   "marquel-mederos": {
-    "attempt": "2026-12-21",
+    "attempt": "2026-12-29",
     "members": [
       [
         "ufc",
@@ -3322,7 +3340,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-29",
       "draws": 1,
       "losses": 1,
       "nc": 0,
@@ -3468,7 +3486,7 @@
     "reason": "unverified"
   },
   "michael-aljarouj": {
-    "attempt": "2026-12-21",
+    "attempt": "2026-12-29",
     "members": [
       [
         "ufc",
@@ -3476,7 +3494,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 4,
       "nc": 2,
@@ -3787,6 +3805,24 @@
       "wins": 5
     }
   },
+  "oscar-gomez-jungle-fight": {
+    "attempt": "2026-12-29",
+    "members": [
+      [
+        "jungle-fight",
+        "Oscar Gomez"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-29",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Oscar-Gomez-441636",
+      "wins": 6
+    }
+  },
   "pat-sabatini": {
     "attempt": "2026-12-22",
     "members": [
@@ -3925,6 +3961,42 @@
       "wins": 20
     }
   },
+  "renato-gomes-gabriel-jungle-fight": {
+    "attempt": "2026-12-29",
+    "members": [
+      [
+        "jungle-fight",
+        "Renato Gomes Gabriel"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-29",
+      "draws": 0,
+      "losses": 18,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Renato-Gomes-Gabriel-61770",
+      "wins": 30
+    }
+  },
+  "richard-malheiro-jungle-fight": {
+    "attempt": "2026-12-29",
+    "members": [
+      [
+        "jungle-fight",
+        "Richard Malheiro"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-29",
+      "draws": 0,
+      "losses": 1,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Richard-Malheiro-428486",
+      "wins": 5
+    }
+  },
   "richie-miranda": {
     "attempt": "2026-12-26",
     "members": [
@@ -3970,7 +4042,7 @@
     }
   },
   "robert-valentin": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "ufc",
@@ -3978,7 +4050,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 6,
       "nc": 1,
@@ -4016,7 +4088,7 @@
     }
   },
   "roberto-soldic": {
-    "attempt": "2026-12-21",
+    "attempt": "2026-12-29",
     "members": [
       [
         "cage-warriors",
@@ -4036,7 +4108,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 4,
       "nc": 1,
@@ -4127,6 +4199,24 @@
     ],
     "reason": "unverified"
   },
+  "ronaldo-tavares-jungle-fight": {
+    "attempt": "2026-12-29",
+    "members": [
+      [
+        "jungle-fight",
+        "Ronaldo Tavares"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-29",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Ronaldo-Tavares-211261",
+      "wins": 2
+    }
+  },
   "ryan-gandra": {
     "attempt": "2026-12-26",
     "members": [
@@ -4160,7 +4250,7 @@
     }
   },
   "ryan-spann": {
-    "attempt": "2026-12-21",
+    "attempt": "2026-12-29",
     "members": [
       [
         "lfa",
@@ -4172,7 +4262,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 12,
       "nc": 0,
@@ -4218,7 +4308,7 @@
     }
   },
   "sam-hughes": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "lfa",
@@ -4230,7 +4320,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 7,
       "nc": 0,
@@ -4398,7 +4488,7 @@
     }
   },
   "steve-garcia": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "bellator",
@@ -4414,7 +4504,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 6,
       "nc": 0,
@@ -4424,7 +4514,7 @@
     }
   },
   "steven-asplund": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-29",
     "members": [
       [
         "lfa",
@@ -4436,7 +4526,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-29",
       "draws": 0,
       "losses": 2,
       "nc": 0,
@@ -4537,6 +4627,24 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/Thiago-Carvalho-482062",
       "wins": 2
+    }
+  },
+  "thiago-hayne-jungle-fight": {
+    "attempt": "2026-12-29",
+    "members": [
+      [
+        "jungle-fight",
+        "Thiago Hayne"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-29",
+      "draws": 1,
+      "losses": 7,
+      "nc": 1,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Thiago-Hayne-199037",
+      "wins": 11
     }
   },
   "thomas-petersen": {
@@ -4794,6 +4902,24 @@
       ]
     ],
     "reason": "unverified"
+  },
+  "vinicius-rieger-jungle-fight": {
+    "attempt": "2026-12-29",
+    "members": [
+      [
+        "jungle-fight",
+        "Vinicius Rieger"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-29",
+      "draws": 0,
+      "losses": 0,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Vinicius-Rieger-486479",
+      "wins": 4
+    }
   },
   "vitor-souza-jungle-fight": {
     "attempt": "2026-12-25",
