@@ -12567,6 +12567,11 @@
     "country": "Argentina",
     "countryCode": "ar",
     "photo": "esteban-ribovics.webp"
+   },
+   "pick": {
+    "winner": "Esteban Ribovics",
+    "probability": 0.5583,
+    "winnerIsA": false
    }
   }
  ]
