@@ -340,7 +340,7 @@
     }
   },
   "anna-melisano": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "lfa",
@@ -484,7 +484,7 @@
     "reason": "unverified"
   },
   "azamat-bekoev": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "lfa",
@@ -498,7 +498,7 @@
     "reason": "unverified"
   },
   "bartosz-lesko-ksw": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ksw",
@@ -506,7 +506,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-23",
+      "checked": "2026-12-31",
       "draws": 2,
       "losses": 6,
       "nc": 0,
@@ -526,7 +526,7 @@
     "reason": "unverified"
   },
   "ben-tynan-one": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "one",
@@ -774,7 +774,7 @@
     }
   },
   "carlo-bumina-ang-one": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "one",
@@ -862,7 +862,7 @@
     "reason": "unverified"
   },
   "chase-mann-one": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "one",
@@ -956,6 +956,34 @@
       ]
     ],
     "reason": "unverified"
+  },
+  "daichi-tomizawa-rizin": {
+    "attempt": "2026-12-31",
+    "members": [
+      [
+        "rizin",
+        "Daichi Tomizawa"
+      ]
+    ],
+    "reason": "unverified"
+  },
+  "daisuke-kobayashi-rizin": {
+    "attempt": "2026-12-31",
+    "members": [
+      [
+        "rizin",
+        "Daisuke Kobayashi"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-31",
+      "draws": 0,
+      "losses": 4,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Daisuke-Kobayashi-353079",
+      "wins": 7
+    }
   },
   "damion-nelson-lfa": {
     "attempt": "2026-12-21",
@@ -1099,6 +1127,24 @@
       "source": "sherdog",
       "url": "https://www.sherdog.com/fighter/Daniil-Donchenko-357199",
       "wins": 15
+    }
+  },
+  "danny-sabatello-rizin": {
+    "attempt": "2026-12-31",
+    "members": [
+      [
+        "rizin",
+        "Danny Sabatello"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-31",
+      "draws": 1,
+      "losses": 4,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Danny-Sabatello-293067",
+      "wins": 20
     }
   },
   "david-hosek-oktagon": {
@@ -1312,7 +1358,7 @@
     "reason": "unverified"
   },
   "elbek-alyshov-one": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "one",
@@ -1421,6 +1467,16 @@
     ],
     "reason": "unverified"
   },
+  "enzo-massami-iamazato-rizin": {
+    "attempt": "2026-12-31",
+    "members": [
+      [
+        "rizin",
+        "Enzo Massami Iamazato"
+      ]
+    ],
+    "reason": "unverified"
+  },
   "eric-mcconico": {
     "attempt": "2026-12-30",
     "members": [
@@ -1462,7 +1518,7 @@
     }
   },
   "ezra-elliott": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ufc",
@@ -1546,7 +1602,7 @@
     }
   },
   "gable-steveson": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "lfa",
@@ -1558,7 +1614,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-23",
+      "checked": "2026-12-31",
       "draws": 0,
       "losses": 1,
       "nc": 0,
@@ -1568,7 +1624,7 @@
     }
   },
   "gabriel-bonfim": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "lfa",
@@ -1653,6 +1709,24 @@
       "wins": 3
     }
   },
+  "genji-umeno-rizin": {
+    "attempt": "2026-12-31",
+    "members": [
+      [
+        "rizin",
+        "Genji Umeno"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-31",
+      "draws": 0,
+      "losses": 3,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Genji-Umeno-467326",
+      "wins": 2
+    }
+  },
   "geoff-neal": {
     "attempt": "2026-12-29",
     "members": [
@@ -1694,7 +1768,7 @@
     }
   },
   "gilbert-nakatani-one": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "one",
@@ -1938,6 +2012,42 @@
       ]
     ],
     "reason": "no candidate"
+  },
+  "hiroya-kondo-rizin": {
+    "attempt": "2026-12-31",
+    "members": [
+      [
+        "rizin",
+        "Hiroya Kondo"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-31",
+      "draws": 1,
+      "losses": 16,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Hiroya-Kondo-262395",
+      "wins": 11
+    }
+  },
+  "hyuma-yasui-rizin": {
+    "attempt": "2026-12-31",
+    "members": [
+      [
+        "rizin",
+        "Hyuma Yasui"
+      ]
+    ],
+    "record": {
+      "checked": "2026-12-31",
+      "draws": 0,
+      "losses": 2,
+      "nc": 0,
+      "source": "sherdog",
+      "url": "https://www.sherdog.com/fighter/Hyuma-Yasui-430430",
+      "wins": 5
+    }
   },
   "ignacio-bahamondes": {
     "attempt": "2026-12-29",
@@ -2488,7 +2598,7 @@
     "reason": "unverified"
   },
   "julien-leblanc": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "lfa",
@@ -2500,7 +2610,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-23",
+      "checked": "2026-12-31",
       "draws": 0,
       "losses": 4,
       "nc": 0,
@@ -2594,7 +2704,7 @@
     }
   },
   "karen-ghazaryan-one": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "one",
@@ -3208,7 +3318,7 @@
     }
   },
   "marc-andre-barriault": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ufc",
@@ -3372,7 +3482,7 @@
     "reason": "unverified"
   },
   "marina-spasic": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ufc",
@@ -3380,7 +3490,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-31",
       "draws": 0,
       "losses": 2,
       "nc": 0,
@@ -3552,7 +3662,7 @@
     }
   },
   "melissa-mullins": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ufc",
@@ -3918,7 +4028,7 @@
     }
   },
   "pat-sabatini": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ufc",
@@ -4018,7 +4128,7 @@
     }
   },
   "ramon-taveras": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ufc",
@@ -4258,7 +4368,7 @@
     "reason": "unverified"
   },
   "roman-puga-ufc": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "bellator",
@@ -4274,7 +4384,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-23",
+      "checked": "2026-12-31",
       "draws": 0,
       "losses": 1,
       "nc": 0,
@@ -4460,7 +4570,7 @@
     }
   },
   "sean-brady": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "lfa",
@@ -4472,7 +4582,7 @@
       ]
     ],
     "record": {
-      "checked": "2026-12-22",
+      "checked": "2026-12-31",
       "draws": 0,
       "losses": 2,
       "nc": 0,
@@ -4640,7 +4750,7 @@
     "reason": "no candidate"
   },
   "tanner-boser": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ufc",
@@ -4988,7 +5098,7 @@
     }
   },
   "vinicius-oliveira": {
-    "attempt": "2026-12-22",
+    "attempt": "2026-12-31",
     "members": [
       [
         "ufc",
@@ -5202,7 +5312,7 @@
     }
   },
   "zhang-lipeng-one": {
-    "attempt": "2026-12-23",
+    "attempt": "2026-12-31",
     "members": [
       [
         "one",
